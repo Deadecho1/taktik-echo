@@ -7,6 +7,7 @@ from taktik.core.shared.ui.geometry import intersection
 from taktik.core.social_media.facebook.services.browsing.version import FacebookError
 
 from .engagement import source_control, tap_source
+from .inline_text import expanded_post, read_inline
 from .navigation import motion, unsupported
 
 
@@ -75,7 +76,15 @@ def read_more(app, *, max_scrolls=4):
             )
         )
         tap_source(app, target)
-        detail = app._wait(lambda s: s.kind == "detail", "native post text")
+        detail = app._wait(
+            lambda s: (
+                s.kind == "detail"
+                or (app.workflow == "home" and expanded_post(s, source) is not None)
+            ),
+            "native post text",
+        )
+        if detail.kind != "detail":
+            return read_inline(app, source, detail, max_scrolls)
         candidates = [
             p
             for p in detail.posts

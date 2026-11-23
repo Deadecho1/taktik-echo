@@ -23,6 +23,8 @@ Enroll through the native own-profile tab, More profile settings, and the Your p
 The captured canonical URL identifies the expected account; an optional display name adds a check.
 Display names and opaque `/share/` tokens cannot establish account identity.
 Startup and recovery repeat this native verification.
+Home requires a loaded post or recognized empty-state evidence and must settle across three equal interpreted snapshots before its own-profile tab is used.
+A recognized native photo viewer is dismissed through Back before enrollment checks.
 
 ```python
 from taktik.core.social_media.facebook.services.browsing import (
@@ -58,6 +60,9 @@ Stationary observation cannot silently select another post.
 An action requires the current observation from the same browser session.
 Recovery rechecks the account and establishes a new occurrence.
 Incomplete cards may supply navigation evidence without supplying an observable author or post.
+Captured Reels suggestion trays are separate navigation modules: their native creator labels and geometry can prove movement, while the tray never becomes a post observation.
+Large native tile surfaces permit scrolling, and nested Hide buttons remain excluded.
+Inline recommendation prompts remain separate from captions and detail-page context; their feedback controls are excluded from gestures.
 The no-progress limit is eight attempts and the total advance limit is 32 gestures, also bounded by Phone cancellation and deadline.
 
 Collapsed Reel captions often expose an accessibility description longer than the rendered caption.
@@ -68,10 +73,14 @@ Native paint layers cannot supply movement evidence or qualify covered media for
 Media visibility and crop geometry are checked before and after every screenshot.
 Captured Home albums expose native zero-based inspection indices and an explicit total count in `post_context`.
 Only explicitly numbered, visible members are capturable; missing members and conflicting totals remain unavailable.
+Those validated photo tiles can supply feed drag surfaces while nested controls remain excluded.
 Album controls and count overlays do not enter authored text or change source identity as more tiles appear.
 This supports visible source crops; full gallery traversal remains unverified.
 Profile, detail, and comment visits must return to the original occurrence.
 Comments retain separate attribution and bounded, incomplete-result reporting.
+Captured Home captions can expand in place.
+That path reads only fully visible text, keeps the source author in view during bounded traversal, then taps the native caption to collapse and verifies the original content identity.
+A clipped expanded body remains incomplete even when accessibility exposes its full string.
 
 Like, Save, and Follow setters require known native states, verify no-ops, and verify outcomes after one attempt.
 Use `saved_state(observation)` and `following_state(observation)` to read those relationships through their native menu/profile before a reversible validation round trip.

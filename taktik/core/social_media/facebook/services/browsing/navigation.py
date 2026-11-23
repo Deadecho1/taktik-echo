@@ -31,6 +31,10 @@ def motion(before, after):
                 if s.visible and s.text not in {"Back", "Profile Settings"}
             ]
         result = []
+        modules = Counter(module.key for module in screen.navigation_modules)
+        for module in screen.navigation_modules:
+            if modules[module.key] == 1:
+                result.extend((module.key, s, False) for s in module.spans if s.visible)
         owners = Counter(p.navigation_key for p in screen.posts if p.navigation_key)
         identities = Counter(p.content_key for p in screen.posts)
         for post in screen.posts:
@@ -104,6 +108,17 @@ def scroll_region(screen, *, settings=False):
         for p in screen.posts
         if p.kind == "reel_result" and p.scroll_surface is not None
     }
+    surfaces.update(
+        (surface.label, intersection(surface.bounds, screen.viewport))
+        for module in screen.navigation_modules
+        for surface in module.surfaces
+    )
+    surfaces.update(
+        (media.description, intersection(media.bounds, screen.viewport))
+        for post in screen.posts
+        for media in post.media
+        if media.index is not None and media.visible
+    )
     exclusions = [*screen.overlays]
     exclusions.extend(
         c.bounds
@@ -188,9 +203,18 @@ class Facebook:
 
     def _home(self):
         screen = self._snapshot()
+        previous, settled = None, 0
         for _ in range(ATTEMPTS):
             if screen.kind == "home":
-                return screen
+                ready = bool(screen.posts) or screen.empty
+                settled = settled + 1 if ready and screen == previous else int(ready)
+                if settled == 3:
+                    return screen
+                previous = screen
+                self.phone.wait(0.3, purpose="readiness")
+                screen = self._snapshot()
+                continue
+            previous, settled = None, 0
             if screen.kind == "feed":
                 before = screen
                 self._gesture(screen, direction="down")
@@ -219,6 +243,7 @@ class Facebook:
                 "detail",
                 "comments",
                 "reels",
+                "media_viewer",
             }:
                 self._back()
             else:
@@ -397,7 +422,9 @@ class Facebook:
                 )
             return self._select(screen, candidates[0][0])
 
-    def _gesture(self, screen, *, settings=False, page=False, direction="up"):
+    def _gesture(
+        self, screen, *, settings=False, page=False, direction="up", distance_limit=None
+    ):
         region, exclude = scroll_region(screen, settings=settings)
         self.guard.check()
         distance = (region[3] - region[1]) * (0.75 if page else 0.55)
@@ -417,6 +444,8 @@ class Facebook:
                             max(s.bounds[1] for s in anchors) - screen.viewport[1] - 48
                         )
                         distance = min(distance, max(24, margin))
+        if distance_limit is not None:
+            distance = min(distance, distance_limit)
         self.phone.gesture(
             "page" if page else "scroll",
             direction,

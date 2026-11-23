@@ -5,7 +5,7 @@ from lxml import etree
 from unit.social_media.facebook.replay import Replay, with_home_chrome, xml
 from unit.social_media.facebook.test_browser import ACCOUNT
 
-from scripts.eval.facebook_validation import Coverage, check_media
+from scripts.eval.facebook_validation import Coverage, check_caption, check_media
 from taktik.core.shared.phone_interaction import InteractionError
 from taktik.core.social_media.facebook.services.browsing import FacebookBrowser
 
@@ -29,6 +29,55 @@ def test_native_detail_read_and_return_retains_outer_source(running):
     current = browser.observe()
     assert current.identity == source.identity
     assert current.post_context["text_inspection"] == report
+
+
+@pytest.mark.parametrize("max_scrolls", [0, 1])
+@pytest.mark.parametrize("changed_header", [False, True])
+def test_inline_caption_expands_reads_and_collapses_to_original_occurrence(
+    monkeypatch, max_scrolls, changed_header
+):
+    monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)
+    replay = Replay()
+    replay.transitions["own-profile", "Home, tab 1 of 6"] = "inline-caption-collapsed"
+    replay.transitions["inline-caption-collapsed", "more"] = "inline-caption-expanded"
+    replay.transitions["inline-caption-collapsed", "CAPTURED CAPTION… more"] = (
+        "inline-caption-expanded"
+    )
+    replay.next_scroll = "inline-caption-readable"
+    root = etree.fromstring(xml("inline-caption-expanded").encode())
+    body = root.xpath('.//*[starts-with(@text,"CAPTURED CAPTION")]')[0].get("text")
+    replay.transitions["inline-caption-expanded", body] = "inline-caption-collapsed"
+    replay.transitions["inline-caption-readable", body] = (
+        "inline-caption-collapsed-scrolled"
+    )
+    browser = FacebookBrowser(replay.phone, {"home"})
+    browser.start(ACCOUNT, "home")
+    source = browser.observe()
+    if changed_header:
+        target = (
+            "inline-caption-collapsed-scrolled"
+            if max_scrolls
+            else "inline-caption-collapsed"
+        )
+        expanded = (
+            "inline-caption-readable" if max_scrolls else "inline-caption-expanded"
+        )
+        replay.screens["changed-header"] = xml(target).replace(
+            "6d•Shared with: Public", "1h•Shared with: Friends"
+        )
+        replay.transitions[expanded, body] = "changed-header"
+        with pytest.raises(InteractionError, match="restore the selected occurrence"):
+            browser.read_more(source, max_scrolls=max_scrolls)
+        assert not browser.browsing_valid
+        return
+    report = check_caption(
+        browser, source, coverage=Coverage(), max_scrolls=max_scrolls
+    )
+    assert report["expanded"]
+    assert report["scrolls"] == max_scrolls
+    assert report["text_complete"] is bool(max_scrolls)
+    assert browser.observe().identity == source.identity
+    assert browser.observe().caption == "CAPTURED CAPTION"
 
 
 def test_profile_visit_return_preserves_source(running):

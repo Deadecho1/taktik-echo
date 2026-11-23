@@ -433,9 +433,7 @@ def test_home_save_round_trip_uses_explicit_post_menu_state(monkeypatch, collaps
         for c in source.post_context["available_actions"]
         if c.startswith("More options for ")
     )
-    replay.screens["saved-quick-menu"] = xml("home-quick-menu").replace(
-        "Save post", "Unsave post"
-    )
+    replay.screens["saved-quick-menu"] = xml("home-saved-quick-menu")
     saved = False
 
     def menu():

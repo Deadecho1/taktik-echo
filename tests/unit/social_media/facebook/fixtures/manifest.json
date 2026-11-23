@@ -211,6 +211,90 @@
       "source_sha256": "3184ca1142e89e28758fc949e50fe870fd6a6561c23ca97ead2aa4b311c96636",
       "synthetic_variant": false,
       "anonymized": true
+    },
+    "home-inline-reel.xml": {
+      "sha256": "adb449a8a4176ffbbecfff47a7492ebfcba282fccf297bf84741bd8cb7ffc9fa",
+      "source_sha256": "5dc51c893018102fbd15b49b7446647b7fc58fd6cfdab7398640fcc2e64b16f3",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-inline-reel-ended.xml": {
+      "sha256": "1a62410fc602a028450b0679db41b39c766e03388438c4d62eda38d60ae2c564",
+      "source_sha256": "eff2482e49c44b179a2babbb298adcac44101684612e0e4e3272108f6955a986",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-startup-loading.xml": {
+      "sha256": "27a252340c8ab8eb93c1a21927dacf94009768e6457a1f5a44621192fc5346ed",
+      "source_sha256": "a99f6b04f8c93893d4ff6a7fc1747da732301cb6079302b764a02e24eec36f30",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "photo-viewer.xml": {
+      "sha256": "2851df029862eeacf3f6035b4155b8a84ddae4397df1a59629b63425807bfa0f",
+      "source_sha256": "452b2d00e925612208dc1b770a4ca4a98a43308b28cd0c7ec1a753864617e8a5",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-saved-quick-menu.xml": {
+      "sha256": "c1e8605b11d4af55df480456ed2907d2c66e47a5a3080f726a67a80747a40f0d",
+      "source_sha256": "7f5594d9d0dc0e84c012e1d72b52c054cf78f70bd91a7846037753a1bea9848d",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-before-reel-tray.xml": {
+      "sha256": "ee533689e34792f008c19948f2681ae74a6b8b2900ae580dba90c573035d9f8c",
+      "source_sha256": "e940dcdd94803478cb170295ae9187b4d7cf1e23d54e6c7737582f75a6f16e3f",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-reel-tray.xml": {
+      "sha256": "83169728d8065f300255678205c2505b72b7235779f3297d05d66e0c1b37e971",
+      "source_sha256": "00872b4cccd507b8dd9b211217dcc9ad4f8c0b78b6dda9bec89d833478b99cd6",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "inline-caption-collapsed.xml": {
+      "sha256": "34683d168850b0a142733c2211ccefbcbbece239c3aea1966bfd513708d4ced3",
+      "source_sha256": "d98912dddff9a485456a792496d4c5ba042a9b8d72445e42bc1843ccd0fa8a47",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "inline-caption-expanded.xml": {
+      "sha256": "3bfb8ed694ddc36aba595da95d49260e925e03252cde629a4fcb0d57ce11fd92",
+      "source_sha256": "1edf38dfa725aa9b7cf0599b658afb37df0cb085fbd786ad53ca6da4815e1318",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "inline-caption-readable.xml": {
+      "sha256": "1d2952bfd2a25896d09356b075ca2285e9d83aab7f0403b0a66d1171fab07744",
+      "source_sha256": "ce1a48254ae655bc243248f783ceda7b9e47f194a2cc1cefb89e876e62514a10",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "inline-caption-collapsed-scrolled.xml": {
+      "sha256": "ea9afff9156a50769913b0398ebe82b02d2742b6efd4e6f18dde2ef7b60d2543",
+      "source_sha256": "af24c79679914649deb7c55c497c3bc101584fe38f5344895e372f236e70c712",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-album-traversal.xml": {
+      "sha256": "44c00bf01daafdd8870d97d9f8f9a44e33bda3ca2d1c5d5ba4efeea0348e2e95",
+      "source_sha256": "e391246b81f7e7cea1e64f7c79d14d1062ba92286255ab95dc334bc5a0c32243",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-before-interest-prompt.xml": {
+      "sha256": "55f4b4ce67d54f409ef9c6ffd2881d9a3fa4309b47ce232260af4df9fda6b450",
+      "source_sha256": "bf919714f935869ade519b92fa56e6cba9a1806db8823baadbc843de564c825f",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-interest-prompt.xml": {
+      "sha256": "06b1ffc3578d5da57f297ff4d4409b9c0cdde9dcbb875ff2bffcd41999af0680",
+      "source_sha256": "1156dc0f7e604a9c4b45c9fe3f1a0b8147c8c2cb7fa3d1b965dd761f773d95cb",
+      "synthetic_variant": false,
+      "anonymized": true
     }
   }
 }

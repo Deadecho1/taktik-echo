@@ -13,5 +13,10 @@ The Page Follow Settings capture supplies a direct Unfollow action, separately f
 The Reel comment sheet lacks a labeled Close control and includes a commenter with an unseen-story avatar label; its replay returns through Android Back.
 Home captures include the quick menu, its expanded options level, and an album before and after another photo tile appears.
 The album count overlay is separate from authored text, and native Photo indices remain stable as tiles appear.
+Additional captures cover early Home loading, inline Reel playback completion controls, and a native photo viewer used only for startup return.
+The native Home Unsave quick menu and image-card transition into a Reels suggestion tray have separate captured fixtures.
+Inline caption fixtures separately capture collapse, clipped expansion, full visible expansion, and the collapsed source after scrolling.
+A further album capture provides native photo-tile drag surfaces and a nested Unmute control.
+An embedded native recommendation prompt has before/after feed captures and remains separate from authored text and detail context.
 Tests explicitly create additional synthetic variants for ambiguity, stale state, new Reel content, and incompatible builds.
 Those variants exercise refusal and navigation logic; they are not additional physical evidence.

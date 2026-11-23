@@ -89,6 +89,7 @@ def test_authored_plus_number_is_not_assumed_to_be_an_album_control():
     counter = root.xpath('.//*[@text="+18"]')[0]
     sibling = counter.getparent()[0]
     sibling.set("content-desc", "Unidentified image")
+    counter.getparent().set("class", "android.view.ViewGroup")
     after = read_screen(etree.tostring(root), (1080, 2340)).posts[0]
     assert "+18" in after.navigation_key[2]
 

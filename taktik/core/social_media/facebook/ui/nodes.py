@@ -106,8 +106,16 @@ def controls(scope, viewport, overlays=()):
     result = []
     for node in scope.iter("node"):
         label = text_of(node)
+        if not label and node.get("class") == "android.widget.Button":
+            labels = {
+                text_of(child)
+                for child in node.iterdescendants()
+                if visible(child, viewport, overlays)
+            } - {""}
+            if len(labels) == 1:
+                label = labels.pop()
         if (
-            label
+            (label or node.get("class") == "android.widget.Button")
             and node.get("clickable") == "true"
             and node.get("enabled") == "true"
             and node.get("package") == PACKAGE

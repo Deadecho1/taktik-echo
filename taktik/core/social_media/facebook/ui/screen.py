@@ -7,6 +7,7 @@ from taktik.core.social_media.facebook.ui.constants import PACKAGE
 from .clipboard import receipt
 from .inspection import comments, profile_actions, profile_name
 from .models import Control, Screen
+from .modules import reel_trays
 from .nodes import controls, parse, spans, visible
 from .posts import feed_posts, reel_posts, search_reels
 
@@ -132,6 +133,7 @@ def read_screen(xml, size):
     all_spans = spans(window, viewport, overlays)
     labels = {s.text.strip() for s in all_spans}
     targets = {c.label.strip() for c in all_controls}
+    modules = reel_trays(window, viewport, overlays)
     kind, query, tab, name, profile_url = "unsupported", None, None, None, None
     tabs = [
         n for n in window.iter("node") if n.get("class") == "android.app.ActionBar$Tab"
@@ -281,13 +283,25 @@ def read_screen(xml, size):
         kind = "home"
     elif selected == ["Reels"] and "Reels" in labels:
         kind = "reels"
-    elif "Close" in targets and any(value.endswith("’s post") for value in labels):
+    elif any(
+        c.label == "Close" and c.bounds[1] < viewport[1] + size[0] * 0.25
+        for c in all_controls
+    ) and any(
+        s.visible
+        and s.text.endswith("’s post")
+        and not s.text.startswith("More options for ")
+        and s.bounds[1] < viewport[1] + size[0] * 0.25
+        for s in all_spans
+    ):
         kind = "detail"
+    elif {"Back", "More"} <= targets and "Photo" in labels:
+        kind = "media_viewer"
     elif (
         not tabs
         and not edits
         and (
-            any(value.startswith("More options for ") for value in targets)
+            modules
+            or any(value.startswith("More options for ") for value in targets)
             or (
                 any(value.startswith("Comment, ") for value in targets)
                 and "Share button. Double tap to share the post." in targets
@@ -339,5 +353,8 @@ def read_screen(xml, size):
         clipboard_bounds=clipboard[1] if clipboard else None,
         profile_actions=profile_actions(window, viewport, overlays)
         if kind == "profile"
+        else (),
+        navigation_modules=reel_trays(window, viewport, overlays)
+        if kind in {"home", "feed"}
         else (),
     )

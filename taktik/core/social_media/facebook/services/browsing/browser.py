@@ -84,7 +84,7 @@ class FacebookBrowser:
         context = {
             **post.context,
             "caption_complete": post.caption_complete,
-            "available_actions": [c.label for c in post.controls],
+            "available_actions": [c.label for c in post.controls if c.label],
             "media": [
                 {
                     "index": m.index if m.index is not None else i,

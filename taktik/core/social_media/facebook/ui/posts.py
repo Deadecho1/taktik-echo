@@ -26,6 +26,22 @@ def album_counter(node):
     )
 
 
+def interest_prompt(node, card):
+    if text_of(node) != "Are you interested in this post?":
+        return False
+    for parent in node.iterancestors():
+        if parent is card:
+            break
+        labels = {
+            text_of(child)
+            for child in parent.iter("node")
+            if child.get("class") == "android.widget.Button"
+        }
+        if {"Close", "Interested", "Not interested"} <= labels:
+            return True
+    return False
+
+
 def reaction_state(items):
     labels = [c.label for c in items]
     states = {"none"} if LIKE_OFF.intersection(labels) else set()
@@ -85,6 +101,10 @@ def feed_posts(window, viewport, overlays):
                         and node.get("text")
                         and node.get("content-desc") == node.get("text")
                         and not any(text_of(c) == label for c in node.iterdescendants())
+                        and not any(
+                            parent.get("class") == "android.widget.Button"
+                            for parent in node.iterancestors()
+                        )
                     )
                     and label
                     not in {
@@ -98,6 +118,7 @@ def feed_posts(window, viewport, overlays):
                         r"[\d.,KMB]+(?: (?:comments|shares|reactions))?", label
                     )
                     and not album_counter(node)
+                    and not interest_prompt(node, card)
                 ):
                     body.append(node)
                 member = re.fullmatch(r"Photo (\d+) of (\d+), expand photo", label)

@@ -32,6 +32,13 @@ class Media:
 
 
 @dataclass(frozen=True)
+class NavigationModule:
+    key: tuple
+    spans: tuple[Span, ...]
+    surfaces: tuple[Control, ...] = ()
+
+
+@dataclass(frozen=True)
 class Post:
     author_display_name: str | None
     caption: str | None
@@ -83,7 +90,10 @@ class Screen:
     clipboard_text: str | None = None
     clipboard_bounds: Rect | None = None
     profile_actions: tuple[Control, ...] = ()
+    navigation_modules: tuple[NavigationModule, ...] = ()
 
     def control(self, label):
+        if not label:
+            return None
         targets = [control for control in self.controls if control.label == label]
         return targets[0] if len(targets) == 1 else None
