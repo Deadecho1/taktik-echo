@@ -307,6 +307,18 @@
       "source_sha256": "9f5b6bf58c87b8992480ecc69547bc1126393d07750d10abee00c5ab5a93b780",
       "synthetic_variant": false,
       "anonymized": true
+    },
+    "reel-author-overlap.xml": {
+      "sha256": "d99d3e7cb86af26f7ef4caa3d3a5c2bbf16817739f1ee3f00983b10a1c1bace8",
+      "source_sha256": "48b366c6d19033adb02277753b5962334e74328f68aee2eafa2969cfe716ee77",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-metadata-sheet.xml": {
+      "sha256": "81d479401fad94761f1b3debf7f197673f52d7611923cd50c4ab75addd4059d0",
+      "source_sha256": "75a8f73b1de8aa852c29692764646ee116c0aab3dc481f3592e6f1235cb0429d",
+      "synthetic_variant": false,
+      "anonymized": true
     }
   }
 }

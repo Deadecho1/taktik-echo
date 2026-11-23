@@ -39,9 +39,9 @@ def source_control(post, predicate):
     return matches[0]
 
 
-def tap_source(app, control):
+def tap_source(app, control, *, exclude=()):
     app.guard.check()
-    app.phone.tap(control.bounds, exclude=app._screen.overlays).require()
+    app.phone.tap(control.bounds, exclude=(*app._screen.overlays, *exclude)).require()
     app.phone.wait(0.3, purpose="readiness")
 
 

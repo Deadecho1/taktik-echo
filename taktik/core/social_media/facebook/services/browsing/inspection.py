@@ -3,7 +3,7 @@
 import io
 import re
 
-from taktik.core.shared.ui.geometry import intersection
+from taktik.core.shared.ui.geometry import free_regions, intersection
 from taktik.core.social_media.facebook.services.browsing.version import FacebookError
 
 from .engagement import source_control, tap_source
@@ -165,7 +165,23 @@ def visit_profile(app):
 def open_profile(app, source):
     if source is None or source.author is None:
         raise unsupported("No safe author control; story avatars are excluded.")
-    tap_source(app, source.author)
+    current = app.observe()
+    if current is None or current.content_key != source.content_key:
+        raise FacebookError("The source changed before opening its author profile.")
+    if current.author is None:
+        raise unsupported("The selected author control is no longer available.")
+    excluded = [
+        control.bounds
+        for control in current.controls
+        if (control.label, control.bounds)
+        != (current.author.label, current.author.bounds)
+        and control.label not in {"Reels tab details", "Tap to show video controls"}
+    ]
+    if not list(
+        free_regions(current.author.bounds, (*app._screen.overlays, *excluded), 24)
+    ):
+        raise unsupported("The selected author control is covered by other controls.")
+    tap_source(app, current.author, exclude=excluded)
     profile = app._wait(lambda s: s.kind == "profile", "author profile")
     if profile.display_name != source.author_display_name:
         raise FacebookError("Native profile header does not match the selected author.")

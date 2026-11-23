@@ -89,6 +89,49 @@ def test_profile_visit_return_preserves_source(running):
     assert browser.observe().identity == source.identity
 
 
+@pytest.mark.parametrize("seed", [8, 10, 13, 14])
+def test_reel_profile_tap_excludes_overlapping_native_metadata(monkeypatch, seed):
+    monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)
+    replay = Replay(seed=seed)
+    replay.screens["reels"] = xml("reel-author-overlap")
+    browser = FacebookBrowser(replay.phone, {"reels"})
+    browser.start(ACCOUNT, "reels")
+    source = browser.observe()
+    original = replay.click
+    metadata_taps = []
+
+    def click(x, y):
+        if replay.screen == "reels" and 155 <= x < 595 and 1828 <= y < 1894:
+            metadata_taps.append((x, y))
+            replay.screen = "reel-metadata-sheet"
+        else:
+            original(x, y)
+
+    replay.click = click
+    author = "Fixture Creator, Privacy setting Public. View profile"
+    replay.transitions["reels", author] = "creator-following"
+    replay.returns["creator-following"] = "reels"
+    report = browser.visit_profile(source)
+    assert report["author_display_name"] == source.author_display_name
+    assert not metadata_taps
+    assert browser.observe().identity == source.identity
+
+
+def test_fully_covered_reel_author_refuses_without_tapping(running):
+    replay, browser, _ = running
+    captured = xml("reel-author-overlap").replace(
+        "[155,1828][595,1894]", "[155,1796][595,1844]"
+    )
+    replay.screens["reels"] = captured
+    browser.transition("reels")
+    source = browser.observe()
+    before = len(replay.taps)
+    with pytest.raises(InteractionError, match="covered by other controls"):
+        browser.visit_profile(source)
+    assert len(replay.taps) == before
+    assert not browser.browsing_valid
+
+
 def test_wrong_profile_return_invalidates_browsing(running):
     replay, browser, source = running
     replay.transitions["home", source.author_display_name] = "author-profile"

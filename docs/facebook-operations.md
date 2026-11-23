@@ -90,6 +90,8 @@ Home Save uses the quick menu's explicit Save post/Unsave post state.
 The native Home Copy link entry is one level deeper under More options.
 Both paths verify source return even when Home chrome is collapsed.
 Follow uses the selected author's native primary profile action row.
+Profile entry refreshes the selected occurrence and excludes neighboring input controls from the author target, including overlapping Reel audio/location controls.
+A fully covered author is unavailable and receives no tap.
 Relationship reads require three consecutive explicit states because the profile can briefly show stale Follow text after a successful change.
 Setters recheck the relationship after returning to the source and reopening the same profile, without repeating the mutation.
 If a reopened profile settles to stale relationship text, verification may revisit that profile up to eight times, checking the original source on every return.
