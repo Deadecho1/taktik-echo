@@ -1,7 +1,7 @@
 """Public browser replay contracts, including failures captured on the phone."""
 
 import pytest
-from unit.social_media.facebook.replay import Replay, xml
+from unit.social_media.facebook.replay import Replay, with_home_chrome, xml
 
 from taktik.core.shared.phone_interaction import InteractionError
 from taktik.core.social_media.facebook.services.browsing import (
@@ -95,3 +95,16 @@ def test_image_post_retains_navigation_evidence_after_header_clips(replay):
     assert source.author_display_name == "Image Author"
     assert following.author_display_name == "Next Image Author"
     assert source.identity != following.identity
+
+
+def test_album_member_appearing_does_not_lose_collapsed_home_context(replay):
+    replay.screens["album-start"] = with_home_chrome(xml("home-album"))
+    replay.transitions["own-profile", "Home, tab 1 of 6"] = "album-start"
+    browser = FacebookBrowser(replay.phone, {"home"})
+    browser.start(ACCOUNT, "home")
+    album = browser.observe()
+    assert album.author_display_name == "Album Author"
+    replay.next_scroll = "home-album-scrolled"
+    with pytest.raises(InteractionError, match="advance limit"):
+        browser.advance()
+    assert len(replay.gestures) <= 33

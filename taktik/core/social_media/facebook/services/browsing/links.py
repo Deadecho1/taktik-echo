@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from taktik.core.shared.post_urls import canonicalize
 from taktik.core.social_media.facebook.services.browsing.version import FacebookError
 
-from .engagement import open_menu
+from .engagement import open_menu, refreshed_menu
 from .navigation import ATTEMPTS, unsupported
 
 
@@ -22,6 +22,24 @@ def copy_link(app):
         if menu.clipboard_text is not None:
             raise FacebookError("A stale copy receipt obscures link freshness.")
         targets = [c.label for c in menu.controls if c.label.strip() == "Copy link"]
+        if not targets:
+            more = [c.label for c in menu.controls if c.label.strip() == "More options"]
+            if len(more) != 1:
+                raise unsupported("No unique native Copy link entry or options level.")
+            refreshed_menu(app, menu)
+            app._tap(menu, more[0])
+            menu = app._wait(
+                lambda s: (
+                    s.kind == "post_menu"
+                    and any(c.label.strip() == "Copy link" for c in s.controls)
+                ),
+                "expanded native source menu",
+            )
+            if menu.clipboard_text is not None:
+                raise FacebookError(
+                    "A stale receipt appeared before copying the source."
+                )
+            targets = [c.label for c in menu.controls if c.label.strip() == "Copy link"]
         if len(targets) != 1:
             raise unsupported("No unique native Copy link entry.")
         refreshed = app._snapshot()
@@ -56,7 +74,7 @@ def copy_link(app):
                 raise FacebookError(
                     "Native clipboard receipt changed before source return."
                 )
-            if screen.kind == app._screen.kind and screen.clipboard_text is None:
+            if app._matches_context(screen) and screen.clipboard_text is None:
                 restored = True
                 break
             app.phone.wait(0.4, purpose="readiness")

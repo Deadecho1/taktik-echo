@@ -27,6 +27,8 @@ class Media:
     bounds: Rect
     description: str = ""
     visible: bool = False
+    index: int | None = None
+    total: int | None = None
 
 
 @dataclass(frozen=True)
@@ -52,7 +54,9 @@ class Post:
             self.author_display_name,
             self.caption,
             self.kind,
-            [(m.kind, m.description) for m in self.media],
+            ("album", self.context["album_count"])
+            if self.context.get("album_count")
+            else [(m.kind, m.description) for m in self.media],
             self.context.get("shared_post"),
         ]
         return hashlib.sha256(

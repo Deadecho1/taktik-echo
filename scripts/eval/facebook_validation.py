@@ -174,7 +174,10 @@ def check_caption(browser, observation, *, coverage, max_scrolls=4):
 
 def check_media(browser, observation, *, coverage, index=0, frame_count=1, interval=1):
     source = _same_source(browser, observation)
-    media = source.post_context["media"][index]
+    matches = [m for m in source.post_context["media"] if m["index"] == index]
+    if len(matches) != 1:
+        raise RuntimeError("Media coverage requires one explicit native index.")
+    media = matches[0]
     feature = "image" if media["kind"] == "image" else "video"
     coverage.record(feature, "attempted", identity=source.identity, index=index)
     report = browser.inspect(
@@ -186,6 +189,7 @@ def check_media(browser, observation, *, coverage, index=0, frame_count=1, inter
     if (
         report["source_key"] != source.source_key
         or report["index"] != index
+        or report.get("total") != media.get("total")
         or len(report["frames"]) != frame_count
         or not outer[0] <= crop[0] < crop[2] <= outer[2]
         or not outer[1] <= crop[1] < crop[3] <= outer[3]

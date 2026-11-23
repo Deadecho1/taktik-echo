@@ -178,24 +178,33 @@ def inspect_media(app, *, index=0, frame_count=1, interval=1.0):
         )
     with app._operation():
         source = app.observe()
-        if source is None or index >= len(source.media):
+        matches = (
+            [
+                m
+                for i, m in enumerate(source.media)
+                if (m.index if m.index is not None else i) == index
+            ]
+            if source is not None
+            else []
+        )
+        if len(matches) != 1:
             raise unsupported("The requested native media index is unavailable.")
+        media = matches[0]
         if len(source.media) > 1 and any(
             a.bounds == b.bounds
             for i, a in enumerate(source.media)
             for b in source.media[i + 1 :]
         ):
             raise unsupported("Album media geometry is ambiguous.")
-        crop = intersection(source.media[index].bounds, app._screen.viewport)
-        if not source.media[index].visible or crop is None:
+        crop = intersection(media.bounds, app._screen.viewport)
+        if not media.visible or crop is None:
             raise unsupported("The media is not visibly capturable.")
 
         def verify_media():
             current = app.observe()
             if (
                 current.media != source.media
-                or intersection(current.media[index].bounds, app._screen.viewport)
-                != crop
+                or intersection(media.bounds, app._screen.viewport) != crop
             ):
                 raise FacebookError(
                     "Media visibility or geometry changed during capture."
@@ -218,7 +227,8 @@ def inspect_media(app, *, index=0, frame_count=1, interval=1.0):
             "index": index,
             "frames": frames,
             "crop": crop,
-            "partial": crop != source.media[index].bounds,
+            "partial": crop != media.bounds,
+            "total": media.total,
             "view": "visible_source",
         }
 

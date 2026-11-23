@@ -187,6 +187,30 @@
       "source_sha256": "5ba3ce90f1ec5b98fa3ae72260a251f2a2c28169956815bd1fb3423e5bbe4019",
       "synthetic_variant": false,
       "anonymized": true
+    },
+    "home-quick-menu.xml": {
+      "sha256": "614fcf367516c1830389c229f84fb5254c3418ce9f7ee8fb0db1c8e34883a9ae",
+      "source_sha256": "013f7b2e6539493f9382b3482a7c22c1fb8319aa8bb48d077baf33ba0b840260",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-expanded-menu.xml": {
+      "sha256": "d2f05d4cde654a628ec05139cea5fc334e9d5ff921f807482abb89acae12cc87",
+      "source_sha256": "b469752a65d145196a02178b7a6ccf7a8e3b63fb5cba56daecabfaf825560de7",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-album.xml": {
+      "sha256": "fd6f205d529abe3d7b05f9202584a31a994901b127f63090380eb9ea9e13ce37",
+      "source_sha256": "1d05397ec65f433e5e42541eac1f2b8c4f254ffc968574bfa2043d80993f7905",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-album-scrolled.xml": {
+      "sha256": "b6d13496b059564248987e2e2111e26ee3e08683882e346301f84d2df303a61c",
+      "source_sha256": "3184ca1142e89e28758fc949e50fe870fd6a6561c23ca97ead2aa4b311c96636",
+      "synthetic_variant": false,
+      "anonymized": true
     }
   }
 }

@@ -413,3 +413,54 @@ def test_page_unfollow_uses_explicit_native_action_and_profile_return(running):
     assert not browser.following_state(browser.observe())
     assert replay.taps.count("Unfollow") == 1
     assert browser.observe().identity == source.identity
+
+
+@pytest.mark.parametrize("collapsed", [False, True])
+def test_home_save_round_trip_uses_explicit_post_menu_state(monkeypatch, collapsed):
+    monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)
+    replay = Replay()
+    if collapsed:
+        replay.screens["home"] = xml("home-image")
+        replay.next_scroll = "home-image-advanced"
+    browser = FacebookBrowser(replay.phone, {"home"})
+    browser.start(ACCOUNT, "home")
+    if collapsed:
+        browser.advance()
+    origin = replay.screen
+    source = browser.observe()
+    label = next(
+        c
+        for c in source.post_context["available_actions"]
+        if c.startswith("More options for ")
+    )
+    replay.screens["saved-quick-menu"] = xml("home-quick-menu").replace(
+        "Save post", "Unsave post"
+    )
+    saved = False
+
+    def menu():
+        replay.screen = "saved-quick-menu" if saved else "home-quick-menu"
+
+    def save():
+        nonlocal saved
+        saved = True
+        replay.screen = "saved-sheet"
+
+    def unsave():
+        nonlocal saved
+        saved = False
+        replay.screen = origin
+
+    replay.transitions[origin, label] = menu
+    replay.transitions["home-quick-menu", "Save post "] = save
+    replay.transitions["saved-quick-menu", "Unsave post "] = unsave
+    replay.returns.update(
+        {"home-quick-menu": origin, "saved-quick-menu": origin, "saved-sheet": origin}
+    )
+    assert browser.saved_state(source) is False
+    browser.set_saved(source, True)
+    assert browser.saved_state(browser.observe()) is True
+    browser.set_saved(browser.observe(), False)
+    assert browser.saved_state(browser.observe()) is False
+    assert browser.observe().identity == source.identity
+    assert replay.taps.count("Save post ") == replay.taps.count("Unsave post ") == 1

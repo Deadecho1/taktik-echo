@@ -231,9 +231,16 @@ def read_screen(xml, size):
         and "Add to a collection" in labels
     ):
         kind = "saved_sheet"
-    elif "Copy link" in targets and (
-        "Save reel Add this to your saved reels." in targets
-        or any(t.startswith("Not interested ") for t in targets)
+    elif (
+        "Copy link" in targets
+        and (
+            "Save reel Add this to your saved reels." in targets
+            or any(t.startswith("Not interested ") for t in targets)
+            or {"Go back", "Why am I seeing this post?", "Manage your Feed"} <= targets
+        )
+    ) or (
+        {"Close", "Interested", "Not interested", "More options"} <= targets
+        and bool({"Save post", "Unsave post"} & targets)
     ):
         kind = "post_menu"
     elif any(

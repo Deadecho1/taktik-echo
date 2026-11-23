@@ -86,7 +86,12 @@ class FacebookBrowser:
             "caption_complete": post.caption_complete,
             "available_actions": [c.label for c in post.controls],
             "media": [
-                {"index": i, "kind": m.kind, "bounds": m.bounds}
+                {
+                    "index": m.index if m.index is not None else i,
+                    "kind": m.kind,
+                    "bounds": m.bounds,
+                    "total": m.total,
+                }
                 for i, m in enumerate(post.media)
             ],
         }
@@ -112,7 +117,9 @@ class FacebookBrowser:
             else "truncated"
             if post.caption_complete is False
             else "unknown",
-            media_type=post.media[0].kind
+            media_type="album"
+            if post.context.get("album_count")
+            else post.media[0].kind
             if len(post.media) == 1
             else "album"
             if post.media

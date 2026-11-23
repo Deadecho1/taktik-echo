@@ -73,6 +73,26 @@ def test_reel_full_accessibility_caption_does_not_claim_visible_reading():
     assert post.context["reaction"] == "none"
 
 
+def test_album_members_keep_caption_and_content_identity_as_tiles_appear():
+    before = screen("home-album").posts[0]
+    after = screen("home-album-scrolled").posts[0]
+    assert before.content_key == after.content_key
+    assert before.navigation_key == after.navigation_key
+    assert "+18" not in after.navigation_key[2]
+    assert after.context["album_count"] == 21
+    assert [m.index for m in before.media] == [0, 1]
+    assert [m.index for m in after.media] == [0, 1, 2]
+
+
+def test_authored_plus_number_is_not_assumed_to_be_an_album_control():
+    root = etree.fromstring(xml("home-album-scrolled").encode())
+    counter = root.xpath('.//*[@text="+18"]')[0]
+    sibling = counter.getparent()[0]
+    sibling.set("content-desc", "Unidentified image")
+    after = read_screen(etree.tostring(root), (1080, 2340)).posts[0]
+    assert "+18" in after.navigation_key[2]
+
+
 def test_mixed_search_results_never_become_posts():
     result = screen("search-all")
     assert (result.kind, result.query, result.search_tab) == (

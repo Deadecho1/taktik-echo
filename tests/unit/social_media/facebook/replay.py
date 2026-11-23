@@ -16,6 +16,17 @@ def xml(name):
     return (FIXTURES / (name + ".xml")).read_text(encoding="utf-8")
 
 
+def with_home_chrome(captured):
+    """Synthetic startup chrome around a captured collapsed Home card."""
+    root = etree.fromstring(captured.encode())
+    chrome = etree.fromstring(xml("home").encode()).xpath(
+        './/*[starts-with(@content-desc,"Home, tab")]/..'
+    )[0]
+    chrome.set("drawing-order", "99")
+    root[0][0].append(chrome)
+    return etree.tostring(root, encoding="unicode")
+
+
 class Replay:
     def __init__(self, screen="home"):
         self.screen = screen

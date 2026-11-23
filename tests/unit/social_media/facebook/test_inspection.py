@@ -2,9 +2,10 @@
 
 import pytest
 from lxml import etree
-from unit.social_media.facebook.replay import Replay, xml
+from unit.social_media.facebook.replay import Replay, with_home_chrome, xml
 from unit.social_media.facebook.test_browser import ACCOUNT
 
+from scripts.eval.facebook_validation import Coverage, check_media
 from taktik.core.shared.phone_interaction import InteractionError
 from taktik.core.social_media.facebook.services.browsing import FacebookBrowser
 
@@ -92,6 +93,53 @@ def test_explicit_frame_capture_invalidates_on_new_occurrence(running):
     replay.next_scroll = "next"
     browser.advance()
     assert not browser.observe().frames
+
+
+@pytest.mark.parametrize("first_member", ["absent", "unindexed"])
+def test_album_capture_uses_native_index_when_earlier_member_is_absent(
+    monkeypatch, first_member
+):
+    monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)
+    replay = Replay()
+    root = etree.fromstring(xml("home-album").encode())
+    first = root.xpath('.//*[@content-desc="Photo 1 of 21, expand photo"]')[0]
+    if first_member == "absent":
+        first.getparent().remove(first)
+    else:
+        first.set("content-desc", "Photo")
+    replay.screens["album-start"] = with_home_chrome(
+        etree.tostring(root, encoding="unicode")
+    )
+    replay.transitions["own-profile", "Home, tab 1 of 6"] = "album-start"
+    browser = FacebookBrowser(replay.phone, {"home"})
+    browser.start(ACCOUNT, "home")
+    source = browser.observe()
+    assert source.media_type == "album"
+    assert source.post_context["media"][0]["index"] == 1
+    report = check_media(browser, source, coverage=Coverage(), index=1)
+    assert report["index"] == 1
+    assert report["total"] == 21
+    assert report["crop"][0] == 544
+    assert browser.observe().identity == source.identity
+    with pytest.raises(InteractionError, match="index is unavailable"):
+        browser.inspect(source, index=0)
+
+
+def test_conflicting_album_evidence_does_not_reclassify_unknown_photo(monkeypatch):
+    monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)
+    replay = Replay()
+    captured = (
+        xml("home-album-scrolled")
+        .replace("Photo 1 of 21, expand photo", "Photo")
+        .replace("Photo 3 of 21, expand photo", "Photo 3 of 22, expand photo")
+    )
+    replay.screens["album-start"] = with_home_chrome(captured)
+    replay.transitions["own-profile", "Home, tab 1 of 6"] = "album-start"
+    browser = FacebookBrowser(replay.phone, {"home"})
+    browser.start(ACCOUNT, "home")
+    source = browser.observe()
+    with pytest.raises(InteractionError, match="index is unavailable"):
+        browser.inspect(source, index=0)
 
 
 def test_reel_comment_entry_uses_count_label_and_returns_to_reel(running):

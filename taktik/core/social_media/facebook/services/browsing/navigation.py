@@ -353,6 +353,13 @@ class Facebook:
         self._post = screen.posts[index] if index is not None else None
         return self._post
 
+    def _matches_context(self, screen):
+        try:
+            self._context(screen)
+        except FacebookError:
+            return False
+        return True
+
     def _first(self, screen):
         for attempt in range(ATTEMPTS):
             screen = self._context(screen)

@@ -134,3 +134,49 @@ def test_first_copy_introduction_is_acknowledged_before_fresh_receipt(running):
     reference = browser.copy_link(observation)
     assert reference.native_post_id is None
     assert replay.taps.count("Ok, sounds good") == 1
+
+
+@pytest.mark.parametrize("collapsed", [False, True])
+def test_home_link_expands_native_options_and_verifies_source_return(
+    monkeypatch, collapsed
+):
+    monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)
+    replay = Replay()
+    if collapsed:
+        replay.screens["home"] = xml("home-image")
+        replay.next_scroll = "home-image-advanced"
+    browser = FacebookBrowser(replay.phone, {"home"})
+    browser.start(ACCOUNT, "home")
+    if collapsed:
+        browser.advance()
+    origin = replay.screen
+    source = browser.observe()
+    menu = next(
+        label
+        for label in source.post_context["available_actions"]
+        if label.startswith("More options for ")
+    )
+    replay.transitions[origin, menu] = "home-quick-menu"
+    replay.transitions["home-quick-menu", "More options "] = "home-expanded-menu"
+    replay.transitions["home-expanded-menu", "Copy link "] = "copied-home"
+    replay.returns.update(
+        {"home-expanded-menu": "home-quick-menu", "home-quick-menu": origin}
+    )
+    root = etree.fromstring(
+        copied("https://www.facebook.com/share/p/FixtureLink/").encode()
+    )
+    root.replace(root[0], etree.fromstring(replay.dump_hierarchy().encode())[0])
+    replay.screens["copied-home"] = etree.tostring(root, encoding="unicode")
+    original = replay.dump_hierarchy
+
+    def read():
+        value = original()
+        if replay.screen == "copied-home":
+            replay.screen = "home-expanded-menu"
+        return value
+
+    replay.dump_hierarchy = read
+    reference = browser.copy_link(source)
+    assert reference.native_post_id is None
+    assert browser.observe().identity == source.identity
+    assert replay.taps.count("Copy link ") == 1

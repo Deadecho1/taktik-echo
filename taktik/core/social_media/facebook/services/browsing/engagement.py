@@ -71,15 +71,16 @@ UNSAVE = "Unsave reel Remove this from your saved reels."
 
 
 def menu_save_state(menu):
-    matches = [c for c in menu.controls if c.label in {SAVE, UNSAVE}]
+    states = {SAVE: False, UNSAVE: True, "Save post": False, "Unsave post": True}
+    matches = [c for c in menu.controls if c.label.strip() in states]
     if len(matches) != 1:
         raise unsupported("No unambiguous native Save state in the source menu.")
-    return matches[0].label == UNSAVE, matches[0]
+    return states[matches[0].label.strip()], matches[0]
 
 
 def return_from_menu(app, source):
     app._back()
-    app._wait(lambda s: s.kind == app._screen.kind, "source after menu dismissal")
+    app._wait(app._matches_context, "source after menu dismissal")
     current = app.observe()
     if current is None or current.content_key != source.content_key:
         raise FacebookError("The native menu did not return to its source.")
@@ -106,12 +107,12 @@ def set_saved(app, selected=True):
         with mutation(app):
             app._tap(menu, target.label)
             result = app._wait(
-                lambda s: s.kind in {"saved_sheet", app._screen.kind},
+                lambda s: s.kind == "saved_sheet" or app._matches_context(s),
                 "Save action return or collection sheet",
             )
             if result.kind == "saved_sheet":
                 app._back()
-                app._wait(lambda s: s.kind == app._screen.kind, "source after saving")
+                app._wait(app._matches_context, "source after saving")
             app.observe()
             _, after = open_menu(app)
             if menu_save_state(after)[0] != selected:
@@ -171,7 +172,7 @@ def set_following(app, selected):
                         s.kind == "profile"
                         and s.display_name == source.author_display_name
                     )
-                    or (not selected and s.kind == app._screen.kind)
+                    or (not selected and app._matches_context(s))
                 ),
                 "same author after follow change",
             )

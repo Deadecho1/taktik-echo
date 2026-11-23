@@ -21,6 +21,7 @@ The approved Facebook scope remains the target; unchecked items remain required 
 - [x] Native Home startup and stationary observation.
 - [x] Captured collapsed-Home and real-backend Reel gesture regressions.
 - [x] Ten uninterrupted minutes of Home: 18 advances over 613 seconds, cleanup and Gboard restoration verified.
+- [x] Final Home recheck at `b0883d81`: 18 advances over 617 seconds, cleanup, Gboard restoration, and all four screenshot reviews complete.
 - [x] Ten uninterrupted minutes of Reels: 31 advances over 615 seconds, cleanup and Gboard restoration verified.
 - [x] Native global search entry, exact readback, query replacement, and Reels result layouts captured.
 - [x] Public Phone/backend search replay: Unicode, query replacement, exact readback, category selection, multiple advances, and keyboard restoration.
@@ -47,7 +48,7 @@ The approved Facebook scope remains the target; unchecked items remain required 
 - [x] Python 3.10 broader regression at `abed066e`: 4,364 passed, six skipped.
 - [x] Python 3.14 broader regression at `abed066e`: 4,364 passed, six skipped.
 - [x] Repository layout audit.
-- [x] Lint, format, fixture checks, both Python versions, source distribution, wheel-from-source, and archive verification at `abed066e`.
+- [x] Lint, format, fixture checks, 205 targeted tests on both Python versions, source distribution, wheel-from-source, and archive verification at `b0883d81`.
 - [x] Separate standards and specification review with material findings resolved.
 - [ ] Complete native screenshot review; screenshots are not replaced by XML tests.
 - [ ] Three-hour mixed soak with explicit feature coverage.

@@ -66,6 +66,10 @@ Caption expansion can be verified while text completeness remains unknown.
 Explicit media inspection captures the visible source region with its crop and partial-visibility metadata; native video letterboxing may remain inside that source region.
 Native paint layers cannot supply movement evidence or qualify covered media for capture.
 Media visibility and crop geometry are checked before and after every screenshot.
+Captured Home albums expose native zero-based inspection indices and an explicit total count in `post_context`.
+Only explicitly numbered, visible members are capturable; missing members and conflicting totals remain unavailable.
+Album controls and count overlays do not enter authored text or change source identity as more tiles appear.
+This supports visible source crops; full gallery traversal remains unverified.
 Profile, detail, and comment visits must return to the original occurrence.
 Comments retain separate attribution and bounded, incomplete-result reporting.
 
@@ -73,6 +77,9 @@ Like, Save, and Follow setters require known native states, verify no-ops, and v
 Use `saved_state(observation)` and `following_state(observation)` to read those relationships through their native menu/profile before a reversible validation round trip.
 The Reel Save rail reports a count and does not distinguish saved from unsaved.
 Save therefore uses the source menu's explicit Save reel/Unsave reel action, handles the collection sheet, and reopens the menu to verify the result.
+Home Save uses the quick menu's explicit Save post/Unsave post state.
+The native Home Copy link entry is one level deeper under More options.
+Both paths verify source return even when Home chrome is collapsed.
 Follow uses the selected author's native primary profile action row.
 Relationship reads require three consecutive explicit states because the profile can briefly show stale Follow text after a successful change.
 Setters recheck the relationship after returning to the source and reopening the same profile, without repeating the mutation.

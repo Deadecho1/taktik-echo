@@ -16,6 +16,16 @@ LIKE_OFF = frozenset(
 LIKE_ON = "Like button, pressed. Double tap and hold to change reaction."
 
 
+def album_counter(node):
+    match = re.fullmatch(r"\+(\d+)", text_of(node))
+    return match is not None and any(
+        text_of(sibling) == f"{match[1]} more photos"
+        and sibling.get("class") == "android.widget.ImageView"
+        and bounds(sibling) == bounds(node)
+        for sibling in node.getparent()
+    )
+
+
 def reaction_state(items):
     labels = [c.label for c in items]
     states = {"none"} if LIKE_OFF.intersection(labels) else set()
@@ -87,8 +97,29 @@ def feed_posts(window, viewport, overlays):
                     and not re.fullmatch(
                         r"[\d.,KMB]+(?: (?:comments|shares|reactions))?", label
                     )
+                    and not album_counter(node)
                 ):
                     body.append(node)
+                member = re.fullmatch(r"Photo (\d+) of (\d+), expand photo", label)
+                if (
+                    member
+                    and 1 <= int(member[1]) <= int(member[2])
+                    and node.get("class") == "android.widget.Button"
+                    and bounds(node)
+                    and exposed(node)
+                ):
+                    media.append(
+                        Media(
+                            "image",
+                            bounds(node),
+                            description=label,
+                            visible=uncovered_part(node, viewport, overlays),
+                            index=int(member[1]) - 1,
+                            total=int(member[2]),
+                        )
+                    )
+                    if uncovered_part(node, viewport, overlays):
+                        media_anchors.append(Span(label, bounds(node), False))
                 if (
                     label in {"Reel", "Play video", "Photo"}
                     and node.get("class")
@@ -111,6 +142,16 @@ def feed_posts(window, viewport, overlays):
                         media_anchors.append(Span(media[-1].kind, bounds(node), False))
                 if label.startswith("More options for "):
                     shared.append(label)
+        members = [m for m in media if m.index is not None]
+        album_count = None
+        if members:
+            if len({m.total for m in members}) == 1 and len(
+                {m.index for m in members}
+            ) == len(members):
+                album_count = members[0].total
+                media = members
+            else:
+                media = []
         # Nested headers are separate attribution. Uncaptured shared layouts stay unavailable.
         readable = [
             n
@@ -164,6 +205,7 @@ def feed_posts(window, viewport, overlays):
         )
         labels = [s.text for s in evidence]
         context = {
+            "album_count": album_count,
             "audience": audience[0] if len(audience) == 1 else None,
             "translation": "translated" if "Rate this translation" in labels else None,
             "advertising": [
