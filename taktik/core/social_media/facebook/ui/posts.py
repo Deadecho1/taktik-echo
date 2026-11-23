@@ -39,6 +39,26 @@ def interest_prompt(node, card):
         }
         if {"Close", "Interested", "Not interested"} <= labels:
             return True
+        if (
+            parent.getparent() is card
+            and parent.get("class") == "android.view.View"
+            and labels == {"Close"}
+        ):
+            close = next(
+                child
+                for child in parent.iter("node")
+                if child.get("class") == "android.widget.Button"
+            )
+            title_rect, close_rect = bounds(node), bounds(close)
+            if (
+                close.getparent() is parent
+                and close.get("clickable") == "true"
+                and title_rect
+                and close_rect
+                and title_rect[2] <= close_rect[0]
+                and close_rect[1] <= title_rect[1] < title_rect[3] <= close_rect[3]
+            ):
+                return True
     return False
 
 

@@ -94,6 +94,25 @@ def test_authored_plus_number_is_not_assumed_to_be_an_album_control():
     assert "+18" in after.navigation_key[2]
 
 
+@pytest.mark.parametrize(
+    "change", ["absent_close", "wrong_container", "unrelated_close"]
+)
+def test_prompt_words_without_native_prompt_structure_remain_authored(change):
+    root = etree.fromstring(xml("home-clipped-interest-prompt").encode())
+    title = root.xpath('.//*[@text="Are you interested in this post?"]')[0]
+    prompt = title.getparent().getparent()
+    close = prompt.xpath('./node[@content-desc="Close"]')[0]
+    if change == "absent_close":
+        prompt.remove(close)
+    elif change == "wrong_container":
+        prompt.set("class", "android.view.ViewGroup")
+    else:
+        close.set("bounds", "[10,100][80,180]")
+    post = read_screen(etree.tostring(root), (1080, 2340)).posts[0]
+    assert "Are you interested in this post?" in post.navigation_key[2]
+    assert post.caption_complete is False
+
+
 def test_mixed_search_results_never_become_posts():
     result = screen("search-all")
     assert (result.kind, result.query, result.search_tab) == (

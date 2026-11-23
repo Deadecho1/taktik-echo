@@ -226,6 +226,29 @@ def test_inline_interest_prompt_does_not_become_post_text_or_detail_context(repl
     assert post.content_key == source.source_key
 
 
+def test_clipped_interest_prompt_keeps_home_movement_and_stops_without_successor(
+    replay,
+):
+    replay.screens["prompt-start"] = with_home_chrome(
+        xml("home-before-clipped-interest-prompt")
+    )
+    replay.transitions["own-profile", "Home, tab 1 of 6"] = "prompt-start"
+    browser = FacebookBrowser(replay.phone, {"home"})
+    browser.start(ACCOUNT, "home")
+    source = browser.observe()
+    replay.gestures.clear()
+    replay.next_scroll = "home-clipped-interest-prompt"
+    with pytest.raises(InteractionError, match="advance limit"):
+        browser.advance()
+    assert 1 < len(replay.gestures) <= 32
+    assert not browser.browsing_valid
+    assert not {"Close", "Interested", "Not interested"}.intersection(replay.taps)
+    post = read_screen(xml("home-clipped-interest-prompt"), (1080, 2340)).posts[0]
+    assert post.content_key == source.source_key
+    assert post.caption == source.caption
+    assert post.caption_complete
+
+
 def test_inline_reel_end_controls_do_not_change_selected_post(replay):
     replay.transitions["own-profile", "Home, tab 1 of 6"] = "home-inline-reel"
     browser = FacebookBrowser(replay.phone, {"home"})

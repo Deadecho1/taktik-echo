@@ -20,5 +20,6 @@ The native Home Unsave quick menu and image-card transition into a Reels suggest
 Inline caption fixtures separately capture collapse, clipped expansion, full visible expansion, and the collapsed source after scrolling.
 A further album capture provides native photo-tile drag surfaces and a nested Unmute control.
 An embedded native recommendation prompt has before/after feed captures and remains separate from authored text and detail context.
+Separate captures cover that prompt entering below the viewport with its title and Close button present before either recommendation action appears in the hierarchy.
 Tests explicitly create additional synthetic variants for ambiguity, stale state, new Reel content, and incompatible builds.
 Those variants exercise refusal and navigation logic; they are not additional physical evidence.
