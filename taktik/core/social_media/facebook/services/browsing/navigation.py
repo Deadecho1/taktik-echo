@@ -211,6 +211,7 @@ class Facebook:
                 "post_menu",
                 "saved_sheet",
                 "follow_settings",
+                "page_follow_settings",
                 "copy_introduction",
                 "search_entry",
                 "search_results",

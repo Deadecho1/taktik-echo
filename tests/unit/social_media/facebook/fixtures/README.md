@@ -9,5 +9,7 @@ Screenshots and device-specific metadata remain in ignored local capture storage
 The fixtures cover Home, collapsed Home, account enrollment, a native detail page, an author profile, comments, dedicated Reels, caption expansion, a Reel menu, search entry, mixed All results, and Reels results.
 Further native captures cover image-only Home movement, pressed/unpressed Like, Save/Unsave menu states and the collection sheet, a creator's primary Follow/Following row, native follow settings, the first-copy introduction, and an opaque Android clipboard receipt.
 Search captures also include the selected Reels category before results load and result cards with native verified-creator badges.
+The Page Follow Settings capture supplies a direct Unfollow action, separately from the In your Feed selection sheet.
+The Reel comment sheet lacks a labeled Close control and includes a commenter with an unseen-story avatar label; its replay returns through Android Back.
 Tests explicitly create additional synthetic variants for ambiguity, stale state, new Reel content, and incompatible builds.
 Those variants exercise refusal and navigation logic; they are not additional physical evidence.

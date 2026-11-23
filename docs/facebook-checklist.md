@@ -24,7 +24,7 @@ The approved Facebook scope remains the target; unchecked items remain required 
 - [x] Ten uninterrupted minutes of Reels: 31 advances over 615 seconds, cleanup and Gboard restoration verified.
 - [x] Native global search entry, exact readback, query replacement, and Reels result layouts captured.
 - [x] Public Phone/backend search replay: Unicode, query replacement, exact readback, category selection, multiple advances, and keyboard restoration.
-- [ ] Completed physical search-browser run.
+- [x] Ten uninterrupted minutes of Reels search: 36 advances over 619 seconds, cleanup and Gboard restoration verified, all eight screenshots reviewed.
 - [ ] Posts search: unavailable in the inspected account's native category list, uncredited.
 - [ ] Recognized native no-results state: the unusual test query returned suggestions, uncredited.
 - [x] Native expanded detail, author profile, and comments captured with separate attribution.
@@ -39,14 +39,16 @@ The approved Facebook scope remains the target; unchecked items remain required 
 - [x] Positive Like/Save/Follow and Undo replays, fresh clipboard receipt, profile/detail/comment returns, and explicit frame capture.
 - [x] Reproduced and fixed uncertain social outcomes, false feedback advancement, generic/hidden movement anchors, obscured receipts, and suggested-person Follow ownership.
 - [x] Physical known-off Like and Save restoration round trips.
-- [ ] Physical public Follow restoration round trip after delayed native-state synchronization fix.
+- [x] Physical public Follow restoration round trip after bounded profile-refresh fix, with the initial unfollowed state restored.
+- [x] Physical opaque native link, profile visit/return, and explicit Reel frame capture.
+- [x] Physical Reel comment inspection and caption expansion, with source return, explicit incomplete/unknown reading reports, cleanup, and screenshot review.
 - [ ] Exact feedback receipt and evidenced Undo round trip.
 - [x] Maintained coverage evaluator that requires evidence and records missing categories.
-- [x] Python 3.10 broader regression: 4,326 passed, six skipped before the latest Facebook additions.
-- [x] Python 3.14 broader regression: 4,326 passed, six skipped before the latest Facebook additions.
+- [x] Python 3.10 broader regression at `abed066e`: 4,364 passed, six skipped.
+- [x] Python 3.14 broader regression at `abed066e`: 4,364 passed, six skipped.
 - [x] Repository layout audit.
-- [ ] Final lint, format, fixture checks, both Python versions, source distribution, wheel-from-source, and archive verification.
-- [ ] Separate standards and specification review with material findings resolved.
+- [x] Lint, format, fixture checks, both Python versions, source distribution, wheel-from-source, and archive verification at `abed066e`.
+- [x] Separate standards and specification review with material findings resolved.
 - [ ] Complete native screenshot review; screenshots are not replaced by XML tests.
 - [ ] Three-hour mixed soak with explicit feature coverage.
 - [ ] Reviewable PR description and exact tested revision.

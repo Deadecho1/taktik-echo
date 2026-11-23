@@ -7,7 +7,7 @@ from taktik.core.social_media.facebook.ui.constants import PACKAGE
 from .clipboard import receipt
 from .inspection import comments, profile_actions, profile_name
 from .models import Control, Screen
-from .nodes import controls, parse, spans
+from .nodes import controls, parse, spans, visible
 from .posts import feed_posts, reel_posts, search_reels
 
 
@@ -140,6 +140,11 @@ def read_screen(xml, size):
         text_of(n).split(",", 1)[0] for n in tabs if n.get("selected") == "true"
     ]
     edits = window.xpath('.//*[@class="android.widget.EditText"]')
+    comment_composers = [
+        n
+        for n in window.xpath('.//*[@class="android.widget.AutoCompleteTextView"]')
+        if text_of(n) == "Write a comment…" and visible(n, viewport, overlays)
+    ]
     if (
         "Profile Settings" in labels
         and "Your profile link" in labels
@@ -161,6 +166,13 @@ def read_screen(xml, size):
         and {"Unfollow", "Default", "Favorites"} <= targets
     ):
         kind = "follow_settings"
+    elif (
+        "Follow Settings" in labels
+        and "They will not be notified you unfollowed." in labels
+        and {"Close", "Unfollow"} <= targets
+        and any(label.startswith("Feed, ") for label in targets)
+    ):
+        kind = "page_follow_settings"
     elif "Close menu." in labels and "Open profile switcher" in labels:
         kind = "account_menu"
     elif (
@@ -189,9 +201,8 @@ def read_screen(xml, size):
     ):
         kind = "profile"
         name = profile_name(window, viewport, overlays)
-    elif (
-        any("comment button. Double tap and hold" in value for value in labels)
-        and "Close" in targets
+    elif any("comment button. Double tap and hold" in value for value in labels) and (
+        "Close" in targets or len(comment_composers) == 1
     ):
         kind = "comments"
         composers = [

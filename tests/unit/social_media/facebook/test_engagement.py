@@ -365,8 +365,51 @@ def test_follow_must_survive_reopening_the_same_profile(running):
     replay.transitions["reels", author] = "creator-profile"
     replay.transitions["creator-profile", "Follow"] = "creator-following"
     replay.returns["creator-following"] = "reels"
+    replay.returns["creator-profile"] = "reels"
     with pytest.raises(InteractionError) as caught:
         browser.follow(source)
     assert caught.value.result.status == Status.UNCERTAIN
     assert replay.taps.count("Follow") == 1
     assert not browser.browsing_valid
+
+
+def test_follow_refreshes_a_stale_reopened_profile_without_repeating_mutation(running):
+    replay, browser, source = running
+    author = "Fixture Creator, Privacy setting Public. View profile"
+    opens = 0
+
+    def profile():
+        nonlocal opens
+        opens += 1
+        replay.screen = "creator-following" if opens >= 3 else "creator-profile"
+
+    replay.transitions["reels", author] = profile
+    replay.transitions["creator-profile", "Follow"] = "creator-following"
+    replay.returns.update({"creator-profile": "reels", "creator-following": "reels"})
+    browser.follow(source)
+    assert replay.taps.count("Follow") == 1
+    assert opens >= 3
+    assert browser.observe().identity == source.identity
+
+
+def test_page_unfollow_uses_explicit_native_action_and_profile_return(running):
+    replay, browser, source = running
+    author = "Fixture Creator, Privacy setting Public. View profile"
+    following = True
+
+    def profile():
+        replay.screen = "creator-following" if following else "creator-profile"
+
+    def unfollow():
+        nonlocal following
+        following = False
+        replay.screen = "creator-profile"
+
+    replay.transitions["reels", author] = profile
+    replay.transitions["creator-following", "Following"] = "page-follow-settings"
+    replay.transitions["page-follow-settings", "Unfollow"] = unfollow
+    replay.returns.update({"creator-profile": "reels", "creator-following": "reels"})
+    browser.unfollow(source)
+    assert not browser.following_state(browser.observe())
+    assert replay.taps.count("Unfollow") == 1
+    assert browser.observe().identity == source.identity

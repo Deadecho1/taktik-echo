@@ -28,6 +28,10 @@ class Capture:
             root / "taktik/core/shared" / name
             for name in ("browsing.py", "post_urls.py", "device/apps.py")
         )
+        sources.extend(
+            root / "scripts" / name
+            for name in ("lab/facebook_capture.py", "eval/facebook_validation.py")
+        )
         self.record = {
             "revision": subprocess.check_output(
                 ["git", "rev-parse", "HEAD"], text=True

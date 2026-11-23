@@ -13,11 +13,10 @@ def comments(window, viewport, overlays):
     result = []
     for avatar in window.iter("node"):
         label = text_of(avatar)
-        if avatar.get("class") != "android.widget.ImageView" or not label.endswith(
-            " profile picture"
-        ):
+        match = re.fullmatch(r"(.+) profile picture(?:, unseen story)?", label)
+        if avatar.get("class") != "android.widget.ImageView" or match is None:
             continue
-        name = label.removesuffix(" profile picture")
+        name = match[1]
         group = avatar.getparent()
         authors = [
             n

@@ -109,6 +109,28 @@ def test_reel_comment_entry_uses_count_label_and_returns_to_reel(running):
     assert browser.observe().identity == source.identity
 
 
+def test_reel_comment_sheet_without_close_reads_authors_and_returns_via_back(running):
+    replay, browser, _ = running
+    replay.screens["reels"] = xml("reel-unliked")
+    browser.transition("reels")
+    source = browser.observe()
+    label = next(
+        c for c in source.post_context["available_actions"] if c.endswith(" comments")
+    )
+    replay.transitions["reels", label] = "reel-comments"
+    replay.returns["reel-comments"] = "reels"
+    report = browser.inspect_thread(source, max_posts=3, max_scrolls=0)
+    assert [c["author_display_name"] for c in report["comments"]] == [
+        "Comment Author A",
+        "Comment Author B",
+        "Comment Author C",
+    ]
+    assert report["main_author"] == source.author_display_name
+    assert not report["complete"]
+    assert report["scrolls"] == 0
+    assert browser.observe().identity == source.identity
+
+
 def test_long_native_description_does_not_claim_complete_visible_text(running):
     replay, browser, source = running
     root = etree.fromstring(xml("home-expanded").encode())

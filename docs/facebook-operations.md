@@ -76,7 +76,9 @@ Save therefore uses the source menu's explicit Save reel/Unsave reel action, han
 Follow uses the selected author's native primary profile action row.
 Relationship reads require three consecutive explicit states because the profile can briefly show stale Follow text after a successful change.
 Setters recheck the relationship after returning to the source and reopening the same profile, without repeating the mutation.
+If a reopened profile settles to stale relationship text, verification may revisit that profile up to eight times, checking the original source on every return.
 Unfollow uses the selected Unfollow option in the native In your Feed sheet and verifies the relationship and original source afterward.
+The captured Page Follow Settings sheet instead supplies a direct Unfollow button; that path verifies the returned profile relationship.
 Other reactions, ambiguous authors, friendship controls, Page Like, and uncertain transport never authorize a blind retry.
 The feedback implementation accepts only the exact Not interested action and a native receipt.
 Live feedback validation requires an evidenced Undo path before it can receive round-trip credit.
@@ -98,6 +100,9 @@ Synthetic fixture changes in tests are explicitly constructed as variants and do
 Native screenshot review is separate from XML/replay checks.
 
 `scripts/eval/facebook_validation.py` separates candidates, eligible opportunities, attempts, verified successes, unavailable cases, uncertainty, and restoration failures.
+Its reusable caption, media, link, profile, and comment checks verify source return before crediting results.
+Caption and comment reports must stay within the requested scroll bounds and preserve consistent completeness and stopping evidence.
+Media credit requires decoded frames matching the native crop, and empty comment visits receive no comment-coverage credit.
 Its soak evaluation requires feature evidence as well as three elapsed hours.
 Targeted checks cannot rewrite an earlier failed soak result.
 

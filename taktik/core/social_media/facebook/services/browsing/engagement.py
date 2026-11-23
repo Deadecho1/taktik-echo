@@ -143,16 +143,20 @@ def set_following(app, selected):
         if not selected:
             app._tap(current, "Following")
             current = app._wait(
-                lambda s: s.kind == "follow_settings", "native follow settings"
+                lambda s: s.kind in {"follow_settings", "page_follow_settings"},
+                "native follow settings",
             )
-            if current.control("Unfollow").selected is not False:
+            if (
+                current.kind == "follow_settings"
+                and current.control("Unfollow").selected is not False
+            ):
                 raise unsupported(
                     "Unfollow is already selected or its state is unknown."
                 )
             target = "Unfollow"
         with mutation(app):
             app._tap(current, target)
-            if not selected:
+            if not selected and current.kind == "follow_settings":
                 app._wait(
                     lambda s: (
                         s.kind == "follow_settings"
@@ -176,9 +180,7 @@ def set_following(app, selected):
                 after = open_profile(app, source)
             settled_relationship(app, source, initial=after, expected=selected)
             _return(app, source)
-            after = open_profile(app, source)
-            settled_relationship(app, source, initial=after, expected=selected)
-            _return(app, source)
+            verify_returned_relationship(app, source, selected)
         return ActionResult()
 
 
@@ -212,6 +214,18 @@ def settled_relationship(app, source, *, initial, expected=None):
     raise FacebookError(
         "The native author relationship did not settle to the expected state."
     )
+
+
+def verify_returned_relationship(app, source, expected):
+    from .inspection import _return, open_profile
+
+    for _ in range(ATTEMPTS):
+        profile = open_profile(app, source)
+        state, _ = settled_relationship(app, source, initial=profile)
+        _return(app, source)
+        if state == expected:
+            return
+    raise FacebookError("Reopened profiles did not confirm the changed relationship.")
 
 
 def get_following(app):

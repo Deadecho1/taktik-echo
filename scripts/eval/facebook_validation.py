@@ -2,8 +2,12 @@
 
 from collections import Counter
 from dataclasses import dataclass, field
+from io import BytesIO
+
+from PIL import Image
 
 from taktik.core.shared.phone_interaction import InteractionError, Status
+from taktik.core.shared.post_urls import canonicalize
 
 REQUIRED = frozenset(
     {
@@ -118,3 +122,163 @@ def state_round_trip(
     coverage.record(
         feature, "verified", identity=observation.identity, restored_state=initial
     )
+
+
+def _same_source(browser, observation):
+    current = browser.observe(previous=observation)
+    if (current.identity, current.source_key) != (
+        observation.identity,
+        observation.source_key,
+    ):
+        raise RuntimeError("Inspection did not retain its original occurrence.")
+    return current
+
+
+def _bounded_scrolls(report, maximum):
+    scrolls = report.get("scrolls", 0)
+    if type(scrolls) is not int or not 0 <= scrolls <= maximum:
+        raise RuntimeError("Inspection exceeded its requested scroll bound.")
+    return scrolls
+
+
+def check_caption(browser, observation, *, coverage, max_scrolls=4):
+    source = _same_source(browser, observation)
+    coverage.record("read_more", "attempted", identity=source.identity)
+    report = browser.read_more(source, max_scrolls=max_scrolls)
+    _same_source(browser, source)
+    scrolls = _bounded_scrolls(report, max_scrolls)
+    if "scrolls" in report and (
+        report.get("stop_reason")
+        not in {"complete", "scroll_limit", "unverified_continuation"}
+        or (report.get("text_complete") is True)
+        != (report.get("stop_reason") == "complete")
+        or (report.get("stop_reason") == "scroll_limit" and scrolls != max_scrolls)
+    ):
+        raise RuntimeError("Caption completeness contradicts its traversal evidence.")
+    if report.get("expanded") is not True:
+        coverage.record(
+            "read_more", "unavailable", reason="no native expansion", report=report
+        )
+        return report
+    coverage.record("read_more", "verified", identity=source.identity, report=report)
+    if report.get("text_complete") is True and scrolls > 0:
+        if not report.get("text") or report.get("original_text_complete") is not False:
+            raise RuntimeError(
+                "Long-caption coverage lacks an incomplete original and readable text."
+            )
+        coverage.record(
+            "long_caption", "verified", identity=source.identity, report=report
+        )
+    return report
+
+
+def check_media(browser, observation, *, coverage, index=0, frame_count=1, interval=1):
+    source = _same_source(browser, observation)
+    media = source.post_context["media"][index]
+    feature = "image" if media["kind"] == "image" else "video"
+    coverage.record(feature, "attempted", identity=source.identity, index=index)
+    report = browser.inspect(
+        source, index=index, frame_count=frame_count, interval=interval
+    )
+    _same_source(browser, source)
+    crop = tuple(report["crop"])
+    outer = tuple(media["bounds"])
+    if (
+        report["source_key"] != source.source_key
+        or report["index"] != index
+        or len(report["frames"]) != frame_count
+        or not outer[0] <= crop[0] < crop[2] <= outer[2]
+        or not outer[1] <= crop[1] < crop[3] <= outer[3]
+        or report["partial"] != (crop != outer)
+        or report["view"] != "visible_source"
+    ):
+        raise RuntimeError(
+            "Media coverage lacks matching source, crop, or frame evidence."
+        )
+    for frame in report["frames"]:
+        with Image.open(BytesIO(frame)) as image:
+            image.load()
+            if image.size != (crop[2] - crop[0], crop[3] - crop[1]):
+                raise RuntimeError(
+                    "Captured frame dimensions do not match the native crop."
+                )
+    coverage.record(
+        feature,
+        "verified",
+        identity=source.identity,
+        report={k: v for k, v in report.items() if k != "frames"},
+    )
+    return report
+
+
+def check_link(browser, observation, *, coverage):
+    source = _same_source(browser, observation)
+    coverage.record("copy_link", "attempted", identity=source.identity)
+    reference = browser.copy_link(source)
+    current = _same_source(browser, source)
+    if (
+        reference.source_key != source.source_key
+        or (current.post_url, current.native_post_id)
+        != (reference.url, reference.native_post_id)
+        or canonicalize("facebook", reference.url)
+        != (reference.url, reference.native_post_id)
+    ):
+        raise RuntimeError(
+            "Native link coverage lacks a matching retained source reference."
+        )
+    coverage.record(
+        "direct_link" if reference.native_post_id else "opaque_link",
+        "verified",
+        identity=source.identity,
+        url=reference.url,
+        native_post_id=reference.native_post_id,
+    )
+    return reference
+
+
+def check_comments(browser, observation, *, coverage, max_posts=8, max_scrolls=1):
+    source = _same_source(browser, observation)
+    coverage.record("comments", "attempted", identity=source.identity)
+    report = browser.inspect_thread(
+        source, max_posts=max_posts, max_scrolls=max_scrolls
+    )
+    _same_source(browser, source)
+    comments = report["comments"]
+    scrolls = _bounded_scrolls(report, max_scrolls)
+    if (
+        report.get("complete") is not False
+        or report.get("stop_reason")
+        not in {"scroll_limit", "post_limit", "no_progress"}
+        or (report.get("stop_reason") == "scroll_limit" and scrolls != max_scrolls)
+        or (report.get("stop_reason") == "post_limit" and len(comments) != max_posts)
+    ):
+        raise RuntimeError(
+            "Bounded comments must retain explicit incomplete traversal evidence."
+        )
+    if (
+        report["source_key"] != source.source_key
+        or len(comments) > max_posts
+        or any(not c.get("author_display_name") or not c.get("text") for c in comments)
+    ):
+        raise RuntimeError("Comment coverage lacks bounded native attribution.")
+    coverage.record(
+        "comments",
+        "verified" if comments else "unavailable",
+        identity=source.identity,
+        report=report,
+    )
+    return report
+
+
+def check_profile(browser, observation, *, coverage):
+    source = _same_source(browser, observation)
+    coverage.record("profile", "attempted", identity=source.identity)
+    report = browser.visit_profile(source)
+    _same_source(browser, source)
+    if (
+        not source.author_display_name
+        or report["author_display_name"] != source.author_display_name
+    ):
+        raise RuntimeError("Profile coverage does not identify the selected author.")
+    coverage.record("profile", "verified", identity=source.identity, report=report)
+    return report

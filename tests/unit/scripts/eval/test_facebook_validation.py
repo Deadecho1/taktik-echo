@@ -1,8 +1,19 @@
 """Elapsed time and attempted actions cannot stand in for coverage evidence."""
 
-import pytest
+from io import BytesIO
+from types import SimpleNamespace
 
-from scripts.eval.facebook_validation import Coverage
+import pytest
+from PIL import Image
+
+from scripts.eval.facebook_validation import (
+    Coverage,
+    check_caption,
+    check_comments,
+    check_link,
+    check_media,
+    check_profile,
+)
 
 
 def test_duration_alone_never_passes():
@@ -33,3 +44,151 @@ def test_scarce_uncovered_opportunities_get_priority():
         coverage.prioritize(["home", "profile", "save_restored", "feedback_undo"])[0]
         == "save_restored"
     )
+
+
+@pytest.fixture
+def inspection():
+    source = SimpleNamespace(
+        identity="occurrence",
+        source_key="source",
+        author_display_name="Selected author",
+        post_context={"media": [{"index": 0, "kind": "image", "bounds": (0, 0, 2, 2)}]},
+        post_url="https://www.facebook.com/share/r/Fixture123/",
+        native_post_id=None,
+    )
+    browser = SimpleNamespace(observe=lambda **kwargs: source)
+    return browser, source, Coverage()
+
+
+def test_caption_expansion_does_not_credit_unread_accessibility_text(inspection):
+    browser, source, coverage = inspection
+    browser.read_more = lambda *a, **kw: {
+        "expanded": True,
+        "accessibility_text": "A long native description",
+        "text_complete": None,
+        "original_text_complete": False,
+    }
+    check_caption(browser, source, coverage=coverage)
+    assert not coverage.missing({"read_more"})
+    assert coverage.missing({"long_caption"}) == ["long_caption"]
+
+
+def test_caption_credits_completed_traversal_only_with_readable_text(inspection):
+    browser, source, coverage = inspection
+    browser.read_more = lambda *a, **kw: {
+        "expanded": True,
+        "text": "Visible beginning and ending",
+        "text_complete": True,
+        "original_text_complete": False,
+        "scrolls": 2,
+        "stop_reason": "complete",
+    }
+    check_caption(browser, source, coverage=coverage)
+    assert not coverage.missing({"read_more", "long_caption"})
+
+
+@pytest.mark.parametrize("wrong_dimensions", [False, True])
+def test_media_requires_real_frames_matching_the_native_crop(
+    inspection, wrong_dimensions
+):
+    browser, source, coverage = inspection
+    data = BytesIO()
+    Image.new("RGB", (1, 1) if wrong_dimensions else (2, 2)).save(data, format="PNG")
+    browser.inspect = lambda *a, **kw: {
+        "source_key": source.source_key,
+        "index": 0,
+        "crop": (0, 0, 2, 2),
+        "partial": False,
+        "view": "visible_source",
+        "frames": [data.getvalue()],
+    }
+    if wrong_dimensions:
+        with pytest.raises(RuntimeError, match="dimensions"):
+            check_media(browser, source, coverage=coverage)
+        assert coverage.missing({"image"}) == ["image"]
+    else:
+        check_media(browser, source, coverage=coverage)
+        assert not coverage.missing({"image"})
+        assert "frames" not in coverage.events[-1]["report"]
+
+
+@pytest.mark.parametrize("wrong_source", [False, True])
+def test_native_link_requires_retention_on_its_original_source(
+    inspection, wrong_source
+):
+    browser, source, coverage = inspection
+    browser.copy_link = lambda *a: SimpleNamespace(
+        source_key="other" if wrong_source else source.source_key,
+        url=source.post_url,
+        native_post_id=None,
+    )
+    if wrong_source:
+        with pytest.raises(RuntimeError, match="source reference"):
+            check_link(browser, source, coverage=coverage)
+        assert coverage.missing({"opaque_link"}) == ["opaque_link"]
+    else:
+        check_link(browser, source, coverage=coverage)
+        assert not coverage.missing({"opaque_link"})
+        assert coverage.missing({"direct_link"}) == ["direct_link"]
+
+
+def test_empty_comment_visit_does_not_close_comment_coverage(inspection):
+    browser, source, coverage = inspection
+    browser.inspect_thread = lambda *a, **kw: {
+        "source_key": source.source_key,
+        "comments": [],
+        "scrolls": 1,
+        "complete": False,
+        "stop_reason": "scroll_limit",
+    }
+    check_comments(browser, source, coverage=coverage)
+    assert coverage.missing({"comments"}) == ["comments"]
+
+
+def test_profile_visit_cannot_credit_a_different_author(inspection):
+    browser, source, coverage = inspection
+    browser.visit_profile = lambda *a: {"author_display_name": "Suggested author"}
+    with pytest.raises(RuntimeError, match="selected author"):
+        check_profile(browser, source, coverage=coverage)
+    assert coverage.missing({"profile"}) == ["profile"]
+
+
+@pytest.mark.parametrize("operation", ["caption", "comments"])
+def test_inspection_reports_cannot_exceed_requested_scroll_limits(
+    inspection, operation
+):
+    browser, source, coverage = inspection
+    browser.read_more = lambda *a, **kw: {
+        "expanded": True,
+        "text": "Visible ending",
+        "text_complete": True,
+        "original_text_complete": False,
+        "scrolls": 99,
+        "stop_reason": "complete",
+    }
+    browser.inspect_thread = lambda *a, **kw: {
+        "source_key": source.source_key,
+        "comments": [{"author_display_name": "Commenter", "text": "Native comment"}],
+        "scrolls": 99,
+        "complete": False,
+        "stop_reason": "scroll_limit",
+    }
+    with pytest.raises(RuntimeError, match="scroll"):
+        (check_caption if operation == "caption" else check_comments)(
+            browser, source, coverage=coverage, max_scrolls=1
+        )
+    assert all(event["outcome"] != "verified" for event in coverage.events)
+
+
+def test_comments_cannot_claim_completeness_at_a_traversal_limit(inspection):
+    browser, source, coverage = inspection
+    browser.inspect_thread = lambda *a, **kw: {
+        "source_key": source.source_key,
+        "comments": [{"author_display_name": "Commenter", "text": "Native comment"}],
+        "scrolls": 1,
+        "complete": True,
+        "stop_reason": "scroll_limit",
+    }
+    with pytest.raises(RuntimeError, match="incomplete"):
+        check_comments(browser, source, coverage=coverage)
+    assert coverage.missing({"comments"}) == ["comments"]

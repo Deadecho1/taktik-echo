@@ -175,6 +175,18 @@
       "source_sha256": "263df06962c949c730bef613d1e30b19defc4667f9e88f99ac9c0296fdfc82a7",
       "synthetic_variant": false,
       "anonymized": true
+    },
+    "page-follow-settings.xml": {
+      "sha256": "1c541b9aa8b7a8d861da1ffb619cfe3e14cf4714d083a99c176eb3a876cb6a8b",
+      "source_sha256": "1fbeb46fceefab8e4fe3929d7c3e748cdd87fd82f251f0971d52a621bc7e8686",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-comments.xml": {
+      "sha256": "276b0e2d29b6d9bc537858756a8ef5e2ed99cf2f0b644f700dbd72e98b3ef9a0",
+      "source_sha256": "5ba3ce90f1ec5b98fa3ae72260a251f2a2c28169956815bd1fb3423e5bbe4019",
+      "synthetic_variant": false,
+      "anonymized": true
     }
   }
 }
