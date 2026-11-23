@@ -147,6 +147,7 @@ def set_following(app, selected):
                 lambda s: s.kind in {"follow_settings", "page_follow_settings"},
                 "native follow settings",
             )
+            current = settled_follow_settings(app, current)
             if (
                 current.kind == "follow_settings"
                 and current.control("Unfollow").selected is not False
@@ -183,6 +184,24 @@ def set_following(app, selected):
             _return(app, source)
             verify_returned_relationship(app, source, selected)
         return ActionResult()
+
+
+def settled_follow_settings(app, initial):
+    screen = initial
+    previous, consecutive = None, 0
+    for attempt in range(ATTEMPTS):
+        target = screen.control("Unfollow")
+        if screen.kind != initial.kind or target is None:
+            raise FacebookError("The native follow settings changed before Unfollow.")
+        state = (screen.controls, screen.overlays, screen.viewport)
+        consecutive = consecutive + 1 if state == previous else 1
+        if consecutive >= 3:
+            return screen
+        previous = state
+        if attempt + 1 < ATTEMPTS:
+            app.phone.wait(0.3, purpose="readiness")
+            screen = app._snapshot()
+    raise FacebookError("The native Unfollow target did not settle.")
 
 
 def profile_following(profile):

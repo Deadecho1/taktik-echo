@@ -10,6 +10,7 @@ The fixtures cover Home, collapsed Home, account enrollment, a native detail pag
 Further native captures cover image-only Home movement, pressed/unpressed Like, Save/Unsave menu states and the collection sheet, a creator's primary Follow/Following row, native follow settings, the first-copy introduction, and an opaque Android clipboard receipt.
 Search captures also include the selected Reels category before results load and result cards with native verified-creator badges.
 The Page Follow Settings capture supplies a direct Unfollow action, separately from the In your Feed selection sheet.
+Separate opening and settled Page sheet captures preserve the native animation that moved Unfollow above an already sampled tap.
 The Reel comment sheet lacks a labeled Close control and includes a commenter with an unseen-story avatar label; its replay returns through Android Back.
 Home captures include the quick menu, its expanded options level, and an album before and after another photo tile appears.
 The album count overlay is separate from authored text, and native Photo indices remain stable as tiles appear.

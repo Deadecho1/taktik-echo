@@ -28,7 +28,7 @@ def with_home_chrome(captured):
 
 
 class Replay:
-    def __init__(self, screen="home"):
+    def __init__(self, screen="home", *, seed=1):
         self.screen = screen
         self.launches = []
         self.taps = []
@@ -43,7 +43,7 @@ class Replay:
         self.returns = {}
         self.phone = Phone(
             TaktikDevice(self, "facebook-replay"),
-            seed=1,
+            seed=seed,
             clock=lambda: self.now,
             sleep=self.sleep,
         )

@@ -415,6 +415,86 @@ def test_page_unfollow_uses_explicit_native_action_and_profile_return(running):
     assert browser.observe().identity == source.identity
 
 
+@pytest.mark.parametrize("seed", [0, 7, 9, 15])
+def test_page_unfollow_waits_for_native_sheet_geometry_to_settle(monkeypatch, seed):
+    monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)
+    replay = Replay(seed=seed)
+    browser = FacebookBrowser(replay.phone, {"reels"})
+    browser.start(ACCOUNT, "reels")
+    source = browser.observe()
+    author = "Fixture Creator, Privacy setting Public. View profile"
+    following = True
+    original_read = replay.dump_hierarchy
+    original_click = replay.click
+    taps = []
+
+    def profile():
+        replay.screen = "creator-following" if following else "creator-profile"
+
+    def unfollow():
+        nonlocal following
+        following = False
+        replay.screen = "creator-profile"
+
+    def hierarchy():
+        if replay.screen == "page-follow-settings-opening":
+            replay.screen = "page-follow-settings-settled"
+            return xml("page-follow-settings-opening")
+        return original_read()
+
+    def click(x, y):
+        if replay.screen == "page-follow-settings-settled":
+            taps.append((x, y))
+            if y >= 2241:
+                return
+        original_click(x, y)
+
+    replay.dump_hierarchy = hierarchy
+    replay.click = click
+    replay.transitions["reels", author] = profile
+    replay.transitions["creator-following", "Following"] = (
+        "page-follow-settings-opening"
+    )
+    replay.transitions["page-follow-settings-settled", "Unfollow"] = unfollow
+    replay.returns.update({"creator-profile": "reels", "creator-following": "reels"})
+    browser.unfollow(source)
+    assert not browser.following_state(browser.observe())
+    assert len(taps) == 1
+    assert replay.taps.count("Unfollow") == 1
+    assert browser.observe().identity == source.identity
+
+
+@pytest.mark.parametrize("change", ["moving", "disappeared"])
+def test_unsettled_follow_sheet_refuses_before_mutation(running, change):
+    replay, browser, source = running
+    author = "Fixture Creator, Privacy setting Public. View profile"
+    replay.transitions["reels", author] = "creator-following"
+    replay.transitions["creator-following", "Following"] = "page-follow-settings"
+    original = replay.dump_hierarchy
+    reads = 0
+
+    def hierarchy():
+        nonlocal reads
+        if replay.screen == "page-follow-settings":
+            reads += 1
+            if change == "disappeared" and reads > 1:
+                return xml("creator-following")
+            return xml(
+                "page-follow-settings-opening"
+                if reads % 2
+                else "page-follow-settings-settled"
+            )
+        return original()
+
+    replay.dump_hierarchy = hierarchy
+    with pytest.raises(InteractionError) as caught:
+        browser.unfollow(source)
+    assert caught.value.result.status != Status.UNCERTAIN
+    assert "Unfollow" not in replay.taps
+    assert reads <= 8
+    assert not browser.browsing_valid
+
+
 @pytest.mark.parametrize("collapsed", [False, True])
 def test_home_save_round_trip_uses_explicit_post_menu_state(monkeypatch, collapsed):
     monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)

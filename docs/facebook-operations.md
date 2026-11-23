@@ -95,6 +95,8 @@ Setters recheck the relationship after returning to the source and reopening the
 If a reopened profile settles to stale relationship text, verification may revisit that profile up to eight times, checking the original source on every return.
 Unfollow uses the selected Unfollow option in the native In your Feed sheet and verifies the relationship and original source afterward.
 The captured Page Follow Settings sheet instead supplies a direct Unfollow button; that path verifies the returned profile relationship.
+Both Unfollow sheets must settle across three matching control, overlay, and viewport snapshots before the single tap uses the final target geometry.
+An unsettled or disappeared target refuses before mutation.
 Other reactions, ambiguous authors, friendship controls, Page Like, and uncertain transport never authorize a blind retry.
 The feedback implementation accepts only the exact Not interested action and a native receipt.
 Live feedback validation requires an evidenced Undo path before it can receive round-trip credit.
