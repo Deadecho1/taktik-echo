@@ -7,6 +7,7 @@ from unit.social_media.facebook.test_browser import ACCOUNT
 
 from taktik.core.shared.input import taktik_keyboard as keyboard
 from taktik.core.shared.phone_interaction import InteractionError
+from taktik.core.shared.ui.geometry import bounds
 from taktik.core.social_media.facebook.services.browsing import FacebookBrowser
 
 
@@ -112,5 +113,116 @@ def test_readback_mismatch_does_not_submit(search, monkeypatch):
         browser.start(ACCOUNT, "search", "astronomy", search_tab="reels")
     assert not replay.submissions
     assert not browser.browsing_valid
+    replay.phone.close().require()
+    assert replay.restored
+
+
+@pytest.mark.parametrize("loading_reads", [1, 100])
+def test_search_waits_for_results_before_framing(search, monkeypatch, loading_reads):
+    replay, browser = search
+    original = replay.dump_hierarchy
+    reads = 0
+
+    def delayed_results():
+        nonlocal reads
+        if replay.screen == "search-reels":
+            reads += 1
+            if reads <= loading_reads:
+                return xml("search-reels-loading")
+        return original()
+
+    monkeypatch.setattr(replay, "dump_hierarchy", delayed_results)
+    if loading_reads == 1:
+        browser.start(ACCOUNT, "search", "astronomy", search_tab="reels")
+        assert browser.observe().author_display_name == "Reel Author A"
+        assert reads > loading_reads
+    else:
+        with pytest.raises(InteractionError, match="search results"):
+            browser.start(ACCOUNT, "search", "astronomy", search_tab="reels")
+        assert not browser.browsing_valid
+    assert not replay.gestures[1:]  # Account enrollment alone scrolls Profile Settings.
+    replay.phone.close().require()
+    assert replay.restored
+
+
+def test_search_scrolls_result_cards_to_an_independently_verified_successor(search):
+    replay, browser = search
+    root = etree.fromstring(xml("search-reels").encode())
+    cards = root.xpath('.//*[starts-with(@content-desc,"Reel by ")]')
+    for card in cards:
+        for node in card.getparent().getparent().iter("node"):
+            rect = bounds(node)
+            if rect:
+                node.set(
+                    "bounds", f"[{rect[0]},{rect[1] - 200}][{rect[2]},{rect[3] - 200}]"
+                )
+    new_card = etree.fromstring(
+        etree.tostring(cards[0].getparent().getparent()).replace(
+            b"Reel Author A", b"Reel Author E"
+        )
+    )
+    for node in new_card.iter("node"):
+        rect = bounds(node)
+        if rect:
+            node.set(
+                "bounds", f"[{rect[0]},{rect[1] + 1000}][{rect[2]},{rect[3] + 1000}]"
+            )
+    cards[0].getparent().getparent().getparent().append(new_card)
+    replay.screens["search-scrolled"] = etree.tostring(root, encoding="unicode")
+    replay.next_scroll = "search-scrolled"
+    browser.start(ACCOUNT, "search", "astronomy", search_tab="reels")
+    for _ in range(4):
+        browser.advance()
+    assert browser.observe().author_display_name == "Reel Author E"
+    assert len(replay.gestures) == 2
+    replay.phone.close().require()
+    assert replay.restored
+
+
+def test_search_result_scroll_surface_keeps_nested_actions_excluded():
+    from taktik.core.social_media.facebook.services.browsing.navigation import (
+        scroll_region,
+    )
+    from taktik.core.social_media.facebook.ui.screen import read_screen
+
+    root = etree.fromstring(xml("search-reels").encode())
+    card = root.xpath('.//*[starts-with(@content-desc,"Reel by ")]')[0]
+    action_bounds = (50, 600, 500, 700)
+    etree.SubElement(
+        card,
+        "node",
+        package="com.facebook.katana",
+        **{
+            "class": "android.widget.Button",
+            "text": "Share",
+            "bounds": "[50,600][500,700]",
+            "clickable": "true",
+            "enabled": "true",
+        },
+    )
+    screen = read_screen(etree.tostring(root), (1080, 2340))
+    _, excluded = scroll_region(screen)
+    assert action_bounds in excluded
+    assert screen.posts[0].bounds not in excluded
+
+
+def test_verified_creators_remain_separate_observable_search_results(search):
+    replay, browser = search
+    replay.screens["search-reels"] = xml("search-reels-verified")
+    browser.start(ACCOUNT, "search", "astronomy", search_tab="reels")
+    seen = []
+    for author in [
+        "Verified Author A",
+        "Verified Author A",
+        "Reel Author C",
+        "Verified Author B",
+    ]:
+        if seen:
+            browser.advance()
+        source = browser.observe()
+        assert source.author_display_name == author
+        assert "Meta Verified" not in source.caption
+        seen.append(source.source_key)
+    assert len(set(seen)) == 4
     replay.phone.close().require()
     assert replay.restored

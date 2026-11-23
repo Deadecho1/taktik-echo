@@ -7,7 +7,7 @@ from taktik.core.shared.phone_interaction import InteractionError, Result, Statu
 from taktik.core.social_media.facebook.services.browsing.version import FacebookError
 from taktik.core.social_media.facebook.ui.posts import LIKE_OFF, LIKE_ON
 
-from .navigation import unsupported
+from .navigation import ATTEMPTS, unsupported
 
 
 @contextmanager
@@ -128,7 +128,7 @@ def set_following(app, selected):
     with app._operation():
         source = app.observe()
         profile = open_profile(app, source)
-        state = profile_following(profile)
+        state, profile = settled_relationship(app, source, initial=profile)
         if state == selected:
             _return(app, source)
             return ActionResult()
@@ -174,8 +174,10 @@ def set_following(app, selected):
             if after.kind != "profile":
                 app.observe()
                 after = open_profile(app, source)
-            if profile_following(after) != selected:
-                raise FacebookError("The native author relationship was not verified.")
+            settled_relationship(app, source, initial=after, expected=selected)
+            _return(app, source)
+            after = open_profile(app, source)
+            settled_relationship(app, source, initial=after, expected=selected)
             _return(app, source)
         return ActionResult()
 
@@ -188,12 +190,36 @@ def profile_following(profile):
     return bool(on)
 
 
+def settled_relationship(app, source, *, initial, expected=None):
+    previous, consecutive = None, 0
+    screen = initial
+    for attempt in range(ATTEMPTS):
+        if (
+            screen.kind != "profile"
+            or screen.display_name != source.author_display_name
+        ):
+            raise FacebookError(
+                "The selected profile changed during relationship verification."
+            )
+        state = profile_following(screen)
+        consecutive = consecutive + 1 if state == previous else 1
+        if consecutive >= 3 and (expected is None or state == expected):
+            return state, screen
+        previous = state
+        if attempt + 1 < ATTEMPTS:
+            app.phone.wait(0.5, purpose="readiness")
+            screen = app._snapshot()
+    raise FacebookError(
+        "The native author relationship did not settle to the expected state."
+    )
+
+
 def get_following(app):
     from .inspection import _return, open_profile
 
     with app._operation():
         source = app.observe()
-        state = profile_following(open_profile(app, source))
+        state, _ = settled_relationship(app, source, initial=open_profile(app, source))
         _return(app, source)
         return state
 

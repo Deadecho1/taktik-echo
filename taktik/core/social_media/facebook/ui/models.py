@@ -26,6 +26,7 @@ class Media:
     kind: str
     bounds: Rect
     description: str = ""
+    visible: bool = False
 
 
 @dataclass(frozen=True)
@@ -43,6 +44,7 @@ class Post:
     context: dict = field(default_factory=dict)
     navigation_key: tuple = ()
     navigation_spans: tuple[Span, ...] = ()
+    scroll_surface: Control | None = None
 
     @property
     def content_key(self):

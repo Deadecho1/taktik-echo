@@ -99,12 +99,20 @@ def scroll_region(screen, *, settings=False):
         raise unsupported("No verified Facebook viewport.")
     # Large media surfaces own scrolling. Their small nested buttons remain excluded.
     width = screen.size[0]
+    surfaces = {
+        (p.scroll_surface.label, intersection(p.scroll_surface.bounds, screen.viewport))
+        for p in screen.posts
+        if p.kind == "reel_result" and p.scroll_surface is not None
+    }
     exclusions = [*screen.overlays]
     exclusions.extend(
         c.bounds
         for c in screen.controls
-        if c.bounds[2] - c.bounds[0] < width * 0.9
-        or c.bounds[3] - c.bounds[1] < width * 0.2
+        if (c.label, c.bounds) not in surfaces
+        and (
+            c.bounds[2] - c.bounds[0] < width * 0.9
+            or c.bounds[3] - c.bounds[1] < width * 0.2
+        )
     )
     candidates = []
     for region in screen.scroll_regions:
@@ -307,9 +315,12 @@ class Facebook:
         self._tap(results, tab.title())
         return self._wait(
             lambda s: (
-                s.kind == "search_results" and s.query == query and s.search_tab == tab
+                s.kind == "search_results"
+                and s.query == query
+                and s.search_tab == tab
+                and (bool(s.posts) or s.empty)
             ),
-            "search result category",
+            "search results in the requested category",
         )
 
     def _context(self, screen, *, reference=None, scrolling=False):

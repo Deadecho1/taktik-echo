@@ -2,10 +2,10 @@
 
 import re
 
-from taktik.core.shared.ui.geometry import bounds, intersection, text_of
+from taktik.core.shared.ui.geometry import bounds, text_of
 
 from .models import Control, Media, Post, Span
-from .nodes import controls, spans, visible
+from .nodes import controls, exposed, spans, uncovered_part, visible
 
 LIKE_OFF = frozenset(
     {
@@ -64,6 +64,7 @@ def feed_posts(window, viewport, overlays):
         targets = controls(card, viewport, overlays)
         body = []
         media = []
+        media_anchors = []
         shared = []
         for part in detail_parts or children[1:]:
             for node in part.iter("node"):
@@ -93,7 +94,7 @@ def feed_posts(window, viewport, overlays):
                     and node.get("class")
                     in {"android.widget.Button", "android.widget.ImageView"}
                     and bounds(node)
-                    and visible(node, bounds(node), overlays)
+                    and exposed(node)
                 ):
                     media.append(
                         Media(
@@ -103,8 +104,11 @@ def feed_posts(window, viewport, overlays):
                             if label == "Play video"
                             else "image",
                             bounds(node),
+                            visible=uncovered_part(node, viewport, overlays),
                         )
                     )
+                    if uncovered_part(node, viewport, overlays):
+                        media_anchors.append(Span(media[-1].kind, bounds(node), False))
                 if label.startswith("More options for "):
                     shared.append(label)
         # Nested headers are separate attribution. Uncaptured shared layouts stay unavailable.
@@ -137,16 +141,21 @@ def feed_posts(window, viewport, overlays):
             for n in header.iter("node")
             if ("Shared with: " in text_of(n) or text_of(n) == match[1])
             and bounds(n)
-            and visible(n, bounds(n), overlays)
+            and exposed(n)
         )
         navigation_spans = (
-            header_evidence
+            tuple(
+                Span(text_of(n), bounds(n), visible(n, viewport, overlays))
+                for n in header.iter("node")
+                if ("Shared with: " in text_of(n) or text_of(n) == match[1])
+                and uncovered_part(n, viewport, overlays)
+            )
             + tuple(
                 Span(text_of(n), bounds(n), visible(n, viewport, overlays))
                 for n in body
-                if bounds(n) and visible(n, bounds(n), overlays)
+                if uncovered_part(n, viewport, overlays)
             )
-            + tuple(Span(m.kind, m.bounds, False) for m in media)
+            + tuple(media_anchors)
         )
         navigation_key = (
             match[1],
@@ -168,13 +177,7 @@ def feed_posts(window, viewport, overlays):
         observable = (
             author is not None
             and not shared
-            and (
-                bool(readable)
-                or (
-                    not body
-                    and any(intersection(m.bounds, viewport) is not None for m in media)
-                )
-            )
+            and (bool(readable) or (not body and any(m.visible for m in media)))
             and any(s.visible for s in evidence if s.text == match[1])
         )
         posts.append(
@@ -211,6 +214,15 @@ def reel_posts(window, viewport, overlays):
         if len(authors) != 1:
             continue
         author, match = authors[0]
+        players = card.xpath(
+            './/*[@class="android.widget.FrameLayout" and @content-desc="Tap to show video controls"]'
+        )
+        media_visible = (
+            len(players) == 1
+            and not len(players[0])
+            and bounds(players[0]) == rect
+            and uncovered_part(players[0], viewport, overlays)
+        )
         description = text_of(card.getparent())
         caption_targets = [c for c in targets if c.label == description]
         # Accessibility descriptions can contain lines that the video never rendered.
@@ -235,10 +247,17 @@ def reel_posts(window, viewport, overlays):
                 rect,
                 author,
                 targets,
-                (Media("reel", rect, description),),
+                (
+                    Media(
+                        "reel",
+                        rect,
+                        description,
+                        media_visible,
+                    ),
+                ),
                 spans(card, viewport, overlays),
                 None,
-                True,
+                media_visible,
                 "reel",
                 context,
             )
@@ -250,7 +269,8 @@ def search_reels(window, viewport, overlays):
     result = []
     for node in window.iter("node"):
         match = re.fullmatch(
-            r"Reel by (.+),([^,]+) ago,([^,]+) likes,Double-tap to watch", text_of(node)
+            r"Reel by (?P<author>.+?)(?:,verified)?,(?P<age>[^,]+) ago,(?P<likes>[^,]+) likes,Double-tap to watch",
+            text_of(node),
         )
         if not match or node.get("clickable") != "true" or not bounds(node):
             continue
@@ -260,8 +280,9 @@ def search_reels(window, viewport, overlays):
             s
             for s in evidence
             if s.text != text_of(node)
-            and s.text not in {match[1], "Video", match[3]}
-            and not s.text.strip().startswith(match[2])
+            and s.text not in {match["author"], "Video", match["likes"]}
+            and s.text.strip().removeprefix("Meta Verified account").strip()
+            != match["age"]
             and s.bounds[1]
             >= (bounds(pictures[0])[3] if len(pictures) == 1 else viewport[3])
         ]
@@ -271,15 +292,22 @@ def search_reels(window, viewport, overlays):
         target = Control("Open Reel", bounds(node))
         result.append(
             Post(
-                match[1],
+                match["author"],
                 caption.text if caption.visible else None,
                 bounds(node),
                 controls=(target,) if visible(node, viewport, overlays) else (),
-                media=(Media("reel", bounds(pictures[0])),),
+                media=(
+                    Media(
+                        "reel",
+                        bounds(pictures[0]),
+                        visible=uncovered_part(pictures[0], viewport, overlays),
+                    ),
+                ),
                 spans=evidence,
                 caption_complete=False if "…" in caption.text else None,
                 observable=caption.visible and visible(pictures[0], viewport, overlays),
                 kind="reel_result",
+                scroll_surface=Control(text_of(node), bounds(node)),
                 context={"advertising": [], "reaction": None, "source": "search_reels"},
             )
         )

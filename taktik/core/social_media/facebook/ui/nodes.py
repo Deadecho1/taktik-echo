@@ -21,9 +21,9 @@ def parse(xml):
     return root
 
 
-def visible(node, viewport, overlays=()):
+def exposed(node):
     rect = bounds(node)
-    if rect is None or viewport is None or intersection(rect, viewport) != rect:
+    if rect is None:
         return False
     for ancestor in (node, *node.iterancestors()):
         if ancestor.tag == "hierarchy":
@@ -33,7 +33,73 @@ def visible(node, viewport, overlays=()):
         outer = bounds(ancestor)
         if outer is None or intersection(rect, outer) != rect:
             return False
-    return not any(intersection(rect, cover) for cover in overlays)
+    return True
+
+
+def covering_frames(node):
+    """Upper sibling layers own their descendants' input and opaque surface."""
+    result = []
+    rect = bounds(node)
+    if rect is None:
+        return ()
+    for owner in (node, *node.iterancestors()):
+        parent = owner.getparent()
+        if parent is None or parent.tag == "hierarchy":
+            break
+        siblings = list(parent)
+
+        def order(child, siblings=siblings):
+            value = child.get("drawing-order", "")
+            return (
+                int(value) if value.isdigit() else siblings.index(child),
+                siblings.index(child),
+            )
+
+        for layer in siblings:
+            if (
+                layer is owner
+                or order(layer) <= order(owner)
+                or layer.get("class") != "android.widget.FrameLayout"
+            ):
+                continue
+            cover = bounds(layer)
+            if (
+                not cover
+                or not intersection(cover, rect)
+                or any(
+                    a.get("visible-to-user") == "false"
+                    for a in (layer, *layer.iterancestors())
+                )
+            ):
+                continue
+            if any(
+                n.get("visible-to-user") != "false"
+                and (text_of(n) or n.get("clickable") == "true")
+                for n in layer.iter("node")
+            ):
+                result.append(cover)
+    return tuple(result)
+
+
+def visible(node, viewport, overlays=()):
+    rect = bounds(node)
+    if not exposed(node) or viewport is None or intersection(rect, viewport) != rect:
+        return False
+    return not any(
+        intersection(rect, cover) for cover in (*overlays, *covering_frames(node))
+    )
+
+
+def uncovered_part(node, viewport, overlays=()):
+    rect = bounds(node)
+    part = intersection(rect, viewport) if rect and viewport else None
+    return (
+        exposed(node)
+        and part is not None
+        and not any(
+            intersection(part, cover) for cover in (*overlays, *covering_frames(node))
+        )
+    )
 
 
 def controls(scope, viewport, overlays=()):
@@ -46,10 +112,14 @@ def controls(scope, viewport, overlays=()):
             and node.get("enabled") == "true"
             and node.get("package") == PACKAGE
             and bounds(node)
-            and visible(node, bounds(node))
+            and exposed(node)
         ):
             clipped = intersection(bounds(node), viewport)
-            regions = list(free_regions(clipped, overlays, 24)) if clipped else []
+            regions = (
+                list(free_regions(clipped, (*overlays, *covering_frames(node)), 24))
+                if clipped
+                else []
+            )
             regions = [r for r in regions if r[3] - r[1] >= 24]
             if not regions:
                 continue

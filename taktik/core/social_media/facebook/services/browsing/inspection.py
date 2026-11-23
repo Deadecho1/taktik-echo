@@ -187,15 +187,27 @@ def inspect_media(app, *, index=0, frame_count=1, interval=1.0):
         ):
             raise unsupported("Album media geometry is ambiguous.")
         crop = intersection(source.media[index].bounds, app._screen.viewport)
-        if crop is None or any(intersection(crop, r) for r in app._screen.overlays):
+        if not source.media[index].visible or crop is None:
             raise unsupported("The media is not visibly capturable.")
+
+        def verify_media():
+            current = app.observe()
+            if (
+                current.media != source.media
+                or intersection(current.media[index].bounds, app._screen.viewport)
+                != crop
+            ):
+                raise FacebookError(
+                    "Media visibility or geometry changed during capture."
+                )
+
         frames = []
         for number in range(frame_count):
             if number:
                 app.phone.wait(interval, purpose="frame")
-            app.observe()
+            verify_media()
             screenshot = app.phone.read("screenshot")
-            app.observe()
+            verify_media()
             if screenshot.size != app._screen.size:
                 raise FacebookError("Screenshot dimensions changed during capture.")
             buffer = io.BytesIO()

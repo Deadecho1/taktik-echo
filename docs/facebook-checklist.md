@@ -13,7 +13,7 @@ The approved Facebook scope remains the target; unchecked items remain required 
 - [x] Native own-profile canonical reference enrolled locally and reproduced through public startup.
 - [x] Account/device locks, controller reservation check, capture deadline, cancellation, raw evidence storage, and checked cleanup.
 - [x] Anonymized replay fixtures with integrity manifests.
-- [ ] Physical interruption during scoped keyboard entry and independently recorded keyboard restoration.
+- [x] Physical interruption after one native typing chunk: partial query, no submission, invalidation, cleanup, Gboard restoration, and lock release verified.
 
 ## Browsing and inspection
 
@@ -38,7 +38,8 @@ The approved Facebook scope remains the target; unchecked items remain required 
 - [x] Conservative single-attempt Like/Save/Follow setters and native-link interface.
 - [x] Positive Like/Save/Follow and Undo replays, fresh clipboard receipt, profile/detail/comment returns, and explicit frame capture.
 - [x] Reproduced and fixed uncertain social outcomes, false feedback advancement, generic/hidden movement anchors, obscured receipts, and suggested-person Follow ownership.
-- [ ] Physical known-state Like/Save/Follow restoration round trips.
+- [x] Physical known-off Like and Save restoration round trips.
+- [ ] Physical public Follow restoration round trip after delayed native-state synchronization fix.
 - [ ] Exact feedback receipt and evidenced Undo round trip.
 - [x] Maintained coverage evaluator that requires evidence and records missing categories.
 - [x] Python 3.10 broader regression: 4,326 passed, six skipped before the latest Facebook additions.

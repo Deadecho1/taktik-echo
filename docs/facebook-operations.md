@@ -43,6 +43,8 @@ The inspected account currently exposes All, Reels, People, Groups, Events, Page
 Requesting Posts therefore fails as unsupported and receives no success credit.
 Mixed All results are never returned as browsable posts.
 An arbitrary query can still return suggested content; this is not evidence of an empty result.
+Search startup waits for interpreted results while retaining the exact query and category.
+Captured Reel result surfaces permit scrolling across the grid while nested action controls remain excluded.
 
 ## Observation and action contracts
 
@@ -62,6 +64,8 @@ Collapsed Reel captions often expose an accessibility description longer than th
 That description is recorded separately and never establishes complete reading.
 Caption expansion can be verified while text completeness remains unknown.
 Explicit media inspection captures the visible source region with its crop and partial-visibility metadata; native video letterboxing may remain inside that source region.
+Native paint layers cannot supply movement evidence or qualify covered media for capture.
+Media visibility and crop geometry are checked before and after every screenshot.
 Profile, detail, and comment visits must return to the original occurrence.
 Comments retain separate attribution and bounded, incomplete-result reporting.
 
@@ -70,6 +74,8 @@ Use `saved_state(observation)` and `following_state(observation)` to read those 
 The Reel Save rail reports a count and does not distinguish saved from unsaved.
 Save therefore uses the source menu's explicit Save reel/Unsave reel action, handles the collection sheet, and reopens the menu to verify the result.
 Follow uses the selected author's native primary profile action row.
+Relationship reads require three consecutive explicit states because the profile can briefly show stale Follow text after a successful change.
+Setters recheck the relationship after returning to the source and reopening the same profile, without repeating the mutation.
 Unfollow uses the selected Unfollow option in the native In your Feed sheet and verifies the relationship and original source afterward.
 Other reactions, ambiguous authors, friendship controls, Page Like, and uncertain transport never authorize a blind retry.
 The feedback implementation accepts only the exact Not interested action and a native receipt.

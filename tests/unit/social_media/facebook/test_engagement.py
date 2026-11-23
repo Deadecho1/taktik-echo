@@ -79,6 +79,7 @@ def add_receipt(value):
             "class": "android.widget.Toast",
             "text": "Reel hidden",
             "bounds": "[0,300][1080,400]",
+            "drawing-order": "99",
         },
     )
     return etree.tostring(root, encoding="unicode")
@@ -149,6 +150,7 @@ def test_feedback_undo_restores_content_as_a_new_occurrence(running):
             "clickable": "true",
             "enabled": "true",
             "bounds": "[800,300][1080,400]",
+            "drawing-order": "100",
         },
     )
     replay.screens["receipt"] = etree.tostring(root, encoding="unicode")
@@ -335,3 +337,36 @@ def test_suggested_person_follow_does_not_establish_source_relationship(running)
     with pytest.raises(InteractionError):
         browser.follow(source)
     assert "Follow" not in replay.taps
+
+
+def test_follow_state_waits_for_profile_relationship_to_settle(running):
+    replay, browser, source = running
+    replay.transitions[
+        "reels", "Fixture Creator, Privacy setting Public. View profile"
+    ] = "creator-profile"
+    replay.returns["creator-profile"] = "reels"
+    original = replay.dump_hierarchy
+    reads = 0
+
+    def hierarchy():
+        nonlocal reads
+        if replay.screen == "creator-profile":
+            reads += 1
+            return xml("creator-profile" if reads == 1 else "creator-following")
+        return original()
+
+    replay.dump_hierarchy = hierarchy
+    assert browser.following_state(source) is True
+
+
+def test_follow_must_survive_reopening_the_same_profile(running):
+    replay, browser, source = running
+    author = "Fixture Creator, Privacy setting Public. View profile"
+    replay.transitions["reels", author] = "creator-profile"
+    replay.transitions["creator-profile", "Follow"] = "creator-following"
+    replay.returns["creator-following"] = "reels"
+    with pytest.raises(InteractionError) as caught:
+        browser.follow(source)
+    assert caught.value.result.status == Status.UNCERTAIN
+    assert replay.taps.count("Follow") == 1
+    assert not browser.browsing_valid
