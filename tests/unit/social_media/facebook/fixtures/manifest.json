@@ -1,0 +1,102 @@
+{
+  "package": "com.facebook.katana",
+  "version_name": "587.0.0.39.55",
+  "version_code": 707414324,
+  "size": [
+    1080,
+    2340
+  ],
+  "evidence": "anonymized native XML; screenshots remain local; synthetic text replacements",
+  "files": {
+    "home.xml": {
+      "sha256": "54cf8d45b8adf5b9e5f184d9ffd3f4d0a2c5f0671ef7a503c400ce74305de298",
+      "source_sha256": "830bf95893d6d921fe7e0dd2a6c922281276b16922867084fad1ec8eea0c8667",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "menu.xml": {
+      "sha256": "edfb58c0d9b63b9f92c459c9c42d78a4bafe2eaca2cdaf89aeb5d02e34201dfb",
+      "source_sha256": "ba0635ac8f9ba56400ef6890ffa5310c5c743026c65c01b8c211fc5b4d9842a8",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "own-profile.xml": {
+      "sha256": "899316a5ccc923259193e83b217c876e89ee299dd9e244b054367c6c86321fb0",
+      "source_sha256": "597485fced42357455e0695ebcb3c57e495a27e3a2492740eb61bcd3d7a9d3e2",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "own-settings.xml": {
+      "sha256": "783604741f2f410112f30784076c2f2caf13d76ac1edbe098d8471efd47ffea3",
+      "source_sha256": "5f13291d64d3772ecf996d3e2aacce22ed3ea248ccab406c088346a57a8b9cec",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "own-settings-link.xml": {
+      "sha256": "203c5ea4809667dddfbb78cc672c209de22f2e201813df76fedafd8055175b38",
+      "source_sha256": "623de35c79cfeb29860fc9d01700bb35f3845d2bb8a2eecc314c216a3c4d0b2a",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reels.xml": {
+      "sha256": "21cbebba53584c5e03dc5798e667f5ff886b5398e7f04a73fe5536a012389e8a",
+      "source_sha256": "5ce42a4a7172d6d8e5013e7be7951d04e76774563746e94a6aa849962a5a0c18",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-menu.xml": {
+      "sha256": "60effa96073c8b2defaad88c0df95451e8549b49096e723694d91f8e1d698426",
+      "source_sha256": "e656a597b1b046796285fdb80adb3d8d2e2ff3befe90cc259a549abcd9db8e28",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-details.xml": {
+      "sha256": "f025217ea9a271a3b02d49aef40153c1c0bf71e8330a9b26a887d86b24ba8f1a",
+      "source_sha256": "def111b0f9a714c41284584cb79411f14b4e4b90667290ddb7036dc4bfe07dad",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "search-entry.xml": {
+      "sha256": "0e163ce587178f94a58d4ba41ec0b230a2f661bbee3dd81376143c58e7a24284",
+      "source_sha256": "bb14489a448340bb2138e0ae7cee0ba717a3ec43347fba838215a09cf49be1cf",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "search-all.xml": {
+      "sha256": "57c7f33acbc8e175da21b94c5f136d855390a4a1cb65747b95ef56d95c1d3b3a",
+      "source_sha256": "3345c6a027767d881bf3c1be6c84c07b9d314b040b1095322853a960cc1e3955",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "search-reels.xml": {
+      "sha256": "aee7d4795774f6e8cb20b004534e14137d1cffb87f24d59f0a0730dff43839b3",
+      "source_sha256": "af7f95a8bdbd66c32c8597a81698e29909de03dd910c5c121015df41b475d28a",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "advance-home.xml": {
+      "sha256": "1c53d04bbc813de96322afd5dd85d52562d3862e2daa686024228e76c97d539a",
+      "source_sha256": "869b6a53eb0481c91e01eff706ae525f33ed2ee9a3893b480bc4be47d5427f1f",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-expanded.xml": {
+      "sha256": "51cd056b5e141b088678d2a542da69bc1b984baa6b8b7903a115dbc1610f2aa1",
+      "source_sha256": "cdada8dd6bd2628b57bcb483f9ce75dacc523edbb0ff709c41e2423525eb15c2",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "author-profile.xml": {
+      "sha256": "8bb5a6a13fd109f480fffd5b4c36f64baf86741a5e959874771adbe1304fd135",
+      "source_sha256": "7eec653b0af148f7485a83f7368c2ccf7d25a7772dd259b499f9d0d28241c5b3",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "comments.xml": {
+      "sha256": "92c67ad7c86ddff79f17ca6880c8803c6c486b6d8ba6ccbe2e5d239a0dfa6743",
+      "source_sha256": "76a8a7320c6152f5621cd138f05c614546e24bfcfae318398af759f7e68e0031",
+      "synthetic_variant": false,
+      "anonymized": true
+    }
+  }
+}

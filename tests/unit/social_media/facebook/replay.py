@@ -1,0 +1,119 @@
+"""Captured screens over the real Phone/backend and simulated Android transport."""
+
+from pathlib import Path
+from types import SimpleNamespace
+
+from lxml import etree
+from PIL import Image
+
+from taktik.core.shared.phone_interaction import Phone
+from taktik.core.shared.phone_interaction._device import TaktikDevice
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def xml(name):
+    return (FIXTURES / (name + ".xml")).read_text(encoding="utf-8")
+
+
+class Replay:
+    def __init__(self, screen="home"):
+        self.screen = screen
+        self.launches = []
+        self.taps = []
+        self.gestures = []
+        self.next_scroll = "advance-home"
+        self.version_name = "587.0.0.39.55"
+        self.version_code = 707414324
+        self.installed = True
+        self.now = 0
+        self.screens = {}
+        self.phone = Phone(
+            TaktikDevice(self, "facebook-replay"),
+            seed=1,
+            clock=lambda: self.now,
+            sleep=self.sleep,
+        )
+
+    def sleep(self, seconds):
+        self.now += seconds
+
+    def shell(self, args, **kwargs):
+        if args[:2] == ["am", "get-current-user"]:
+            output = "0"
+        elif args[:3] == ["pm", "list", "packages"]:
+            output = "package:com.facebook.katana" if self.installed else ""
+        elif args[:2] == ["dumpsys", "package"]:
+            output = f"Packages:\n  Package [com.facebook.katana] (fixture):\n    versionName={self.version_name}\n    versionCode={self.version_code} minSdk=26\n    User 0: installed=true hidden=false\n"
+        else:
+            raise AssertionError(args)
+        return SimpleNamespace(output=output, exit_code=0)
+
+    def window_size(self):
+        return 1080, 2340
+
+    def dump_hierarchy(self):
+        return (
+            self.screens[self.screen]
+            if self.screen in self.screens
+            else xml(self.screen)
+        )
+
+    def app_current(self):
+        return {"package": "com.facebook.katana"}
+
+    def app_start(self, package):
+        self.launches.append(package)
+
+    def screenshot(self):
+        return Image.new("RGB", self.window_size())
+
+    def long_click(self, x, y, duration=0):
+        self.click(x, y)
+
+    def click(self, x, y):
+        from taktik.core.shared.ui.geometry import bounds, text_of
+
+        nodes = etree.fromstring(self.dump_hierarchy().encode()).xpath(
+            './/*[@clickable="true"]'
+        )
+        hits = [
+            n
+            for n in nodes
+            if bounds(n)
+            and bounds(n)[0] <= x < bounds(n)[2]
+            and bounds(n)[1] <= y < bounds(n)[3]
+        ]
+        target = min(
+            hits,
+            key=lambda n: (bounds(n)[2] - bounds(n)[0]) * (bounds(n)[3] - bounds(n)[1]),
+        )
+        label = text_of(target)
+        self.taps.append(label)
+        if label.startswith("Profile, tab"):
+            self.screen = "own-profile"
+        elif label == "More profile settings":
+            self.screen = "own-settings"
+        elif label.startswith("Home, tab"):
+            self.screen = "home"
+        elif label.startswith("Reels, tab"):
+            self.screen = "reels"
+        else:
+            raise AssertionError(label)
+
+    def press(self, key):
+        if key == "back" and self.screen in {"own-settings", "own-settings-link"}:
+            self.screen = "own-profile"
+        elif key == "home":
+            return
+        else:
+            raise AssertionError((self.screen, key))
+
+    def swipe_points(self, points, duration):
+        self.gestures.append(points)
+        self.screen = (
+            "own-settings-link" if self.screen == "own-settings" else self.next_scroll
+        )
+
+    def swipe(self, *args, **kwargs):
+        self.swipe_points(args, kwargs.get("duration", 0))

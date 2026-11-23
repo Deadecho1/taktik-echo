@@ -1,0 +1,216 @@
+"""Explicit bounded visits and captures, always rechecking the source on return."""
+
+import io
+
+from taktik.core.shared.ui.geometry import intersection
+from taktik.core.social_media.facebook.services.browsing.version import FacebookError
+
+from .engagement import source_control, tap_source
+from .navigation import motion, unsupported
+
+
+def _return(app, source):
+    app._back()
+    current = app.observe()
+    if current is None or current.content_key != source.content_key:
+        raise FacebookError(
+            "Facebook inspection did not restore its source occurrence."
+        )
+
+
+def read_more(app):
+    with app._operation():
+        source = app.observe()
+        if source is None:
+            raise unsupported("Caption inspection requires a post.")
+        if source.caption_complete is True:
+            return {
+                "text": source.caption,
+                "text_complete": True,
+                "original_text_complete": True,
+            }
+        if source.kind == "reel":
+            target = source_control(
+                source, lambda label: label == source.context.get("caption_target")
+            )
+            tap_source(app, target)
+            expanded = app._snapshot()
+            app._context(expanded)
+            matches = [
+                (i, p)
+                for i, p in enumerate(expanded.posts)
+                if p.content_key == source.content_key
+            ]
+            if len(matches) != 1:
+                raise FacebookError("Caption expansion changed the active Reel.")
+            after = source_control(matches[0][1], lambda label: label == target.label)
+            if after.bounds[3] - after.bounds[1] <= target.bounds[3] - target.bounds[1]:
+                raise FacebookError("Native Reel caption expansion was not verified.")
+            app._select(expanded, matches[0][0])
+            # Geometry proves expansion, but descriptions alone do not prove all lines rendered.
+            return {
+                "accessibility_text": source.context.get("accessibility_caption"),
+                "text_complete": None,
+                "original_text_complete": False,
+                "expanded": True,
+            }
+        exact = [c for c in source.controls if c.label in {"more", "See more"}]
+        target = (
+            exact[0]
+            if len(exact) == 1
+            else source_control(
+                source,
+                lambda label: (
+                    source.caption is not None
+                    and label.startswith(source.caption)
+                    and label.endswith("… more")
+                ),
+            )
+        )
+        tap_source(app, target)
+        detail = app._wait(lambda s: s.kind == "detail", "native post text")
+        candidates = [
+            p
+            for p in detail.posts
+            if p.author_display_name == source.author_display_name
+            and p.caption
+            and source.caption
+            and p.caption.startswith(source.caption)
+        ]
+        if len(candidates) != 1:
+            raise FacebookError("Native detail does not match the selected outer post.")
+        main = candidates[0]
+        report = {
+            "text": main.caption,
+            "text_complete": main.caption_complete,
+            "original_text_complete": source.caption_complete,
+            "expanded": True,
+        }
+        _return(app, source)
+        return report
+
+
+def visit_profile(app):
+    with app._operation():
+        source = app.observe()
+        if source is None or source.author is None:
+            raise unsupported("No safe author control; story avatars are excluded.")
+        tap_source(app, source.author)
+        profile = app._wait(lambda s: s.kind == "profile", "author profile")
+        if profile.display_name != source.author_display_name:
+            raise FacebookError(
+                "Native profile header does not match the selected author."
+            )
+        report = {
+            "author_display_name": profile.display_name,
+            "author_profile_url": profile.profile_url,
+            "text": [s.text for s in profile.spans if s.visible],
+            "complete": False,
+        }
+        _return(app, source)
+        return report
+
+
+def inspect_media(app, *, index=0, frame_count=1, interval=1.0):
+    if (
+        not isinstance(index, int)
+        or isinstance(index, bool)
+        or index < 0
+        or not isinstance(frame_count, int)
+        or isinstance(frame_count, bool)
+        or not 1 <= frame_count <= 8
+        or not 0 <= interval <= 30
+    ):
+        raise ValueError(
+            "Media inspection requires an index, 1-8 frames and a 0-30 second interval."
+        )
+    with app._operation():
+        source = app.observe()
+        if source is None or index >= len(source.media):
+            raise unsupported("The requested native media index is unavailable.")
+        if len(source.media) > 1 and any(
+            a.bounds == b.bounds
+            for i, a in enumerate(source.media)
+            for b in source.media[i + 1 :]
+        ):
+            raise unsupported("Album media geometry is ambiguous.")
+        crop = intersection(source.media[index].bounds, app._screen.viewport)
+        if crop is None or any(intersection(crop, r) for r in app._screen.overlays):
+            raise unsupported("The media is not visibly capturable.")
+        frames = []
+        for number in range(frame_count):
+            if number:
+                app.phone.wait(interval, purpose="frame")
+            app.observe()
+            screenshot = app.phone.read("screenshot")
+            app.observe()
+            if screenshot.size != app._screen.size:
+                raise FacebookError("Screenshot dimensions changed during capture.")
+            buffer = io.BytesIO()
+            screenshot.crop(crop).save(buffer, format="PNG")
+            frames.append(buffer.getvalue())
+        return {
+            "source_key": source.content_key,
+            "index": index,
+            "frames": frames,
+            "crop": crop,
+            "partial": crop != source.media[index].bounds,
+            "view": "visible_source",
+        }
+
+
+def inspect_thread(app, *, max_posts=10, max_scrolls=4):
+    if (
+        not isinstance(max_posts, int)
+        or isinstance(max_posts, bool)
+        or not 1 <= max_posts <= 100
+        or not isinstance(max_scrolls, int)
+        or isinstance(max_scrolls, bool)
+        or not 0 <= max_scrolls <= 8
+    ):
+        raise ValueError("Comment inspection requires 1-100 posts and 0-8 scrolls.")
+    with app._operation():
+        source = app.observe()
+        if source is None:
+            raise unsupported("No selected post to inspect.")
+        target = source_control(source, lambda label: label.startswith("Comment, "))
+        tap_source(app, target)
+        screen = app._wait(lambda s: s.kind == "comments", "selected post comments")
+        posts, seen, scrolls = [], set(), 0
+        stop_reason = "scroll_limit"
+        while True:
+            for post in screen.posts:
+                if post.content_key not in seen:
+                    seen.add(post.content_key)
+                    posts.append(
+                        {
+                            "author_display_name": post.author_display_name,
+                            "text": post.caption,
+                            "text_complete": post.caption_complete,
+                        }
+                    )
+                if len(posts) == max_posts:
+                    stop_reason = "post_limit"
+                    break
+            if len(posts) == max_posts or scrolls == max_scrolls:
+                break
+            app._gesture(screen)
+            after = app._snapshot()
+            scrolls += 1
+            if after.kind != "comments":
+                raise FacebookError(
+                    "Facebook comment context changed during inspection."
+                )
+            if motion(screen, after) is None:
+                stop_reason = "no_progress"
+                break
+            screen = after
+        _return(app, source)
+        return {
+            "source_key": source.content_key,
+            "comments": posts,
+            "scrolls": scrolls,
+            "complete": False,
+            "stop_reason": stop_reason,
+            "main_author": source.author_display_name,
+        }

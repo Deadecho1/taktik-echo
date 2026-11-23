@@ -1,0 +1,69 @@
+"""Owned capture cleanup preserves interruptions and releases its account lock."""
+
+import json
+
+import pytest
+from unit.social_media.facebook.replay import Replay
+
+from scripts.lab.facebook_capture import capture_session
+from taktik.core.shared.phone_interaction import InteractionCancelled, Result, Status
+from taktik.core.shared.phone_interaction.locks import exclusive
+
+
+@pytest.mark.parametrize("interrupt", [False, True])
+def test_capture_records_cleanup_and_releases_ownership(tmp_path, interrupt):
+    replay = Replay()
+    lock = tmp_path / "account.lock"
+    output = tmp_path / "capture"
+    checked = []
+
+    def run():
+        with capture_session(
+            "fixture-capture",
+            output,
+            account_locks=[lock],
+            reservation_check=checked.append,
+            seconds=60,
+            connect=lambda _: replay.phone,
+        ) as capture:
+            capture.snapshot("home")
+            if interrupt:
+                raise InteractionCancelled("fixture interrupt")
+
+    if interrupt:
+        with pytest.raises(InteractionCancelled):
+            run()
+    else:
+        run()
+    assert checked == ["fixture-capture"]
+    assert (
+        json.loads((output / "result.json").read_text())["cleanup"]["status"]
+        == "success"
+    )
+    with exclusive(lock, "restored owner"):
+        pass
+
+
+def test_cleanup_failure_does_not_mask_interruption(tmp_path):
+    replay = Replay()
+    replay.phone.close = lambda: Result(
+        Status.UNCERTAIN, detail="fixture restore failed"
+    )
+    output = tmp_path / "capture"
+    with (
+        pytest.raises(InteractionCancelled) as caught,
+        capture_session(
+            "fixture-capture",
+            output,
+            account_locks=[tmp_path / "account"],
+            reservation_check=lambda _: None,
+            seconds=60,
+            connect=lambda _: replay.phone,
+        ),
+    ):
+        raise InteractionCancelled("fixture interrupt")
+    assert caught.value.cleanup_result.status == Status.UNCERTAIN
+    assert (
+        json.loads((output / "result.json").read_text())["cleanup"]["status"]
+        == "uncertain"
+    )

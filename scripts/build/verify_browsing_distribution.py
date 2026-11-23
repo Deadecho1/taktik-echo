@@ -11,7 +11,7 @@ from pathlib import Path, PurePosixPath
 def browsing_files(root):
     root = Path(root)
     paths = set()
-    for package in ("social_media/x", "shared/phone_interaction"):
+    for package in ("social_media/x", "social_media/facebook", "shared/phone_interaction"):
         paths.update((root / "taktik/core" / package).rglob("*.py"))
     for name in ("browsing.py", "post_urls.py"):
         paths.add(root / "taktik/core/shared" / name)

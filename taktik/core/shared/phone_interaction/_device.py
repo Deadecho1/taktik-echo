@@ -104,6 +104,11 @@ class TaktikDevice:
             )
         raise NotImplementedError(f"Unknown Android command: {name}")
 
+    def app_info(self, package):
+        from ._apps import app_info
+
+        return app_info(self, package)
+
     def shell(self, args):
         reply = self._call("shell", args, timeout=10)
         if reply.exit_code != 0:

@@ -1,0 +1,78 @@
+"""Separate visible evidence, content identity, and navigation context."""
+
+import hashlib
+import json
+from dataclasses import dataclass, field
+
+Rect = tuple[int, int, int, int]
+
+
+@dataclass(frozen=True)
+class Control:
+    label: str
+    bounds: Rect
+    selected: bool | None = None
+
+
+@dataclass(frozen=True)
+class Span:
+    text: str
+    bounds: Rect
+    visible: bool
+
+
+@dataclass(frozen=True)
+class Media:
+    kind: str
+    bounds: Rect
+    description: str = ""
+
+
+@dataclass(frozen=True)
+class Post:
+    author_display_name: str | None
+    caption: str | None
+    bounds: Rect
+    author: Control | None = None
+    controls: tuple[Control, ...] = ()
+    media: tuple[Media, ...] = ()
+    spans: tuple[Span, ...] = ()
+    caption_complete: bool | None = None
+    observable: bool = False
+    kind: str = "post"
+    context: dict = field(default_factory=dict)
+
+    @property
+    def content_key(self):
+        value = [
+            self.author_display_name,
+            self.caption,
+            self.kind,
+            [(m.kind, m.description) for m in self.media],
+            self.context.get("shared_post"),
+        ]
+        return hashlib.sha256(
+            json.dumps(value, ensure_ascii=False, sort_keys=True).encode()
+        ).hexdigest()
+
+
+@dataclass(frozen=True)
+class Screen:
+    kind: str
+    size: tuple[int, int]
+    viewport: Rect | None = None
+    posts: tuple[Post, ...] = ()
+    controls: tuple[Control, ...] = ()
+    spans: tuple[Span, ...] = ()
+    overlays: tuple[Rect, ...] = ()
+    scroll_regions: tuple[Rect, ...] = ()
+    query: str | None = None
+    search_tab: str | None = None
+    profile_url: str | None = None
+    display_name: str | None = None
+    empty: bool = False
+    reason: str = ""
+
+    def control(self, label):
+        targets = [control for control in self.controls if control.label == label]
+        return targets[0] if len(targets) == 1 else None

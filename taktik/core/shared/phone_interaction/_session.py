@@ -167,6 +167,10 @@ class Phone:
         """Android back/home/enter, launch, stop, or a package-scoped VIEW intent."""
         return self._run(name, lambda: self._backend.command(name, value))
 
+    def app_info(self, package):
+        """Read current-user installation and version metadata without launching."""
+        return self._run("app_info", lambda: self._backend.app_info(package)).require()
+
     def tap(self, target, *, exclude=(), kind="tap"):
         """Tap bounded geometry; kind is tap, immediate, long_press, or double_tap."""
         return self._run(kind, lambda: self._backend.tap(target, exclude, kind))

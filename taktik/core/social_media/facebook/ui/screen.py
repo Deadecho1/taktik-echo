@@ -1,0 +1,217 @@
+"""Pure interpretation of the captured English Facebook shell."""
+
+from taktik.core.shared.ui.geometry import bounds, intersection, text_of
+from taktik.core.social_media.facebook.ui.account import canonical_profile
+from taktik.core.social_media.facebook.ui.constants import PACKAGE
+
+from .inspection import comments, profile_name
+from .models import Control, Screen
+from .nodes import controls, parse, spans
+from .posts import feed_posts, reel_posts, search_reels
+
+
+def read_screen(xml, size):
+    size = tuple(size)
+    root = parse(xml)
+    if root is None:
+        return Screen("unsupported", size, reason="malformed hierarchy")
+    windows = [n for n in root if n.get("package") == PACKAGE]
+    if len(windows) != 1:
+        return Screen(
+            "unsupported", size, reason="missing or ambiguous Facebook window"
+        )
+    window = windows[0]
+    viewport = intersection(bounds(window), (0, 0, *size)) if bounds(window) else None
+    if viewport is None:
+        return Screen("unsupported", size, reason="invalid window geometry")
+    navigation = [
+        bounds(n)
+        for n in window.iter("node")
+        if n.get("resource-id") == "android:id/navigationBarBackground" and bounds(n)
+    ]
+    if navigation:
+        viewport = (
+            viewport[0],
+            viewport[1],
+            viewport[2],
+            min(viewport[3], *(r[1] for r in navigation)),
+        )
+    overlays = []
+    for other in root:
+        if other is window:
+            continue
+        rect = bounds(other)
+        if rect is None:
+            return Screen("unsupported", size, reason="unknown external window")
+        if intersection(rect, viewport):
+            overlays.append(rect)
+    all_controls = controls(window, viewport, overlays)
+    all_spans = spans(window, viewport, overlays)
+    labels = {s.text.strip() for s in all_spans}
+    targets = {c.label.strip() for c in all_controls}
+    kind, query, tab, name, profile_url = "unsupported", None, None, None, None
+    tabs = [
+        n for n in window.iter("node") if n.get("class") == "android.app.ActionBar$Tab"
+    ]
+    selected = [
+        text_of(n).split(",", 1)[0] for n in tabs if n.get("selected") == "true"
+    ]
+    edits = window.xpath('.//*[@class="android.widget.EditText"]')
+    if (
+        "Profile Settings" in labels
+        and "Your profile link" in labels
+        and "Activity log" in labels
+    ):
+        kind = "own_settings"
+        urls = []
+        for span in all_spans:
+            if span.visible and span.text.startswith("https://"):
+                try:
+                    urls.append(canonical_profile(span.text))
+                except ValueError:
+                    pass
+        if len(urls) == 1:
+            profile_url = urls[0]
+    elif "Close menu." in labels and "Open profile switcher" in labels:
+        kind = "account_menu"
+    elif (
+        "More profile settings" in targets
+        and "Edit profile" in targets
+        and selected == ["Profile"]
+    ):
+        kind = "own_profile"
+        switchers = window.xpath(
+            './/*[@content-desc="Open profile switcher" and @clickable="true"]'
+        )
+        if len(switchers) == 1:
+            names = [
+                text_of(n)
+                for n in switchers[0].getparent().iter("node")
+                if n.get("class") == "android.widget.Button"
+                and n.get("text")
+                and n.get("clickable") == "true"
+            ]
+            if len(names) == 1:
+                name = names[0]
+    elif (
+        "More profile settings" in targets
+        and "Back" in targets
+        and "Message" in targets
+    ):
+        kind = "profile"
+        name = profile_name(window, viewport, overlays)
+    elif (
+        any("comment button. Double tap and hold" in value for value in labels)
+        and "Close" in targets
+    ):
+        kind = "comments"
+        composers = [
+            bounds(n)
+            for n in window.iter("node")
+            if n.get("class") == "android.widget.AutoCompleteTextView" and bounds(n)
+        ]
+        if composers:
+            viewport = (
+                viewport[0],
+                viewport[1],
+                viewport[2],
+                min(r[1] for r in composers),
+            )
+    elif "Copy link" in targets and (
+        "Save reel Add this to your saved reels." in targets
+        or any(t.startswith("Not interested ") for t in targets)
+    ):
+        kind = "post_menu"
+    elif any(
+        "search results, " in text_of(n)
+        and n.get("class") == "android.widget.TabWidget"
+        for n in window.iter("node")
+    ):
+        kind = "search_results"
+        query = edits[0].get("text") if len(edits) == 1 else None
+        categories = [
+            n
+            for n in window.iter("node")
+            if n.get("class") == "android.widget.TabWidget"
+            and "search results, " in text_of(n)
+        ]
+        active = [
+            text_of(n).split(" search results,", 1)[0].lower()
+            for n in categories
+            if n.get("selected") == "true"
+        ]
+        tab = active[0] if len(active) == 1 else None
+        all_controls = tuple(
+            Control(c.label.split(" search results,", 1)[0], c.bounds, c.selected)
+            if " search results," in c.label
+            else c
+            for c in all_controls
+        )
+        viewport = (
+            viewport[0],
+            max(bounds(n)[3] for n in categories),
+            viewport[2],
+            viewport[3],
+        )
+    elif edits:
+        kind = "search_entry" if len(edits) == 1 else "unsupported"
+        query = edits[0].get("text") if len(edits) == 1 else None
+    elif selected == ["Home"]:
+        kind = "home"
+    elif selected == ["Reels"] and "Reels" in labels:
+        kind = "reels"
+    elif "Close" in targets and any(value.endswith("’s post") for value in labels):
+        kind = "detail"
+    elif (
+        not tabs
+        and not edits
+        and (
+            any(value.startswith("More options for ") for value in targets)
+            or (
+                any(value.startswith("Comment, ") for value in targets)
+                and "Share button. Double tap to share the post." in targets
+            )
+        )
+    ):
+        kind = "feed"
+    if kind in {"home", "reels"}:
+        bottom = min((bounds(n)[1] for n in tabs if bounds(n)), default=viewport[3])
+        headers = [
+            c.bounds[3]
+            for c in all_controls
+            if c.label in {"Menu", "Search Facebook", "Navigate to your Reels profile"}
+        ]
+        viewport = (viewport[0], max([viewport[1], *headers]), viewport[2], bottom)
+    regions = tuple(
+        bounds(n)
+        for n in window.iter("node")
+        if n.get("scrollable") == "true"
+        and bounds(n)
+        and bounds(n)[3] - bounds(n)[1] > size[0] * 0.7
+    )
+    posts = ()
+    if kind in {"home", "feed", "detail"} or (
+        kind == "search_results" and tab == "posts"
+    ):
+        posts = feed_posts(window, viewport, overlays)
+    elif kind == "reels":
+        posts = reel_posts(window, viewport, overlays)
+    elif kind == "search_results" and tab == "reels":
+        posts = search_reels(window, viewport, overlays)
+    elif kind == "comments":
+        posts = comments(window, viewport, overlays)
+    return Screen(
+        kind,
+        size,
+        viewport,
+        posts,
+        all_controls,
+        all_spans,
+        tuple(overlays),
+        regions,
+        query,
+        tab,
+        profile_url,
+        name,
+        reason="unrecognized native layout" if kind == "unsupported" else "",
+    )

@@ -1,0 +1,11 @@
+# Facebook native XML fixtures
+
+These anonymized hierarchies originate from native captures of Facebook `587.0.0.39.55` (`707414324`) at 1080 × 2340 with English chrome.
+The integrity manifest records the original capture hash and anonymized fixture hash.
+Account references, author names, and selected content are replaced with fixture values; unrelated system notification windows are removed.
+Native geometry and hierarchy are retained, but substituted text does not establish pixel visibility.
+Screenshots and device-specific metadata remain in ignored local capture storage.
+
+The fixtures cover Home, collapsed Home, account enrollment, a native detail page, an author profile, comments, dedicated Reels, caption expansion, a Reel menu, search entry, mixed All results, and Reels results.
+Tests explicitly create additional synthetic variants for ambiguity, stale state, new Reel content, and incompatible builds.
+Those variants exercise refusal and navigation logic; they are not additional physical evidence.

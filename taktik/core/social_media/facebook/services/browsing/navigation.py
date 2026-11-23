@@ -1,0 +1,455 @@
+"""Version and account verified browsing through one already-owned Phone."""
+
+from collections import Counter
+from contextlib import contextmanager
+from dataclasses import replace
+
+from taktik.core.shared.phone_interaction import Result, Status, TextField
+from taktik.core.shared.ui.geometry import free_regions, intersection
+from taktik.core.social_media.facebook.services.browsing.version import (
+    PACKAGE,
+    FacebookError,
+    VersionGuard,
+)
+from taktik.core.social_media.facebook.ui.account import FacebookAccount
+from taktik.core.social_media.facebook.ui.screen import read_screen
+
+ATTEMPTS = 8
+MAX_GESTURES = 32
+
+
+def unsupported(message):
+    return FacebookError(message, result=Result(Status.UNSUPPORTED, detail=message))
+
+
+def motion(before, after):
+    def key(span):
+        return span.text, span.bounds[0], span.bounds[2]
+
+    old_counts = Counter(key(s) for s in before.spans if s.visible)
+    new_counts = Counter(key(s) for s in after.spans if s.visible)
+    old = {key(s): s for s in before.spans if s.visible and old_counts[key(s)] == 1}
+    shifts = []
+    for span in after.spans:
+        previous = old.get(key(span))
+        if previous is None or not span.visible or new_counts[key(span)] != 1:
+            continue
+        if (
+            len(span.text) < 12
+            or not intersection(span.bounds, after.viewport)
+            or not intersection(previous.bounds, before.viewport)
+        ):
+            continue
+        top = span.bounds[1] - previous.bounds[1]
+        bottom = span.bounds[3] - previous.bounds[3]
+        if top < -2 and abs(top - bottom) <= 2:
+            shifts.append((top, len(span.text)))
+    if not shifts or (len(shifts) < 2 and shifts[0][1] < 32):
+        return None
+    if max(s[0] for s in shifts) - min(s[0] for s in shifts) > 3:
+        return None
+    return sum(s[0] for s in shifts) / len(shifts)
+
+
+def scroll_region(screen, *, settings=False):
+    if screen.viewport is None:
+        raise unsupported("No verified Facebook viewport.")
+    # Large media surfaces own scrolling. Their small nested buttons remain excluded.
+    width = screen.size[0]
+    exclusions = [*screen.overlays]
+    exclusions.extend(
+        c.bounds
+        for c in screen.controls
+        if c.bounds[2] - c.bounds[0] < width * 0.9
+        or c.bounds[3] - c.bounds[1] < width * 0.2
+    )
+    candidates = []
+    for region in screen.scroll_regions:
+        clipped = intersection(region, screen.viewport)
+        if clipped:
+            candidates.extend(
+                r
+                for r in free_regions(clipped, exclusions, width * 0.08)
+                if r[3] - r[1] >= width * (0.12 if settings else 0.2)
+            )
+    if not candidates:
+        raise unsupported("No native scroll region excludes Facebook controls.")
+    return max(candidates, key=lambda r: (r[3] - r[1], r[2] - r[0])), tuple(exclusions)
+
+
+class Facebook:
+    def __init__(self, phone):
+        self.phone = phone
+        self.guard = VersionGuard(phone)
+        self.verified_account = None
+        self._expected = None
+        self.workflow = None
+        self.query = ""
+        self.search_tab = "posts"
+        self._screen = None
+        self._post = None
+        self._index = None
+
+    @property
+    def browsing_valid(self):
+        return self.verified_account is not None and not self.guard.refused
+
+    @contextmanager
+    def _operation(self):
+        try:
+            self.guard.check()
+            yield
+            self.guard.check()
+        except BaseException:
+            self.verified_account = None
+            raise
+
+    def _snapshot(self):
+        if self.phone.read("app").get("package") != PACKAGE:
+            raise FacebookError("Facebook is not foreground.")
+        screen = read_screen(self.phone.read("hierarchy"), self.phone.read("size"))
+        if self.phone.read("app").get("package") != PACKAGE:
+            raise FacebookError("Facebook lost foreground while reading.")
+        return screen
+
+    def _wait(self, predicate, description):
+        for attempt in range(ATTEMPTS):
+            screen = self._snapshot()
+            if predicate(screen):
+                return screen
+            if attempt + 1 < ATTEMPTS:
+                self.phone.wait(0.3, purpose="readiness")
+        raise FacebookError("Cannot verify " + description + ".")
+
+    def _tap(self, screen, label):
+        target = screen.control(label)
+        if target is None:
+            raise unsupported("Missing or ambiguous native control: " + label)
+        self.guard.check()
+        self.phone.tap(target.bounds, exclude=screen.overlays).require()
+        self.phone.wait(0.3, purpose="readiness")
+
+    def _back(self):
+        self.guard.check()
+        self.phone.command("back").require()
+        self.phone.wait(0.3, purpose="readiness")
+
+    def _home(self):
+        screen = self._snapshot()
+        for _ in range(ATTEMPTS):
+            if screen.kind == "home":
+                return screen
+            if screen.kind == "feed":
+                before = screen
+                self._gesture(screen, direction="down")
+                screen = self._snapshot()
+                if screen.kind != "home" and motion(screen, before) is None:
+                    raise FacebookError(
+                        "Cannot verify movement toward the Home toolbar."
+                    )
+                continue
+            labels = [
+                c.label for c in screen.controls if c.label.startswith("Home, tab ")
+            ]
+            if len(labels) == 1 and screen.kind not in {"account_menu", "post_menu"}:
+                self._tap(screen, labels[0])
+            elif screen.kind in {
+                "own_settings",
+                "account_menu",
+                "post_menu",
+                "search_entry",
+                "search_results",
+                "profile",
+                "detail",
+                "comments",
+                "reels",
+            }:
+                self._back()
+            else:
+                raise unsupported("Cannot return to Home from " + screen.kind)
+            screen = self._snapshot()
+        raise FacebookError("Facebook Home return limit reached.")
+
+    def _verify_account(self, expected):
+        home = self._home()
+        profiles = [
+            c.label for c in home.controls if c.label.startswith("Profile, tab ")
+        ]
+        if len(profiles) != 1:
+            raise unsupported("No unique native own-profile tab.")
+        self._tap(home, profiles[0])
+        profile = self._wait(lambda s: s.kind == "own_profile", "own profile")
+        if (
+            expected.display_name is not None
+            and profile.display_name != expected.display_name
+        ):
+            raise FacebookError("Facebook own-profile display name does not match.")
+        self._tap(profile, "More profile settings")
+        settings = self._wait(
+            lambda s: s.kind == "own_settings", "native Profile Settings"
+        )
+        for attempt in range(ATTEMPTS):
+            if settings.profile_url:
+                break
+            if attempt + 1 == ATTEMPTS:
+                raise FacebookError(
+                    "Native canonical own-profile evidence is unavailable."
+                )
+            before = settings
+            self._gesture(settings, settings=True)
+            settings = self._snapshot()
+            if settings.kind != "own_settings" or motion(before, settings) is None:
+                raise FacebookError(
+                    "Cannot verify movement to the native profile link."
+                )
+        if settings.profile_url != expected.profile_url:
+            raise FacebookError(
+                "Facebook canonical own-profile reference does not match."
+            )
+        self._back()
+        self._home()
+        self.verified_account = expected
+
+    def start(self, account, workflow="home", *, query="", search_tab="posts"):
+        if not isinstance(account, FacebookAccount):
+            raise TypeError("Facebook startup requires a canonical FacebookAccount.")
+        if (
+            workflow not in {"home", "search", "reels"}
+            or search_tab not in {"posts", "reels"}
+            or (workflow != "search" and (query or search_tab != "posts"))
+            or (workflow == "search" and not query.strip())
+        ):
+            raise ValueError(
+                "Expected Home, Reels, or an explicit Posts/Reels search query."
+            )
+        with self._operation():
+            self.verified_account = None
+            self._expected = account
+            self.workflow, self.query, self.search_tab = workflow, query, search_tab
+            self.phone.command("launch", PACKAGE).require()
+            self.phone.wait(0.5, purpose="readiness")
+            self._verify_account(account)
+            screen = self._snapshot()
+            if workflow == "reels":
+                labels = [
+                    c.label
+                    for c in screen.controls
+                    if c.label.startswith("Reels, tab ")
+                ]
+                if len(labels) != 1:
+                    raise unsupported("No unique Reels tab.")
+                self._tap(screen, labels[0])
+                screen = self._wait(
+                    lambda s: s.kind == "reels" and bool(s.posts), "dedicated Reels"
+                )
+            elif workflow == "search":
+                screen = self._search(screen, query, search_tab)
+            return self._first(screen)
+
+    def _search(self, screen, query, tab):
+        self._tap(screen, "Search Facebook")
+        self._wait(lambda s: s.kind == "search_entry", "global Search")
+        self.phone.enter_text(
+            TextField(PACKAGE, "android:id/content"), query, submit="enter"
+        ).require()
+        results = self._wait(
+            lambda s: s.kind == "search_results" and s.query == query,
+            "submitted search query",
+        )
+        self._tap(results, tab.title())
+        return self._wait(
+            lambda s: (
+                s.kind == "search_results" and s.query == query and s.search_tab == tab
+            ),
+            "search result category",
+        )
+
+    def _context(self, screen, *, reference=None, scrolling=False):
+        if not self.browsing_valid:
+            raise FacebookError("Start Facebook and verify its account first.")
+        expected = "search_results" if self.workflow == "search" else self.workflow
+        reference = reference or self._screen
+        if (
+            screen.kind == "feed"
+            and expected == "home"
+            and reference is not None
+            and reference.kind == "home"
+        ):
+            stationary = [(p.content_key, p.bounds) for p in screen.posts] == [
+                (p.content_key, p.bounds) for p in reference.posts
+            ]
+            if (scrolling and motion(reference, screen) is not None) or stationary:
+                screen = replace(screen, kind="home")
+        if screen.kind != expected or (
+            self.workflow == "search"
+            and (screen.query != self.query or screen.search_tab != self.search_tab)
+        ):
+            raise FacebookError("Facebook browsing context was lost.")
+        return screen
+
+    def _select(self, screen, index):
+        screen = self._context(screen)
+        self._screen, self._index = screen, index
+        self._post = screen.posts[index] if index is not None else None
+        return self._post
+
+    def _first(self, screen):
+        for attempt in range(ATTEMPTS):
+            screen = self._context(screen)
+            if screen.empty:
+                return self._select(screen, None)
+            for index, post in enumerate(screen.posts):
+                if post.observable:
+                    return self._select(screen, index)
+            if attempt + 1 < ATTEMPTS:
+                self._gesture(screen)
+                after = self._snapshot()
+                after = self._context(after, reference=screen, scrolling=True)
+                if motion(screen, after) is None:
+                    raise FacebookError("No verified movement during initial framing.")
+                screen = after
+        raise unsupported("No observable Facebook post within the framing limit.")
+
+    def observe(self):
+        with self._operation():
+            screen = self._snapshot()
+            screen = self._context(screen)
+            if self._post is None and screen.empty:
+                return self._select(screen, None)
+            candidates = [
+                (i, p)
+                for i, p in enumerate(screen.posts)
+                if self._post is not None
+                and p.content_key == self._post.content_key
+                and p.bounds == self._post.bounds
+                and p.observable
+            ]
+            if len(candidates) != 1:
+                raise FacebookError(
+                    "The selected Facebook occurrence changed outside navigation."
+                )
+            return self._select(screen, candidates[0][0])
+
+    def _gesture(self, screen, *, settings=False, page=False, direction="up"):
+        region, exclude = scroll_region(screen, settings=settings)
+        self.guard.check()
+        distance = (region[3] - region[1]) * (0.75 if page else 0.55)
+        self.phone.gesture(
+            "page" if page else "scroll",
+            direction,
+            region,
+            distance=distance,
+            exclude=exclude,
+        ).require()
+        self.phone.wait(0.4, purpose="readiness")
+
+    def advance(self):
+        with self._operation():
+            source = self.observe()
+            if source is None:
+                return None
+            screen, index = self._screen, self._index
+            cursor = source.bounds[1]
+            pending = 0
+            for _ in range(MAX_GESTURES):
+                for i, post in enumerate(screen.posts):
+                    if i > index and post.observable:
+                        return self._select(screen, i)
+                self._gesture(screen, page=self.workflow == "reels")
+                after = self._snapshot()
+                after = self._context(after, reference=screen, scrolling=True)
+                if self.workflow == "reels":
+                    active = [(i, p) for i, p in enumerate(after.posts) if p.observable]
+                    if (
+                        len(active) == 1
+                        and active[0][1].content_key != source.content_key
+                    ):
+                        candidate = active[0][1]
+                        if (
+                            not candidate.context.get("accessibility_caption")
+                            and candidate.author_display_name
+                            == source.author_display_name
+                        ):
+                            raise FacebookError(
+                                "Captionless repeated creator cannot prove a new Reel."
+                            )
+                        self._screen, self._post, self._index = (
+                            after,
+                            candidate,
+                            active[0][0],
+                        )
+                        return self.observe()
+                else:
+                    shift = motion(screen, after)
+                    if shift is not None:
+                        cursor += shift
+                        index = sum(p.bounds[1] <= cursor + 2 for p in after.posts) - 1
+                        retained = [
+                            i
+                            for i, p in enumerate(after.posts)
+                            if p.content_key == source.content_key
+                        ]
+                        if len(retained) == 1:
+                            index = max(index, retained[0])
+                        screen, pending = after, 0
+                        continue
+                pending += 1
+                if pending >= ATTEMPTS:
+                    break
+            raise FacebookError(
+                "Cannot verify a successor within the Facebook advance limit."
+            )
+
+    def recover(self):
+        if self._expected is None or self.workflow is None:
+            raise FacebookError("No previous Facebook account/context to recover.")
+        return self.start(
+            self._expected, self.workflow, query=self.query, search_tab=self.search_tab
+        )
+
+    def set_liked(self, selected=True):
+        from .engagement import set_liked
+
+        return set_liked(self, selected)
+
+    def set_saved(self, selected=True):
+        from .engagement import set_saved
+
+        return set_saved(self, selected)
+
+    def set_following(self, selected):
+        from .engagement import set_following
+
+        return set_following(self, selected)
+
+    def not_interested(self):
+        from .engagement import not_interested
+
+        return not_interested(self)
+
+    def copy_link(self):
+        from .links import copy_link
+
+        return copy_link(self)
+
+    def read_more(self):
+        from .inspection import read_more
+
+        return read_more(self)
+
+    def inspect_media(self, *, index=0, frame_count=1, interval=1.0):
+        from .inspection import inspect_media
+
+        return inspect_media(
+            self, index=index, frame_count=frame_count, interval=interval
+        )
+
+    def visit_profile(self):
+        from .inspection import visit_profile
+
+        return visit_profile(self)
+
+    def inspect_thread(self, *, max_posts=10, max_scrolls=4):
+        from .inspection import inspect_thread
+
+        return inspect_thread(self, max_posts=max_posts, max_scrolls=max_scrolls)

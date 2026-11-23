@@ -1,0 +1,101 @@
+# Native Facebook browsing
+
+This extension is under development and has not passed its release gates.
+The production guard accepts only `com.facebook.katana` versionName `587.0.0.39.55` and versionCode `707414324`.
+It reads current-user installation and both version fields through the existing Phone backend before launch, at operation boundaries, and before touches.
+A refused build invalidates the browser for the rest of that Phone session.
+Other platforms do not acquire a new version guard.
+
+Initial native evidence comes from English Facebook on a Pixel 4a, Android 13, at 1080 × 2340.
+Unicode content and display names are preserved.
+Other devices, interface languages, and builds have no support claim.
+The build pin does not disable updates, install an APK, or downgrade the app.
+
+## Ownership and enrollment
+
+The caller checks controller reservations and holds its existing account lock and `phone_interaction.locks.device_lock(serial)` before connecting.
+Use one Phone with a deadline and cancellation callback.
+Check `Phone.close()` before releasing either lock.
+The reusable capture context in `scripts/lab/facebook_capture.py` implements this lifecycle and records cleanup outcomes.
+Device-specific reservation databases, lock paths, and enrolled account references remain in ignored local orchestration.
+
+Enroll through the native own-profile tab, More profile settings, and the Your profile link section of Profile Settings.
+The captured canonical URL identifies the expected account; an optional display name adds a check.
+Display names and opaque `/share/` tokens cannot establish account identity.
+Startup and recovery repeat this native verification.
+
+```python
+from taktik.core.social_media.facebook.services.browsing import (
+    FacebookAccount,
+    FacebookBrowser,
+)
+
+account = FacebookAccount(expected_profile_url, expected_display_name)
+browser = FacebookBrowser(phone, {"home", "search", "reels"})
+browser.start(account, "home")
+observation = browser.observe()
+browser.advance()
+browser.transition("search", target="astronomy", search_tab="reels")
+```
+
+Posts is the default search category in the interface.
+The inspected account currently exposes All, Reels, People, Groups, Events, Pages, and Marketplace, without Posts.
+Requesting Posts therefore fails as unsupported and receives no success credit.
+Mixed All results are never returned as browsable posts.
+An arbitrary query can still return suggested content; this is not evidence of an empty result.
+
+## Observation and action contracts
+
+`username` remains empty when Facebook exposes only a display name.
+`author_display_name` carries that name, while author URL and native ID remain unknown unless native evidence supplies them.
+Session occurrence identity, content fingerprints, author identity, and native post IDs are separate.
+Native links never replace the local occurrence key.
+Opaque Share links can populate `post_url` while leaving `native_post_id` unknown.
+
+Stationary observation cannot silently select another post.
+An action requires the current observation from the same browser session.
+Recovery rechecks the account and establishes a new occurrence.
+Incomplete cards may supply navigation evidence without supplying an observable author or post.
+The no-progress limit is eight attempts and the total advance limit is 32 gestures, also bounded by Phone cancellation and deadline.
+
+Collapsed Reel captions often expose an accessibility description longer than the rendered caption.
+That description is recorded separately and never establishes complete reading.
+Caption expansion can be verified while text completeness remains unknown.
+Explicit media inspection captures the visible source region with its crop and partial-visibility metadata; native video letterboxing may remain inside that source region.
+Profile, detail, and comment visits must return to the original occurrence.
+Comments retain separate attribution and bounded, incomplete-result reporting.
+
+Like, Save, and Follow setters require known native states, verify no-ops, and verify outcomes after one attempt.
+Other reactions, ambiguous authors, friendship controls, Page Like, and uncertain transport never authorize a blind retry.
+The feedback implementation accepts only the exact Not interested action and a native receipt.
+Live feedback validation requires an evidenced Undo path before it can receive round-trip credit.
+`ActionResult.advanced` requires a separately observed successor.
+
+## Captures and validation
+
+Raw XML, screenshots, account enrollment, and device-specific scripts stay under ignored `tests/smoke/facebook/` storage.
+Capture records contain the Git revision, source file hashes, operation sequence, dimensions, app metadata, cleanup result, and a separate visual-review status.
+Versioned XML fixtures are anonymized and carry SHA-256 integrity manifests.
+Synthetic fixture changes in tests are explicitly constructed as variants and do not establish physical support.
+Native screenshot review is separate from XML/replay checks.
+
+`scripts/eval/facebook_validation.py` separates candidates, eligible opportunities, attempts, verified successes, unavailable cases, uncertainty, and restoration failures.
+Its soak evaluation requires feature evidence as well as three elapsed hours.
+Targeted checks cannot rewrite an earlier failed soak result.
+
+```bash
+python -m pytest -o addopts='' -q \
+  tests/unit/shared tests/unit/social_media/facebook tests/unit/social_media/x \
+  tests/unit/social_media/instagram/services tests/unit/social_media/tiktok/services \
+  tests/unit/scripts/build tests/unit/scripts/eval tests/unit/scripts/lab/test_facebook_capture.py \
+  tests/unit/test_package_metadata.py tests/unit/test_package_requirements.py
+python scripts/audits/audit_tree_layout.py
+python -m build --no-isolation
+python scripts/build/verify_browsing_distribution.py dist/*.whl dist/*.tar.gz
+```
+
+Run compatibility checks on Python 3.10 and 3.14.
+The browsing workflow includes Facebook source and pin constants in source-distribution and wheel verification.
+See [the implementation checklist](facebook-checklist.md) for outstanding evidence and capability gaps.
+
+Stories, standalone Groups/Feeds workflows, Marketplace, publishing, commenting, messages, friendship changes, non-Like reactions, and Persona Engine integration remain outside this extension.

@@ -3,7 +3,7 @@ name: Browsing compatibility
 on:
   pull_request:
   push:
-    branches: [main, feature/x-platform]
+    branches: [main, feature/x-platform, feature/facebook-platform]
   workflow_dispatch:
 
 permissions:
@@ -35,14 +35,21 @@ jobs:
           python -m pytest -o addopts='' -q
           tests/unit/shared
           tests/unit/social_media/x
+          tests/unit/social_media/facebook
           tests/unit/social_media/instagram/services
           tests/unit/social_media/tiktok/services
           tests/unit/scripts/build
           tests/unit/scripts/eval
+          tests/unit/scripts/lab/test_facebook_capture.py
           tests/unit/test_package_metadata.py
           tests/unit/test_package_requirements.py
       - name: Check repository layout
         run: python scripts/audits/audit_tree_layout.py
+      - name: Check Facebook formatting and lint
+        run: |
+          python -m pip install ruff==0.17.6
+          ruff check --isolated taktik/core/social_media/facebook scripts/lab/facebook_capture.py tests/unit/social_media/facebook
+          ruff format --isolated --check taktik/core/social_media/facebook scripts/lab/facebook_capture.py tests/unit/social_media/facebook
       - name: Build wheel and source distribution
         run: python -m build --no-isolation
       - name: Verify browsing code and native assets in both distributions

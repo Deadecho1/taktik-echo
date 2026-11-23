@@ -1,0 +1,255 @@
+"""Post attribution from native header ownership, never from nearby comments."""
+
+import re
+
+from taktik.core.shared.ui.geometry import bounds, intersection, text_of
+
+from .models import Control, Media, Post
+from .nodes import controls, spans, visible
+
+
+def reaction_state(items):
+    labels = [c.label for c in items]
+    if "Like button. Double tap and hold to react." in labels:
+        return "none"
+    for reaction in ("Like", "Love", "Care", "Haha", "Wow", "Sad", "Angry"):
+        if any(
+            label.startswith((reaction + " reaction", "Remove " + reaction))
+            for label in labels
+        ):
+            return reaction.lower()
+    return None
+
+
+def feed_posts(window, viewport, overlays):
+    posts = []
+    for options in window.iter("node"):
+        match = re.fullmatch(r"More options for (.+)[’']s post", text_of(options))
+        if match is None or options.get("clickable") != "true":
+            continue
+        header = options.getparent()
+        card = header.getparent()
+        detail_parts = [
+            n
+            for n in header
+            if not text_of(n) and bounds(n) and bounds(n)[1] > bounds(options)[3]
+        ]
+        if detail_parts:
+            card = header
+        if bounds(card) is None:
+            continue
+        names = [
+            n
+            for n in header.iter("node")
+            if text_of(n) == match[1]
+            and n.get("class") == "android.widget.Button"
+            and n.get("clickable") == "true"
+        ]
+        author = (
+            Control(match[1], bounds(names[0]))
+            if len(names) == 1 and visible(names[0], viewport, overlays)
+            else None
+        )
+        children = list(card)
+        if not children or (not detail_parts and children[0] is not header):
+            continue
+        evidence = spans(card, viewport, overlays)
+        targets = controls(card, viewport, overlays)
+        body = []
+        media = []
+        shared = []
+        for part in detail_parts or children[1:]:
+            for node in part.iter("node"):
+                label = text_of(node)
+                if (
+                    (
+                        node.get("class") == "android.view.ViewGroup"
+                        and node.get("text")
+                        and node.get("content-desc") == node.get("text")
+                        and not any(text_of(c) == label for c in node.iterdescendants())
+                    )
+                    and label
+                    not in {
+                        "Rate this translation",
+                        "See original",
+                        "See translation",
+                        "Sponsored",
+                        "Paid partnership",
+                    }
+                    and not re.fullmatch(
+                        r"[\d.,KMB]+(?: (?:comments|shares|reactions))?", label
+                    )
+                ):
+                    body.append(node)
+                if (
+                    label in {"Reel", "Play video", "Photo"}
+                    and node.get("class")
+                    in {"android.widget.Button", "android.widget.ImageView"}
+                    and bounds(node)
+                ):
+                    media.append(
+                        Media(
+                            "reel"
+                            if label == "Reel"
+                            else "video"
+                            if label == "Play video"
+                            else "image",
+                            bounds(node),
+                        )
+                    )
+                if label.startswith("More options for "):
+                    shared.append(label)
+        # Nested headers are separate attribution. Uncaptured shared layouts stay unavailable.
+        readable = [
+            n
+            for n in body
+            if visible(n, viewport, overlays)
+            and bounds(n)[1] > viewport[1]
+            and bounds(n)[3] < viewport[3]
+        ]
+        caption = "\n".join(text_of(n) for n in readable) if readable else None
+        more = [c for c in targets if c.label in {"more", "See more"}]
+        truncated = bool(
+            caption and re.search(r"(?:…|\.\.\.)\s*(?:more|See more)$", caption)
+        )
+        if caption and (more or truncated):
+            caption = re.sub(
+                r"(?:…|\.\.\.)?\s*(?:more|See more)$", "", caption
+            ).rstrip()
+        complete = (
+            len(readable) == len(body) and not more and not truncated if body else None
+        )
+        audience = [
+            text_of(n).split("Shared with: ", 1)[1]
+            for n in header.iter("node")
+            if "Shared with: " in text_of(n)
+        ]
+        labels = [s.text for s in evidence]
+        context = {
+            "audience": audience[0] if len(audience) == 1 else None,
+            "translation": "translated" if "Rate this translation" in labels else None,
+            "advertising": [
+                value
+                for value in labels
+                if value == "Sponsored" or value.startswith("Paid partnership")
+            ],
+            "shared_post": {"headers": shared} if shared else None,
+            "reaction": reaction_state(targets),
+        }
+        observable = (
+            author is not None
+            and not shared
+            and (
+                bool(readable)
+                or (
+                    not body
+                    and any(intersection(m.bounds, viewport) is not None for m in media)
+                )
+            )
+            and any(s.visible for s in evidence if s.text == match[1])
+        )
+        posts.append(
+            Post(
+                match[1] if author else None,
+                caption,
+                bounds(card),
+                author,
+                targets,
+                tuple(media),
+                evidence,
+                complete,
+                observable,
+                context=context,
+            )
+        )
+    return tuple(posts)
+
+
+def reel_posts(window, viewport, overlays):
+    result = []
+    for card in window.xpath('.//*[@content-desc="Reels tab details"]'):
+        rect = bounds(card)
+        if not rect or rect[3] - rect[1] < (viewport[3] - viewport[1]) * 0.6:
+            continue
+        targets = controls(card, viewport, overlays)
+        authors = [
+            (c, re.fullmatch(r"(.+), Privacy setting (.+)\. View profile", c.label))
+            for c in targets
+        ]
+        authors = [(c, match) for c, match in authors if match]
+        if len(authors) != 1:
+            continue
+        author, match = authors[0]
+        description = text_of(card.getparent())
+        caption_targets = [c for c in targets if c.label == description]
+        # Accessibility descriptions can contain lines that the video never rendered.
+        context = {
+            "accessibility_caption": description or None,
+            "caption_visibility": "unverified" if description else "absent",
+            "audience": match[2],
+            "reaction": reaction_state(targets),
+            "advertising": [
+                c.label
+                for c in targets
+                if c.label == "Sponsored" or c.label.startswith("Paid partnership")
+            ],
+            "caption_target": caption_targets[0].label
+            if len(caption_targets) == 1
+            else None,
+        }
+        result.append(
+            Post(
+                match[1],
+                None,
+                rect,
+                author,
+                targets,
+                (Media("reel", rect, description),),
+                spans(card, viewport, overlays),
+                None,
+                True,
+                "reel",
+                context,
+            )
+        )
+    return tuple(result)
+
+
+def search_reels(window, viewport, overlays):
+    result = []
+    for node in window.iter("node"):
+        match = re.fullmatch(
+            r"Reel by (.+),([^,]+) ago,([^,]+) likes,Double-tap to watch", text_of(node)
+        )
+        if not match or node.get("clickable") != "true" or not bounds(node):
+            continue
+        evidence = spans(node, viewport, overlays)
+        pictures = [n for n in node.iter("node") if text_of(n) == "Video" and bounds(n)]
+        captions = [
+            s
+            for s in evidence
+            if s.text != text_of(node)
+            and s.text not in {match[1], "Video", match[3]}
+            and not s.text.strip().startswith(match[2])
+            and s.bounds[1]
+            >= (bounds(pictures[0])[3] if len(pictures) == 1 else viewport[3])
+        ]
+        if len(pictures) != 1 or len(captions) != 1:
+            continue
+        caption = captions[0]
+        target = Control("Open Reel", bounds(node))
+        result.append(
+            Post(
+                match[1],
+                caption.text if caption.visible else None,
+                bounds(node),
+                controls=(target,) if visible(node, viewport, overlays) else (),
+                media=(Media("reel", bounds(pictures[0])),),
+                spans=evidence,
+                caption_complete=False if "…" in caption.text else None,
+                observable=caption.visible and visible(pictures[0], viewport, overlays),
+                kind="reel_result",
+                context={"advertising": [], "reaction": None, "source": "search_reels"},
+            )
+        )
+    return tuple(result)

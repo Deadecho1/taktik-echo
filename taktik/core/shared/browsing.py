@@ -9,6 +9,7 @@ PLATFORM_WORKFLOWS = {
     "instagram": WORKFLOWS,
     "tiktok": ["for_you", "search", "profile"],
     "x": ["for_you", "following", "search"],
+    "facebook": ["home", "search", "reels"],
 }
 
 ACTIONS = [
@@ -28,6 +29,7 @@ PLATFORM_ACTIONS = {
     "instagram": ACTIONS,
     "tiktok": ACTIONS,
     "x": [*ACTIONS, "inspect_thread", "inspect_profile"],
+    "facebook": [*ACTIONS, "inspect_thread", "inspect_profile"],
 }
 
 
@@ -54,6 +56,9 @@ class PostObservation:
     post_context: dict | None = None
     native_post_id: str | None = None
     post_url: str | None = None
+    author_display_name: str | None = None
+    author_profile_url: str | None = None
+    author_native_id: str | None = None
 
 
 @dataclass(frozen=True)
