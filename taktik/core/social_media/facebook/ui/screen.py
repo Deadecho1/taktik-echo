@@ -4,7 +4,8 @@ from taktik.core.shared.ui.geometry import bounds, intersection, text_of
 from taktik.core.social_media.facebook.ui.account import canonical_profile
 from taktik.core.social_media.facebook.ui.constants import PACKAGE
 
-from .inspection import comments, profile_name
+from .clipboard import receipt
+from .inspection import comments, profile_actions, profile_name
 from .models import Control, Screen
 from .nodes import controls, parse, spans
 from .posts import feed_posts, reel_posts, search_reels
@@ -24,6 +25,18 @@ def read_screen(xml, size):
     viewport = intersection(bounds(window), (0, 0, *size)) if bounds(window) else None
     if viewport is None:
         return Screen("unsupported", size, reason="invalid window geometry")
+    content_bounds = [
+        bounds(n)
+        for n in window.xpath('.//*[@resource-id="android:id/content"]')
+        if bounds(n)
+    ]
+    if content_bounds:
+        viewport = (
+            viewport[0],
+            max(viewport[1], min(r[1] for r in content_bounds)),
+            viewport[2],
+            viewport[3],
+        )
     navigation = [
         bounds(n)
         for n in window.iter("node")
@@ -36,15 +49,85 @@ def read_screen(xml, size):
             viewport[2],
             min(viewport[3], *(r[1] for r in navigation)),
         )
+    content = [n for n in window if bounds(n) and intersection(bounds(n), viewport)]
+    follow_sheet = bool(window.xpath('.//*[@text="In your Feed"]')) and all(
+        len(
+            window.xpath(
+                './/*[@content-desc=$label and @class="android.widget.LinearLayout" and @clickable="true"]',
+                label=label,
+            )
+        )
+        == 1
+        for label in ("Unfollow", "Default", "Favorites")
+    )
+    if len(content) != 1 or (
+        content[0].get("class") != "android.widget.LinearLayout" and not follow_sheet
+    ):
+        return Screen("unsupported", size, reason="unrecognized same-window overlay")
+    if any(
+        "dialog" in n.get("class", "").lower() and n.get("visible-to-user") != "false"
+        for n in window.iter("node")
+    ):
+        return Screen("unsupported", size, reason="unrecognized native dialog")
+    for node in window.iter("node"):
+        if node.get("visible-to-user") == "false":
+            continue
+        rect = bounds(node)
+        toolbar = (
+            rect is not None
+            and rect[1] == viewport[1]
+            and rect[3] - rect[1] < size[0] * 0.25
+            and len(node) == 1
+            and node[0].get("class") == "android.widget.LinearLayout"
+            and any(
+                text_of(n) in {"Back", "Close"}
+                or n.get("class") == "android.widget.EditText"
+                for n in node.iter("node")
+            )
+        )
+        if (
+            node.get("class") == "android.widget.FrameLayout"
+            and text_of(node) != "Tap to show video controls"
+            and not toolbar
+            and (
+                text_of(node)
+                or node.get("clickable") == "true"
+                or any(c.get("class") == "android.widget.TextView" for c in node)
+            )
+        ):
+            return Screen("unsupported", size, reason="unrecognized nested layer")
+        if node.get("resource-id") == "android:id/content" and len(node) != 1:
+            return Screen(
+                "unsupported", size, reason="unrecognized native content layers"
+            )
     overlays = []
+    clipboard = None
+    clipboard_window = None
     for other in root:
         if other is window:
             continue
+        try:
+            candidate = receipt(other, size)
+        except ValueError as error:
+            return Screen("unsupported", size, reason=str(error))
+        if candidate:
+            if clipboard is not None:
+                return Screen(
+                    "unsupported", size, reason="duplicate clipboard receipts"
+                )
+            clipboard = candidate
+            clipboard_window = other
         rect = bounds(other)
         if rect is None:
             return Screen("unsupported", size, reason="unknown external window")
         if intersection(rect, viewport):
             overlays.append(rect)
+    if clipboard and any(
+        bounds(other) is None or intersection(bounds(other), clipboard[1])
+        for other in root
+        if other is not window and other is not clipboard_window
+    ):
+        return Screen("unsupported", size, reason="clipboard receipt is obscured")
     all_controls = controls(window, viewport, overlays)
     all_spans = spans(window, viewport, overlays)
     labels = {s.text.strip() for s in all_spans}
@@ -72,6 +155,12 @@ def read_screen(xml, size):
                     pass
         if len(urls) == 1:
             profile_url = urls[0]
+    elif (
+        follow_sheet
+        and "In your Feed" in labels
+        and {"Unfollow", "Default", "Favorites"} <= targets
+    ):
+        kind = "follow_settings"
     elif "Close menu." in labels and "Open profile switcher" in labels:
         kind = "account_menu"
     elif (
@@ -96,7 +185,7 @@ def read_screen(xml, size):
     elif (
         "More profile settings" in targets
         and "Back" in targets
-        and "Message" in targets
+        and bool({"Message", "Follow", "Following", "Unfollow"} & targets)
     ):
         kind = "profile"
         name = profile_name(window, viewport, overlays)
@@ -117,6 +206,20 @@ def read_screen(xml, size):
                 viewport[2],
                 min(r[1] for r in composers),
             )
+    elif (
+        "An easier way to share" in labels
+        and "Ok, sounds good" in targets
+        and any(
+            value.startswith("Links you share are unique to you") for value in labels
+        )
+    ):
+        kind = "copy_introduction"
+    elif (
+        "Close" in targets
+        and "Saved, Only me" in targets
+        and "Add to a collection" in labels
+    ):
+        kind = "saved_sheet"
     elif "Copy link" in targets and (
         "Save reel Add this to your saved reels." in targets
         or any(t.startswith("Not interested ") for t in targets)
@@ -214,4 +317,9 @@ def read_screen(xml, size):
         profile_url,
         name,
         reason="unrecognized native layout" if kind == "unsupported" else "",
+        clipboard_text=clipboard[0] if clipboard else None,
+        clipboard_bounds=clipboard[1] if clipboard else None,
+        profile_actions=profile_actions(window, viewport, overlays)
+        if kind == "profile"
+        else (),
     )

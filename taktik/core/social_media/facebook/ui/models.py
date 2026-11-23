@@ -41,6 +41,8 @@ class Post:
     observable: bool = False
     kind: str = "post"
     context: dict = field(default_factory=dict)
+    navigation_key: tuple = ()
+    navigation_spans: tuple[Span, ...] = ()
 
     @property
     def content_key(self):
@@ -72,6 +74,9 @@ class Screen:
     display_name: str | None = None
     empty: bool = False
     reason: str = ""
+    clipboard_text: str | None = None
+    clipboard_bounds: Rect | None = None
+    profile_actions: tuple[Control, ...] = ()
 
     def control(self, label):
         targets = [control for control in self.controls if control.label == label]

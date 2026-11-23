@@ -1,0 +1,337 @@
+"""Synthetic native outcomes over captured sources and the real Phone backend."""
+
+import pytest
+from unit.social_media.facebook.replay import Replay, xml
+from unit.social_media.facebook.test_browser import ACCOUNT
+
+from taktik.core.shared.phone_interaction import (
+    InteractionCancelled,
+    InteractionError,
+    SessionExpired,
+    Status,
+)
+from taktik.core.social_media.facebook.services.browsing import FacebookBrowser
+
+LIKE = "Like button. Double tap and hold to react."
+FEEDBACK = "Not interested Less of your reels will be like this."
+
+
+@pytest.fixture
+def running(monkeypatch):
+    monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)
+    replay = Replay()
+    browser = FacebookBrowser(replay.phone, {"reels", "home"})
+    browser.start(ACCOUNT, "reels")
+    return replay, browser, browser.observe()
+
+
+@pytest.mark.parametrize("operation,label", [("set_liked", LIKE)])
+@pytest.mark.parametrize("failure", ["unchanged", "source_changed", "read_error"])
+def test_social_readback_failure_is_uncertain_and_never_retried(
+    running, operation, label, failure
+):
+    replay, browser, observation = running
+    replay.screens["changed"] = xml("reels").replace("Fixture Creator", "Other Creator")
+
+    def outcome():
+        if failure == "source_changed":
+            replay.screen = "changed"
+        elif failure == "read_error":
+            replay.dump_hierarchy = lambda: (_ for _ in ()).throw(OSError("read lost"))
+
+    replay.transitions["reels", label] = outcome
+    with pytest.raises(InteractionError) as caught:
+        getattr(browser, operation)(observation)
+    assert caught.value.result.status == Status.UNCERTAIN
+    assert replay.taps.count(label) == 1
+    assert not browser.browsing_valid
+
+
+@pytest.mark.parametrize("interruption", ["cancel", "deadline"])
+def test_social_interruption_after_injection_keeps_its_type(running, interruption):
+    replay, browser, observation = running
+
+    def stop():
+        if interruption == "cancel":
+            replay.phone.configure(cancelled=lambda: True)
+        else:
+            replay.phone.configure(deadline=replay.now)
+
+    replay.transitions["reels", LIKE] = stop
+    with pytest.raises(
+        InteractionCancelled if interruption == "cancel" else SessionExpired
+    ):
+        browser.set_liked(observation)
+    assert replay.taps.count(LIKE) == 1
+    assert not browser.browsing_valid
+
+
+def add_receipt(value):
+    from lxml import etree
+
+    root = etree.fromstring(value.encode())
+    parent = root[0][0]
+    etree.SubElement(
+        parent,
+        "node",
+        package="com.facebook.katana",
+        **{
+            "class": "android.widget.Toast",
+            "text": "Reel hidden",
+            "bounds": "[0,300][1080,400]",
+        },
+    )
+    return etree.tostring(root, encoding="unicode")
+
+
+def test_feedback_cannot_credit_existing_neighbor_while_source_remains(running):
+    replay, browser, _ = running
+    # A second active card is adversarial, never physical evidence.
+    from lxml import etree
+
+    root = etree.fromstring(xml("reels").encode())
+    other = etree.fromstring(
+        xml("reels").replace("Fixture Creator", "Other Creator").encode()
+    )
+    card = other.xpath('.//*[@content-desc="Reels tab details"]')[0]
+    root.xpath('.//*[@content-desc="Reels tab details"]')[0].getparent().append(card)
+    replay.screens["reels"] = etree.tostring(root, encoding="unicode")
+    observation = browser.observe()
+    replay.screens["receipt"] = add_receipt(replay.screens["reels"])
+    replay.transitions["reels", "More options"] = "reel-menu"
+    replay.transitions["reel-menu", FEEDBACK] = "receipt"
+    with pytest.raises(InteractionError) as caught:
+        browser.not_interested(observation)
+    assert caught.value.result.status == Status.UNCERTAIN
+    assert not browser.browsing_valid
+
+
+def test_stale_feedback_receipt_refuses_before_mutation(running):
+    replay, browser, observation = running
+    replay.screens["reel-menu"] = add_receipt(xml("reel-menu"))
+    replay.transitions["reels", "More options"] = "reel-menu"
+    with pytest.raises(InteractionError):
+        browser.not_interested(observation)
+    assert FEEDBACK not in replay.taps
+
+
+def test_captured_pressed_like_round_trip_and_noop(running):
+    replay, browser, observation = running
+    pressed = "Like button, pressed. Double tap and hold to change reaction."
+    replay.screens["liked"] = xml("reels").replace(LIKE, pressed)
+    replay.transitions["reels", LIKE] = "liked"
+    replay.transitions["liked", pressed] = "reels"
+    browser.set_liked(observation, True)
+    liked = browser.observe()
+    assert liked.post_context["reaction"] == "like"
+    browser.set_liked(liked, True)
+    assert replay.taps.count(LIKE) == 1
+    browser.set_liked(liked, False)
+    restored = browser.observe()
+    assert restored.identity == observation.identity
+    assert restored.post_context["reaction"] == "none"
+
+
+def test_feedback_undo_restores_content_as_a_new_occurrence(running):
+    replay, browser, source = running
+    from lxml import etree
+
+    root = etree.fromstring(
+        add_receipt(xml("reels").replace("Fixture Creator", "Next Creator")).encode()
+    )
+    etree.SubElement(
+        root[0][0],
+        "node",
+        package="com.facebook.katana",
+        **{
+            "class": "android.widget.Button",
+            "text": "Undo",
+            "clickable": "true",
+            "enabled": "true",
+            "bounds": "[800,300][1080,400]",
+        },
+    )
+    replay.screens["receipt"] = etree.tostring(root, encoding="unicode")
+    replay.transitions["reels", "More options"] = "reel-menu"
+    replay.transitions["reel-menu", FEEDBACK] = "receipt"
+    replay.transitions["receipt", "Undo"] = "reels"
+    result = browser.not_interested(source)
+    assert result.advanced
+    next_post = browser.observe()
+    assert next_post.identity != source.identity
+    result = browser.undo_feedback(next_post)
+    assert not result.advanced
+    restored = browser.observe()
+    assert restored.source_key == source.source_key
+    assert restored.identity != source.identity
+
+
+@pytest.mark.parametrize("reaction", ["Love", "Care", "Haha", "Wow", "Sad", "Angry"])
+def test_other_reactions_are_never_overwritten(running, reaction):
+    replay, browser, _ = running
+    replay.screens["reels"] = xml("reels").replace(
+        LIKE, reaction + " button, pressed. Double tap and hold to change reaction."
+    )
+    source = browser.observe()
+    before = len(replay.taps)
+    with pytest.raises(InteractionError):
+        browser.set_liked(source)
+    assert len(replay.taps) == before
+
+
+def test_save_uses_menu_state_and_collection_sheet_return(running):
+    replay, browser, source = running
+    save = "Save reel Add this to your saved reels."
+    unsave = "Unsave reel Remove this from your saved reels."
+    replay.screens["saved-source"] = xml("reels")
+    replay.transitions["reels", "More options"] = "reel-menu"
+    replay.transitions["reel-menu", save] = "saved-sheet"
+    replay.returns["saved-sheet"] = "saved-source"
+    replay.transitions["saved-source", "More options"] = "saved-menu"
+    replay.returns["saved-menu"] = "saved-source"
+    replay.transitions["saved-menu", unsave] = "reels"
+    replay.returns["reel-menu"] = "reels"
+    browser.set_saved(source, True)
+    browser.set_saved(browser.observe(), True)
+    assert replay.taps.count(save) == 1
+    browser.set_saved(browser.observe(), False)
+    assert replay.taps.count(unsave) == 1
+    assert browser.observe().identity == source.identity
+
+
+def test_ambiguous_save_menu_state_cannot_mutate_even_with_save_rail(running):
+    replay, browser, source = running
+    replay.transitions["reels", "More options"] = "reel-menu"
+    replay.screens["reel-menu"] = xml("reel-menu").replace(
+        "Save reel Add this to your saved reels.", "Choose collection"
+    )
+    before = replay.taps.count("Save, 20K saves")
+    with pytest.raises(InteractionError):
+        browser.set_saved(source)
+    assert replay.taps.count("Save, 20K saves") == before
+
+
+def test_follow_round_trip_uses_named_profile_and_explicit_unfollow_sheet(running):
+    replay, browser, source = running
+    replay.transitions[
+        "reels", "Fixture Creator, Privacy setting Public. View profile"
+    ] = "creator-profile"
+    replay.transitions["creator-profile", "Follow"] = "creator-following"
+    replay.returns["creator-following"] = "following-reel"
+    replay.screens["following-reel"] = xml("reels").replace(
+        "Follow Fixture Creator", ""
+    )
+    replay.transitions[
+        "following-reel", "Fixture Creator, Privacy setting Public. View profile"
+    ] = "creator-following"
+    replay.transitions["creator-following", "Following"] = "follow-settings"
+    from lxml import etree
+
+    root = etree.fromstring(xml("follow-settings").encode())
+    for node in root.xpath('.//*[@content-desc="Unfollow" or @content-desc="Default"]'):
+        node.set(
+            "selected", "true" if node.get("content-desc") == "Unfollow" else "false"
+        )
+    replay.screens["unfollow-settings"] = etree.tostring(root, encoding="unicode")
+    replay.transitions["follow-settings", "Unfollow"] = "unfollow-settings"
+    replay.returns["unfollow-settings"] = "reels"
+    replay.returns["creator-profile"] = "reels"
+    browser.follow(source)
+    browser.follow(browser.observe())
+    assert replay.taps.count("Follow") == 1
+    browser.unfollow(browser.observe())
+    assert replay.taps.count("Unfollow") == 1
+    assert browser.observe().identity == source.identity
+
+
+@pytest.mark.parametrize(
+    "operation,label,screen",
+    [
+        ("set_saved", "Save reel Add this to your saved reels.", "reel-menu"),
+        ("follow", "Follow", "creator-profile"),
+    ],
+)
+@pytest.mark.parametrize("outcome", ["unchanged", "cancel", "deadline", "transport"])
+def test_save_and_follow_post_mutation_failures_are_never_retried(
+    running, operation, label, screen, outcome
+):
+    replay, browser, source = running
+    replay.transitions["reels", "More options"] = "reel-menu"
+    replay.transitions[
+        "reels", "Fixture Creator, Privacy setting Public. View profile"
+    ] = "creator-profile"
+
+    def mutate():
+        if outcome == "cancel":
+            replay.phone.configure(cancelled=lambda: True)
+        elif outcome == "deadline":
+            replay.phone.configure(deadline=replay.now)
+        elif outcome == "transport":
+            raise OSError("injected transport uncertainty")
+
+    replay.transitions[screen, label] = mutate
+    expected = (
+        InteractionCancelled
+        if outcome == "cancel"
+        else SessionExpired
+        if outcome == "deadline"
+        else InteractionError
+    )
+    with pytest.raises(expected) as caught:
+        getattr(browser, operation)(source)
+    if isinstance(caught.value, InteractionError):
+        assert caught.value.result.status == Status.UNCERTAIN
+    assert replay.taps.count(label) == 1
+    assert not browser.browsing_valid
+
+
+def test_suggested_person_follow_does_not_establish_source_relationship(running):
+    from lxml import etree
+
+    replay, browser, source = running
+    root = etree.fromstring(
+        xml("creator-profile")
+        .replace('content-desc="Follow"', 'content-desc="Message"')
+        .replace('text="Follow"', 'text="Message"')
+        .encode()
+    )
+    scope = root.xpath('.//*[@class="androidx.recyclerview.widget.RecyclerView"]')[0]
+    group = etree.SubElement(
+        scope,
+        "node",
+        package="com.facebook.katana",
+        **{
+            "class": "android.view.ViewGroup",
+            "content-desc": "People you may know",
+            "bounds": "[0,1900][1080,2200]",
+        },
+    )
+    etree.SubElement(
+        group,
+        "node",
+        package="com.facebook.katana",
+        **{
+            "class": "android.widget.TextView",
+            "text": "Unrelated suggested creator",
+            "bounds": "[20,1950][700,2000]",
+        },
+    )
+    etree.SubElement(
+        group,
+        "node",
+        package="com.facebook.katana",
+        **{
+            "class": "android.widget.Button",
+            "text": "Follow",
+            "clickable": "true",
+            "enabled": "true",
+            "bounds": "[800,2050][1050,2150]",
+        },
+    )
+    replay.screens["wrong-owner"] = etree.tostring(root, encoding="unicode")
+    replay.transitions[
+        "reels", "Fixture Creator, Privacy setting Public. View profile"
+    ] = "wrong-owner"
+    with pytest.raises(InteractionError):
+        browser.follow(source)
+    assert "Follow" not in replay.taps

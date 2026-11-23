@@ -11,9 +11,13 @@ from pathlib import Path, PurePosixPath
 def browsing_files(root):
     root = Path(root)
     paths = set()
-    for package in ("social_media/x", "social_media/facebook", "shared/phone_interaction"):
+    for package in (
+        "social_media/x",
+        "social_media/facebook",
+        "shared/phone_interaction",
+    ):
         paths.update((root / "taktik/core" / package).rglob("*.py"))
-    for name in ("browsing.py", "post_urls.py"):
+    for name in ("browsing.py", "post_urls.py", "device/apps.py"):
         paths.add(root / "taktik/core/shared" / name)
     native = root / "taktik/core/shared/phone_interaction/native"
     manifest_path = native / "manifest.json"

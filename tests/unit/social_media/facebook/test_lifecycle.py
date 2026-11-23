@@ -29,6 +29,8 @@ def running(monkeypatch):
         "recover",
         "set_liked",
         "set_saved",
+        "saved_state",
+        "following_state",
         "set_following",
         "read_more",
         "inspect_media",
@@ -36,6 +38,7 @@ def running(monkeypatch):
         "inspect_thread",
         "copy_link",
         "not_interested",
+        "undo_feedback",
     ],
 )
 def test_lower_level_cannot_bypass_a_mid_session_update(running, operation):
@@ -63,9 +66,12 @@ def test_lower_level_cannot_bypass_a_mid_session_update(running, operation):
         "copy_link",
         "set_liked",
         "set_saved",
+        "saved_state",
+        "following_state",
         "follow",
         "unfollow",
         "not_interested",
+        "undo_feedback",
     ],
 )
 @pytest.mark.parametrize("interruption", ["cancel", "deadline"])

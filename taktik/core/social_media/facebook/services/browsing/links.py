@@ -19,28 +19,44 @@ class SourceReference:
 def copy_link(app):
     with app._operation():
         source, menu = open_menu(app)
-        receipts = {"Link copied", "Link copied to clipboard", "Copied to clipboard"}
-        if any(span.text in receipts for span in menu.spans):
+        if menu.clipboard_text is not None:
             raise FacebookError("A stale copy receipt obscures link freshness.")
         targets = [c.label for c in menu.controls if c.label.strip() == "Copy link"]
         if len(targets) != 1:
             raise unsupported("No unique native Copy link entry.")
+        refreshed = app._snapshot()
+        if (
+            refreshed.kind != menu.kind
+            or refreshed.controls != menu.controls
+            or refreshed.clipboard_text is not None
+        ):
+            raise FacebookError("The native link menu changed before copying.")
         app._tap(menu, targets[0])
         # A successful tap or an old clipboard value cannot establish a copy.
-        app._wait(
-            lambda s: any(span.visible and span.text in receipts for span in s.spans),
-            "fresh copy receipt",
+        copied = app._wait(
+            lambda s: s.clipboard_text is not None or s.kind == "copy_introduction",
+            "fresh native clipboard receipt",
         )
-        url, native_id = canonicalize("facebook", app.phone.read("clipboard"))
+        if copied.kind == "copy_introduction":
+            app._tap(copied, "Ok, sounds good")
+            copied = app._wait(
+                lambda s: s.clipboard_text is not None,
+                "copy receipt after introduction",
+            )
+        url, native_id = canonicalize("facebook", copied.clipboard_text)
         restored = False
         for _ in range(ATTEMPTS):
             screen = app._snapshot()
             if screen.kind == menu.kind:
                 app._back()
                 continue
-            if screen.kind == app._screen.kind and not any(
-                span.text in receipts for span in screen.spans
-            ):
+            if screen.clipboard_text is not None and canonicalize(
+                "facebook", screen.clipboard_text
+            ) != (url, native_id):
+                raise FacebookError(
+                    "Native clipboard receipt changed before source return."
+                )
+            if screen.kind == app._screen.kind and screen.clipboard_text is None:
                 restored = True
                 break
             app.phone.wait(0.4, purpose="readiness")

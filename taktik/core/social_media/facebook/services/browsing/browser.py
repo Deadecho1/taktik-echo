@@ -166,9 +166,17 @@ class FacebookBrowser:
         self._selected(observation)
         return self.browser.set_saved(selected)
 
+    def saved_state(self, observation):
+        self._selected(observation)
+        return self.browser.saved_state()
+
     def follow(self, observation):
         self._selected(observation)
         return self.browser.set_following(True)
+
+    def following_state(self, observation):
+        self._selected(observation)
+        return self.browser.following_state()
 
     def unfollow(self, observation):
         self._selected(observation)
@@ -181,9 +189,15 @@ class FacebookBrowser:
             self._new_occurrence()
         return result
 
-    def read_more(self, observation):
+    def undo_feedback(self, observation):
         self._selected(observation)
-        result = self.browser.read_more()
+        result = self.browser.undo_feedback()
+        self._new_occurrence()
+        return result
+
+    def read_more(self, observation, *, max_scrolls=4):
+        self._selected(observation)
+        result = self.browser.read_more(max_scrolls=max_scrolls)
         self._retained.clear()
         self._retain(observation, "text_inspection", result)
         return result

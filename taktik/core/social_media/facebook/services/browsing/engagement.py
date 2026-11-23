@@ -1,9 +1,33 @@
 """Single-attempt state setters with fresh source and native outcome checks."""
 
+from contextlib import contextmanager
+
 from taktik.core.shared.browsing import ActionResult
+from taktik.core.shared.phone_interaction import InteractionError, Result, Status
 from taktik.core.social_media.facebook.services.browsing.version import FacebookError
+from taktik.core.social_media.facebook.ui.posts import LIKE_OFF, LIKE_ON
 
 from .navigation import unsupported
+
+
+@contextmanager
+def mutation(app):
+    app.guard.check()
+    try:
+        yield
+        app.guard.check()
+    except Exception as error:
+        if (
+            isinstance(error, InteractionError)
+            and error.result.status == Status.UNCERTAIN
+        ):
+            raise
+        message = "Facebook social outcome is unverified; do not repeat it. " + str(
+            error
+        )
+        raise FacebookError(
+            message, result=Result(Status.UNCERTAIN, detail=message)
+        ) from error
 
 
 def source_control(post, predicate):
@@ -32,84 +56,167 @@ def set_liked(app, selected=True):
             return ActionResult()
         control = source_control(
             post,
-            lambda label: (
-                label == "Like button. Double tap and hold to react."
-                or label.startswith(("Remove Like", "Like reaction"))
-            ),
+            lambda label: label in LIKE_OFF or label == LIKE_ON,
         )
-        tap_source(app, control)
-        after = app.observe()
-        if after.context.get("reaction") != ("like" if selected else "none"):
-            raise FacebookError(
-                "Facebook Like outcome is unverified; do not repeat it."
-            )
+        with mutation(app):
+            tap_source(app, control)
+            after = app.observe()
+            if after.context.get("reaction") != ("like" if selected else "none"):
+                raise FacebookError("Facebook Like state was not verified.")
         return ActionResult()
 
 
-def saved_state(post):
-    labels = [c.label for c in post.controls]
-    if any(label.startswith("Saved,") or label == "Unsave" for label in labels):
-        return True
-    if any(label.startswith("Save,") or label == "Save" for label in labels):
-        return False
-    return None
+SAVE = "Save reel Add this to your saved reels."
+UNSAVE = "Unsave reel Remove this from your saved reels."
+
+
+def menu_save_state(menu):
+    matches = [c for c in menu.controls if c.label in {SAVE, UNSAVE}]
+    if len(matches) != 1:
+        raise unsupported("No unambiguous native Save state in the source menu.")
+    return matches[0].label == UNSAVE, matches[0]
+
+
+def return_from_menu(app, source):
+    app._back()
+    app._wait(lambda s: s.kind == app._screen.kind, "source after menu dismissal")
+    current = app.observe()
+    if current is None or current.content_key != source.content_key:
+        raise FacebookError("The native menu did not return to its source.")
+
+
+def get_saved(app):
+    with app._operation():
+        source, menu = open_menu(app)
+        state, _ = menu_save_state(menu)
+        return_from_menu(app, source)
+        return state
 
 
 def set_saved(app, selected=True):
     if not isinstance(selected, bool):
         raise TypeError("Save state must be boolean.")
     with app._operation():
-        post = app.observe()
-        state = saved_state(post) if post else None
-        if state is None:
-            raise unsupported("No verified native Save state on this layout.")
+        source, menu = open_menu(app)
+        state, target = menu_save_state(menu)
         if state == selected:
+            return_from_menu(app, source)
             return ActionResult()
-        target = source_control(
-            post,
-            lambda label: (
-                label.startswith(("Save,", "Saved,")) or label in {"Save", "Unsave"}
-            ),
-        )
-        tap_source(app, target)
-        after = app.observe()
-        if saved_state(after) != selected:
-            raise FacebookError(
-                "Facebook Save outcome is unverified; do not repeat it."
+        refreshed_menu(app, menu)
+        with mutation(app):
+            app._tap(menu, target.label)
+            result = app._wait(
+                lambda s: s.kind in {"saved_sheet", app._screen.kind},
+                "Save action return or collection sheet",
             )
+            if result.kind == "saved_sheet":
+                app._back()
+                app._wait(lambda s: s.kind == app._screen.kind, "source after saving")
+            app.observe()
+            _, after = open_menu(app)
+            if menu_save_state(after)[0] != selected:
+                raise FacebookError("Facebook Save state was not verified.")
+            return_from_menu(app, source)
         return ActionResult()
 
 
 def set_following(app, selected):
+    from .inspection import _return, open_profile
+
     if not isinstance(selected, bool):
         raise TypeError("Follow state must be boolean.")
     with app._operation():
-        post = app.observe()
-        if post is None or post.author is None:
-            raise unsupported("No verified outer author to follow.")
-        name = post.author_display_name
-        labels = {c.label for c in post.controls}
-        off = {"Follow " + name}
-        on = {"Following " + name, "Unfollow " + name}
-        if post.kind != "reel":
-            # Bare Follow must be in the native author header, not an embedded card.
-            off = set()
-            on = set()
-        state = True if labels & on else False if labels & off else None
-        if state is None:
-            raise unsupported("No explicit native follow relationship for this author.")
+        source = app.observe()
+        profile = open_profile(app, source)
+        state = profile_following(profile)
         if state == selected:
+            _return(app, source)
             return ActionResult()
-        tap_source(
-            app, source_control(post, lambda label: label in (off if selected else on))
-        )
-        after = app.observe()
-        expected = on if selected else off
-        if not ({c.label for c in after.controls} & expected):
-            raise FacebookError(
-                "Facebook follow outcome is unverified; do not repeat it."
+        current = app._snapshot()
+        if (
+            current.kind != "profile"
+            or current.display_name != source.author_display_name
+            or profile_following(current) != state
+        ):
+            raise FacebookError("The author relationship changed before the action.")
+        target = "Follow"
+        if not selected:
+            app._tap(current, "Following")
+            current = app._wait(
+                lambda s: s.kind == "follow_settings", "native follow settings"
             )
+            if current.control("Unfollow").selected is not False:
+                raise unsupported(
+                    "Unfollow is already selected or its state is unknown."
+                )
+            target = "Unfollow"
+        with mutation(app):
+            app._tap(current, target)
+            if not selected:
+                app._wait(
+                    lambda s: (
+                        s.kind == "follow_settings"
+                        and s.control("Unfollow").selected is True
+                    ),
+                    "selected Unfollow relationship",
+                )
+                app._back()
+            after = app._wait(
+                lambda s: (
+                    (
+                        s.kind == "profile"
+                        and s.display_name == source.author_display_name
+                    )
+                    or (not selected and s.kind == app._screen.kind)
+                ),
+                "same author after follow change",
+            )
+            if after.kind != "profile":
+                app.observe()
+                after = open_profile(app, source)
+            if profile_following(after) != selected:
+                raise FacebookError("The native author relationship was not verified.")
+            _return(app, source)
         return ActionResult()
+
+
+def profile_following(profile):
+    off = [c for c in profile.profile_actions if c.label == "Follow"]
+    on = [c for c in profile.profile_actions if c.label == "Following"]
+    if len(off) + len(on) != 1:
+        raise unsupported("No explicit, unambiguous native follow relationship.")
+    return bool(on)
+
+
+def get_following(app):
+    from .inspection import _return, open_profile
+
+    with app._operation():
+        source = app.observe()
+        state = profile_following(open_profile(app, source))
+        _return(app, source)
+        return state
+
+
+def feedback_receipt(screen):
+    return any(
+        span.visible
+        and span.text
+        in {
+            "Reel hidden",
+            "Post hidden",
+            "We'll show you fewer reels like this.",
+            "We'll show you fewer posts like this.",
+        }
+        for span in screen.spans
+    )
+
+
+def refreshed_menu(app, menu):
+    current = app._snapshot()
+    if current.kind != menu.kind or current.controls != menu.controls:
+        raise FacebookError("The selected post menu changed before the action.")
+    return current
 
 
 def open_menu(app):
@@ -127,6 +234,9 @@ def open_menu(app):
 
 def not_interested(app):
     with app._operation():
+        app.observe()
+        if feedback_receipt(app._screen):
+            raise FacebookError("A prior feedback receipt prevents a fresh action.")
         source, menu = open_menu(app)
         targets = [
             c.label
@@ -139,31 +249,61 @@ def not_interested(app):
         ]
         if len(targets) != 1:
             raise unsupported("The exact native Not interested action is unavailable.")
-        app._tap(menu, targets[0])
-        receipt = app._wait(
-            lambda s: any(
-                span.visible
-                and span.text
-                in {
-                    "Reel hidden",
-                    "Post hidden",
-                    "We'll show you fewer reels like this.",
-                    "We'll show you fewer posts like this.",
-                }
-                for span in s.spans
-            ),
-            "Not interested receipt",
-        )
-        app._context(receipt)
-        successors = [
-            (i, p)
-            for i, p in enumerate(receipt.posts)
-            if p.observable and p.content_key != source.content_key
-        ]
-        if len(successors) != 1:
-            raise FacebookError(
-                "Feedback removed content without a verified successor."
-            )
-        app._select(receipt, successors[0][0])
-        app.observe()
+        if feedback_receipt(menu) or feedback_receipt(refreshed_menu(app, menu)):
+            raise FacebookError("A prior feedback receipt prevents a fresh action.")
+        with mutation(app):
+            app._tap(menu, targets[0])
+            receipt = app._wait(feedback_receipt, "Not interested receipt")
+            receipt = app._context(receipt)
+            if any(
+                p.content_key == source.content_key or not p.observable
+                for p in receipt.posts
+            ) or (
+                source.author is not None
+                and any(span.text == source.author.label for span in receipt.spans)
+            ):
+                raise FacebookError("Feedback did not remove the selected source.")
+            successors = [(i, p) for i, p in enumerate(receipt.posts) if p.observable]
+            if len(successors) != 1:
+                raise FacebookError("Feedback has no unambiguous verified successor.")
+            app._select(receipt, successors[0][0])
+            app.observe()
+            app._feedback = (source, successors[0][1].content_key)
         return ActionResult(advanced=True)
+
+
+def undo_feedback(app):
+    with app._operation():
+        current = app.observe()
+        pending = app._feedback
+        if pending is None or current is None or current.content_key != pending[1]:
+            raise unsupported("No retained feedback action on the selected successor.")
+        if not feedback_receipt(app._screen) or app._screen.control("Undo") is None:
+            raise unsupported(
+                "The native feedback Undo receipt is no longer available."
+            )
+        source = pending[0]
+        app._feedback = None
+        with mutation(app):
+            app._tap(app._screen, "Undo")
+            restored = app._wait(
+                lambda s: (
+                    not feedback_receipt(s)
+                    and any(
+                        p.observable and p.content_key == source.content_key
+                        for p in s.posts
+                    )
+                ),
+                "restored feedback source",
+            )
+            restored = app._context(restored)
+            matches = [
+                (i, p)
+                for i, p in enumerate(restored.posts)
+                if p.observable and p.content_key == source.content_key
+            ]
+            if len(matches) != 1:
+                raise FacebookError("Feedback Undo restored an ambiguous source.")
+            app._select(restored, matches[0][0])
+            app.observe()
+        return ActionResult()

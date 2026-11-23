@@ -4,21 +4,28 @@ import re
 
 from taktik.core.shared.ui.geometry import bounds, intersection, text_of
 
-from .models import Control, Media, Post
+from .models import Control, Media, Post, Span
 from .nodes import controls, spans, visible
+
+LIKE_OFF = frozenset(
+    {
+        "Like button. Double tap and hold to react.",
+        "Like button. Double tap and hold to react to the comment.",
+    }
+)
+LIKE_ON = "Like button, pressed. Double tap and hold to change reaction."
 
 
 def reaction_state(items):
     labels = [c.label for c in items]
-    if "Like button. Double tap and hold to react." in labels:
-        return "none"
+    states = {"none"} if LIKE_OFF.intersection(labels) else set()
     for reaction in ("Like", "Love", "Care", "Haha", "Wow", "Sad", "Angry"):
-        if any(
-            label.startswith((reaction + " reaction", "Remove " + reaction))
-            for label in labels
+        if (
+            reaction + " button, pressed. Double tap and hold to change reaction."
+            in labels
         ):
-            return reaction.lower()
-    return None
+            states.add(reaction.lower())
+    return next(iter(states)) if len(states) == 1 else None
 
 
 def feed_posts(window, viewport, overlays):
@@ -86,6 +93,7 @@ def feed_posts(window, viewport, overlays):
                     and node.get("class")
                     in {"android.widget.Button", "android.widget.ImageView"}
                     and bounds(node)
+                    and visible(node, bounds(node), overlays)
                 ):
                     media.append(
                         Media(
@@ -124,6 +132,27 @@ def feed_posts(window, viewport, overlays):
             for n in header.iter("node")
             if "Shared with: " in text_of(n)
         ]
+        header_evidence = tuple(
+            Span(text_of(n), bounds(n), visible(n, viewport, overlays))
+            for n in header.iter("node")
+            if ("Shared with: " in text_of(n) or text_of(n) == match[1])
+            and bounds(n)
+            and visible(n, bounds(n), overlays)
+        )
+        navigation_spans = (
+            header_evidence
+            + tuple(
+                Span(text_of(n), bounds(n), visible(n, viewport, overlays))
+                for n in body
+                if bounds(n) and visible(n, bounds(n), overlays)
+            )
+            + tuple(Span(m.kind, m.bounds, False) for m in media)
+        )
+        navigation_key = (
+            match[1],
+            tuple(s.text for s in header_evidence if "Shared with: " in s.text),
+            tuple(text_of(n) for n in body),
+        )
         labels = [s.text for s in evidence]
         context = {
             "audience": audience[0] if len(audience) == 1 else None,
@@ -160,6 +189,8 @@ def feed_posts(window, viewport, overlays):
                 complete,
                 observable,
                 context=context,
+                navigation_key=navigation_key,
+                navigation_spans=navigation_spans,
             )
         )
     return tuple(posts)

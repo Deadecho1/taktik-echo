@@ -28,6 +28,8 @@ class Replay:
         self.installed = True
         self.now = 0
         self.screens = {}
+        self.transitions = {}
+        self.returns = {}
         self.phone = Phone(
             TaktikDevice(self, "facebook-replay"),
             seed=1,
@@ -90,7 +92,13 @@ class Replay:
         )
         label = text_of(target)
         self.taps.append(label)
-        if label.startswith("Profile, tab"):
+        if (self.screen, label) in self.transitions:
+            outcome = self.transitions[self.screen, label]
+            if callable(outcome):
+                outcome()
+            else:
+                self.screen = outcome
+        elif label.startswith("Profile, tab"):
             self.screen = "own-profile"
         elif label == "More profile settings":
             self.screen = "own-settings"
@@ -102,7 +110,9 @@ class Replay:
             raise AssertionError(label)
 
     def press(self, key):
-        if key == "back" and self.screen in {"own-settings", "own-settings-link"}:
+        if key == "back" and self.screen in self.returns:
+            self.screen = self.returns[self.screen]
+        elif key == "back" and self.screen in {"own-settings", "own-settings-link"}:
             self.screen = "own-profile"
         elif key == "home":
             return

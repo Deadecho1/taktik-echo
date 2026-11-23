@@ -1,6 +1,7 @@
 """Explicit bounded visits and captures, always rechecking the source on return."""
 
 import io
+import re
 
 from taktik.core.shared.ui.geometry import intersection
 from taktik.core.social_media.facebook.services.browsing.version import FacebookError
@@ -18,7 +19,13 @@ def _return(app, source):
         )
 
 
-def read_more(app):
+def read_more(app, *, max_scrolls=4):
+    if (
+        not isinstance(max_scrolls, int)
+        or isinstance(max_scrolls, bool)
+        or not 0 <= max_scrolls <= 8
+    ):
+        raise ValueError("Text inspection requires 0-8 scrolls.")
     with app._operation():
         source = app.observe()
         if source is None:
@@ -73,18 +80,60 @@ def read_more(app):
             p
             for p in detail.posts
             if p.author_display_name == source.author_display_name
-            and p.caption
             and source.caption
-            and p.caption.startswith(source.caption)
+            and p.navigation_key
+            and "\n".join(p.navigation_key[2]).startswith(source.caption)
         ]
         if len(candidates) != 1:
             raise FacebookError("Native detail does not match the selected outer post.")
         main = candidates[0]
+        body = main.navigation_key[2]
+        readable, scrolls = set(), 0
+        stop_reason = "scroll_limit"
+        has_more = any(c.label in {"more", "See more"} for c in main.controls) or any(
+            re.search(r"(?:…|\.\.\.)\s*(?:more|See more)$", text) for text in body
+        )
+        while True:
+            readable.update(
+                s.text
+                for s in main.spans
+                if s.visible
+                and s.text in body
+                and detail.viewport[1] < s.bounds[1]
+                and s.bounds[3] < detail.viewport[3]
+            )
+            complete = (
+                len(body) == len(set(body)) and set(body) <= readable and not has_more
+            )
+            if complete:
+                stop_reason = "complete"
+                break
+            if scrolls == max_scrolls:
+                break
+            app._gesture(detail)
+            after = app._snapshot()
+            scrolls += 1
+            if after.kind != "detail":
+                raise FacebookError("Native text inspection lost the detail page.")
+            matching = [
+                p
+                for p in after.posts
+                if p.navigation_key
+                and p.navigation_key[0] == source.author_display_name
+                and p.navigation_key[2] == body
+            ]
+            if len(matching) != 1 or motion(detail, after) is None:
+                stop_reason = "unverified_continuation"
+                break
+            detail, main = after, matching[0]
         report = {
-            "text": main.caption,
-            "text_complete": main.caption_complete,
+            "text": "\n".join(text for text in body if text in readable),
+            "accessibility_text": "\n".join(body),
+            "text_complete": complete,
             "original_text_complete": source.caption_complete,
             "expanded": True,
+            "scrolls": scrolls,
+            "stop_reason": stop_reason,
         }
         _return(app, source)
         return report
@@ -93,14 +142,7 @@ def read_more(app):
 def visit_profile(app):
     with app._operation():
         source = app.observe()
-        if source is None or source.author is None:
-            raise unsupported("No safe author control; story avatars are excluded.")
-        tap_source(app, source.author)
-        profile = app._wait(lambda s: s.kind == "profile", "author profile")
-        if profile.display_name != source.author_display_name:
-            raise FacebookError(
-                "Native profile header does not match the selected author."
-            )
+        profile = open_profile(app, source)
         report = {
             "author_display_name": profile.display_name,
             "author_profile_url": profile.profile_url,
@@ -109,6 +151,16 @@ def visit_profile(app):
         }
         _return(app, source)
         return report
+
+
+def open_profile(app, source):
+    if source is None or source.author is None:
+        raise unsupported("No safe author control; story avatars are excluded.")
+    tap_source(app, source.author)
+    profile = app._wait(lambda s: s.kind == "profile", "author profile")
+    if profile.display_name != source.author_display_name:
+        raise FacebookError("Native profile header does not match the selected author.")
+    return profile
 
 
 def inspect_media(app, *, index=0, frame_count=1, interval=1.0):
@@ -173,7 +225,16 @@ def inspect_thread(app, *, max_posts=10, max_scrolls=4):
         source = app.observe()
         if source is None:
             raise unsupported("No selected post to inspect.")
-        target = source_control(source, lambda label: label.startswith("Comment, "))
+        target = source_control(
+            source,
+            lambda label: (
+                label.startswith("Comment, ")
+                or (
+                    source.kind == "reel"
+                    and re.fullmatch(r"[\d.,KMB]+ comments", label)
+                )
+            ),
+        )
         tap_source(app, target)
         screen = app._wait(lambda s: s.kind == "comments", "selected post comments")
         posts, seen, scrolls = [], set(), 0

@@ -7,5 +7,6 @@ Native geometry and hierarchy are retained, but substituted text does not establ
 Screenshots and device-specific metadata remain in ignored local capture storage.
 
 The fixtures cover Home, collapsed Home, account enrollment, a native detail page, an author profile, comments, dedicated Reels, caption expansion, a Reel menu, search entry, mixed All results, and Reels results.
+Further native captures cover image-only Home movement, pressed/unpressed Like, Save/Unsave menu states and the collection sheet, a creator's primary Follow/Following row, native follow settings, the first-copy introduction, and an opaque Android clipboard receipt.
 Tests explicitly create additional synthetic variants for ambiguity, stale state, new Reel content, and incompatible builds.
 Those variants exercise refusal and navigation logic; they are not additional physical evidence.

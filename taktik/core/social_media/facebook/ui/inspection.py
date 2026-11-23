@@ -1,11 +1,12 @@
 """Bounded profile and comment evidence, separate from feed post attribution."""
 
 import re
+from itertools import pairwise
 
 from taktik.core.shared.ui.geometry import bounds, text_of
 
 from .models import Post
-from .nodes import spans, visible
+from .nodes import controls, spans, visible
 
 
 def comments(window, viewport, overlays):
@@ -54,7 +55,7 @@ def comments(window, viewport, overlays):
     return tuple(result)
 
 
-def profile_name(window, viewport, overlays):
+def profile_names(window, viewport, overlays):
     candidates = []
     for node in window.iter("node"):
         if (
@@ -68,5 +69,48 @@ def profile_name(window, viewport, overlays):
             re.fullmatch(re.escape(node.get("text")) + r"\s*", text_of(parent))
             and len(node.get("text").strip()) > 1
         ):
-            candidates.append(node.get("text"))
-    return candidates[0] if len(candidates) == 1 else None
+            candidates.append(node)
+    return candidates
+
+
+def profile_name(window, viewport, overlays):
+    names = profile_names(window, viewport, overlays)
+    return names[0].get("text") if len(names) == 1 else None
+
+
+def profile_actions(window, viewport, overlays):
+    names = profile_names(window, viewport, overlays)
+    if len(names) != 1:
+        return ()
+    ancestors = list(names[0].iterancestors())
+    lists = [
+        n
+        for n in ancestors
+        if n.get("class") == "androidx.recyclerview.widget.RecyclerView"
+    ]
+    if len(lists) != 1:
+        return ()
+    cells = list(lists[0])
+    if len(cells) < 3 or cells[0] not in ancestors:
+        return ()
+    header, biography, action_row = cells[:3]
+    if not any(text_of(n).startswith("Profile picture") for n in header.iter("node")):
+        return ()
+    rects = [bounds(n) for n in (header, biography, action_row)]
+    if any(r is None for r in rects) or any(
+        abs(a[3] - b[1]) > 2 for a, b in pairwise(rects)
+    ):
+        return ()
+    candidates = controls(action_row, viewport, overlays)
+    allowed = {
+        "Follow",
+        "Following",
+        "Message",
+        "Subscribe",
+        "Add friend",
+        "Add Friend",
+        "Friends",
+    }
+    if not candidates or any(c.label not in allowed for c in candidates):
+        return ()
+    return candidates

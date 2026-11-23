@@ -66,10 +66,22 @@ Profile, detail, and comment visits must return to the original occurrence.
 Comments retain separate attribution and bounded, incomplete-result reporting.
 
 Like, Save, and Follow setters require known native states, verify no-ops, and verify outcomes after one attempt.
+Use `saved_state(observation)` and `following_state(observation)` to read those relationships through their native menu/profile before a reversible validation round trip.
+The Reel Save rail reports a count and does not distinguish saved from unsaved.
+Save therefore uses the source menu's explicit Save reel/Unsave reel action, handles the collection sheet, and reopens the menu to verify the result.
+Follow uses the selected author's native primary profile action row.
+Unfollow uses the selected Unfollow option in the native In your Feed sheet and verifies the relationship and original source afterward.
 Other reactions, ambiguous authors, friendship controls, Page Like, and uncertain transport never authorize a blind retry.
 The feedback implementation accepts only the exact Not interested action and a native receipt.
 Live feedback validation requires an evidenced Undo path before it can receive round-trip credit.
 `ActionResult.advanced` requires a separately observed successor.
+Unknown outcomes after mutation raise `Status.UNCERTAIN` and invalidate browsing.
+Cancellation and deadline exceptions retain their original types.
+`undo_feedback(observation)` requires the retained action, its selected successor, and a still-visible native Undo receipt.
+It restores the source as a new occurrence and does not credit a forward advance.
+
+Native Copy link uses a fresh Android clipboard receipt, including the first-copy introduction when present.
+Old clipboard contents, arbitrary toast text, and obscured receipts cannot supply link evidence.
 
 ## Captures and validation
 

@@ -1,0 +1,127 @@
+"""Public bounded inspection and source return over captured native screens."""
+
+import pytest
+from lxml import etree
+from unit.social_media.facebook.replay import Replay, xml
+from unit.social_media.facebook.test_browser import ACCOUNT
+
+from taktik.core.shared.phone_interaction import InteractionError
+from taktik.core.social_media.facebook.services.browsing import FacebookBrowser
+
+
+@pytest.fixture
+def running(monkeypatch):
+    monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)
+    replay = Replay()
+    browser = FacebookBrowser(replay.phone, {"home", "reels"})
+    browser.start(ACCOUNT, "home")
+    return replay, browser, browser.observe()
+
+
+def test_native_detail_read_and_return_retains_outer_source(running):
+    replay, browser, source = running
+    replay.transitions["home", "more"] = "home-expanded"
+    replay.returns["home-expanded"] = "home"
+    report = browser.read_more(source)
+    assert report["text_complete"] is True
+    assert report["original_text_complete"] is False
+    current = browser.observe()
+    assert current.identity == source.identity
+    assert current.post_context["text_inspection"] == report
+
+
+def test_profile_visit_return_preserves_source(running):
+    replay, browser, source = running
+    replay.transitions["home", source.author_display_name] = "author-profile"
+    replay.returns["author-profile"] = "home"
+    report = browser.visit_profile(source)
+    assert report["author_display_name"] == source.author_display_name
+    assert browser.observe().identity == source.identity
+
+
+def test_wrong_profile_return_invalidates_browsing(running):
+    replay, browser, source = running
+    replay.transitions["home", source.author_display_name] = "author-profile"
+    replay.returns["author-profile"] = "reels"
+    with pytest.raises(InteractionError):
+        browser.visit_profile(source)
+    assert not browser.browsing_valid
+
+
+def test_comments_remain_bounded_and_separately_attributed(running):
+    replay, browser, source = running
+    # This added control is synthetic; the comment screen itself is captured.
+    root = etree.fromstring(xml("home").encode())
+    card = (
+        root.xpath('.//*[starts-with(@content-desc,"More options for ")]')[0]
+        .getparent()
+        .getparent()
+    )
+    etree.SubElement(
+        card,
+        "node",
+        package="com.facebook.katana",
+        **{
+            "text": "Comment, 12 comments",
+            "class": "android.widget.Button",
+            "enabled": "true",
+            "clickable": "true",
+            "bounds": "[700,1600][1000,1690]",
+        },
+    )
+    replay.screens["home"] = etree.tostring(root, encoding="unicode")
+    replay.transitions["home", "Comment, 12 comments"] = "comments"
+    replay.returns["comments"] = "home"
+    report = browser.inspect_thread(source, max_posts=1, max_scrolls=0)
+    assert len(report["comments"]) == 1
+    assert report["main_author"] == source.author_display_name
+    assert report["comments"][0]["author_display_name"] != source.author_display_name
+    assert not report["complete"]
+    assert browser.observe().identity == source.identity
+
+
+def test_explicit_frame_capture_invalidates_on_new_occurrence(running):
+    replay, browser, _ = running
+    browser.transition("reels")
+    source = browser.observe()
+    report = browser.inspect(source, frame_count=2, interval=0)
+    assert len(report["frames"]) == 2
+    assert report["view"] == "visible_source"
+    assert len(browser.observe().frames) == 2
+    replay.screens["next"] = xml("reels").replace("Fixture Creator", "Next Creator")
+    replay.next_scroll = "next"
+    browser.advance()
+    assert not browser.observe().frames
+
+
+def test_reel_comment_entry_uses_count_label_and_returns_to_reel(running):
+    replay, browser, _ = running
+    replay.screens["reels"] = xml("reel-unliked")
+    browser.transition("reels")
+    source = browser.observe()
+    label = next(
+        c for c in source.post_context["available_actions"] if c.endswith(" comments")
+    )
+    replay.transitions["reels", label] = "comments"
+    replay.returns["comments"] = "reels"
+    report = browser.inspect_thread(source, max_posts=1, max_scrolls=0)
+    assert len(report["comments"]) == 1
+    assert browser.observe().identity == source.identity
+
+
+def test_long_native_description_does_not_claim_complete_visible_text(running):
+    replay, browser, source = running
+    root = etree.fromstring(xml("home-expanded").encode())
+    caption = root.xpath(
+        './/*[@class="android.view.ViewGroup" and starts-with(@text,"A synthetic caption")]'
+    )[0]
+    caption.set("bounds", "[33,1000][1047,2274]")
+    replay.screens["long-detail"] = etree.tostring(root, encoding="unicode")
+    replay.transitions["home", "more"] = "long-detail"
+    replay.returns["long-detail"] = "home"
+    replay.next_scroll = "long-detail"
+    report = browser.read_more(source, max_scrolls=1)
+    assert report["text_complete"] is False
+    assert report["accessibility_text"].startswith(source.caption)
+    assert report["scrolls"] <= 1
+    assert browser.observe().identity == source.identity

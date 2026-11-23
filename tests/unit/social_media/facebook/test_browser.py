@@ -82,3 +82,16 @@ def test_reel_paging_uses_phone_geometry_and_verifies_successor(replay):
     assert current.identity != source.identity
     assert current.author_display_name == "Next Creator"
     assert len(replay.gestures) == 2
+
+
+def test_image_post_retains_navigation_evidence_after_header_clips(replay):
+    replay.screens["home"] = xml("home-image")
+    replay.next_scroll = "home-image-advanced"
+    browser = FacebookBrowser(replay.phone, {"home"})
+    browser.start(ACCOUNT, "home")
+    source = browser.observe()
+    browser.advance()
+    following = browser.observe()
+    assert source.author_display_name == "Image Author"
+    assert following.author_display_name == "Next Image Author"
+    assert source.identity != following.identity

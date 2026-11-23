@@ -20,10 +20,11 @@ The approved Facebook scope remains the target; unchecked items remain required 
 - [x] Pure readers and public Home/search/Reels browser interface.
 - [x] Native Home startup and stationary observation.
 - [x] Captured collapsed-Home and real-backend Reel gesture regressions.
-- [ ] Ten uninterrupted minutes of Home with verified successors.
-- [ ] Ten uninterrupted minutes of Reels with verified successors.
+- [x] Ten uninterrupted minutes of Home: 18 advances over 613 seconds, cleanup and Gboard restoration verified.
+- [x] Ten uninterrupted minutes of Reels: 31 advances over 615 seconds, cleanup and Gboard restoration verified.
 - [x] Native global search entry, exact readback, query replacement, and Reels result layouts captured.
-- [ ] Captured public typing replay and completed physical search-browser runs.
+- [x] Public Phone/backend search replay: Unicode, query replacement, exact readback, category selection, multiple advances, and keyboard restoration.
+- [ ] Completed physical search-browser run.
 - [ ] Posts search: unavailable in the inspected account's native category list, uncredited.
 - [ ] Recognized native no-results state: the unusual test query returned suggestions, uncredited.
 - [x] Native expanded detail, author profile, and comments captured with separate attribution.
@@ -35,12 +36,13 @@ The approved Facebook scope remains the target; unchecked items remain required 
 ## Engagement and release
 
 - [x] Conservative single-attempt Like/Save/Follow setters and native-link interface.
-- [ ] Captured positive engagement, fresh clipboard receipt, and source-return replays.
+- [x] Positive Like/Save/Follow and Undo replays, fresh clipboard receipt, profile/detail/comment returns, and explicit frame capture.
+- [x] Reproduced and fixed uncertain social outcomes, false feedback advancement, generic/hidden movement anchors, obscured receipts, and suggested-person Follow ownership.
 - [ ] Physical known-state Like/Save/Follow restoration round trips.
 - [ ] Exact feedback receipt and evidenced Undo round trip.
 - [x] Maintained coverage evaluator that requires evidence and records missing categories.
-- [x] Python 3.10 baseline: 4,221 passed, six skipped before later Facebook test additions.
-- [x] Python 3.14 baseline: 4,214 passed, six skipped, plus the corrected catalog test passing separately.
+- [x] Python 3.10 broader regression: 4,326 passed, six skipped before the latest Facebook additions.
+- [x] Python 3.14 broader regression: 4,326 passed, six skipped before the latest Facebook additions.
 - [x] Repository layout audit.
 - [ ] Final lint, format, fixture checks, both Python versions, source distribution, wheel-from-source, and archive verification.
 - [ ] Separate standards and specification review with material findings resolved.

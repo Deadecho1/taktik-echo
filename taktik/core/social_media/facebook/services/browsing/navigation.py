@@ -23,30 +23,73 @@ def unsupported(message):
 
 
 def motion(before, after):
-    def key(span):
-        return span.text, span.bounds[0], span.bounds[2]
+    def anchors(screen):
+        if screen.kind == "own_settings":
+            return [
+                ((), s, False)
+                for s in screen.spans
+                if s.visible and s.text not in {"Back", "Profile Settings"}
+            ]
+        result = []
+        owners = Counter(p.navigation_key for p in screen.posts if p.navigation_key)
+        identities = Counter(p.content_key for p in screen.posts)
+        for post in screen.posts:
+            if post.navigation_key:
+                if owners[post.navigation_key] != 1:
+                    continue
+                for span in post.navigation_spans:
+                    if intersection(span.bounds, screen.viewport) and not any(
+                        intersection(span.bounds, r) for r in screen.overlays
+                    ):
+                        result.append(
+                            (
+                                post.navigation_key,
+                                span,
+                                span.text in post.navigation_key[2],
+                            )
+                        )
+                continue
+            if identities[post.content_key] != 1:
+                continue
+            for span in post.spans:
+                if not span.visible:
+                    continue
+                if post.caption and span.text.startswith(post.caption):
+                    result.append(((post.content_key,), span, True))
+                elif post.author_display_name and span.text == post.author_display_name:
+                    result.append(((post.content_key,), span, False))
+        return result
 
-    old_counts = Counter(key(s) for s in before.spans if s.visible)
-    new_counts = Counter(key(s) for s in after.spans if s.visible)
-    old = {key(s): s for s in before.spans if s.visible and old_counts[key(s)] == 1}
+    def key(anchor):
+        owner, span, _ = anchor
+        return owner, span.text, span.bounds[0], span.bounds[2]
+
+    previous_anchors, current_anchors = anchors(before), anchors(after)
+    old_counts = Counter(key(s) for s in previous_anchors)
+    new_counts = Counter(key(s) for s in current_anchors)
+    old = {key(s): s for s in previous_anchors if old_counts[key(s)] == 1}
     shifts = []
-    for span in after.spans:
-        previous = old.get(key(span))
-        if previous is None or not span.visible or new_counts[key(span)] != 1:
+    pairs = []
+    for anchor in current_anchors:
+        previous = old.get(key(anchor))
+        if previous is None or new_counts[key(anchor)] != 1:
             continue
-        if (
-            len(span.text) < 12
-            or not intersection(span.bounds, after.viewport)
-            or not intersection(previous.bounds, before.viewport)
+        _, span, caption = anchor
+        previous = previous[1]
+        if not intersection(span.bounds, after.viewport) or not intersection(
+            previous.bounds, before.viewport
         ):
             continue
         top = span.bounds[1] - previous.bounds[1]
         bottom = span.bounds[3] - previous.bounds[3]
         if top < -2 and abs(top - bottom) <= 2:
-            shifts.append((top, len(span.text)))
+            shifts.append((top, len(span.text) if caption else 0))
+            pairs.append((previous.bounds[1], span.bounds[1]))
     if not shifts or (len(shifts) < 2 and shifts[0][1] < 32):
         return None
     if max(s[0] for s in shifts) - min(s[0] for s in shifts) > 3:
+        return None
+    if [b for _, b in sorted(pairs)] != sorted(b for _, b in pairs):
         return None
     return sum(s[0] for s in shifts) / len(shifts)
 
@@ -89,6 +132,7 @@ class Facebook:
         self._screen = None
         self._post = None
         self._index = None
+        self._feedback = None
 
     @property
     def browsing_valid(self):
@@ -157,6 +201,9 @@ class Facebook:
                 "own_settings",
                 "account_menu",
                 "post_menu",
+                "saved_sheet",
+                "follow_settings",
+                "copy_introduction",
                 "search_entry",
                 "search_results",
                 "profile",
@@ -224,6 +271,7 @@ class Facebook:
             )
         with self._operation():
             self.verified_account = None
+            self._feedback = None
             self._expected = account
             self.workflow, self.query, self.search_tab = workflow, query, search_tab
             self.phone.command("launch", PACKAGE).require()
@@ -334,6 +382,22 @@ class Facebook:
         region, exclude = scroll_region(screen, settings=settings)
         self.guard.check()
         distance = (region[3] - region[1]) * (0.75 if page else 0.55)
+        if not page and not settings:
+            distance = min(distance, screen.size[1] * 0.16)
+            if direction == "up" and self._post is not None:
+                retained = [
+                    p
+                    for p in screen.posts
+                    if p.navigation_key
+                    and p.navigation_key == self._post.navigation_key
+                ]
+                if len(retained) == 1:
+                    anchors = [s for s in retained[0].navigation_spans if s.visible]
+                    if anchors:
+                        margin = (
+                            max(s.bounds[1] for s in anchors) - screen.viewport[1] - 48
+                        )
+                        distance = min(distance, max(24, margin))
         self.phone.gesture(
             "page" if page else "scroll",
             direction,
@@ -345,6 +409,7 @@ class Facebook:
 
     def advance(self):
         with self._operation():
+            self._feedback = None
             source = self.observe()
             if source is None:
                 return None
@@ -417,25 +482,40 @@ class Facebook:
 
         return set_saved(self, selected)
 
+    def saved_state(self):
+        from .engagement import get_saved
+
+        return get_saved(self)
+
     def set_following(self, selected):
         from .engagement import set_following
 
         return set_following(self, selected)
+
+    def following_state(self):
+        from .engagement import get_following
+
+        return get_following(self)
 
     def not_interested(self):
         from .engagement import not_interested
 
         return not_interested(self)
 
+    def undo_feedback(self):
+        from .engagement import undo_feedback
+
+        return undo_feedback(self)
+
     def copy_link(self):
         from .links import copy_link
 
         return copy_link(self)
 
-    def read_more(self):
+    def read_more(self, *, max_scrolls=4):
         from .inspection import read_more
 
-        return read_more(self)
+        return read_more(self, max_scrolls=max_scrolls)
 
     def inspect_media(self, *, index=0, frame_count=1, interval=1.0):
         from .inspection import inspect_media
