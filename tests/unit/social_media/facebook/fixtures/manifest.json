@@ -331,6 +331,18 @@
       "source_sha256": "523e5d7740444ed1295fe2ffd1942fb7bc7eb3e963f86eff98dfc19d6fce4ae2",
       "synthetic_variant": false,
       "anonymized": true
+    },
+    "home-before-anchor-loss.xml": {
+      "sha256": "d96ac45eeaa4ccf7dff376d41362b302878725675362043e36042e52a7cad5df",
+      "source_sha256": "c7f99a4fd8f6806bc6f296b981bafe70ebdc70083521c524554a066b3a23c58f",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-after-anchor-loss.xml": {
+      "sha256": "79be04f9efda7c83d8368835c2c61410c0764c1b940b307e428e3a19984ad13b",
+      "source_sha256": "64180c8d434ac9b4b9fb2e71de32f454c18b5819a93caad6cf3bc59eeb8584f6",
+      "synthetic_variant": false,
+      "anonymized": true
     }
   }
 }

@@ -4,6 +4,7 @@ from collections import Counter
 from contextlib import contextmanager
 from dataclasses import replace
 
+from taktik.core.shared.behavior.gesture_primitives import _minimum_controlled_travel
 from taktik.core.shared.phone_interaction import Result, Status, TextField
 from taktik.core.shared.ui.geometry import free_regions, intersection
 from taktik.core.social_media.facebook.services.browsing.version import (
@@ -443,7 +444,35 @@ class Facebook:
                         margin = (
                             max(s.bounds[1] for s in anchors) - screen.viewport[1] - 48
                         )
-                        distance = min(distance, max(24, margin))
+                        menus = [
+                            c
+                            for c in retained[0].controls
+                            if c.label.startswith("More options for ")
+                        ]
+                        if len(menus) == 1:
+                            top = min(
+                                [screen.viewport[1]]
+                                + [
+                                    r[1]
+                                    for r in screen.scroll_regions
+                                    if r[0] <= screen.viewport[0]
+                                    and r[2] >= screen.viewport[2]
+                                ]
+                            )
+                            for left, upper, right, bottom in sorted(
+                                screen.overlays, key=lambda r: r[1]
+                            ):
+                                if (
+                                    left <= screen.viewport[0]
+                                    and right >= screen.viewport[2]
+                                    and upper <= top < bottom
+                                ):
+                                    top = bottom
+                            margin = min(margin, menus[0].bounds[3] - top - 48)
+                        distance = min(
+                            distance,
+                            max(_minimum_controlled_travel(screen.size[1]), margin),
+                        )
         if distance_limit is not None:
             distance = min(distance, distance_limit)
         self.phone.gesture(

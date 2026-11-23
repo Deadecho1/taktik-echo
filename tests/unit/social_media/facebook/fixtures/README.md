@@ -21,5 +21,7 @@ Inline caption fixtures separately capture collapse, clipped expansion, full vis
 A further album capture provides native photo-tile drag surfaces and a nested Unmute control.
 An embedded native recommendation prompt has before/after feed captures and remains separate from authored text and detail context.
 Separate captures cover that prompt entering below the viewport with its title and Close button present before either recommendation action appears in the hierarchy.
+The anchor-loss pair records a source header disappearing before its successor becomes observable; its status-bar window is retained as an obstruction with notification contents removed.
+Home traversal tests explicitly synthesize intermediate scroll geometry from that pair; those intermediate frames are not physical captures.
 Tests explicitly create additional synthetic variants for ambiguity, stale state, new Reel content, and incompatible builds.
 Those variants exercise refusal and navigation logic; they are not additional physical evidence.
