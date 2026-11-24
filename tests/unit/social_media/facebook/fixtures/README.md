@@ -59,3 +59,9 @@ Its quick menu offers `Save reel` and `Report reel`; its expanded menu offers `C
 The expanded-menu diagnostic returned to the original captured source with one Android Back.
 Public link regressions combine these captures with an explicitly synthetic Android clipboard receipt and test unchanged occurrence identity on return.
 Quick-menu recognition does not establish support for Save or feedback mutations on this layout.
+
+The short-body pair captures a photo and short caption moving together after the author header disappears.
+The public replay stops at the captured boundary without claiming an unseen successor.
+Synthetic covering-window variants isolate duplicate representations of one caption and require refusal of that single physical anchor.
+The module-startup fixture captures settled Home chrome and a native Reels tray without an observable post.
+Its startup replay still verifies the canonical account, and hidden module evidence cannot authorize startup.

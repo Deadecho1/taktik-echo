@@ -739,6 +739,24 @@
       "source_sha256": "37faf446dfb28b407aef29411fb164f8c3e0ee5a6c90f22f0125b3ac0a2bebdd",
       "synthetic_variant": false,
       "anonymized": true
+    },
+    "home-short-body-0.xml": {
+      "sha256": "41e698cb23dac3738731070c9584fda84ad4cd14b1be34a23f40ebd6c0fa0c63",
+      "source_sha256": "5622bfb7d0271658cbb768f2764cfc24051718172c5c8ff7413d6080ffa30e70",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-short-body-1.xml": {
+      "sha256": "0b87cc12f1700abce0c3de9964f187767cc20524e42e04d01cf0a34645864593",
+      "source_sha256": "f650f9e0f461b0d7c2df8440ad1273616da68a5b4e6eeebcebf7f0b751220862",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-module-startup.xml": {
+      "sha256": "9535f7ab8933945e8240fa4e78c8221d0ddc700235ca031ee0abe3202b4eb58a",
+      "source_sha256": "1f7a0aac5ce891d5709b6e9fd79eea9903f76eb9be090f52f7b3489f5c9a3b6d",
+      "synthetic_variant": false,
+      "anonymized": true
     }
   }
 }

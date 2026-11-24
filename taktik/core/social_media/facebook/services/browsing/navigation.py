@@ -88,8 +88,7 @@ def motion(before, after):
     old_counts = Counter(key(s) for s in previous_anchors)
     new_counts = Counter(key(s) for s in current_anchors)
     old = {key(s): s for s in previous_anchors if old_counts[key(s)] == 1}
-    shifts = []
-    pairs = []
+    movements = {}
     for anchor in current_anchors:
         previous = old.get(key(anchor))
         if previous is None or new_counts[key(anchor)] != 1:
@@ -103,12 +102,18 @@ def motion(before, after):
         top = span.bounds[1] - previous.bounds[1]
         bottom = span.bounds[3] - previous.bounds[3]
         if top < -2 and abs(top - bottom) <= 2:
-            shifts.append((top, len(span.text) if caption else 0))
-            pairs.append((previous.bounds[1], span.bounds[1]))
+            physical = previous.bounds, span.bounds
+            length = len(span.text) if caption else 0
+            movements[physical] = (
+                top,
+                max(length, movements.get(physical, (0, 0))[1]),
+            )
+    shifts = list(movements.values())
     if not shifts or (len(shifts) < 2 and shifts[0][1] < 32):
         return None
     if max(s[0] for s in shifts) - min(s[0] for s in shifts) > 3:
         return None
+    pairs = [(old[1], new[1]) for old, new in movements]
     if [b for _, b in sorted(pairs)] != sorted(b for _, b in pairs):
         return None
     return sum(s[0] for s in shifts) / len(shifts)
@@ -260,7 +265,15 @@ class Facebook:
         previous, settled = None, 0
         for _ in range(ATTEMPTS):
             if screen.kind == "home":
-                ready = bool(screen.posts) or screen.empty
+                ready = (
+                    bool(screen.posts)
+                    or screen.empty
+                    or any(
+                        span.visible
+                        for module in screen.navigation_modules
+                        for span in module.spans
+                    )
+                )
                 settled = settled + 1 if ready and screen == previous else int(ready)
                 if settled == 3:
                     return screen

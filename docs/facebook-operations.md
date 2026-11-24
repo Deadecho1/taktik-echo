@@ -23,7 +23,8 @@ Enroll through the native own-profile tab, More profile settings, and the Your p
 The captured canonical URL identifies the expected account; an optional display name adds a check.
 Display names and opaque `/share/` tokens cannot establish account identity.
 Startup and recovery repeat this native verification.
-Home requires a loaded post or recognized empty-state evidence and must settle across three equal interpreted snapshots before its own-profile tab is used.
+Home requires a loaded post, recognized empty state, or visible evidence from a recognized feed module and must settle across three equal interpreted snapshots before its own-profile tab is used.
+Module-only readiness does not supply post attribution; initial framing must still reach an observable post through verified movement.
 A recognized native photo viewer is dismissed through Back before enrollment checks.
 
 ```python
@@ -68,6 +69,8 @@ The no-progress limit is eight attempts and the total advance limit is 32 gestur
 Home drags retain source-header evidence above the native scroll-container boundary and external top overlays until later content can supply movement anchors.
 The boundary accounts for collapsible Home chrome, and requested travel respects Phone's shared minimum controlled-drag distance.
 When a photo or inline Reel post's header leaves the screen, its uniquely identified visible caption and native media geometry can retain navigation evidence.
+Short nonempty captions remain eligible in that native body structure, but movement still requires two independently moving physical anchors unless the existing long-caption exception applies.
+The same physical geometry exposed through both a post and its body module counts only once.
 The captured inline Reel layout permits a native translation row between the caption and media.
 Known author, audience, and timestamp evidence remains attached across header loss, and conflicting evidence refuses continuation.
 Native Meta AI modules can bridge Home movement only while their identifying title is visible and their controls retain the captured layout.

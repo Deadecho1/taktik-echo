@@ -51,7 +51,7 @@ def post_body(row, viewport, overlays):
         for node in row.iter("node")
         if node.get("class") == "android.view.ViewGroup"
         and node.get("text") == node.get("content-desc")
-        and len(text_of(node)) >= 32
+        and text_of(node)
         and native(node)
         and 0 <= bounds(surface)[1] - bounds(node)[3] <= 128
         and not any(text_of(child) == text_of(node) for child in node.iterdescendants())
