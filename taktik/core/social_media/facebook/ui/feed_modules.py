@@ -1,0 +1,174 @@
+"""Native Home bodies and recommendation modules supply navigation, not attribution."""
+
+import re
+
+from taktik.core.shared.ui.geometry import bounds, text_of
+
+from .constants import PACKAGE
+from .models import NavigationModule, Span
+from .nodes import exposed, visible
+
+
+def native(node):
+    return exposed(node) and all(
+        parent.get("package") == PACKAGE and parent.get("enabled") != "false"
+        for parent in (node, *node.iterancestors())
+        if parent.tag != "hierarchy"
+    )
+
+
+def named(row, label, class_name):
+    return [
+        node
+        for node in row.iter("node")
+        if text_of(node) == label and node.get("class") == class_name and native(node)
+    ]
+
+
+def evidence(nodes, viewport, overlays):
+    return tuple(
+        Span(text_of(node), bounds(node), visible(node, viewport, overlays))
+        for node in nodes
+    )
+
+
+def post_body(row, viewport, overlays):
+    media = named(row, "Photo", "android.widget.ImageView") + named(
+        row, "Reel", "android.widget.Button"
+    )
+    shares = named(
+        row,
+        "Share button. Double tap to share the post.",
+        "android.widget.Button",
+    )
+    if len(media) != 1 or len(shares) != 1:
+        return None
+    surface = media[0]
+    if bounds(shares[0])[1] < bounds(surface)[3]:
+        return None
+    captions = [
+        node
+        for node in row.iter("node")
+        if node.get("class") == "android.view.ViewGroup"
+        and node.get("text") == node.get("content-desc")
+        and len(text_of(node)) >= 32
+        and native(node)
+        and 0 <= bounds(surface)[1] - bounds(node)[3] <= 128
+        and not any(text_of(child) == text_of(node) for child in node.iterdescendants())
+        and not any(
+            parent.get("class") == "android.widget.Button"
+            for parent in node.iterancestors()
+        )
+    ]
+    if len(captions) != 1:
+        return None
+    caption = captions[0]
+    if bounds(caption)[3] != bounds(surface)[1]:
+        translations = named(row, "See translation", "android.widget.Button")
+        if (
+            text_of(surface) != "Reel"
+            or len(translations) != 1
+            or not bounds(caption)[3]
+            <= bounds(translations[0])[1]
+            < bounds(translations[0])[3]
+            <= bounds(surface)[1]
+        ):
+            return None
+    owners = [
+        (
+            match[1],
+            tuple(
+                text_of(sibling)
+                for sibling in node.getparent().iter("node")
+                if "Shared with: " in text_of(sibling) and native(sibling)
+            ),
+        )
+        for node in row.iter("node")
+        if node.get("class") == "android.widget.Button"
+        and node.get("clickable") == "true"
+        and native(node)
+        and (match := re.fullmatch(r"More options for (.+)[’']s post", text_of(node)))
+    ]
+    if len(owners) > 1:
+        return None
+    return NavigationModule(
+        ("post_body", text_of(caption), text_of(surface)),
+        evidence((caption, surface), viewport, overlays),
+        text_anchors=(text_of(caption),),
+        owner=owners[0] if owners else None,
+    )
+
+
+def recommendation(row, viewport, overlays):
+    if any(
+        text_of(node).startswith("More options for ")
+        and text_of(node) != "More options for this post"
+        for node in row.iter("node")
+    ):
+        return None
+    options = named(row, "See more options for this post", "android.widget.Button")
+    hides = named(row, "Hide", "android.widget.Button")
+    if len(options) != 1 or len(hides) != 1:
+        return None
+    option, hide = options[0], hides[0]
+    if (
+        option.get("clickable") != "true"
+        or bounds(option)[2] > bounds(hide)[0]
+        or not bounds(option)[1]
+        <= bounds(hide)[1]
+        < bounds(hide)[3]
+        <= bounds(option)[3]
+    ):
+        return None
+    titles = named(row, "Do more with Meta AI", "android.view.ViewGroup")
+    if len(titles) == 1:
+        title = titles[0]
+        if (
+            visible(title, viewport, overlays)
+            and bounds(title)[2] <= bounds(option)[0]
+            and bounds(option)[1]
+            <= bounds(title)[1]
+            < bounds(title)[3]
+            <= bounds(option)[3]
+        ):
+            return NavigationModule(
+                ("meta_ai_header", text_of(title)),
+                evidence((title, option, hide), viewport, overlays),
+            )
+    reels = named(row, "Reel", "android.widget.Button")
+    titles = [
+        node
+        for node in row.iter("node")
+        if node.get("class") == "android.view.ViewGroup"
+        and re.fullmatch(r".+, upgrade to Facebook Plus", text_of(node))
+        and native(node)
+        and visible(node, viewport, overlays)
+    ]
+    if len(reels) != 1 or len(titles) != 1:
+        return None
+    title, reel = titles[0], reels[0]
+    if (
+        reel.get("clickable") != "true"
+        or bounds(reel)[1] < bounds(option)[3]
+        or not 0 <= bounds(title)[1] - bounds(reel)[3] <= 64
+    ):
+        return None
+    return NavigationModule(
+        ("facebook_plus", text_of(title)),
+        evidence((title, option, hide), viewport, overlays),
+        text_anchors=(text_of(title),),
+    )
+
+
+def feed_modules(window, viewport, overlays):
+    result = []
+    for row in window.xpath(
+        './/*[@class="androidx.recyclerview.widget.RecyclerView"]/node'
+    ):
+        if row.get("class") != "android.view.ViewGroup" or not native(row):
+            continue
+        for reader in (post_body, recommendation):
+            module = reader(row, viewport, overlays)
+            if module is not None:
+                result.append(module)
+    return tuple(result)

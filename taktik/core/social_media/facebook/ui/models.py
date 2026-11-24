@@ -36,6 +36,8 @@ class NavigationModule:
     key: tuple
     spans: tuple[Span, ...]
     surfaces: tuple[Control, ...] = ()
+    text_anchors: tuple[str, ...] = ()
+    owner: tuple[str, tuple[str, ...]] | None = None
 
 
 @dataclass(frozen=True)

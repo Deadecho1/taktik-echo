@@ -2,8 +2,15 @@
 
 from taktik.core.shared.ui.geometry import bounds, text_of
 
+from .feed_modules import feed_modules
 from .models import Control, NavigationModule
 from .nodes import spans, uncovered_part
+
+
+def navigation_modules(window, viewport, overlays):
+    return reel_trays(window, viewport, overlays) + feed_modules(
+        window, viewport, overlays
+    )
 
 
 def reel_trays(window, viewport, overlays):

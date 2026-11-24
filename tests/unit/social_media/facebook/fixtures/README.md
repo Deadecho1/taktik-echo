@@ -34,3 +34,16 @@ A separate native capture supplies the relative publication label `1 week ago`; 
 A Reel has separate captures before Copy link, with its native clipboard receipt, and with an external notification covering the video after the receipt clears.
 The notification window retains its native geometry with anonymized content.
 Replay tests explicitly sequence the earlier clear frame after the covered frame to model a transient notification; that clearing order is synthetic.
+
+Nineteen consecutive Home captures follow a photo post through a Meta AI recommendation module and a Reels tray to the next attributed post.
+Five further captures preserve the original failed Home traversal as its author header disappears and its caption is clipped.
+The final frame contains an offscreen Facebook Plus prompt; it does not establish a visible Plus traversal.
+Seven captures from a separate public Home failure preserve an inline Reel with a Hebrew caption and native translation row as its header disappears.
+Seven further diagnostic captures establish visible Facebook Plus module movement into a Reels tray.
+Those diagnostic frames do not verify entry from the preceding post or arrival at an attributed successor.
+The `home-compass` pair captures an attributed panoramic photo loading its native heading control during a public Home advance.
+Both its placeholder and loaded variants remain excluded from gestures and image-capture credit.
+The inset fixture records a persistent native noninteractive layer within the same panorama, and the rendering pair records its additional full-surface blank layer.
+These fixtures broaden native layout recognition without assigning a semantic loading state or providing capture evidence.
+Navigation regressions use those native movements, with synthetic variants separately covering hidden titles, overlays, duplicate modules, and changed owner or header evidence.
+Body-only photo and inline Reel modules supply movement evidence and never supply post attribution or social targets.

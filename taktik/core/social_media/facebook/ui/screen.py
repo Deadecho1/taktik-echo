@@ -6,9 +6,9 @@ from taktik.core.social_media.facebook.ui.constants import PACKAGE
 
 from .clipboard import receipt
 from .inspection import comments, profile_actions, profile_name
-from .media import photo_sphere
+from .media import photo_sphere, photo_sphere_heading
 from .models import Control, Screen
-from .modules import reel_trays
+from .modules import navigation_modules
 from .nodes import controls, parse, spans, visible
 from .posts import feed_posts, reel_posts, search_reels
 
@@ -91,6 +91,7 @@ def read_screen(xml, size):
             node.get("class") == "android.widget.FrameLayout"
             and text_of(node) != "Tap to show video controls"
             and not photo_sphere(node)
+            and not photo_sphere_heading(node)
             and not toolbar
             and (
                 text_of(node)
@@ -135,7 +136,7 @@ def read_screen(xml, size):
     all_spans = spans(window, viewport, overlays)
     labels = {s.text.strip() for s in all_spans}
     targets = {c.label.strip() for c in all_controls}
-    modules = reel_trays(window, viewport, overlays)
+    modules = navigation_modules(window, viewport, overlays)
     kind, query, tab, name, profile_url = "unsupported", None, None, None, None
     tabs = [
         n for n in window.iter("node") if n.get("class") == "android.app.ActionBar$Tab"
@@ -356,7 +357,7 @@ def read_screen(xml, size):
         profile_actions=profile_actions(window, viewport, overlays)
         if kind == "profile"
         else (),
-        navigation_modules=reel_trays(window, viewport, overlays)
+        navigation_modules=navigation_modules(window, viewport, overlays)
         if kind in {"home", "feed"}
         else (),
     )

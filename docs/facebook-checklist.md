@@ -67,8 +67,11 @@ The approved Facebook scope remains the target; unchecked items remain required 
 - [x] Bounded read-only waiting for an externally obscured stationary source, with immediate clipboard refusal; 18 public regressions, both reviews, 4,519 broader tests with six skips per runtime, both distributions, and a bounded native check of two Copy links plus 58 observations over 242 seconds pass.
 - [ ] Physical notification clearance during source observation; the bounded run encountered no notification.
 - [x] Separate standards and specification review with material findings resolved.
+- [x] Native protected-content capture failure diagnosed from zero-byte captures and the Android SECURE window flag; local runner preserves unavailable evidence and forces incomplete coverage, with both reviews and nine checks per Python runtime.
+- [ ] Native screenshot evidence for protected content remains unavailable; no capture bypass or fabricated frame is permitted.
 - [ ] Complete native screenshot review; screenshots are not replaced by XML tests.
 - [ ] Three-hour mixed soak with explicit feature coverage.
+- [x] Home body/module continuation and panoramic-photo rendering/header-loss corrections: 102 focused tests, both reviews, 4,591 compatibility tests with six skips per runtime, both builds, 19 native Home advances over 627 seconds, and an exact-source final check of seven advances over 200 seconds with cleanup and Gboard restoration.
 - [ ] Reviewable PR description and exact tested revision.
 
 Publication, merge, consumer dependency changes, and Persona Engine adoption are subsequent actions.

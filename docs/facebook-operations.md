@@ -67,6 +67,15 @@ The captured prompt title and adjacent Close control also identify the prompt wh
 The no-progress limit is eight attempts and the total advance limit is 32 gestures, also bounded by Phone cancellation and deadline.
 Home drags retain source-header evidence above the native scroll-container boundary and external top overlays until later content can supply movement anchors.
 The boundary accounts for collapsible Home chrome, and requested travel respects Phone's shared minimum controlled-drag distance.
+When a photo or inline Reel post's header leaves the screen, its uniquely identified visible caption and native media geometry can retain navigation evidence.
+The captured inline Reel layout permits a native translation row between the caption and media.
+Known author, audience, and timestamp evidence remains attached across header loss, and conflicting evidence refuses continuation.
+Native Meta AI modules can bridge Home movement only while their identifying title is visible and their controls retain the captured layout.
+Visible Facebook Plus modules likewise require their identifying title and native media/control layout; hidden labels supply no movement evidence.
+These modules supply no post attribution or engagement targets.
+Panoramic-photo rendering layers and their native compass remain inside one excluded media surface.
+After the author header disappears, a unique native Share footer can preserve container recognition without author attribution or movement credit.
+Navigation still requires independent visible anchors, and an invalid present header cannot use that fallback.
 Unchanged screens consume the existing no-progress budget; a successful gesture alone never proves movement.
 
 Collapsed Reel captions often expose an accessibility description longer than the rendered caption.
@@ -141,6 +150,9 @@ Capture records contain the Git revision, source file hashes, operation sequence
 Versioned XML fixtures are anonymized and carry SHA-256 integrity manifests.
 Synthetic fixture changes in tests are explicitly constructed as variants and do not establish physical support.
 Native screenshot review is separate from XML/replay checks.
+Some native Reel windows carry Android's `SECURE` flag and produce no screenshot data.
+The strict capture path refuses those results.
+The device-specific soak runner can record such failures as unavailable only with explicit current native policy evidence; it preserves XML without substituting it for visual evidence and keeps the final coverage result incomplete.
 
 `scripts/eval/facebook_validation.py` separates candidates, eligible opportunities, attempts, verified successes, unavailable cases, uncertainty, and restoration failures.
 Its reusable caption, media, link, profile, and comment checks verify source return before crediting results.

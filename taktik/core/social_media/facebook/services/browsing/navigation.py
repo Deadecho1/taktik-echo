@@ -24,6 +24,12 @@ def unsupported(message):
 
 
 def motion(before, after):
+    module_owners = {}
+    for screen in (before, after):
+        for module in screen.navigation_modules:
+            if module.owner is not None:
+                module_owners.setdefault(module.key, set()).add(module.owner)
+
     def anchors(screen):
         if screen.kind == "own_settings":
             return [
@@ -34,8 +40,17 @@ def motion(before, after):
         result = []
         modules = Counter(module.key for module in screen.navigation_modules)
         for module in screen.navigation_modules:
-            if modules[module.key] == 1:
-                result.extend((module.key, s, False) for s in module.spans if s.visible)
+            known = module_owners.get(module.key, ())
+            if (
+                modules[module.key] == 1
+                and len({owner[0] for owner in known}) <= 1
+                and len({owner[1] for owner in known if owner[1]}) <= 1
+            ):
+                result.extend(
+                    (module.key, s, s.text in module.text_anchors)
+                    for s in module.spans
+                    if s.visible
+                )
         owners = Counter(p.navigation_key for p in screen.posts if p.navigation_key)
         identities = Counter(p.content_key for p in screen.posts)
         for post in screen.posts:
@@ -99,6 +114,24 @@ def motion(before, after):
     return sum(s[0] for s in shifts) / len(shifts)
 
 
+def retain_module_owners(before, after):
+    retained = []
+    for module in after.navigation_modules:
+        previous = [m for m in before.navigation_modules if m.key == module.key]
+        current = [m for m in after.navigation_modules if m.key == module.key]
+        if (
+            len(previous) == len(current) == 1
+            and (module.owner is None or not module.owner[1])
+            and previous[0].owner
+        ):
+            old = replace(before, posts=(), navigation_modules=(previous[0],))
+            new = replace(after, posts=(), navigation_modules=(module,))
+            if motion(old, new) is not None:
+                module = replace(module, owner=previous[0].owner)
+        retained.append(module)
+    return replace(after, navigation_modules=tuple(retained))
+
+
 def scroll_region(screen, *, settings=False):
     if screen.viewport is None:
         raise unsupported("No verified Facebook viewport.")
@@ -143,6 +176,25 @@ def scroll_region(screen, *, settings=False):
     if not candidates:
         raise unsupported("No native scroll region excludes Facebook controls.")
     return max(candidates, key=lambda r: (r[3] - r[1], r[2] - r[0])), tuple(exclusions)
+
+
+def feed_top(screen):
+    top = min(
+        [screen.viewport[1]]
+        + [
+            region[1]
+            for region in screen.scroll_regions
+            if region[0] <= screen.viewport[0] and region[2] >= screen.viewport[2]
+        ]
+    )
+    for left, upper, right, bottom in sorted(screen.overlays, key=lambda r: r[1]):
+        if (
+            left <= screen.viewport[0]
+            and right >= screen.viewport[2]
+            and upper <= top < bottom
+        ):
+            top = bottom
+    return top
 
 
 class Facebook:
@@ -376,7 +428,11 @@ class Facebook:
             and (screen.query != self.query or screen.search_tab != self.search_tab)
         ):
             raise FacebookError("Facebook browsing context was lost.")
-        return screen
+        return (
+            retain_module_owners(reference, screen)
+            if scrolling and reference is not None
+            else screen
+        )
 
     def _select(self, screen, index):
         screen = self._context(screen)
@@ -463,29 +519,35 @@ class Facebook:
                             if c.label.startswith("More options for ")
                         ]
                         if len(menus) == 1:
-                            top = min(
-                                [screen.viewport[1]]
-                                + [
-                                    r[1]
-                                    for r in screen.scroll_regions
-                                    if r[0] <= screen.viewport[0]
-                                    and r[2] >= screen.viewport[2]
-                                ]
+                            margin = min(
+                                margin, menus[0].bounds[3] - feed_top(screen) - 48
                             )
-                            for left, upper, right, bottom in sorted(
-                                screen.overlays, key=lambda r: r[1]
-                            ):
-                                if (
-                                    left <= screen.viewport[0]
-                                    and right >= screen.viewport[2]
-                                    and upper <= top < bottom
-                                ):
-                                    top = bottom
-                            margin = min(margin, menus[0].bounds[3] - top - 48)
                         distance = min(
                             distance,
                             max(_minimum_controlled_travel(screen.size[1]), margin),
                         )
+                if self._post.navigation_key:
+                    for module in screen.navigation_modules:
+                        if (
+                            module.key[0] != "post_body"
+                            or module.key[1] not in self._post.navigation_key[2]
+                        ):
+                            continue
+                        anchors = [
+                            s
+                            for s in module.spans
+                            if s.visible and s.text in module.text_anchors
+                        ]
+                        if anchors:
+                            margin = (
+                                min(s.bounds[1] for s in anchors)
+                                - feed_top(screen)
+                                - 48
+                            )
+                            distance = min(
+                                distance,
+                                max(_minimum_controlled_travel(screen.size[1]), margin),
+                            )
         if distance_limit is not None:
             distance = min(distance, distance_limit)
         self.phone.gesture(
