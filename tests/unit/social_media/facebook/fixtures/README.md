@@ -30,3 +30,7 @@ A short Reel caption has separate collapsed and expanded captures.
 The caption button keeps its height while its parent grows upward and a publication-date sibling appears below it.
 The date remains metadata and does not establish caption completeness.
 A separate native capture supplies the relative publication label `1 week ago`; tests explicitly construct short-caption variants of relative-date metadata.
+
+A Reel has separate captures before Copy link, with its native clipboard receipt, and with an external notification covering the video after the receipt clears.
+The notification window retains its native geometry with anonymized content.
+Replay tests explicitly sequence the earlier clear frame after the covered frame to model a transient notification; that clearing order is synthetic.

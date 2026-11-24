@@ -373,6 +373,24 @@
       "source_sha256": "6cd75caaa0ae7c3322e847cc713e93c43203676a4d03b800294935c0ea1955f0",
       "synthetic_variant": false,
       "anonymized": true
+    },
+    "reel-before-notification.xml": {
+      "sha256": "a6f2b4f31d428473f60c8942f4fe738431fe13050338f54c7d3f826a5a639684",
+      "source_sha256": "e8e78d61f85c945e360e129c9687ff1d19d9621a267ad96de29248c0cdbe5ce4",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-link-notification-receipt.xml": {
+      "sha256": "a8fac143408d282e6d4a3cd5e27e53d1396def5e9cfec02555f80c78face0692",
+      "source_sha256": "059ada8737db05d954e73deee200f0feef9b62224bbe19ec7ba9e616a496e923",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-with-notification.xml": {
+      "sha256": "11c0c9f8b34d391e27199bbb01552c249f8eaf370dceb98cfd95d605af3dd74c",
+      "source_sha256": "fd0bbbf7713554ec50a121b175da327a0a65b5308fcc24726371d7affa2751ed",
+      "synthetic_variant": false,
+      "anonymized": true
     }
   }
 }

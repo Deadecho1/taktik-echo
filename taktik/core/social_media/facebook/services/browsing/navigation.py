@@ -410,23 +410,31 @@ class Facebook:
 
     def observe(self):
         with self._operation():
-            screen = self._snapshot()
-            screen = self._context(screen)
-            if self._post is None and screen.empty:
-                return self._select(screen, None)
-            candidates = [
-                (i, p)
-                for i, p in enumerate(screen.posts)
-                if self._post is not None
-                and p.content_key == self._post.content_key
-                and p.bounds == self._post.bounds
-                and p.observable
-            ]
-            if len(candidates) != 1:
-                raise FacebookError(
-                    "The selected Facebook occurrence changed outside navigation."
-                )
-            return self._select(screen, candidates[0][0])
+            for attempt in range(ATTEMPTS):
+                screen = self._context(self._snapshot())
+                if self._post is None and screen.empty:
+                    return self._select(screen, None)
+                candidates = [
+                    (i, p)
+                    for i, p in enumerate(screen.posts)
+                    if self._post is not None
+                    and p.content_key == self._post.content_key
+                    and p.bounds == self._post.bounds
+                ]
+                if len(candidates) != 1:
+                    raise FacebookError(
+                        "The selected Facebook occurrence changed outside navigation."
+                    )
+                index, post = candidates[0]
+                if post.observable:
+                    return self._select(screen, index)
+                if screen.clipboard_text is not None:
+                    raise FacebookError("A clipboard receipt obscures the source.")
+                if not any(intersection(post.bounds, r) for r in screen.overlays):
+                    raise FacebookError("The selected Facebook post is not observable.")
+                if attempt + 1 < ATTEMPTS:
+                    self.phone.wait(0.3, purpose="readiness")
+            raise FacebookError("The selected Facebook occurrence remains obscured.")
 
     def _gesture(
         self, screen, *, settings=False, page=False, direction="up", distance_limit=None

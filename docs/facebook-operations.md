@@ -129,6 +129,10 @@ Old clipboard contents, arbitrary toast text, and obscured receipts cannot suppl
 Home return and startup tolerate a temporarily absent Facebook window only through bounded read-only readiness checks.
 Every check verifies foreground, and navigation still requires settled Home and canonical account evidence.
 Ambiguous windows and absent windows during ordinary source observation remain refusals.
+When an external overlay makes one otherwise matching stationary post unobservable, observation performs at most eight read-only checks for clearance.
+It requires unchanged source identity, bounds, and browsing context on every check and a fresh observable match before returning.
+Persistent obstruction, ambiguity, source loss, foreground loss, and obscuring clipboard receipts remain refusals.
+Clipboard receipts are excluded from this waiting path so Copy link cannot hide changed receipt evidence.
 
 ## Captures and validation
 
