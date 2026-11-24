@@ -757,6 +757,12 @@
       "source_sha256": "1f7a0aac5ce891d5709b6e9fd79eea9903f76eb9be090f52f7b3489f5c9a3b6d",
       "synthetic_variant": false,
       "anonymized": true
+    },
+    "home-startup-status-bar.xml": {
+      "sha256": "8e9233f33fea8efe445d404edaff2fa7a4dc536b591f2cae89d361ef02436902",
+      "source_sha256": "84e670c78742edcea02fd6a3e898e0b3147b973adab38403deae154737c2d2b1",
+      "synthetic_variant": false,
+      "anonymized": true
     }
   }
 }

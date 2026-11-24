@@ -9,7 +9,7 @@ from .inspection import comments, profile_actions, profile_name
 from .media import photo_sphere, photo_sphere_heading
 from .models import Control, Screen
 from .modules import navigation_modules
-from .nodes import controls, parse, spans, visible
+from .nodes import controls, parse, spans, status_bar_bounds, visible
 from .posts import feed_posts, reel_posts, search_reels
 
 
@@ -27,6 +27,17 @@ def read_screen(xml, size):
     viewport = intersection(bounds(window), (0, 0, *size)) if bounds(window) else None
     if viewport is None:
         return Screen("unsupported", size, reason="invalid window geometry")
+    try:
+        status_bar = status_bar_bounds(window)
+    except ValueError as error:
+        return Screen("unsupported", size, reason=str(error))
+    if status_bar:
+        viewport = (
+            viewport[0],
+            max(viewport[1], status_bar[3]),
+            viewport[2],
+            viewport[3],
+        )
     content_bounds = [
         bounds(n)
         for n in window.xpath('.//*[@resource-id="android:id/content"]')

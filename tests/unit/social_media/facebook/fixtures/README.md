@@ -65,3 +65,9 @@ The public replay stops at the captured boundary without claiming an unseen succ
 Synthetic covering-window variants isolate duplicate representations of one caption and require refusal of that single physical anchor.
 The module-startup fixture captures settled Home chrome and a native Reels tray without an observable post.
 Its startup replay still verifies the canonical account, and hidden module evidence cannot authorize startup.
+
+A cold-start Home capture includes a shifted native `android:id/statusBarBackground` above an unloaded feed.
+The system background retains its native class, noninteractive flags, direct-window ancestry, and geometry.
+External system notification windows are removed from the fixture.
+Public readiness tests append a separately captured loaded Home fixture in an explicitly synthetic order and still require settlement and canonical account verification.
+A later read-only restart probe loaded Home without reproducing the shifted bar, so its clearing sequence is not claimed as physical evidence.

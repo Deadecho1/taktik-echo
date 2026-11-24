@@ -37,6 +37,40 @@ def exposed(node):
     return True
 
 
+def status_bar_bounds(window):
+    bars = window.xpath('.//*[@resource-id="android:id/statusBarBackground"]')
+    if not bars:
+        return None
+    if len(bars) != 1:
+        raise ValueError("ambiguous native status-bar background")
+    bar = bars[0]
+    rect, outer = bounds(bar), bounds(window)
+    if (
+        bar.getparent() is not window
+        or bar.get("class") != "android.view.View"
+        or bar.get("package") != PACKAGE
+        or bar.get("enabled") != "true"
+        or bar.get("visible-to-user") != "true"
+        or text_of(bar)
+        or len(bar)
+        or not exposed(bar)
+        or any(
+            bar.get(attribute) != "false"
+            for attribute in (
+                "clickable",
+                "long-clickable",
+                "focusable",
+                "scrollable",
+                "checkable",
+            )
+        )
+        or rect[:3] != outer[:3]
+        or rect[3] - rect[1] > (outer[2] - outer[0]) * 0.25
+    ):
+        raise ValueError("unrecognized native status-bar background")
+    return rect
+
+
 def covering_frames(node):
     """Upper sibling layers own their descendants' input and opaque surface."""
     result = []

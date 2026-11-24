@@ -139,6 +139,8 @@ Native Copy link uses a fresh Android clipboard receipt, including the first-cop
 Old clipboard contents, arbitrary toast text, and obscured receipts cannot supply link evidence.
 
 Home return and startup tolerate a temporarily absent Facebook window only through bounded read-only readiness checks.
+The reader excludes a native status-bar background from the app content viewport only when its direct-window ancestry, standard Android ID, leaf View class, noninteractive state, and top-edge geometry match the captured layout.
+Other overlays and malformed status-bar variants remain unsupported; recognizing the background supplies no loaded-post or account evidence.
 Every check verifies foreground, and navigation still requires settled Home and canonical account evidence.
 Ambiguous windows and absent windows during ordinary source observation remain refusals.
 When an external overlay makes one otherwise matching stationary post unobservable, observation performs at most eight read-only checks for clearance.
