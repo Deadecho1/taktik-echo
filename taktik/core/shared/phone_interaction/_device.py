@@ -2,6 +2,8 @@
 
 from types import SimpleNamespace
 
+import uiautomator2 as u2
+
 from taktik.core.shared.behavior.tap import (
     free_tap_zone,
     sample_tap_point,
@@ -69,6 +71,10 @@ class TaktikDevice:
 
             return read_hierarchy(self)
         if what == "screenshot":
+            if isinstance(self._raw, u2.Device):
+                from ._screenshots import screenshot
+
+                return screenshot(self._raw, self.phone)
             return self._call("screenshot")
         if what == "app":
             return self._call("app_current")
