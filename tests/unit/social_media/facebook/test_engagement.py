@@ -415,6 +415,49 @@ def test_page_unfollow_uses_explicit_native_action_and_profile_return(running):
     assert browser.observe().identity == source.identity
 
 
+@pytest.mark.parametrize("changed_return", [1, 2])
+def test_unfollow_refuses_source_loss_after_relationship_restoration(
+    running, changed_return
+):
+    replay, browser, source = running
+    author = "Fixture Creator, Privacy setting Public. View profile"
+    following = True
+    returns = 0
+    original_press = replay.press
+    # Synthetic replacement models the captured unsolicited post-Unfollow return.
+    replay.screens["replacement"] = xml("reels").replace(
+        "Fixture Creator", "Different Creator"
+    )
+
+    def profile():
+        replay.screen = "creator-following" if following else "creator-profile"
+
+    def unfollow():
+        nonlocal following
+        following = False
+        replay.screen = "creator-profile"
+
+    def press(key):
+        nonlocal returns
+        if key == "back" and replay.screen == "creator-profile":
+            returns += 1
+            replay.screen = "replacement" if returns == changed_return else "reels"
+        else:
+            original_press(key)
+
+    replay.transitions["reels", author] = profile
+    replay.transitions["creator-following", "Following"] = "page-follow-settings"
+    replay.transitions["page-follow-settings", "Unfollow"] = unfollow
+    replay.press = press
+    with pytest.raises(InteractionError, match="occurrence changed") as caught:
+        browser.unfollow(source)
+    assert caught.value.result.status == Status.UNCERTAIN
+    assert not following
+    assert returns == changed_return
+    assert replay.taps.count("Unfollow") == 1
+    assert not browser.browsing_valid
+
+
 @pytest.mark.parametrize("seed", [0, 7, 9, 15])
 def test_page_unfollow_waits_for_native_sheet_geometry_to_settle(monkeypatch, seed):
     monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)
