@@ -172,6 +172,11 @@ python -m build --no-isolation
 python scripts/build/verify_browsing_distribution.py dist/*.whl dist/*.tar.gz
 ```
 
+After selecting the native Home tab, the browser waits for a recognized Home/feed frame before another interaction.
+The wait allows at most eight reads and never repeats the tab tap.
+Unsupported transition frames remain untrusted; successful return still requires settled Home and canonical account verification.
+A persistent unsupported frame, lost foreground, cancellation, or deadline stops the operation.
+
 Run compatibility checks on Python 3.10 and 3.14.
 The browsing workflow includes Facebook source and pin constants in source-distribution and wheel verification.
 See [the implementation checklist](facebook-checklist.md) for outstanding evidence and capability gaps.

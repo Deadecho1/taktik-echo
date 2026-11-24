@@ -47,3 +47,9 @@ The inset fixture records a persistent native noninteractive layer within the sa
 These fixtures broaden native layout recognition without assigning a semantic loading state or providing capture evidence.
 Navigation regressions use those native movements, with synthetic variants separately covering hidden titles, overlays, duplicate modules, and changed owner or header evidence.
 Body-only photo and inline Reel modules supply movement evidence and never supply post attribution or social targets.
+
+A failed Reels-to-Home return preserves a panorama whose native render layers are shifted two pixels above their owner.
+The reader still rejects that geometry.
+A later diagnostic captures the same post with matching layer bounds and visible Home chrome.
+The Home-readiness regression sequences those two separate captures to model clearance; this clearing sequence is synthetic, not a captured consecutive transition.
+A subsequent physical tab-return diagnostic found the settled layout on all twelve reads and did not reproduce the mismatch.

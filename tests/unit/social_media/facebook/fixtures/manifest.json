@@ -709,6 +709,18 @@
       "source_sha256": "fba51f6d22372dd75517b2d8618c69f93ea75beed71740ece83f62f73306ee94",
       "synthetic_variant": false,
       "anonymized": true
+    },
+    "home-panorama-unsettled.xml": {
+      "sha256": "5f0ec7068afc3f46edeea1ca9bf23dc51b73284ac51040afdcc496371b87c1c2",
+      "source_sha256": "111f6e380f16674db648bfe46beb1205b49b900b497c732e805735ef4214b5b9",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-panorama-settled.xml": {
+      "sha256": "1200123a7ffa17f595f349fd735cc9f9c2a5db1b3f1e20dea879df0fb7c0ac43",
+      "source_sha256": "2b0b171c238af71883bcbc6d6643d32a8284ecd0c080d69bbe75364fe3d12f37",
+      "synthetic_variant": false,
+      "anonymized": true
     }
   }
 }

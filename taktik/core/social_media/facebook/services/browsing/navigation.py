@@ -287,6 +287,11 @@ class Facebook:
             ]
             if len(labels) == 1 and screen.kind not in {"account_menu", "post_menu"}:
                 self._tap(screen, labels[0])
+                screen = self._wait(
+                    lambda current: current.kind in {"home", "feed"},
+                    "Home after tab selection",
+                )
+                continue
             elif screen.kind in {
                 "own_settings",
                 "account_menu",
