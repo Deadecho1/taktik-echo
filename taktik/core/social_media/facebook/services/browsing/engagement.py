@@ -166,7 +166,7 @@ def set_following(app, selected):
                     ),
                     "selected Unfollow relationship",
                 )
-                app._back()
+                leave_unfollow_settings(app, source)
             after = app._wait(
                 lambda s: (
                     (
@@ -184,6 +184,21 @@ def set_following(app, selected):
             _return(app, source)
             verify_returned_relationship(app, source, selected)
         return ActionResult()
+
+
+def leave_unfollow_settings(app, source):
+    try:
+        app._back()
+    except InteractionError as error:
+        if error.result.status != Status.UNCERTAIN:
+            raise
+        screen = app._snapshot()
+        if (
+            screen.kind != "profile"
+            or screen.display_name != source.author_display_name
+        ):
+            raise
+        settled_relationship(app, source, initial=screen, expected=False)
 
 
 def settled_follow_settings(app, initial):

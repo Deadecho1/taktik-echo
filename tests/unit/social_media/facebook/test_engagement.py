@@ -415,6 +415,79 @@ def test_page_unfollow_uses_explicit_native_action_and_profile_return(running):
     assert browser.observe().identity == source.identity
 
 
+@pytest.mark.parametrize(
+    "outcome",
+    [
+        "restored",
+        "unchanged",
+        "wrong_author",
+        "following",
+        "source_changed",
+        "read_error",
+    ],
+)
+def test_unfollow_reconciles_rejected_back_only_with_restored_profile(running, outcome):
+    from lxml import etree
+
+    replay, browser, source = running
+    author = "Fixture Creator, Privacy setting Public. View profile"
+    following = True
+    rejected_backs = 0
+    original_press = replay.press
+    root = etree.fromstring(xml("follow-settings").encode())
+    for node in root.xpath('.//*[@content-desc="Unfollow" or @content-desc="Default"]'):
+        node.set(
+            "selected", "true" if node.get("content-desc") == "Unfollow" else "false"
+        )
+    replay.screens["off-settings"] = etree.tostring(root, encoding="unicode")
+    replay.screens["wrong-profile"] = xml("creator-profile").replace(
+        "Fixture Creator", "Different Creator"
+    )
+
+    def profile():
+        replay.screen = "creator-following" if following else "creator-profile"
+
+    def unfollow():
+        nonlocal following
+        following = False
+        replay.screen = "off-settings"
+
+    def press(key):
+        nonlocal rejected_backs
+        if key != "back" or replay.screen != "off-settings":
+            return original_press(key)
+        rejected_backs += 1
+        replay.screen = {
+            "restored": "creator-profile",
+            "unchanged": "off-settings",
+            "wrong_author": "wrong-profile",
+            "following": "creator-following",
+            "source_changed": "reels",
+            "read_error": "creator-profile",
+        }[outcome]
+        if outcome == "read_error":
+            replay.dump_hierarchy = lambda: (_ for _ in ()).throw(OSError("read lost"))
+        return False
+
+    replay.transitions["reels", author] = profile
+    replay.transitions["creator-following", "Following"] = "follow-settings"
+    replay.transitions["follow-settings", "Unfollow"] = unfollow
+    replay.returns["creator-profile"] = "reels"
+    replay.press = press
+    if outcome == "restored":
+        browser.unfollow(source)
+        assert browser.following_state(browser.observe()) is False
+        assert browser.observe().identity == source.identity
+    else:
+        with pytest.raises(InteractionError) as caught:
+            browser.unfollow(source)
+        assert caught.value.result.status == Status.UNCERTAIN
+        assert not browser.browsing_valid
+    assert not following
+    assert rejected_backs == 1
+    assert replay.taps.count("Unfollow") == 1
+
+
 @pytest.mark.parametrize("changed_return", [1, 2])
 def test_unfollow_refuses_source_loss_after_relationship_restoration(
     running, changed_return
