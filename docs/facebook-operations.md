@@ -63,14 +63,23 @@ Incomplete cards may supply navigation evidence without supplying an observable 
 Captured Reels suggestion trays are separate navigation modules: their native creator labels and geometry can prove movement, while the tray never becomes a post observation.
 Large native tile surfaces permit scrolling, and nested Hide buttons remain excluded.
 Inline recommendation prompts remain separate from captions and detail-page context; their feedback controls are excluded from gestures.
+The captured prompt title and adjacent Close control also identify the prompt while its recommendation buttons are still below the viewport and absent from the hierarchy.
 The no-progress limit is eight attempts and the total advance limit is 32 gestures, also bounded by Phone cancellation and deadline.
+Home drags retain source-header evidence above the native scroll-container boundary and external top overlays until later content can supply movement anchors.
+The boundary accounts for collapsible Home chrome, and requested travel respects Phone's shared minimum controlled-drag distance.
+Unchanged screens consume the existing no-progress budget; a successful gesture alone never proves movement.
 
 Collapsed Reel captions often expose an accessibility description longer than the rendered caption.
 That description is recorded separately and never establishes complete reading.
 Caption expansion can be verified while text completeness remains unknown.
 Explicit media inspection captures the visible source region with its crop and partial-visibility metadata; native video letterboxing may remain inside that source region.
 Native paint layers cannot supply movement evidence or qualify covered media for capture.
+The captured native 360-photo container is recognized only with its exact child signature, post ownership, and valid visible ancestor geometry.
+Its interactive panorama is excluded from feed gestures and remains unavailable for image capture.
 Media visibility and crop geometry are checked before and after every screenshot.
+The shared Phone reader fully decodes native capture data and disables the ADB client's generated black-image fallback.
+Capture reads may retry at most three times within the Phone deadline and cancellation checks; exhausted failures receive no image credit.
+Actual encoded black screenshots remain valid images and are not rejected by a pixel-color heuristic.
 Captured Home albums expose native zero-based inspection indices and an explicit total count in `post_context`.
 Only explicitly numbered, visible members are capturable; missing members and conflicting totals remain unavailable.
 Those validated photo tiles can supply feed drag surfaces while nested controls remain excluded.
@@ -98,6 +107,8 @@ If a reopened profile settles to stale relationship text, verification may revis
 Unfollow uses the selected Unfollow option in the native In your Feed sheet and verifies the relationship and original source afterward.
 The captured Page Follow Settings sheet instead supplies a direct Unfollow button; that path verifies the returned profile relationship.
 Both Unfollow sheets must settle across three matching control, overlay, and viewport snapshots before the single tap uses the final target geometry.
+After the In your Feed sheet confirms selected Unfollow, an uncertain Back acknowledgement can be reconciled only through a fresh same-author profile with three settled off-state reads.
+The return to the original source and reopened-profile verification are still required; neither Back nor Unfollow is repeated.
 An unsettled or disappeared target refuses before mutation.
 Other reactions, ambiguous authors, friendship controls, Page Like, and uncertain transport never authorize a blind retry.
 The feedback implementation accepts only the exact Not interested action and a native receipt.
@@ -110,6 +121,10 @@ It restores the source as a new occurrence and does not credit a forward advance
 
 Native Copy link uses a fresh Android clipboard receipt, including the first-copy introduction when present.
 Old clipboard contents, arbitrary toast text, and obscured receipts cannot supply link evidence.
+
+Home return and startup tolerate a temporarily absent Facebook window only through bounded read-only readiness checks.
+Every check verifies foreground, and navigation still requires settled Home and canonical account evidence.
+Ambiguous windows and absent windows during ordinary source observation remain refusals.
 
 ## Captures and validation
 

@@ -217,6 +217,10 @@ class Facebook:
                 screen = self._snapshot()
                 continue
             previous, settled = None, 0
+            if screen.kind == "missing_window":
+                self.phone.wait(0.3, purpose="readiness")
+                screen = self._snapshot()
+                continue
             if screen.kind == "feed":
                 before = screen
                 self._gesture(screen, direction="down")

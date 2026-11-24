@@ -105,3 +105,48 @@ def test_recovery_rechecks_account_and_creates_a_new_occurrence(running):
     _, browser, observation = running
     browser.recover()
     assert browser.observe().identity != observation.identity
+
+
+def test_missing_window_during_observation_invalidates_source(running):
+    replay, browser, _ = running
+    replay.screens["reels"] = '<hierarchy rotation="0" />'
+    before = len(replay.taps)
+    with pytest.raises(InteractionError):
+        browser.observe()
+    assert not browser.browsing_valid
+    assert len(replay.taps) == before
+
+
+@pytest.mark.parametrize("interruption", ["cancel", "deadline", "foreground"])
+def test_missing_window_startup_preserves_interruption_and_foreground_checks(
+    monkeypatch, interruption
+):
+    monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)
+    replay = Replay()
+    reads = 0
+
+    def read():
+        nonlocal reads
+        reads += 1
+        if reads == 2:
+            if interruption == "cancel":
+                replay.phone.configure(cancelled=lambda: True)
+            elif interruption == "deadline":
+                replay.phone.configure(deadline=replay.now)
+            else:
+                replay.app_current = lambda: {"package": "com.android.launcher3"}
+        return '<hierarchy rotation="0" />'
+
+    replay.dump_hierarchy = read
+    browser = FacebookBrowser(replay.phone, {"home"})
+    expected = {
+        "cancel": InteractionCancelled,
+        "deadline": SessionExpired,
+        "foreground": InteractionError,
+    }[interruption]
+    with pytest.raises(expected):
+        browser.start(ACCOUNT, "home")
+    assert reads == 2
+    assert not replay.taps
+    assert not browser.browsing_valid
+    replay.phone.close().require()

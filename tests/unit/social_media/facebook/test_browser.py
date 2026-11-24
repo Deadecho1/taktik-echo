@@ -70,6 +70,62 @@ def test_startup_refuses_persistent_home_loading_without_tapping(replay):
     assert not browser.browsing_valid
 
 
+@pytest.mark.parametrize("missing_reads", [1, 3])
+def test_startup_waits_for_missing_native_window_without_tapping(replay, missing_reads):
+    root = etree.fromstring(xml("home").encode())
+    for window in list(root):
+        if window.get("package") == "com.facebook.katana":
+            root.remove(window)
+    missing = etree.tostring(root, encoding="unicode")
+    original = replay.dump_hierarchy
+    reads = 0
+
+    def read():
+        nonlocal reads
+        reads += 1
+        if reads <= missing_reads:
+            assert not replay.taps
+            return missing
+        return original()
+
+    replay.dump_hierarchy = read
+    browser = FacebookBrowser(replay.phone, {"home"})
+    browser.start(ACCOUNT, "home")
+    assert browser.browsing_valid
+    assert browser.observe().author_display_name == "מקור בדיקה"
+
+
+def test_startup_refuses_persistent_missing_window_without_tapping(replay):
+    reads = 0
+
+    def read():
+        nonlocal reads
+        reads += 1
+        assert reads <= 9
+        return '<hierarchy rotation="0" />'
+
+    replay.dump_hierarchy = read
+    browser = FacebookBrowser(replay.phone, {"home"})
+    with pytest.raises(InteractionError, match="Home return limit"):
+        browser.start(ACCOUNT, "home")
+    assert not replay.taps
+    assert not browser.browsing_valid
+
+
+def test_startup_refuses_ambiguous_windows_without_tapping(replay):
+    from copy import deepcopy
+
+    root = etree.fromstring(xml("home").encode())
+    window = next(n for n in root if n.get("package") == "com.facebook.katana")
+    root.append(deepcopy(window))
+    replay.screens["home"] = etree.tostring(root, encoding="unicode")
+    browser = FacebookBrowser(replay.phone, {"home"})
+    with pytest.raises(InteractionError, match="Cannot return to Home"):
+        browser.start(ACCOUNT, "home")
+    assert not replay.taps
+    assert not browser.browsing_valid
+
+
 def test_startup_returns_from_native_photo_viewer_before_account_check(replay):
     replay.screen = "photo-viewer"
     replay.returns["photo-viewer"] = "home"

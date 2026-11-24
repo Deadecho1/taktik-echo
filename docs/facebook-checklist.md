@@ -22,6 +22,7 @@ The approved Facebook scope remains the target; unchecked items remain required 
 - [x] Captured collapsed-Home and real-backend Reel gesture regressions.
 - [x] Ten uninterrupted minutes of Home: 18 advances over 613 seconds, cleanup and Gboard restoration verified.
 - [x] Final Home recheck at `b0883d81`: 18 advances over 617 seconds, cleanup, Gboard restoration, and all four screenshot reviews complete.
+- [x] Home anchor-retention recheck at `5e6c492f`: 16 advances over 651 seconds, cleanup and Gboard restoration; four screenshots remain unreviewed.
 - [x] Ten uninterrupted minutes of Reels: 31 advances over 615 seconds, cleanup and Gboard restoration verified.
 - [x] Native global search entry, exact readback, query replacement, and Reels result layouts captured.
 - [x] Public Phone/backend search replay: Unicode, query replacement, exact readback, category selection, multiple advances, and keyboard restoration.
@@ -31,6 +32,7 @@ The approved Facebook scope remains the target; unchecked items remain required 
 - [x] Native expanded detail, author profile, and comments captured with separate attribution.
 - [x] Physical Home image capture, opaque link, profile return, and Save restoration with source continuity and separate screenshot review.
 - [ ] Complete public visit/return physical checks for every inspection family.
+- [x] Physical in-place Home caption expansion and collapse with complete reading and original source retention.
 - [ ] Verified long-caption coverage beyond one detail viewport.
 - [ ] Shared posts, albums, captionless/repeated-creator transitions, paid partnerships, and native advertising disclosures need additional layouts.
 - [ ] Reading a collapsed Reel's full accessibility caption does not establish visible-text completeness.
@@ -46,10 +48,21 @@ The approved Facebook scope remains the target; unchecked items remain required 
 - [x] Physical Reel comment inspection and caption expansion, with source return, explicit incomplete/unknown reading reports, cleanup, and screenshot review.
 - [ ] Exact feedback receipt and evidenced Undo round trip.
 - [x] Maintained coverage evaluator that requires evidence and records missing categories.
-- [x] Python 3.10 broader regression at `abed066e`: 4,364 passed, six skipped.
-- [x] Python 3.14 broader regression at `abed066e`: 4,364 passed, six skipped.
+- [x] Python 3.10 broader regression at `5e6c492f`: 4,427 passed, six skipped.
+- [x] Python 3.14 broader regression at `5e6c492f`: 4,427 passed, six skipped.
 - [x] Repository layout audit.
 - [x] Lint, format, fixture checks, 205 targeted tests on both Python versions, source distribution, wheel-from-source, and archive verification at `b0883d81`.
+- [x] Native Unfollow sheet animation reproduced through public Phone replays, fixed before mutation, and verified by a physical restoration round trip at `2e404387`.
+- [x] Current lint/format checks and distributions on Python 3.10/3.14; 63 wheel and 67 source-distribution files verified byte-for-byte at `2e404387`.
+- [x] Overlapping Reel metadata excluded from refreshed author taps; captured regressions, native profile return, and current distributions verified at `fdb63007`.
+- [x] Clipped recommendation prompts excluded from navigation identity at `5c959880`; captured regressions and both focused reviews pass.
+- [x] Home header retention across feed drags and collapsible chrome at `5e6c492f`; public regressions, both reviews, bounded physical browsing, and current distributions pass.
+- [x] Native panoramic-photo recognition with gesture exclusion and unavailable capture; ten focused regressions, both reviews, 4,437 compatibility tests with six skips per Python version, and both distributions pass.
+- [x] Bounded Reels-to-Home transition followed by 19 Home advances over 626 seconds, with cleanup and Gboard restoration; panorama did not recur and four screenshots remain unreviewed.
+- [x] Verified off-profile state reconciles a rejected Unfollow-sheet Back acknowledgement without retry; both reviews, 4,445 broad tests with six skips per Python version, both distributions, and bounded native Follow restoration pass at `0ec47730`.
+- [x] Shared Phone rejects fabricated screenshot fallbacks, with bounded read-only retry; twelve focused regressions, both reviews, 4,457 broad tests with six skips per runtime, both distributions, and bounded native video capture pass at `58e8ddbc`.
+- [x] Bounded startup readiness for a missing Facebook window, with strict ambiguity/foreground/source refusal; eight regressions, both reviews, 4,465 broader tests with six skips per runtime, both distribution builds, and bounded native Follow/profile restoration pass.
+- [x] Controlled diagnostic completed 18 read-only profile returns across three Reels and both Back modes; independent native reads confirmed stale Facebook relationship UI, followed by successful known-off restoration and source continuity.
 - [x] Separate standards and specification review with material findings resolved.
 - [ ] Complete native screenshot review; screenshots are not replaced by XML tests.
 - [ ] Three-hour mixed soak with explicit feature coverage.

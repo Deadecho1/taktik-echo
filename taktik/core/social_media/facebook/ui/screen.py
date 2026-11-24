@@ -19,10 +19,10 @@ def read_screen(xml, size):
     if root is None:
         return Screen("unsupported", size, reason="malformed hierarchy")
     windows = [n for n in root if n.get("package") == PACKAGE]
+    if not windows:
+        return Screen("missing_window", size, reason="missing Facebook window")
     if len(windows) != 1:
-        return Screen(
-            "unsupported", size, reason="missing or ambiguous Facebook window"
-        )
+        return Screen("unsupported", size, reason="ambiguous Facebook window")
     window = windows[0]
     viewport = intersection(bounds(window), (0, 0, *size)) if bounds(window) else None
     if viewport is None:
