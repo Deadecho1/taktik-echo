@@ -63,6 +63,7 @@ The approved Facebook scope remains the target; unchecked items remain required 
 - [x] Shared Phone rejects fabricated screenshot fallbacks, with bounded read-only retry; twelve focused regressions, both reviews, 4,457 broad tests with six skips per runtime, both distributions, and bounded native video capture pass at `58e8ddbc`.
 - [x] Bounded startup readiness for a missing Facebook window, with strict ambiguity/foreground/source refusal; eight regressions, both reviews, 4,465 broader tests with six skips per runtime, both distribution builds, and bounded native Follow/profile restoration pass.
 - [x] Controlled diagnostic completed 18 read-only profile returns across three Reels and both Back modes; independent native reads confirmed stale Facebook relationship UI, followed by successful known-off restoration and source continuity.
+- [x] Short Reel caption expansion verified through newly revealed scoped publication metadata; 23 public regressions, both reviews, 4,501 broader tests with six skips per runtime, both final distribution builds, and a bounded native check with same-source and collapsed-state restoration pass.
 - [x] Separate standards and specification review with material findings resolved.
 - [ ] Complete native screenshot review; screenshots are not replaced by XML tests.
 - [ ] Three-hour mixed soak with explicit feature coverage.

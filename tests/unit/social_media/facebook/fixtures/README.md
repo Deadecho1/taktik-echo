@@ -25,3 +25,8 @@ The anchor-loss pair records a source header disappearing before its successor b
 Home traversal tests explicitly synthesize intermediate scroll geometry from that pair; those intermediate frames are not physical captures.
 Tests explicitly create additional synthetic variants for ambiguity, stale state, new Reel content, and incompatible builds.
 Those variants exercise refusal and navigation logic; they are not additional physical evidence.
+
+A short Reel caption has separate collapsed and expanded captures.
+The caption button keeps its height while its parent grows upward and a publication-date sibling appears below it.
+The date remains metadata and does not establish caption completeness.
+A separate native capture supplies the relative publication label `1 week ago`; tests explicitly construct short-caption variants of relative-date metadata.

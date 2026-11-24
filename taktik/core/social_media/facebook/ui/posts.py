@@ -4,6 +4,7 @@ import re
 
 from taktik.core.shared.ui.geometry import bounds, text_of
 
+from .captions import reel_caption_details
 from .media import photo_sphere
 from .models import Control, Media, Post, Span
 from .nodes import controls, exposed, spans, uncovered_part, visible
@@ -325,6 +326,12 @@ def reel_posts(window, viewport, overlays):
             "caption_target": caption_targets[0].label
             if len(caption_targets) == 1
             else None,
+            "caption_details": reel_caption_details(
+                card,
+                caption_targets[0] if len(caption_targets) == 1 else None,
+                viewport,
+                overlays,
+            ),
         }
         result.append(
             Post(

@@ -70,6 +70,10 @@ The boundary accounts for collapsible Home chrome, and requested travel respects
 Unchanged screens consume the existing no-progress budget; a successful gesture alone never proves movement.
 
 Collapsed Reel captions often expose an accessibility description longer than the rendered caption.
+Reel expansion is verified by caption-button height growth or a newly visible publication-date sibling inside the caption container as that container grows upward.
+The latter supports short captions whose button height does not change.
+Publication metadata must be native, visible, noninteractive, and scoped to the same source; existing metadata or a position shift alone cannot establish expansion.
+Absolute dates and relative-age labels remain metadata and do not establish visible-text completeness.
 That description is recorded separately and never establishes complete reading.
 Caption expansion can be verified while text completeness remains unknown.
 Explicit media inspection captures the visible source region with its crop and partial-visibility metadata; native video letterboxing may remain inside that source region.

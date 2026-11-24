@@ -20,6 +20,24 @@ def _return(app, source):
         )
 
 
+def revealed_caption_date(source, expanded):
+    before = source.context.get("caption_details")
+    after = expanded.context.get("caption_details")
+    if (
+        not before
+        or not after
+        or before["publication_date"] is not None
+        or after["publication_date"] is None
+    ):
+        return False
+    original, current = before["bounds"], after["bounds"]
+    return (
+        current[0] == original[0]
+        and current[2:] == original[2:]
+        and current[1] < original[1]
+    )
+
+
 def read_more(app, *, max_scrolls=4):
     if (
         not isinstance(max_scrolls, int)
@@ -52,7 +70,9 @@ def read_more(app, *, max_scrolls=4):
             if len(matches) != 1:
                 raise FacebookError("Caption expansion changed the active Reel.")
             after = source_control(matches[0][1], lambda label: label == target.label)
-            if after.bounds[3] - after.bounds[1] <= target.bounds[3] - target.bounds[1]:
+            if after.bounds[3] - after.bounds[1] <= target.bounds[3] - target.bounds[
+                1
+            ] and not revealed_caption_date(source, matches[0][1]):
                 raise FacebookError("Native Reel caption expansion was not verified.")
             app._select(expanded, matches[0][0])
             # Geometry proves expansion, but descriptions alone do not prove all lines rendered.
