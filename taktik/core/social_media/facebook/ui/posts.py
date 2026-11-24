@@ -4,6 +4,7 @@ import re
 
 from taktik.core.shared.ui.geometry import bounds, text_of
 
+from .media import photo_sphere
 from .models import Control, Media, Post, Span
 from .nodes import controls, exposed, spans, uncovered_part, visible
 
@@ -115,6 +116,8 @@ def feed_posts(window, viewport, overlays):
         for part in detail_parts or children[1:]:
             for node in part.iter("node"):
                 label = text_of(node)
+                if photo_sphere(node):
+                    media.append(Media("image", bounds(node), description="360 photo"))
                 if (
                     (
                         node.get("class") == "android.view.ViewGroup"

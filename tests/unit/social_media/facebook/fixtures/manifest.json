@@ -343,6 +343,18 @@
       "source_sha256": "64180c8d434ac9b4b9fb2e71de32f454c18b5819a93caad6cf3bc59eeb8584f6",
       "synthetic_variant": false,
       "anonymized": true
+    },
+    "home-before-photo-sphere.xml": {
+      "sha256": "8bae024d4f192300f72d3c38a948b3f4d5e666da1c039940d5631bcb3eafe896",
+      "source_sha256": "845a9ae4e6581366511ddda8171a4d5a52d9def1ba6182f3c942c0c82b8e1e56",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-photo-sphere.xml": {
+      "sha256": "01479f1f7dac7c05ba44e8cb8cf6b091d3e7ba7fbc2f86e1eadaf72250b963e8",
+      "source_sha256": "052daf57ccb760ff168b0ed84d33475a9e97dd872c0d759c5612c1d34802e07b",
+      "synthetic_variant": false,
+      "anonymized": true
     }
   }
 }

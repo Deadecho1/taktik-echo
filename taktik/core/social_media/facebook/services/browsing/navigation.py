@@ -126,7 +126,8 @@ def scroll_region(screen, *, settings=False):
         for c in screen.controls
         if (c.label, c.bounds) not in surfaces
         and (
-            c.bounds[2] - c.bounds[0] < width * 0.9
+            c.label == "360 photo"
+            or c.bounds[2] - c.bounds[0] < width * 0.9
             or c.bounds[3] - c.bounds[1] < width * 0.2
         )
     )

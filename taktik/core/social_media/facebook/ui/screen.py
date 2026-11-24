@@ -6,6 +6,7 @@ from taktik.core.social_media.facebook.ui.constants import PACKAGE
 
 from .clipboard import receipt
 from .inspection import comments, profile_actions, profile_name
+from .media import photo_sphere
 from .models import Control, Screen
 from .modules import reel_trays
 from .nodes import controls, parse, spans, visible
@@ -89,6 +90,7 @@ def read_screen(xml, size):
         if (
             node.get("class") == "android.widget.FrameLayout"
             and text_of(node) != "Tap to show video controls"
+            and not photo_sphere(node)
             and not toolbar
             and (
                 text_of(node)

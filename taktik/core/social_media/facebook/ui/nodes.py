@@ -5,6 +5,7 @@ from lxml import etree
 from taktik.core.shared.ui.geometry import bounds, free_regions, intersection, text_of
 from taktik.core.social_media.facebook.ui.constants import PACKAGE
 
+from .media import photo_sphere
 from .models import Control, Span
 
 
@@ -106,6 +107,8 @@ def controls(scope, viewport, overlays=()):
     result = []
     for node in scope.iter("node"):
         label = text_of(node)
+        if not label and photo_sphere(node):
+            label = "360 photo"
         if not label and node.get("class") == "android.widget.Button":
             labels = {
                 text_of(child)
