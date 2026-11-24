@@ -53,3 +53,9 @@ The reader still rejects that geometry.
 A later diagnostic captures the same post with matching layer bounds and visible Home chrome.
 The Home-readiness regression sequences those two separate captures to model clearance; this clearing sequence is synthetic, not a captured consecutive transition.
 A subsequent physical tab-return diagnostic found the settled layout on all twelve reads and did not reproduce the mismatch.
+
+A Home inline Reel has separate native source, quick-menu, and expanded-menu fixtures.
+Its quick menu offers `Save reel` and `Report reel`; its expanded menu offers `Copy link`.
+The expanded-menu diagnostic returned to the original captured source with one Android Back.
+Public link regressions combine these captures with an explicitly synthetic Android clipboard receipt and test unchanged occurrence identity on return.
+Quick-menu recognition does not establish support for Save or feedback mutations on this layout.

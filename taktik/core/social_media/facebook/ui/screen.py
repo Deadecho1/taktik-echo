@@ -245,7 +245,10 @@ def read_screen(xml, size):
         )
     ) or (
         {"Close", "Interested", "Not interested", "More options"} <= targets
-        and bool({"Save post", "Unsave post"} & targets)
+        and (
+            bool({"Save post", "Unsave post"} & targets)
+            or {"Save reel", "Report reel"} <= targets
+        )
     ):
         kind = "post_menu"
     elif any(
