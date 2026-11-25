@@ -289,9 +289,50 @@ def feedback_receipt(screen):
 
 def refreshed_menu(app, menu):
     current = app._snapshot()
-    if current.kind != menu.kind or current.controls != menu.controls:
+    if not same_menu_layout(menu, current) or current.controls != menu.controls:
         raise FacebookError("The selected post menu changed before the action.")
     return current
+
+
+def same_menu_layout(before, after):
+    if (
+        before.kind != "post_menu"
+        or after.kind != "post_menu"
+        or before.size != after.size
+        or before.viewport != after.viewport
+        or before.overlays != after.overlays
+        or before.clipboard_text is not None
+        or after.clipboard_text is not None
+        or [(c.label, c.selected) for c in before.controls]
+        != [(c.label, c.selected) for c in after.controls]
+        or [(s.text, s.visible) for s in before.spans]
+        != [(s.text, s.visible) for s in after.spans]
+    ):
+        return False
+    offsets = {
+        tuple(new - old for old, new in zip(left.bounds, right.bounds))
+        for left, right in zip(
+            (*before.controls, *before.spans), (*after.controls, *after.spans)
+        )
+    }
+    return len(offsets) == 1 and all(
+        left == right == 0 and top == bottom for left, top, right, bottom in offsets
+    )
+
+
+def settled_menu(app, menu):
+    previous, stable = menu, 1
+    for _ in range(ATTEMPTS - 1):
+        app.phone.wait(0.3, purpose="readiness")
+        app.guard.check()
+        current = app._snapshot()
+        if not same_menu_layout(previous, current):
+            raise FacebookError("The selected post menu changed before the action.")
+        stable = stable + 1 if current.controls == previous.controls else 1
+        if stable == 3:
+            return current
+        previous = current
+    raise FacebookError("The selected post menu did not settle.")
 
 
 def open_menu(app):
@@ -304,7 +345,7 @@ def open_menu(app):
     )
     tap_source(app, target)
     menu = app._wait(lambda screen: screen.kind == "post_menu", "selected post menu")
-    return source, menu
+    return source, settled_menu(app, menu)
 
 
 def not_interested(app):

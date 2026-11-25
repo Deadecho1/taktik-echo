@@ -94,7 +94,7 @@ The ten-minute native Home gate has passed; mixed soak `soak-1795600439002464381
   A public Browser/real Phone replay confirms permanent refusal without further touch, and fifty fresh read-only metadata checks pass on the unchanged production source.
 - [ ] Complete the restarted three-hour mixed soak and evaluate its explicit feature coverage.
   Run `soak-1795600439002464381` used documentation checkpoint `c6e41e3a` and failed after 27 Reel advances; cleanup and Gboard restoration passed with no pending mutation.
-  The captured comment-preview geometry repair is complete at `d34a8703`; mixed run `soak-1795602942472439830` is active.
+  The captured comment-preview geometry repair is complete at `d34a8703`; mixed run `soak-1795602942472439830` stopped at a later Home menu-animation boundary.
 
 - [x] Reel comment-preview author readiness at `d34a8703`: 91 focused checks, both independent reviews, 4,894 compatibility tests with six skips per runtime, 196 fixture hashes, and both distributions verified.
 - [x] Bounded native Reel recheck: 15 advances and 60 stationary observations over 247.627 seconds, matching source hashes, 301 successful version checks, cleanup, and Gboard restoration.
@@ -102,5 +102,10 @@ The ten-minute native Home gate has passed; mixed soak `soak-1795600439002464381
 
 Publication, merge, consumer dependency changes, and Persona Engine adoption are subsequent actions.
 
-Mixed soak `soak-1795602942472439830` is active on documentation checkpoint `0cf4eae8`, with production source matching `d34a8703`.
-No final duration, cleanup, or coverage result is claimed while it remains active.
+Mixed soak `soak-1795602942472439830` ran on documentation checkpoint `0cf4eae8`, with production source matching `d34a8703`.
+It stopped after 46 Reel advances and four Home advances because the post menu moved by five pixels before its More options action.
+Cleanup and Gboard restoration succeeded with no pending mutation; the menu-readiness follow-up has passed automated and bounded native validation.
+
+- [x] Post-menu readiness: three stable samples within eight reads, with strict disclosure visibility and relative geometry; 21 new public regressions, both independent reviews, 4,915 compatibility tests with six skips per runtime, 201 fixture hashes, and both verified distributions.
+- [x] Bounded native post-menu validation: four Copy link/source returns and four Home advances over 270.877 seconds, successful native settling on other sources, matching source hashes, 214 version checks, cleanup, and Gboard restoration.
+  The original five-pixel transition retains captured replay evidence; no social mutation or screenshot occurred.

@@ -1183,6 +1183,36 @@
       "source_sha256": "f698a02c4bf8ce3ac557b0ca7c012aaeb1776b5939f050bdc7963ff6d345fe5e",
       "synthetic_variant": false,
       "anonymized": true
+    },
+    "home-menu-motion-source-0.xml": {
+      "sha256": "b6ae15937ce1fba833ed0fa98e49e406d3c4756357598965e5e2288fa75c3c6f",
+      "source_sha256": "7f98eb01d49c396f21c8d53de8a47bc7b51bfb4cc8876c7223fe0feae7941b8b",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-menu-motion-source-1.xml": {
+      "sha256": "cd59b49f32b286ec1413455b2f5c762a40b007979a89a9e7a1f844ab0de7537e",
+      "source_sha256": "60558b377c3ecccbc310e69cc5eebc46adde36bc34758e6d7b1aa83cc905247a",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-menu-motion-source-2.xml": {
+      "sha256": "7cdebf01d444c8e8469feb714ae71c9c00ad5d61b50d7496bfd3e4fb3fa78b44",
+      "source_sha256": "265980cafbc0e9325303e9456957869d8159f0798fa121b0c8c87c7ef19e42b1",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-menu-motion-first.xml": {
+      "sha256": "0b4b9d71f19f8132bce5dbc8c733536c2ec9bdb8f3594a33e816b0de565a9198",
+      "source_sha256": "b88c301385a69fa06ccd6908f2bc47d45f26b5c333fad71435c45b158a5d0701",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-menu-motion-settled.xml": {
+      "sha256": "5ffa6d99f1ba4fe117b77186e36c7f53844465d57cf69ee244735a0cf04f5e8f",
+      "source_sha256": "719a7023672a4c617b70e021175352001819852c971e587f36c3513a7d9d35c4",
+      "synthetic_variant": false,
+      "anonymized": true
     }
   }
 }

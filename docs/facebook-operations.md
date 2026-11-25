@@ -148,6 +148,10 @@ It restores the source as a new occurrence and does not credit a forward advance
 
 Native Copy link uses a fresh Android clipboard receipt, including the first-copy introduction when present.
 Old clipboard contents, arbitrary toast text, and obscured receipts cannot supply link evidence.
+Initial and expanded post menus require three stable samples within eight reads before action.
+Only a common vertical translation of all controls and text may occur while settling.
+Changed labels, selection, text visibility, relative geometry, viewport, overlays, or clipboard evidence stop the operation.
+The action uses the settled bounds after a strict immediate refresh; uncertain actions are never retried.
 
 Home return and startup tolerate a temporarily absent Facebook window only through bounded read-only readiness checks.
 The reader excludes a native status-bar background from the app content viewport only when its direct-window ancestry, standard Android ID, leaf View class, noninteractive state, and top-edge geometry match the captured layout.

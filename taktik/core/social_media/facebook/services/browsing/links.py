@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from taktik.core.shared.post_urls import canonicalize
 from taktik.core.social_media.facebook.services.browsing.version import FacebookError
 
-from .engagement import open_menu, refreshed_menu
+from .engagement import open_menu, refreshed_menu, settled_menu
 from .navigation import ATTEMPTS, unsupported
 
 
@@ -35,6 +35,7 @@ def copy_link(app):
                 ),
                 "expanded native source menu",
             )
+            menu = settled_menu(app, menu)
             if menu.clipboard_text is not None:
                 raise FacebookError(
                     "A stale receipt appeared before copying the source."
@@ -42,13 +43,7 @@ def copy_link(app):
             targets = [c.label for c in menu.controls if c.label.strip() == "Copy link"]
         if len(targets) != 1:
             raise unsupported("No unique native Copy link entry.")
-        refreshed = app._snapshot()
-        if (
-            refreshed.kind != menu.kind
-            or refreshed.controls != menu.controls
-            or refreshed.clipboard_text is not None
-        ):
-            raise FacebookError("The native link menu changed before copying.")
+        refreshed_menu(app, menu)
         app._tap(menu, targets[0])
         # A successful tap or an old clipboard value cannot establish a copy.
         copied = app._wait(
