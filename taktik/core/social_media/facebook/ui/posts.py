@@ -9,6 +9,7 @@ from .constants import PACKAGE
 from .media import photo_sphere
 from .models import Control, Media, Post, Span
 from .nodes import controls, exposed, spans, uncovered_part, visible
+from .reel_readiness import clipped_reel_author
 
 LIKE_OFF = frozenset(
     {
@@ -405,9 +406,12 @@ def reel_posts(window, viewport, overlays):
             for c in targets
         ]
         authors = [(c, match) for c, match in authors if match]
-        if len(authors) != 1:
+        pending = None
+        if not authors:
+            pending = clipped_reel_author(card, targets, viewport, overlays)
+        if len(authors) != 1 and pending is None:
             continue
-        author, match = authors[0]
+        author, match = authors[0] if authors else (None, pending)
         players = card.xpath(
             './/*[@class="android.widget.FrameLayout" and @content-desc="Tap to show video controls"]'
         )
@@ -440,6 +444,8 @@ def reel_posts(window, viewport, overlays):
                 overlays,
             ),
         }
+        if pending is not None:
+            context["author_layout_pending"] = True
         result.append(
             Post(
                 match[1],
@@ -457,7 +463,7 @@ def reel_posts(window, viewport, overlays):
                 ),
                 spans(card, viewport, overlays),
                 None,
-                media_visible,
+                media_visible and author is not None,
                 "reel",
                 context,
             )

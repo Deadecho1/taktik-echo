@@ -140,6 +140,8 @@ def retain_module_owners(before, after):
 def scroll_region(screen, *, settings=False):
     if screen.viewport is None:
         raise unsupported("No verified Facebook viewport.")
+    if any(p.context.get("author_layout_pending") for p in screen.posts):
+        raise unsupported("Cannot gesture through an unsettled Reel author layout.")
     # Large media surfaces own scrolling. Their small nested buttons remain excluded.
     width = screen.size[0]
     surfaces = {
@@ -468,6 +470,7 @@ class Facebook:
     def _first(self, screen):
         for attempt in range(ATTEMPTS):
             screen = self._context(screen)
+            screen = self._settle_reel_author(screen)
             if screen.empty:
                 return self._select(screen, None)
             for index, post in enumerate(screen.posts):
@@ -481,6 +484,30 @@ class Facebook:
                     raise FacebookError("No verified movement during initial framing.")
                 screen = after
         raise unsupported("No observable Facebook post within the framing limit.")
+
+    def _settle_reel_author(self, screen):
+        if not any(p.context.get("author_layout_pending") for p in screen.posts):
+            return screen
+        if screen.kind != "reels" or len(screen.posts) != 1:
+            raise FacebookError("Ambiguous pending Reel author layout.")
+        source = screen.posts[0]
+        for attempt in range(ATTEMPTS):
+            if (
+                screen.kind != "reels"
+                or screen.overlays
+                or screen.clipboard_text is not None
+                or len(screen.posts) != 1
+                or screen.posts[0].content_key != source.content_key
+                or screen.posts[0].bounds != source.bounds
+            ):
+                raise FacebookError("The Reel changed while its author layout settled.")
+            if not screen.posts[0].context.get("author_layout_pending"):
+                return screen
+            if attempt + 1 < ATTEMPTS:
+                self.phone.wait(0.3, purpose="readiness")
+                self.guard.check()
+                screen = self._snapshot()
+        raise FacebookError("The Reel author layout did not settle.")
 
     def observe(self):
         with self._operation():
@@ -500,6 +527,9 @@ class Facebook:
                         "The selected Facebook occurrence changed outside navigation."
                     )
                 index, post = candidates[0]
+                if post.context.get("author_layout_pending"):
+                    screen = self._settle_reel_author(screen)
+                    index, post = 0, screen.posts[0]
                 if post.observable:
                     return self._select(screen, index)
                 if screen.clipboard_text is not None:
@@ -594,6 +624,7 @@ class Facebook:
                 after = self._snapshot()
                 after = self._context(after, reference=screen, scrolling=True)
                 if self.workflow == "reels":
+                    after = self._settle_reel_author(after)
                     active = [(i, p) for i, p in enumerate(after.posts) if p.observable]
                     if (
                         len(active) == 1
