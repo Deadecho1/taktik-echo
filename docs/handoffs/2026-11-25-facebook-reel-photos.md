@@ -2,7 +2,9 @@
 
 Base: `68ae79a2`, the reviewed caption-target correction.
 The exact Facebook pin remains `587.0.0.39.55` / `707414324`.
-No native phone run is currently active.
+The repair is committed locally as `3814a571`; all 43 source hashes from both bounded checks match the commit.
+Mixed run `soak-1795611151547931192` is active on that revision, with its runner bytes and hash recorded alongside native evidence.
+No completed-duration, final-cleanup, or native Photo credit is claimed for the active run.
 
 ## Reproduction and diagnosis
 
@@ -66,3 +68,4 @@ Fresh source-type checks and compatible native-media filtering now reject that s
 Isolated runner probes cover dedicated-Reels Photo credit, no Photo credit for Home images/albums, stale video refusal, native media mismatch, and ordinary Reel/video capture.
 The evaluator still requires every original category, both Photo categories, and at least 10,800 seconds.
 These isolated checks are harness verification, not physical Photo evidence.
+Both final independent runner rechecks cleared the corrected media-type filtering.

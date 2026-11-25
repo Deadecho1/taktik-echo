@@ -4,8 +4,9 @@ This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.
 Current phase: milestone 7, release validation.
-The latest production candidate recognizes captured single-photo cards in dedicated Reels, following caption-target repair `68ae79a2` and menu-readiness repair `39a701a5`.
+The latest production repair is `3814a571`, recognizing captured single-photo cards in dedicated Reels after caption-target repair `68ae79a2` and menu-readiness repair `39a701a5`.
 Its automated gates pass; native Photo coverage and the three-hour mixed soak remain incomplete.
+Mixed run `soak-1795611151547931192` is active on that revision.
 The ten-minute native Home gate has passed.
 
 ## Foundation
