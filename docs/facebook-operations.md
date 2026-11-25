@@ -77,6 +77,7 @@ Native Meta AI modules can bridge Home movement only while their identifying tit
 Visible Facebook Plus modules likewise require their identifying title and native media/control layout; hidden labels supply no movement evidence.
 These modules supply no post attribution or engagement targets.
 Wrapped native interest prompts keep their title and feedback labels separate from authored captions when native ownership, control roles, ancestry, and geometry match.
+The wrapped title/Close fragment is recognized before feedback actions appear only when both controls and their module clip at the native feed container's bottom boundary.
 Authored lookalike wording outside the recognized prompt remains part of the caption.
 Panoramic-photo rendering layers and their native compass remain inside one excluded media surface.
 After the author header disappears, a unique native Share footer can preserve container recognition without author attribution or movement credit.
@@ -157,7 +158,8 @@ Capture records contain the Git revision, source file hashes, operation sequence
 Versioned XML fixtures are anonymized and carry SHA-256 integrity manifests.
 Synthetic fixture changes in tests are explicitly constructed as variants and do not establish physical support.
 Native screenshot review is separate from XML/replay checks.
-Suggested Pages and People you may know headers can provide scoped Home movement evidence without becoming posts.
+Suggested Pages, People you may know, and Suggested for you group headers can provide scoped Home movement evidence without becoming posts.
+Group cards and Join/Remove controls remain excluded from gestures; this does not add Group workflows or actions.
 Anonymous recommendation controls remain excluded from scrolling, including after a Page header clips.
 Large native People-card portraits can provide gesture surfaces only with matching card identity; profile-name and social-action controls remain excluded.
 Some native Reel windows carry Android's `SECURE` flag and produce no screenshot data.

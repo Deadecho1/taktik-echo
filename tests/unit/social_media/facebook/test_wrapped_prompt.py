@@ -169,3 +169,100 @@ def test_authored_prompt_words_outside_native_module_remain_caption(caption):
 
     screen = read_screen(altered_frame("home-wrapped-prompt-1", change), (1080, 2340))
     assert screen.posts[0].caption == caption
+
+
+def test_partial_wrapped_header_preserves_navigation_identity_before_actions_appear():
+    before = read_screen(xml("home-partial-wrapped-prompt-0"), (1080, 2340))
+    after = read_screen(xml("home-partial-wrapped-prompt-1"), (1080, 2340))
+    assert before.posts[-1].navigation_key == after.posts[-1].navigation_key
+    assert before.posts[-1].content_key == after.posts[-1].content_key
+    assert motion(before, after) == -333
+
+
+def test_public_partial_header_crossing_never_invents_a_successor(monkeypatch):
+    replay, browser, source = running(monkeypatch, xml("home-partial-wrapped-prompt-0"))
+    taps = list(replay.taps)
+
+    def scroll(points, duration):
+        assert_feedback_controls_excluded(replay.dump_hierarchy(), points)
+        replay.gestures.append(points)
+        replay.screens["captured-home"] = xml("home-partial-wrapped-prompt-1")
+
+    replay.swipe_points = scroll
+    with pytest.raises(InteractionError, match="advance limit"):
+        browser.advance()
+    assert len(replay.gestures) == 9
+    assert replay.taps == taps
+    assert not browser.browsing_valid
+    post = read_screen(xml("home-partial-wrapped-prompt-1"), (1080, 2340)).posts[-1]
+    assert post.caption == source.caption
+    assert post.caption_complete is False
+
+
+@pytest.mark.parametrize(
+    "target,defect",
+    [
+        (target, defect)
+        for target in ("title", "Close", "container", "ancestor")
+        for defect in ("hidden", "disabled", "foreign")
+    ]
+    + [
+        ("Close", "missing"),
+        ("Close", "duplicate"),
+        ("Close", "noninteractive"),
+        ("Close", "wrong_role"),
+        ("Close", "misplaced"),
+        ("title", "duplicate"),
+        ("title", "interactive"),
+        ("title", "wrong_role"),
+        ("container", "wrong_role"),
+        ("container", "extra_child"),
+        ("container", "unclipped"),
+    ],
+)
+def test_partial_header_requires_native_structure_and_bottom_clipping(target, defect):
+    def damage(root):
+        scope = prompt(root)
+        node = {
+            "title": scope[0],
+            "Close": scope.xpath('.//*[@content-desc="Close"]')[0],
+            "container": scope,
+            "ancestor": scope.getparent(),
+        }[target]
+        if defect == "missing":
+            node.getparent().remove(node)
+        elif defect == "duplicate":
+            node.addnext(deepcopy(node))
+        elif defect == "extra_child":
+            node.append(deepcopy(scope[1]))
+        elif defect == "unclipped":
+            for child in scope.iter("node"):
+                left, top, right, bottom = bounds(child)
+                child.set("bounds", f"[{left},{top - 1}][{right},{bottom - 1}]")
+        elif defect == "misplaced":
+            node.set("bounds", "[55,2306][143,2340]")
+        else:
+            attr, value = {
+                "hidden": ("visible-to-user", "false"),
+                "disabled": ("enabled", "false"),
+                "foreign": ("package", "com.example.foreign"),
+                "noninteractive": ("clickable", "false"),
+                "interactive": ("clickable", "true"),
+                "wrong_role": ("class", "android.widget.TextView"),
+            }[defect]
+            node.set(attr, value)
+
+    screen = read_screen(
+        altered_frame("home-partial-wrapped-prompt-1", damage), (1080, 2340)
+    )
+    assert "Are you interested in this post?" in screen.posts[-1].navigation_key[2]
+
+
+def test_missing_full_prompt_actions_do_not_become_a_clipped_header():
+    def damage(root):
+        scope = prompt(root)
+        for child in list(scope)[2:]:
+            scope.remove(child)
+
+    screen = read_screen(altered_frame("home-wrapped-prompt-1", damage), (1080, 2340))
+    assert "Are you interested in this post?" in screen.posts[0].caption

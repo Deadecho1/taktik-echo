@@ -32,7 +32,7 @@ def album_counter(node):
 def wrapped_interest_prompt(scope):
     if (
         scope.get("class") != "android.view.ViewGroup"
-        or len(scope) != 4
+        or len(scope) not in {2, 4}
         or any(
             parent.get("package") != PACKAGE or parent.get("enabled") == "false"
             for parent in scope.iterancestors()
@@ -40,21 +40,23 @@ def wrapped_interest_prompt(scope):
         )
     ):
         return False
-    title, close_slot, interested_slot, uninterested_slot = scope
+    title, close_slot, *action_slots = scope
     if (
         text_of(title) != "Are you interested in this post?"
+        or title.get("class") != "android.view.ViewGroup"
         or len(title) != 1
         or text_of(title[0]) != text_of(title)
     ):
         return False
     buttons = [node for node in scope.iter("node") if node.get("clickable") == "true"]
-    if len(buttons) != 3:
+    if len(buttons) != 1 + len(action_slots):
         return False
-    expected = (
-        ("Close", "android.widget.Button", close_slot),
-        ("Interested", "android.view.ViewGroup", interested_slot),
-        ("Not interested", "android.view.ViewGroup", uninterested_slot),
-    )
+    expected = [("Close", "android.widget.Button", close_slot)]
+    if action_slots:
+        expected.extend(
+            (label, "android.view.ViewGroup", slot)
+            for label, slot in zip(("Interested", "Not interested"), action_slots)
+        )
     for button, (label, class_name, slot) in zip(buttons, expected):
         if (
             text_of(button) != label
@@ -70,15 +72,37 @@ def wrapped_interest_prompt(scope):
     ):
         return False
     title_rect = bounds(title)
-    close_rect, interested_rect, uninterested_rect = map(bounds, buttons)
-    return (
+    close_rect = bounds(buttons[0])
+    header_matches = (
         all(
             intersection(bounds(node), bounds(scope)) == bounds(node)
             for node in (title, *buttons)
         )
         and title_rect[2] <= close_rect[0]
         and close_rect[1] <= title_rect[1] < title_rect[3] <= close_rect[3]
-        and interested_rect[1] >= max(title_rect[3], close_rect[3])
+    )
+    if not header_matches:
+        return False
+    if not action_slots:
+        scroller = next(
+            (
+                node
+                for node in scope.iterancestors()
+                if node.get("scrollable") == "true"
+            ),
+            None,
+        )
+        return (
+            scroller is not None
+            and scroller.get("class") == "androidx.recyclerview.widget.RecyclerView"
+            and bounds(scope)[3]
+            == title_rect[3]
+            == close_rect[3]
+            == bounds(scroller)[3]
+        )
+    interested_rect, uninterested_rect = map(bounds, buttons[1:])
+    return (
+        interested_rect[1] >= max(title_rect[3], close_rect[3])
         and interested_rect[1::2] == uninterested_rect[1::2]
         and interested_rect[2] < uninterested_rect[0]
     )
