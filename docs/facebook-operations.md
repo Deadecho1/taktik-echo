@@ -78,6 +78,7 @@ Visible Facebook Plus modules likewise require their identifying title and nativ
 These modules supply no post attribution or engagement targets.
 Wrapped native interest prompts keep their title and feedback labels separate from authored captions when native ownership, control roles, ancestry, and geometry match.
 The wrapped title/Close fragment is recognized before feedback actions appear only when both controls and their module clip at the native feed container's bottom boundary.
+Two empty feedback slots may also identify that clipped fragment when their exact noninteractive nested structure aligns below the native title/Close header and ends at the same feed boundary.
 Authored lookalike wording outside the recognized prompt remains part of the caption.
 Panoramic-photo rendering layers and their native compass remain inside one excluded media surface.
 After the author header disappears, a unique native Share footer can preserve container recognition without author attribution or movement credit.

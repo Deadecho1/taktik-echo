@@ -29,6 +29,39 @@ def album_counter(node):
     )
 
 
+def clipped_interest_prompt(scope, title_rect, close_rect, action_slots):
+    scroller = next(
+        (node for node in scope.iterancestors() if node.get("scrollable") == "true"),
+        None,
+    )
+    if (
+        scroller is None
+        or scroller.get("class") != "androidx.recyclerview.widget.RecyclerView"
+        or bounds(scope)[3] != bounds(scroller)[3]
+    ):
+        return False
+    bottom = bounds(scroller)[3]
+    if not action_slots:
+        return title_rect[3] == close_rect[3] == bottom
+    for slot in action_slots:
+        if len(slot) != 1 or len(slot[0]) or bounds(slot) != bounds(slot[0]):
+            return False
+        if any(
+            node.get("class") != "android.view.ViewGroup"
+            or node.get("clickable") != "false"
+            or text_of(node)
+            for node in (slot, slot[0])
+        ):
+            return False
+    left, right = map(bounds, action_slots)
+    return (
+        left[1] >= max(title_rect[3], close_rect[3])
+        and left[1::2] == right[1::2]
+        and left[3] == bottom
+        and left[2] < right[0]
+    )
+
+
 def wrapped_interest_prompt(scope):
     if (
         scope.get("class") != "android.view.ViewGroup"
@@ -49,10 +82,10 @@ def wrapped_interest_prompt(scope):
     ):
         return False
     buttons = [node for node in scope.iter("node") if node.get("clickable") == "true"]
-    if len(buttons) != 1 + len(action_slots):
+    if len(buttons) not in {1, 1 + len(action_slots)}:
         return False
     expected = [("Close", "android.widget.Button", close_slot)]
-    if action_slots:
+    if len(buttons) > 1:
         expected.extend(
             (label, "android.view.ViewGroup", slot)
             for label, slot in zip(("Interested", "Not interested"), action_slots)
@@ -83,23 +116,8 @@ def wrapped_interest_prompt(scope):
     )
     if not header_matches:
         return False
-    if not action_slots:
-        scroller = next(
-            (
-                node
-                for node in scope.iterancestors()
-                if node.get("scrollable") == "true"
-            ),
-            None,
-        )
-        return (
-            scroller is not None
-            and scroller.get("class") == "androidx.recyclerview.widget.RecyclerView"
-            and bounds(scope)[3]
-            == title_rect[3]
-            == close_rect[3]
-            == bounds(scroller)[3]
-        )
+    if len(buttons) == 1:
+        return clipped_interest_prompt(scope, title_rect, close_rect, action_slots)
     interested_rect, uninterested_rect = map(bounds, buttons[1:])
     return (
         interested_rect[1] >= max(title_rect[3], close_rect[3])

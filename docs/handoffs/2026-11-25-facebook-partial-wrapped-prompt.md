@@ -33,3 +33,8 @@ Next, run ten minutes of Home browsing under the existing reservations, account/
 Only after that gate passes, run the authorized three-hour mixed Home/search/Reels soak and its coverage evaluator.
 Neither a ten-minute Home gate nor the mixed soak has completed on this repair chain.
 Publication, merge, consumer adoption, and human screenshot review remain separate.
+
+The repair was committed locally as `e8e4015d`.
+Fresh native Home run `home-guard-validation-1795594843356843194` completed nineteen advances before a separate [empty feedback-slot layout](2026-11-25-facebook-empty-feedback-slots.md) stopped context verification.
+Its last successful progress was 435.279 seconds; source hashes, cleanup, and keyboard restoration pass.
+The original failing occurrence was not observed, and the ten-minute Home gate remains incomplete.
