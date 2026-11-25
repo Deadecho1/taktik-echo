@@ -26,6 +26,7 @@ def test_native_detail_read_and_return_retains_outer_source(running):
     report = browser.read_more(source)
     assert report["text_complete"] is True
     assert report["original_text_complete"] is False
+    assert report["reading_viewports"] == 1
     current = browser.observe()
     assert current.identity == source.identity
     assert current.post_context["text_inspection"] == report
@@ -70,14 +71,15 @@ def test_inline_caption_expands_reads_and_collapses_to_original_occurrence(
             browser.read_more(source, max_scrolls=max_scrolls)
         assert not browser.browsing_valid
         return
-    report = check_caption(
-        browser, source, coverage=Coverage(), max_scrolls=max_scrolls
-    )
+    coverage = Coverage()
+    report = check_caption(browser, source, coverage=coverage, max_scrolls=max_scrolls)
     assert report["expanded"]
     assert report["scrolls"] == max_scrolls
     assert report["text_complete"] is bool(max_scrolls)
+    assert report["reading_viewports"] == (1 if max_scrolls else None)
     assert browser.observe().identity == source.identity
     assert browser.observe().caption == "CAPTURED CAPTION"
+    assert coverage.missing({"long_caption"}) == ["long_caption"]
 
 
 def test_profile_visit_return_preserves_source(running):

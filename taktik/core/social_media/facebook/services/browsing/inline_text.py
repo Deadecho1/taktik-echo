@@ -105,5 +105,7 @@ def read_inline(app, source, screen, max_scrolls):
         "original_text_complete": source.caption_complete,
         "expanded": True,
         "scrolls": scrolls,
+        "reading_viewports": 1 if complete else None,
+        "text_exceeds_viewport": False if complete else None,
         "stop_reason": reason,
     }

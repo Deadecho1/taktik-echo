@@ -155,8 +155,9 @@ It restores the source as a new occurrence and does not credit a forward advance
 Native Copy link uses a fresh Android clipboard receipt, including the first-copy introduction when present.
 Old clipboard contents, arbitrary toast text, and obscured receipts cannot supply link evidence.
 Initial and expanded post menus require three stable samples within eight reads before action.
-Only a common vertical translation of all controls and text may occur while settling.
-Changed labels, selection, text visibility, relative geometry, viewport, overlays, or clipboard evidence stop the operation.
+Settling permits a common vertical translation, or independent vertical row movement when all text belongs to one control and moves with it.
+Rows must retain their order, sizes, horizontal geometry, and disjoint bounds; standalone text prevents the additional reflow path.
+Changed labels, selection, text visibility, geometry within a row, viewport, overlays, or clipboard evidence stop the operation.
 The action uses the settled bounds after a strict immediate refresh; uncertain actions are never retried.
 
 Reel caption expansion excludes competing clickable native controls across the current Facebook window, including embedded hashtags and controls outside the Reel card.
@@ -191,6 +192,10 @@ The device-specific soak runner can record such failures as unavailable only wit
 `scripts/eval/facebook_validation.py` separates candidates, eligible opportunities, attempts, verified successes, unavailable cases, uncertainty, and restoration failures.
 Its reusable caption, media, link, profile, and comment checks verify source return before crediting results.
 Caption and comment reports must stay within the requested scroll bounds and preserve consistent completeness and stopping evidence.
+Caption `reading_viewports` records the minimum number of sampled views needed to read every complete native text span, separately from scroll count.
+Long-caption credit also requires `text_exceeds_viewport`: fully visible text spans aligned by verified movement must consistently exceed one native viewport.
+A short caption scrolled into view or sampled across multiple positions receives expansion credit only.
+Incomplete text and inconsistent native span or viewport geometry cannot establish long-caption coverage.
 Media credit requires decoded frames matching the native crop, and empty comment visits receive no comment-coverage credit.
 Its soak evaluation requires feature evidence as well as three elapsed hours.
 The current device-specific mixed runner additionally requires verified advancement from a Photo in dedicated Reels and a source-bound image capture there.

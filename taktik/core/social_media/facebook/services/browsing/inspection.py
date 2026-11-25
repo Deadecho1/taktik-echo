@@ -10,6 +10,7 @@ from taktik.core.social_media.facebook.services.browsing.version import Facebook
 from .engagement import source_control, tap_source
 from .inline_text import expanded_post, read_inline
 from .navigation import motion, unsupported
+from .text_reading import CaptionReading
 
 
 def _return(app, source):
@@ -55,6 +56,8 @@ def read_more(app, *, max_scrolls=4):
                 "text": source.caption,
                 "text_complete": True,
                 "original_text_complete": True,
+                "reading_viewports": 1,
+                "text_exceeds_viewport": False,
             }
         if source.kind == "reel":
             target = source_control(
@@ -125,22 +128,17 @@ def read_more(app, *, max_scrolls=4):
             raise FacebookError("Native detail does not match the selected outer post.")
         main = candidates[0]
         body = main.navigation_key[2]
-        readable, scrolls = set(), 0
+        reading, scrolls, displacement = CaptionReading(body), 0, 0
         stop_reason = "scroll_limit"
         has_more = any(c.label in {"more", "See more"} for c in main.controls) or any(
             re.search(r"(?:…|\.\.\.)\s*(?:more|See more)$", text) for text in body
         )
         while True:
-            readable.update(
-                s.text
-                for s in main.spans
-                if s.visible
-                and s.text in body
-                and detail.viewport[1] < s.bounds[1]
-                and s.bounds[3] < detail.viewport[3]
-            )
+            reading.observe(detail, main, displacement)
             complete = (
-                len(body) == len(set(body)) and set(body) <= readable and not has_more
+                len(body) == len(set(body))
+                and set(body) <= reading.readable
+                and not has_more
             )
             if complete:
                 stop_reason = "complete"
@@ -159,17 +157,21 @@ def read_more(app, *, max_scrolls=4):
                 and p.navigation_key[0] == source.author_display_name
                 and p.navigation_key[2] == body
             ]
-            if len(matching) != 1 or motion(detail, after) is None:
+            movement = motion(detail, after)
+            if len(matching) != 1 or movement is None:
                 stop_reason = "unverified_continuation"
                 break
+            displacement += movement
             detail, main = after, matching[0]
         report = {
-            "text": "\n".join(text for text in body if text in readable),
+            "text": "\n".join(text for text in body if text in reading.readable),
             "accessibility_text": "\n".join(body),
             "text_complete": complete,
             "original_text_complete": source.caption_complete,
             "expanded": True,
             "scrolls": scrolls,
+            "reading_viewports": reading.viewports if complete else None,
+            "text_exceeds_viewport": reading.exceeds_viewport if complete else None,
             "stop_reason": stop_reason,
         }
         _return(app, source)

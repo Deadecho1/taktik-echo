@@ -4,6 +4,7 @@ from contextlib import contextmanager
 
 from taktik.core.shared.browsing import ActionResult
 from taktik.core.shared.phone_interaction import InteractionError, Result, Status
+from taktik.core.shared.ui.geometry import intersection
 from taktik.core.social_media.facebook.services.browsing.version import FacebookError
 from taktik.core.social_media.facebook.ui.posts import LIKE_OFF, LIKE_ON
 
@@ -315,9 +316,35 @@ def same_menu_layout(before, after):
             (*before.controls, *before.spans), (*after.controls, *after.spans)
         )
     }
-    return len(offsets) == 1 and all(
+    if not all(
         left == right == 0 and top == bottom for left, top, right, bottom in offsets
-    )
+    ):
+        return False
+    return len(offsets) == 1 or menu_rows_translate(before, after)
+
+
+def menu_rows_translate(before, after):
+    for screen in (before, after):
+        if any(
+            left.bounds[3] > right.bounds[1]
+            for left, right in zip(screen.controls, screen.controls[1:])
+        ):
+            return False
+    for left, right in zip(before.spans, after.spans):
+        owners = [
+            (old, new)
+            for old, new in zip(before.controls, after.controls)
+            if intersection(old.bounds, left.bounds) == left.bounds
+        ]
+        if len(owners) != 1:
+            return False
+        old, new = owners[0]
+        if (
+            intersection(new.bounds, right.bounds) != right.bounds
+            or right.bounds[1] - left.bounds[1] != new.bounds[1] - old.bounds[1]
+        ):
+            return False
+    return bool(before.controls)
 
 
 def settled_menu(app, menu):

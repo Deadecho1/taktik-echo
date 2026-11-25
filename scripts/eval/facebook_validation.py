@@ -147,6 +147,20 @@ def check_caption(browser, observation, *, coverage, max_scrolls=4):
     report = browser.read_more(source, max_scrolls=max_scrolls)
     _same_source(browser, source)
     scrolls = _bounded_scrolls(report, max_scrolls)
+    viewports = report.get("reading_viewports")
+    if viewports is not None and (
+        type(viewports) is not int
+        or not 1 <= viewports <= scrolls + 1
+        or report.get("text_complete") is not True
+    ):
+        raise RuntimeError("Caption reading viewports contradict traversal evidence.")
+    extent = report.get("text_exceeds_viewport")
+    if extent is not None and (
+        type(extent) is not bool
+        or report.get("text_complete") is not True
+        or (extent and (viewports is None or viewports < 2))
+    ):
+        raise RuntimeError("Caption text extent contradicts reading evidence.")
     if "scrolls" in report and (
         report.get("stop_reason")
         not in {"complete", "scroll_limit", "unverified_continuation"}
@@ -161,7 +175,12 @@ def check_caption(browser, observation, *, coverage, max_scrolls=4):
         )
         return report
     coverage.record("read_more", "verified", identity=source.identity, report=report)
-    if report.get("text_complete") is True and scrolls > 0:
+    if (
+        report.get("text_complete") is True
+        and viewports is not None
+        and viewports > 1
+        and extent is True
+    ):
         if not report.get("text") or report.get("original_text_complete") is not False:
             raise RuntimeError(
                 "Long-caption coverage lacks an incomplete original and readable text."

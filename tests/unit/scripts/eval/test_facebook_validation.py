@@ -81,10 +81,72 @@ def test_caption_credits_completed_traversal_only_with_readable_text(inspection)
         "text_complete": True,
         "original_text_complete": False,
         "scrolls": 2,
+        "reading_viewports": 2,
+        "text_exceeds_viewport": True,
         "stop_reason": "complete",
     }
     check_caption(browser, source, coverage=coverage)
     assert not coverage.missing({"read_more", "long_caption"})
+
+
+@pytest.mark.parametrize("viewports", [None, 1])
+def test_caption_scrolls_alone_do_not_establish_long_text(inspection, viewports):
+    browser, source, coverage = inspection
+    browser.read_more = lambda *a, **kw: {
+        "expanded": True,
+        "text": "A short caption repositioned into view",
+        "text_complete": True,
+        "original_text_complete": False,
+        "scrolls": 2,
+        "reading_viewports": viewports,
+        "stop_reason": "complete",
+    }
+    check_caption(browser, source, coverage=coverage)
+    assert not coverage.missing({"read_more"})
+    assert coverage.missing({"long_caption"}) == ["long_caption"]
+
+
+@pytest.mark.parametrize("viewports", [True, 0, -1, 4, 2.0, "2"])
+def test_invalid_caption_viewports_refuse_success(inspection, viewports):
+    browser, source, coverage = inspection
+    browser.read_more = lambda *a, **kw: {
+        "expanded": True,
+        "text": "Visible text",
+        "text_complete": True,
+        "original_text_complete": False,
+        "scrolls": 2,
+        "reading_viewports": viewports,
+        "stop_reason": "complete",
+    }
+    with pytest.raises(RuntimeError, match="reading viewports"):
+        check_caption(browser, source, coverage=coverage)
+    assert coverage.missing({"read_more", "long_caption"}) == [
+        "long_caption",
+        "read_more",
+    ]
+
+
+@pytest.mark.parametrize(
+    "viewports,extent,complete",
+    [(1, True, True), (None, True, True), (2, "true", True), (2, True, False)],
+)
+def test_caption_extent_requires_consistent_reading_evidence(
+    inspection, viewports, extent, complete
+):
+    browser, source, coverage = inspection
+    browser.read_more = lambda *a, **kw: {
+        "expanded": True,
+        "text": "Visible text",
+        "text_complete": complete,
+        "original_text_complete": False,
+        "scrolls": 2,
+        "reading_viewports": viewports,
+        "text_exceeds_viewport": extent,
+        "stop_reason": "complete" if complete else "scroll_limit",
+    }
+    with pytest.raises(RuntimeError):
+        check_caption(browser, source, coverage=coverage)
+    assert coverage.missing({"long_caption"}) == ["long_caption"]
 
 
 @pytest.mark.parametrize("wrong_dimensions", [False, True])

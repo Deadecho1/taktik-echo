@@ -3,8 +3,10 @@
 Base: `68ae79a2`, the reviewed caption-target correction.
 The exact Facebook pin remains `587.0.0.39.55` / `707414324`.
 The repair is committed locally as `3814a571`; all 43 source hashes from both bounded checks match the commit.
-Mixed run `soak-1795611151547931192` is active on that revision, with its runner bytes and hash recorded alongside native evidence.
-No completed-duration, final-cleanup, or native Photo credit is claimed for the active run.
+Mixed run `soak-1795611151547931192` subsequently failed after 39 Reels and ten Home advances at a separate menu-row reflow boundary.
+Its source hashes match, cleanup passed, Gboard was restored, and no mutation remains pending.
+No Photo appeared and no three-hour credit is claimed.
+The [menu and caption-evidence follow-up](2026-11-25-facebook-menu-rows-caption-evidence.md) also records invalid long-caption credit found during that run.
 
 ## Reproduction and diagnosis
 

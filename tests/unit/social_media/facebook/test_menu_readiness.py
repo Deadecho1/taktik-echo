@@ -97,9 +97,13 @@ def test_public_home_copy_waits_for_captured_menu_translation(running, monkeypat
     assert not replay.gestures
 
 
-def test_persistent_menu_motion_is_bounded_without_an_action(running):
+@pytest.mark.parametrize(
+    "frames",
+    [(FIRST, SETTLED), ("home-menu-reflow-first", "home-menu-reflow-settled")],
+)
+def test_persistent_menu_motion_is_bounded_without_an_action(running, frames):
     replay, browser, source = running
-    reads = menu_frames(replay, [xml(FIRST), xml(SETTLED)] * 5)
+    reads = menu_frames(replay, [xml(name) for name in frames] * 5)
     with pytest.raises(InteractionError, match="post menu did not settle"):
         browser.copy_link(source)
     assert len(reads) == 8
@@ -107,9 +111,67 @@ def test_persistent_menu_motion_is_bounded_without_an_action(running):
     assert not browser.browsing_valid
 
 
-def test_movement_after_stability_still_refuses_before_action(running):
+def test_native_feedback_rows_settle_before_copy_link(running, monkeypatch):
     replay, browser, source = running
-    menu_frames(replay, [xml(FIRST)] * 3 + [xml(SETTLED)])
+    first, settled = xml("home-menu-reflow-first"), xml("home-menu-reflow-settled")
+    reads = menu_frames(replay, [first, settled])
+    original = replay.phone.tap
+
+    def tap(rect, **kwargs):
+        if replay.screen == "moving-menu":
+            assert reads[-3:] == [settled] * 3
+            assert (
+                rect
+                == read_screen(settled, (1080, 2340)).control("More options ").bounds
+            )
+        return original(rect, **kwargs)
+
+    monkeypatch.setattr(replay.phone, "tap", tap)
+    reference = browser.copy_link(source)
+    assert reference.source_key == source.source_key
+    assert browser.observe().identity == source.identity
+    assert len(replay.taps) == 3
+    assert not replay.gestures
+
+
+@pytest.mark.parametrize(
+    "change", ["overlap", "reorder", "horizontal", "resize", "text_detach"]
+)
+def test_row_reflow_preserves_order_sizes_and_owned_text(running, change):
+    from taktik.core.shared.ui.geometry import bounds
+
+    replay, browser, source = running
+    root = etree.fromstring(xml("home-menu-reflow-settled").encode())
+    row = root.xpath(
+        './/*[@class="android.widget.Button" and @content-desc="Not interested "]'
+    )[0]
+    for node in row.iter("node"):
+        left, top, right, bottom = bounds(node)
+        if change == "text_detach" and node is row:
+            continue
+        dy = {"overlap": 100, "reorder": 500, "text_detach": 1}.get(change, 0)
+        dx = 1 if change == "horizontal" else 0
+        height = 1 if change == "resize" else 0
+        node.set(
+            "bounds", f"[{left + dx},{top + dy}][{right + dx},{bottom + dy + height}]"
+        )
+    menu_frames(
+        replay,
+        [xml("home-menu-reflow-first"), etree.tostring(root, encoding="unicode")],
+    )
+    with pytest.raises(InteractionError, match="menu changed"):
+        browser.copy_link(source)
+    assert len(replay.taps) == 1
+    assert not browser.browsing_valid
+
+
+@pytest.mark.parametrize(
+    "frames",
+    [(FIRST, SETTLED), ("home-menu-reflow-first", "home-menu-reflow-settled")],
+)
+def test_movement_after_stability_still_refuses_before_action(running, frames):
+    replay, browser, source = running
+    menu_frames(replay, [xml(frames[0])] * 3 + [xml(frames[1])])
     with pytest.raises(InteractionError, match="menu changed"):
         browser.copy_link(source)
     assert len(replay.taps) == 1
@@ -153,11 +215,15 @@ def test_menu_change_during_settling_never_reaches_more_options(running, change)
 @pytest.mark.parametrize(
     "interruption", ["cancel", "deadline", "foreground", "version"]
 )
+@pytest.mark.parametrize(
+    "frames",
+    [(FIRST, SETTLED), ("home-menu-reflow-first", "home-menu-reflow-settled")],
+)
 def test_menu_settling_preserves_lifecycle_before_action(
-    running, monkeypatch, interruption
+    running, monkeypatch, interruption, frames
 ):
     replay, browser, source = running
-    reads = menu_frames(replay, [xml(FIRST), xml(SETTLED)])
+    reads = menu_frames(replay, [xml(name) for name in frames])
     original = replay.phone.wait
 
     def wait(*args, **kwargs):
