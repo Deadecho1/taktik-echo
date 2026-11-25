@@ -4,16 +4,19 @@ This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.
 Current phase: milestone 7, release validation.
-The latest production repair is `ec0857f1`, adding menu-row readiness and truthful long-caption evidence after single-photo repair `3814a571`.
-Its automated gates pass; native Photo coverage and the three-hour mixed soak remain incomplete.
-Mixed run `soak-1795611151547931192` failed after 39 Reels and ten Home advances on a separate menu-row reflow boundary.
-Cleanup and Gboard restoration passed; its apparent long-caption credit was invalid and remains uncredited.
-The menu-row and caption-evidence candidate against `50fba174` passes both final reviews, 88 focused tests, 5,001 compatibility tests with six skips per runtime, and both verified distributions.
-Bounded native validation passed five Copy link/source returns, five Home advances, and two caption expansions over 262.978 seconds, with source hashes, cleanup, and Gboard restoration verified.
-Both repositioned captions correctly remain uncredited as long text; the restarted three-hour soak is next.
-Mixed run `soak-1795621817862922808` failed during search entry after 43 Reels and 28 Home advances, with cleanup and Gboard restoration verified.
-The [search-focus follow-up](handoffs/2026-11-25-facebook-search-focus.md) records the public reproduction, preserved refusal regressions, and successful unchanged native recheck.
-The underlying intermittent focus loss remains unresolved; no production fix is claimed.
+The latest committed production repair is `ec0857f1`; test checkpoint `643f3ae3` preserves the correct search-focus refusal without changing typing.
+The notification-menu repair against `643f3ae3` is uncommitted and has cleared final Standards and Spec reviews.
+It waits without input for a notification to clear from a previously identified menu, refuses other observed changes immediately, and requires three stable uncovered samples within bounded readiness.
+All 149 focused checks and the captured public Browser/real Phone continuation replay pass.
+Python 3.10 and Python 3.14 each pass 5,038 compatibility tests with six skips, in 591.36 and 490.15 seconds respectively.
+Both sequential source-to-wheel builds verify 71 wheel and 75 source-distribution files byte-for-byte.
+All 213 fixture hashes, lint, formatting, layout, and whitespace checks pass.
+The reviewed local Reels link runner has not yet run on the phone.
+Mixed soak `soak-1795631992377463132` failed after twenty Reel advances when a notification obscured the menu; cleanup and Gboard restoration passed without a pending mutation.
+See the [menu-notification handoff](handoffs/2026-11-25-facebook-menu-notification.md).
+The three-hour mixed soak and explicit native Photo coverage remain incomplete.
+The [search-focus follow-up](handoffs/2026-11-25-facebook-search-focus.md) records the unresolved intermittent focus loss and a successful unchanged query-entry/replacement check.
+No native screenshot review is claimed for saved images that remain unreviewed.
 The ten-minute native Home gate has passed.
 
 ## Foundation
@@ -128,3 +131,6 @@ Cleanup and Gboard restoration succeeded with no pending mutation; the menu-read
 - [x] Reel caption input excludes competing native controls across the window: 17 new public regressions, 131 focused checks, both final independent reviews, 4,932 compatibility tests with six skips per runtime, 203 fixture hashes, and both verified distributions.
 - [x] Native caption correction evidence: six expansions, including two with embedded controls, and two unavailable captions with no input and retained source.
   The bounded run subsequently failed on the recurring Photo layout after seven advances; it does not satisfy four uninterrupted minutes or the mixed-soak gate.
+
+- [x] Notification-menu readiness retains the last uncovered reference and refuses observed contradictions under an overlay: 35 overlay regressions, 149 focused checks, both final reviews, 5,038 compatibility tests with six skips per runtime, all 213 fixture hashes, and both verified distributions.
+- [ ] Bounded native Reels Copy link/source returns on the notification-menu correction.

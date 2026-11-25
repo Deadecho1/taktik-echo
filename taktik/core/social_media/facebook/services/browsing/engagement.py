@@ -1,10 +1,11 @@
 """Single-attempt state setters with fresh source and native outcome checks."""
 
 from contextlib import contextmanager
+from dataclasses import replace
 
 from taktik.core.shared.browsing import ActionResult
 from taktik.core.shared.phone_interaction import InteractionError, Result, Status
-from taktik.core.shared.ui.geometry import intersection
+from taktik.core.shared.ui.geometry import free_regions, intersection
 from taktik.core.social_media.facebook.services.browsing.version import FacebookError
 from taktik.core.social_media.facebook.ui.posts import LIKE_OFF, LIKE_ON
 
@@ -290,6 +291,8 @@ def feedback_receipt(screen):
 
 def refreshed_menu(app, menu):
     current = app._snapshot()
+    if current.overlays:
+        current = settled_menu(app, current, reference=menu)
     if not same_menu_layout(menu, current) or current.controls != menu.controls:
         raise FacebookError("The selected post menu changed before the action.")
     return current
@@ -347,18 +350,57 @@ def menu_rows_translate(before, after):
     return bool(before.controls)
 
 
-def settled_menu(app, menu):
-    previous, stable = menu, 1
-    for _ in range(ATTEMPTS - 1):
-        app.phone.wait(0.3, purpose="readiness")
-        app.guard.check()
-        current = app._snapshot()
-        if not same_menu_layout(previous, current):
+def same_obscured_menu(before, after):
+    controls = []
+    for control in before.controls:
+        regions = [
+            region
+            for region in free_regions(control.bounds, after.overlays, 24)
+            if region[3] - region[1] >= 24
+        ]
+        if regions:
+            rect = max(regions, key=lambda r: (r[2] - r[0]) * (r[3] - r[1]))
+            controls.append(replace(control, bounds=rect))
+    spans = tuple(
+        replace(
+            span,
+            visible=span.visible
+            and not any(intersection(span.bounds, cover) for cover in after.overlays),
+        )
+        for span in before.spans
+    )
+    return tuple(controls) == after.controls and spans == after.spans
+
+
+def settled_menu(app, menu, *, reference=None):
+    previous = reference or menu
+    if previous.overlays or previous.clipboard_text is not None:
+        raise FacebookError("An uncovered post menu is required before waiting.")
+    stable = 0
+    for attempt in range(ATTEMPTS):
+        if (
+            menu.kind != "post_menu"
+            or menu.size != previous.size
+            or menu.viewport != previous.viewport
+            or menu.clipboard_text is not None
+        ):
             raise FacebookError("The selected post menu changed before the action.")
-        stable = stable + 1 if current.controls == previous.controls else 1
-        if stable == 3:
-            return current
-        previous = current
+        if menu.overlays:
+            # Occlusion hides controls; keep the last uncovered menu as evidence.
+            if not same_obscured_menu(previous, menu):
+                raise FacebookError("The selected post menu changed under an overlay.")
+            stable = 0
+        else:
+            if not same_menu_layout(previous, menu):
+                raise FacebookError("The selected post menu changed before the action.")
+            stable = stable + 1 if menu.controls == previous.controls else 1
+            if stable == 3:
+                return menu
+            previous = menu
+        if attempt + 1 < ATTEMPTS:
+            app.phone.wait(0.3, purpose="readiness")
+            app.guard.check()
+            menu = app._snapshot()
     raise FacebookError("The selected post menu did not settle.")
 
 

@@ -157,7 +157,11 @@ Old clipboard contents, arbitrary toast text, and obscured receipts cannot suppl
 Initial and expanded post menus require three stable samples within eight reads before action.
 Settling permits a common vertical translation, or independent vertical row movement when all text belongs to one control and moves with it.
 Rows must retain their order, sizes, horizontal geometry, and disjoint bounds; standalone text prevents the additional reflow path.
-Changed labels, selection, text visibility, geometry within a row, viewport, overlays, or clipboard evidence stop the operation.
+Changed labels, selection, text, geometry within a row, viewport, or clipboard evidence stop the operation.
+When an external notification obscures a previously identified menu, readiness waits without input for clearance and requires three stable uncovered samples within each eight-read pass.
+The last uncovered menu remains the reference; only control clipping and span visibility explained by the actual overlay geometry may differ while covered.
+Other observed changes refuse immediately, and an initially obscured menu without an uncovered reference remains unsupported.
+The final refresh preserves the selected action geometry, source identity, foreground/version checks, cancellation, and the Phone deadline.
 The action uses the settled bounds after a strict immediate refresh; uncertain actions are never retried.
 
 Reel caption expansion excludes competing clickable native controls across the current Facebook window, including embedded hashtags and controls outside the Reel card.

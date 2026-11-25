@@ -1261,6 +1261,30 @@
       "source_sha256": "0b05aebfe6e4ce1f7b761575ebc87ec2c92713df1299e62c7bf226b0046c6d34",
       "synthetic_variant": false,
       "anonymized": true
+    },
+    "reel-menu-notification-source.xml": {
+      "sha256": "3a14dc13f8dbc129b771b339eb878b3a216aa67ef16cd7a8dc375596c50760b9",
+      "source_sha256": "2ea087004477d332dc4e743f43573e90e9c6e56655e789eb04505d80214bf855",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-menu-notification-before.xml": {
+      "sha256": "bc94f1c9449ca59c80f55a9af585672272a80a7e7b78dcb27594e4aba22a255a",
+      "source_sha256": "7cf09f859ae4a3cf99f1a6c8f82c6c1b1646a9aeda790dc38a6e0a1d5e3245a0",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-menu-notification-covered.xml": {
+      "sha256": "33edbf9c165b5aef5dfef1a5787992b8c43c66345ce532ac6f511351af02c876",
+      "source_sha256": "2eb0d26b59630e3e70a773349b40f10e374f195cc9412c9bfa788d1334d221e9",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-menu-notification-cleared.xml": {
+      "sha256": "d0e7ea0c40d0ad9ab73373b60869b56c3abdbd324caf7eda9100e08154dc8429",
+      "source_sha256": "76b458280ebaff17b3607fb12eeb6c0e7d6af20fd11826a9a7df281e53efdc96",
+      "synthetic_variant": false,
+      "anonymized": true
     }
   }
 }
