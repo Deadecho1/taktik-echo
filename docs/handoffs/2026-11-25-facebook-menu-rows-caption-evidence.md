@@ -2,7 +2,9 @@
 
 Base: documentation checkpoint `50fba174`, with production source matching single-photo repair `3814a571`.
 The exact Facebook pin remains `587.0.0.39.55` / `707414324`.
-The bounded native checks are complete; a new three-hour mixed soak is next.
+The bounded native checks are complete.
+Mixed run `soak-1795621817862922808` is active on documentation checkpoint `a89a0f06`, with production source matching `ec0857f1`.
+No completed-duration, final-cleanup, or complete-coverage credit is claimed for the active run.
 
 ## Failed mixed run
 
