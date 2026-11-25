@@ -33,3 +33,8 @@ Fresh ten-minute native Home validation is next.
 Only after the Home gate passes, start the authorized three-hour mixed soak with feature coverage evaluation.
 Preserve failure evidence and public replays if a further stop occurs.
 Publication, merge, consumer adoption, and screenshot review remain separate.
+
+The repair was committed locally as `d417b503`.
+Run `home-guard-validation-1795596375243183541` completed eleven advances before the separate [body-caption role defect](2026-11-25-facebook-body-caption-role.md) lost context after header clipping.
+Last successful progress was 249.198 seconds; source hashes, cleanup, and keyboard restoration pass.
+The ten-minute gate remains incomplete.

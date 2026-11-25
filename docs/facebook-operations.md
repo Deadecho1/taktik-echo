@@ -70,6 +70,7 @@ Home drags retain source-header evidence above the native scroll-container bound
 The boundary accounts for collapsible Home chrome, and requested travel respects Phone's shared minimum controlled-drag distance.
 When a photo or inline Reel post's header leaves the screen, its uniquely identified visible caption and native media geometry can retain navigation evidence.
 Short nonempty captions remain eligible in that native body structure, but movement still requires two independently moving physical anchors unless the existing long-caption exception applies.
+Body tracking requires the caption's native interactive ViewGroup role so nearby noninteractive audience metadata cannot become a competing caption.
 The same physical geometry exposed through both a post and its body module counts only once.
 The captured inline Reel layout permits a native translation row between the caption and media.
 Known author, audience, and timestamp evidence remains attached across header loss, and conflicting evidence refuses continuation.

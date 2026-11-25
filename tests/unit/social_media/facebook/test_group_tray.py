@@ -1,6 +1,7 @@
 """The native recommendation header carries navigation, never group actions."""
 
 from copy import deepcopy
+from dataclasses import replace
 
 import pytest
 from lxml import etree
@@ -89,6 +90,20 @@ def test_group_header_requires_unique_visible_native_layout(defect):
 
     before = read_screen(xml("home-group-tray-0"), (1080, 2340))
     after = read_screen(altered_frame("home-group-tray-1", damage), (1080, 2340))
+    assert motion(before, after) == -49
+    # The source body can independently move even when the tray is unrecognized.
+    before, after = (
+        replace(
+            screen,
+            posts=(),
+            navigation_modules=tuple(
+                module
+                for module in screen.navigation_modules
+                if module.key[0] != "post_body"
+            ),
+        )
+        for screen in (before, after)
+    )
     assert motion(before, after) is None
 
 
