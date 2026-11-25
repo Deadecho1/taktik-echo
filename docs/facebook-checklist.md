@@ -94,10 +94,13 @@ The ten-minute native Home gate has passed; mixed soak `soak-1795600439002464381
   A public Browser/real Phone replay confirms permanent refusal without further touch, and fifty fresh read-only metadata checks pass on the unchanged production source.
 - [ ] Complete the restarted three-hour mixed soak and evaluate its explicit feature coverage.
   Run `soak-1795600439002464381` used documentation checkpoint `c6e41e3a` and failed after 27 Reel advances; cleanup and Gboard restoration passed with no pending mutation.
-  The captured comment-preview geometry repair is complete at `d34a8703`; a fresh mixed run is next.
+  The captured comment-preview geometry repair is complete at `d34a8703`; mixed run `soak-1795602942472439830` is active.
 
 - [x] Reel comment-preview author readiness at `d34a8703`: 91 focused checks, both independent reviews, 4,894 compatibility tests with six skips per runtime, 196 fixture hashes, and both distributions verified.
 - [x] Bounded native Reel recheck: 15 advances and 60 stationary observations over 247.627 seconds, matching source hashes, 301 successful version checks, cleanup, and Gboard restoration.
   The original source and clipped layout did not recur; native settling remains unverified.
 
 Publication, merge, consumer dependency changes, and Persona Engine adoption are subsequent actions.
+
+Mixed soak `soak-1795602942472439830` is active on documentation checkpoint `0cf4eae8`, with production source matching `d34a8703`.
+No final duration, cleanup, or coverage result is claimed while it remains active.
