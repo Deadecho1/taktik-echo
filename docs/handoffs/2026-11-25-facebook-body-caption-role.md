@@ -36,3 +36,11 @@ Python 3.10 and 3.14 each pass 4,869 compatibility tests with six skips, in 491.
 Fresh ten-minute native Home validation is next.
 The three-hour mixed soak remains gated on successful bounded Home validation.
 Publication, merge, consumer adoption, and screenshot review remain separate.
+
+The repair is committed locally as `cfdeb1e4`.
+Native Home run `home-guard-validation-1795597572503757627` passed with 26 verified advances over 604.133 seconds.
+The audit confirms matching source hashes, 167 verified movements, 36 anchor transfers, successful cleanup, and Gboard restoration.
+All 391 recorded version checks succeeded; recorded app metadata matches the exact pin.
+No social mutation occurred, and six screenshots remain unreviewed.
+The original failing post did not appear in this run, so the original occurrence retains replay-only repair evidence.
+The ten-minute Home gate is complete; the authorized three-hour mixed soak is next.
