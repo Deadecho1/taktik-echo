@@ -67,3 +67,8 @@ The original source did not recur, so the exact five-pixel transition retains ca
 The validated repair is committed locally as `39a701a5`; all bounded native source hashes match it.
 Mixed run `soak-1795606967500216081` has started on that revision using the existing owned harness.
 Final duration, cleanup, keyboard restoration, source hashes, and explicit coverage remain to be evaluated.
+
+Mixed run `soak-1795606967500216081` subsequently failed during caption expansion after one Reel advance; its last saved successful progress was 369.070 seconds.
+The native caption tap activated a nested hashtag and opened Search; a public Browser/real Phone replay reproduces the exact context-loss error.
+Cleanup and Gboard restoration passed, all source hashes match `39a701a5`, and no social mutation remains pending.
+The menu repair remains validated; a separate caption-target correction is now required before another mixed soak.

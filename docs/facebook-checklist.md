@@ -109,3 +109,10 @@ Cleanup and Gboard restoration succeeded with no pending mutation; the menu-read
 - [x] Post-menu readiness: three stable samples within eight reads, with strict disclosure visibility and relative geometry; 21 new public regressions, both independent reviews, 4,915 compatibility tests with six skips per runtime, 201 fixture hashes, and both verified distributions.
 - [x] Bounded native post-menu validation: four Copy link/source returns and four Home advances over 270.877 seconds, successful native settling on other sources, matching source hashes, 214 version checks, cleanup, and Gboard restoration.
   The original five-pixel transition retains captured replay evidence; no social mutation or screenshot occurred.
+
+- [ ] Native Photo cards within the dedicated Reels tab: captured startup `caption-target-validation-1795608056690967014` lacks the required video markers and remains unsupported.
+  Its public startup replay preserves the refusal; a separate fresh startup returned supported video Reels and does not establish Photo-card coverage.
+
+- [x] Reel caption input excludes competing native controls across the window: 17 new public regressions, 131 focused checks, both final independent reviews, 4,932 compatibility tests with six skips per runtime, 203 fixture hashes, and both verified distributions.
+- [x] Native caption correction evidence: six expansions, including two with embedded controls, and two unavailable captions with no input and retained source.
+  The bounded run subsequently failed on the recurring Photo layout after seven advances; it does not satisfy four uninterrupted minutes or the mixed-soak gate.

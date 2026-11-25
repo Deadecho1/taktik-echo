@@ -1213,6 +1213,18 @@
       "source_sha256": "719a7023672a4c617b70e021175352001819852c971e587f36c3513a7d9d35c4",
       "synthetic_variant": false,
       "anonymized": true
+    },
+    "reel-caption-links.xml": {
+      "sha256": "bd3fcc4892b3295f41841817e264a865b87d6e9fc6ee099facf09c5f88080b6a",
+      "source_sha256": "b8f4160d2475e0072d7ed7cc1dacbad9f0f03504a9a12e16386fb290838a04a1",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-caption-link-search.xml": {
+      "sha256": "cc6bcdd221edb58ac24ff1dcb348b5d6faf7eb389157629271498ed3feb8b245",
+      "source_sha256": "eb2710dd1e64b80c91dce20d307397c002ddb7b1ee60a7808355c6e69585ea30",
+      "synthetic_variant": false,
+      "anonymized": true
     }
   }
 }

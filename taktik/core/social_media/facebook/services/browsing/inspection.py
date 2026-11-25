@@ -3,6 +3,7 @@
 import io
 import re
 
+from taktik.core.shared.behavior.tap import free_tap_zone
 from taktik.core.shared.ui.geometry import free_regions, intersection
 from taktik.core.social_media.facebook.services.browsing.version import FacebookError
 
@@ -59,7 +60,14 @@ def read_more(app, *, max_scrolls=4):
             target = source_control(
                 source, lambda label: label == source.context.get("caption_target")
             )
-            tap_source(app, target)
+            excluded = source.context.get("caption_exclusions")
+            if (
+                excluded is None
+                or free_tap_zone(target.bounds, (*app._screen.overlays, *excluded))
+                is None
+            ):
+                raise unsupported("The Reel caption has no safe expansion target.")
+            tap_source(app, target, exclude=excluded)
             expanded = app._snapshot()
             app._context(expanded)
             matches = [

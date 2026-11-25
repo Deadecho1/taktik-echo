@@ -153,6 +153,10 @@ Only a common vertical translation of all controls and text may occur while sett
 Changed labels, selection, text visibility, relative geometry, viewport, overlays, or clipboard evidence stop the operation.
 The action uses the settled bounds after a strict immediate refresh; uncertain actions are never retried.
 
+Reel caption expansion excludes competing clickable native controls across the current Facebook window, including embedded hashtags and controls outside the Reel card.
+Unknown target geometry or an insufficient free touch area makes expansion unavailable before input.
+Successful expansion still requires the same source and native expansion evidence; accessibility text alone does not establish visible completeness.
+
 Home return and startup tolerate a temporarily absent Facebook window only through bounded read-only readiness checks.
 The reader excludes a native status-bar background from the app content viewport only when its direct-window ancestry, standard Android ID, leaf View class, noninteractive state, and top-edge geometry match the captured layout.
 Other overlays and malformed status-bar variants remain unsupported; recognizing the background supplies no loaded-post or account evidence.

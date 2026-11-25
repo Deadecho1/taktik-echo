@@ -1,8 +1,8 @@
-"""Scoped native Reel caption metadata, independent of text completeness."""
+"""Native Reel caption targets and metadata, independent of text completeness."""
 
 import re
 
-from taktik.core.shared.ui.geometry import bounds, text_of
+from taktik.core.shared.ui.geometry import bounds, intersection, text_of
 
 from .constants import PACKAGE
 from .nodes import visible
@@ -14,7 +14,7 @@ PUBLICATION_DATE = re.compile(
 )
 
 
-def reel_caption_details(card, target, viewport, overlays):
+def _caption_node(card, target):
     if target is None:
         return None
     candidates = [
@@ -24,9 +24,38 @@ def reel_caption_details(card, target, viewport, overlays):
         and text_of(node) == target.label
         and bounds(node) == target.bounds
     ]
-    if len(candidates) != 1:
+    return candidates[0] if len(candidates) == 1 else None
+
+
+def reel_caption_exclusions(window, card, target):
+    caption = _caption_node(card, target)
+    if caption is None:
         return None
-    caption = candidates[0]
+    ancestors = set(caption.iterancestors())
+    excluded = []
+    for node in window.iter("node"):
+        if node is caption or node in ancestors or node.get("clickable") != "true":
+            continue
+        rect = bounds(node)
+        if rect is None:
+            return None
+        if (
+            node.get("class") == "android.widget.FrameLayout"
+            and text_of(node) == "Tap to show video controls"
+            and rect == bounds(card)
+            and not len(node)
+            and card in node.iterancestors()
+        ):
+            continue
+        if intersection(rect, target.bounds):
+            excluded.append(rect)
+    return tuple(excluded)
+
+
+def reel_caption_details(card, target, viewport, overlays):
+    caption = _caption_node(card, target)
+    if caption is None:
+        return None
     group = caption.getparent()
     if (
         group.get("class") != "android.view.ViewGroup"
