@@ -93,6 +93,7 @@ class Screen:
     clipboard_bounds: Rect | None = None
     profile_actions: tuple[Control, ...] = ()
     navigation_modules: tuple[NavigationModule, ...] = ()
+    scroll_exclusions: tuple[Rect, ...] = ()
 
     def control(self, label):
         if not label:

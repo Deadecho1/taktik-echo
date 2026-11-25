@@ -158,7 +158,7 @@ def scroll_region(screen, *, settings=False):
         for media in post.media
         if media.index is not None and media.visible
     )
-    exclusions = [*screen.overlays]
+    exclusions = [*screen.overlays, *screen.scroll_exclusions]
     exclusions.extend(
         c.bounds
         for c in screen.controls

@@ -71,3 +71,9 @@ The system background retains its native class, noninteractive flags, direct-win
 External system notification windows are removed from the fixture.
 Public readiness tests append a separately captured loaded Home fixture in an explicitly synthetic order and still require settlement and canonical account verification.
 A later read-only restart probe loaded Home without reproducing the shifted bar, so its clearing sequence is not claimed as physical evidence.
+
+Thirty ordered Home captures follow an inline Reel into Suggested Pages and People you may know, then reach an observable successor.
+They combine the public failure and subsequent exploratory traversal within one diagnostic run, including repeated boundary reads.
+Page/person names, source/successor names, story names, captions, and audio metadata are anonymized; geometry and anonymous clickable card controls remain intact.
+The public replay injects those frames after simulated gestures and uses synthetic startup chrome/account navigation.
+It checks movement, attribution, and touch exclusions without claiming physical success for the repaired production gestures.

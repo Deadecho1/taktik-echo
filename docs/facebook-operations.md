@@ -155,6 +155,9 @@ Capture records contain the Git revision, source file hashes, operation sequence
 Versioned XML fixtures are anonymized and carry SHA-256 integrity manifests.
 Synthetic fixture changes in tests are explicitly constructed as variants and do not establish physical support.
 Native screenshot review is separate from XML/replay checks.
+Suggested Pages and People you may know headers can provide scoped Home movement evidence without becoming posts.
+Anonymous recommendation controls remain excluded from scrolling, including after a Page header clips.
+Large native People-card portraits can provide gesture surfaces only with matching card identity; profile-name and social-action controls remain excluded.
 Some native Reel windows carry Android's `SECURE` flag and produce no screenshot data.
 The strict capture path refuses those results.
 The device-specific soak runner can record such failures as unavailable only with explicit current native policy evidence; it preserves XML without substituting it for visual evidence and keeps the final coverage result incomplete.

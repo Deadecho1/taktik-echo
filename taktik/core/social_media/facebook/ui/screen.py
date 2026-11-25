@@ -11,6 +11,7 @@ from .models import Control, Screen
 from .modules import navigation_modules
 from .nodes import controls, parse, spans, status_bar_bounds, visible
 from .posts import feed_posts, reel_posts, search_reels
+from .suggestions import card_exclusions
 
 
 def read_screen(xml, size):
@@ -352,6 +353,11 @@ def read_screen(xml, size):
         posts = search_reels(window, viewport, overlays)
     elif kind == "comments":
         posts = comments(window, viewport, overlays)
+    modules = (
+        navigation_modules(window, viewport, overlays)
+        if kind in {"home", "feed"}
+        else ()
+    )
     return Screen(
         kind,
         size,
@@ -371,7 +377,8 @@ def read_screen(xml, size):
         profile_actions=profile_actions(window, viewport, overlays)
         if kind == "profile"
         else (),
-        navigation_modules=navigation_modules(window, viewport, overlays)
+        navigation_modules=modules,
+        scroll_exclusions=card_exclusions(window, viewport, modules)
         if kind in {"home", "feed"}
         else (),
     )
