@@ -4,8 +4,8 @@ This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.
 Current phase: milestone 7, release validation.
-The latest production repair is `cfdeb1e4`; documentation checkpoint `c6e41e3a` contains the same production source.
-The ten-minute native Home gate has passed; mixed soak `soak-1795600439002464381` is active and has no final result yet.
+The latest production repair is `d34a8703`, adding bounded readiness for clipped Reel authors after the validated `cfdeb1e4` Home repair.
+The ten-minute native Home gate has passed; mixed soak `soak-1795600439002464381` stopped at a separate Reel author-geometry inconsistency after 27 advances.
 
 ## Foundation
 
@@ -93,6 +93,11 @@ The ten-minute native Home gate has passed; mixed soak `soak-1795600439002464381
 - [x] Metadata transport refusal preserved after the first subsequent soak stopped at 37 Reel advances, with no pending mutation, successful cleanup, and Gboard restoration.
   A public Browser/real Phone replay confirms permanent refusal without further touch, and fifty fresh read-only metadata checks pass on the unchanged production source.
 - [ ] Complete the restarted three-hour mixed soak and evaluate its explicit feature coverage.
-  Active run `soak-1795600439002464381` uses documentation checkpoint `c6e41e3a`; its progress does not yet establish duration, final cleanup, or release readiness.
+  Run `soak-1795600439002464381` used documentation checkpoint `c6e41e3a` and failed after 27 Reel advances; cleanup and Gboard restoration passed with no pending mutation.
+  The captured comment-preview geometry repair is complete at `d34a8703`; a fresh mixed run is next.
+
+- [x] Reel comment-preview author readiness at `d34a8703`: 91 focused checks, both independent reviews, 4,894 compatibility tests with six skips per runtime, 196 fixture hashes, and both distributions verified.
+- [x] Bounded native Reel recheck: 15 advances and 60 stationary observations over 247.627 seconds, matching source hashes, 301 successful version checks, cleanup, and Gboard restoration.
+  The original source and clipped layout did not recur; native settling remains unverified.
 
 Publication, merge, consumer dependency changes, and Persona Engine adoption are subsequent actions.

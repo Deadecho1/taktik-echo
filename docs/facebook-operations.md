@@ -86,6 +86,12 @@ After the author header disappears, a unique native Share footer can preserve co
 Navigation still requires independent visible anchors, and an invalid present header cannot use that fallback.
 Unchanged screens consume the existing no-progress budget; a successful gesture alone never proves movement.
 
+A native Reel comment preview can shift the author row before two anonymous parent bounds update.
+The captured mismatch supplies pending source evidence only: its author is not a usable control, the post is not observable, and gestures are refused.
+Stationary observation, initial framing, and pager verification may take at most eight read-only samples for the same source and bounds to regain fully exposed author geometry.
+Persistent clipping, changed identity, ambiguity, overlays, version drift, foreground loss, or interruption invalidate the operation.
+The normal ancestor-containment rule still governs every successful observation and author target.
+
 Collapsed Reel captions often expose an accessibility description longer than the rendered caption.
 Reel expansion is verified by caption-button height growth or a newly visible publication-date sibling inside the caption container as that container grows upward.
 The latter supports short captions whose button height does not change.
