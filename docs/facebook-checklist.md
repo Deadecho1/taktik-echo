@@ -11,7 +11,9 @@ Cleanup and Gboard restoration passed; its apparent long-caption credit was inva
 The menu-row and caption-evidence candidate against `50fba174` passes both final reviews, 88 focused tests, 5,001 compatibility tests with six skips per runtime, and both verified distributions.
 Bounded native validation passed five Copy link/source returns, five Home advances, and two caption expansions over 262.978 seconds, with source hashes, cleanup, and Gboard restoration verified.
 Both repositioned captions correctly remain uncredited as long text; the restarted three-hour soak is next.
-Mixed run `soak-1795621817862922808` is now active on `a89a0f06`, whose production source matches `ec0857f1`.
+Mixed run `soak-1795621817862922808` failed during search entry after 43 Reels and 28 Home advances, with cleanup and Gboard restoration verified.
+The [search-focus follow-up](handoffs/2026-11-25-facebook-search-focus.md) records the public reproduction, preserved refusal regressions, and successful unchanged native recheck.
+The underlying intermittent focus loss remains unresolved; no production fix is claimed.
 The ten-minute native Home gate has passed.
 
 ## Foundation

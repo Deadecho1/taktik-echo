@@ -117,6 +117,35 @@ def test_readback_mismatch_does_not_submit(search, monkeypatch):
     assert replay.restored
 
 
+@pytest.mark.parametrize("query", ["astronomy", "a"])
+def test_captured_native_focus_loss_stops_typing_and_submission(
+    search, monkeypatch, query
+):
+    replay, browser = search
+    original = replay.dump_hierarchy
+    chunks = []
+
+    def hierarchy():
+        if replay.screen == "search-entry":
+            return xml("search-focus-lost" if chunks else "search-focus-before")
+        return original()
+
+    def type_text(serial, value, **kwargs):
+        chunks.append(value)
+        return True
+
+    monkeypatch.setattr(replay, "dump_hierarchy", hierarchy)
+    monkeypatch.setattr(keyboard, "type_text_human", type_text)
+    browser.start(ACCOUNT, "home")
+    with pytest.raises(InteractionError, match="Text focus changed"):
+        browser.transition("search", query, search_tab="reels")
+    assert chunks == [query[:8]]
+    assert not replay.submissions
+    assert not browser.browsing_valid
+    replay.phone.close().require()
+    assert replay.restored
+
+
 @pytest.mark.parametrize("loading_reads", [1, 100])
 def test_search_waits_for_results_before_framing(search, monkeypatch, loading_reads):
     replay, browser = search

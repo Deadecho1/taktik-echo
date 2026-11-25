@@ -1249,6 +1249,18 @@
       "source_sha256": "4f1d5ea8772d7f910e64bfaf37f61d78211399c9245dc52ad381e8717b064c17",
       "synthetic_variant": false,
       "anonymized": true
+    },
+    "search-focus-before.xml": {
+      "sha256": "f288096e0b0d7a61c70371af641edffefb62a2d7949590245bdb2ab1899a6b41",
+      "source_sha256": "231925598a4ae6d9bb90073a9562ac2c0d3d0977b4e8c1172d20ecf4760adba4",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "search-focus-lost.xml": {
+      "sha256": "9a8fbaaff3aada11bf80af053c9dbb7b36e3a8d790055b7ae1295f46a060f024",
+      "source_sha256": "0b05aebfe6e4ce1f7b761575ebc87ec2c92713df1299e62c7bf226b0046c6d34",
+      "synthetic_variant": false,
+      "anonymized": true
     }
   }
 }
