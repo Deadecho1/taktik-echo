@@ -3,6 +3,9 @@
 This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.
+Current phase: milestone 7, release validation.
+The latest production repair is `cfdeb1e4`; documentation checkpoint `c6e41e3a` contains the same production source.
+The ten-minute native Home gate has passed; mixed soak `soak-1795600439002464381` is active and has no final result yet.
 
 ## Foundation
 
@@ -75,13 +78,21 @@ The approved Facebook scope remains the target; unchecked items remain required 
 - [x] Home tab-return readiness with strict panorama geometry rejection: twelve new public regressions, both reviews, 4,603 compatibility tests with six skips per runtime, both distributions, and six native Home advances over 190 seconds after Reels-to-Home return; source hashes, cleanup, and Gboard restoration verified.
 - [x] Home inline-Reel quick-menu Copy link: 27 focused tests, both reviews, 4,630 compatibility tests with six skips per runtime, both distributions, and native Copy link/source retention on the exact candidate; the subsequent Home traversal failed separately and remains under repair.
 - [x] Short Home caption retention, physical-anchor deduplication, and module-only Home readiness: 142 focused tests, both reviews, 4,644 compatibility tests with six skips per runtime, and both verified distributions.
-- [ ] Complete bounded native validation of that candidate; the first corrected startup run passed seven advances before reaching a separate unresolved successor boundary, with cleanup and Gboard restoration.
+- [x] Complete bounded native Home validation after the later prompt/body repairs: 26 advances over 604.133 seconds at `cfdeb1e4`, with matching source hashes, cleanup, and Gboard restoration.
+  The earlier seven-advance failure remains historical evidence in the validation record.
 - [x] Native startup status-bar geometry: 93 focused tests, both reviews, 4,676 compatibility tests with six skips per runtime, both verified distributions, and native app-restart/account startup; the following Home advance stopped separately at a Suggested Pages module, and physical status-bar clearance remains unverified.
-- [ ] Reviewable PR description and exact tested revision.
+- [x] Local reviewable PR description records the exact production revision and validation limits in `docs/validation/facebook-pr-draft.md`.
+  Publication and a completed release result remain separate.
 - [x] Suggested Pages/People traversal and separate anonymous-card touch exclusions: 57 new regressions, 136 focused checks, both independent review rechecks, 4,733 compatibility tests with six skips per runtime, and both verified distributions.
 - [x] Native traversal through Suggested Pages and People sections at `270adf0a`, followed by eight advances before a separate wrapped-prompt failure; source hashes, cleanup, and Gboard restoration verified.
 - [x] Wrapped interest-prompt correction: 41 new regressions, 90 combined focused checks, both independent reviews, 4,774 compatibility tests with six skips per runtime, and both verified distributions.
 - [x] Suggested for you group-tray recognition: 18 new regressions, 122 combined focused checks, both reviews, 4,792 compatibility tests with six skips per runtime, and both verified distributions; group actions remain excluded.
-- [ ] Complete ten uninterrupted native Home minutes on the group-tray candidate; then resume the three-hour mixed soak.
+- [x] Partial wrapped-prompt, empty feedback-slot, and body-caption-role repairs: 180 final focused checks, both independent reviews, 4,869 compatibility tests with six skips per Python runtime, 194 fixture hashes, and both verified distributions.
+- [x] Ten uninterrupted native Home minutes after those repairs: 26 advances over 604.133 seconds, 167 verified movements, 36 anchor transfers, 391 successful version checks, cleanup, and Gboard restoration.
+  The original body-caption occurrence was not observed; its repair retains captured public replay evidence.
+- [x] Metadata transport refusal preserved after the first subsequent soak stopped at 37 Reel advances, with no pending mutation, successful cleanup, and Gboard restoration.
+  A public Browser/real Phone replay confirms permanent refusal without further touch, and fifty fresh read-only metadata checks pass on the unchanged production source.
+- [ ] Complete the restarted three-hour mixed soak and evaluate its explicit feature coverage.
+  Active run `soak-1795600439002464381` uses documentation checkpoint `c6e41e3a`; its progress does not yet establish duration, final cleanup, or release readiness.
 
 Publication, merge, consumer dependency changes, and Persona Engine adoption are subsequent actions.
