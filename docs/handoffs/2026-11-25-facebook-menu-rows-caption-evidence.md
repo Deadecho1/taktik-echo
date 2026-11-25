@@ -2,7 +2,7 @@
 
 Base: documentation checkpoint `50fba174`, with production source matching single-photo repair `3814a571`.
 The exact Facebook pin remains `587.0.0.39.55` / `707414324`.
-No native phone run is active.
+The bounded native checks are complete; a new three-hour mixed soak is next.
 
 ## Failed mixed run
 
@@ -62,3 +62,19 @@ Python 3.10 and Python 3.14 each pass 5,001 compatibility tests with six skips, 
 Both builds verify 71 wheel files and 75 source-distribution files byte-for-byte.
 Bounded native validation is next through `menu_caption_validation.py`, which requires verified public Copy link and caption expansion/source return and refuses a failed keyboard restoration.
 The three-hour mixed soak must be restarted after those gates; earlier failed results remain separate.
+
+The repair is committed locally as `ec0857f1`.
+Bounded native run `menu-caption-validation-1795621247548709104` verified one Copy link and one Home advance, then lost the device transport with `device '0A031JEC221805' not found`.
+Its last saved successful progress was 65.539 seconds; no caption expansion or complete bounded run is credited.
+All 44 source hashes match the repair.
+Cleanup was uncertain and the disconnected final keyboard read could not verify restoration; those failed outcomes remain unchanged.
+The Pixel was present again in a subsequent device enumeration.
+Separate owned recovery `cleanup-recovery-1795621424674456985` passed eight fresh device checks, verified the original Gboard state, and completed checked Home cleanup without launching Facebook, social mutations, or screenshots.
+The unchanged bounded validation is being retried after that recovery.
+
+Retry `menu-caption-validation-1795621471089912563` passed five Copy link/source returns, five Home advances, and two caption expansions over 262.978 seconds.
+Both captions required one positioning scroll but fit one reading viewport, and neither received long-caption credit.
+All 44 source hashes match `ec0857f1`, all 214 version checks passed, cleanup succeeded, and Gboard was restored.
+No social mutation or screenshot occurred.
+The XML audit records four uniform menu translations that settled successfully; independent row movement did not recur and retains captured replay evidence only.
+All automated gates and the bounded native recheck pass; a new three-hour mixed soak is next.

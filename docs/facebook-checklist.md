@@ -4,12 +4,13 @@ This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.
 Current phase: milestone 7, release validation.
-The latest production repair is `3814a571`, recognizing captured single-photo cards in dedicated Reels after caption-target repair `68ae79a2` and menu-readiness repair `39a701a5`.
+The latest production repair is `ec0857f1`, adding menu-row readiness and truthful long-caption evidence after single-photo repair `3814a571`.
 Its automated gates pass; native Photo coverage and the three-hour mixed soak remain incomplete.
 Mixed run `soak-1795611151547931192` failed after 39 Reels and ten Home advances on a separate menu-row reflow boundary.
 Cleanup and Gboard restoration passed; its apparent long-caption credit was invalid and remains uncredited.
 The menu-row and caption-evidence candidate against `50fba174` passes both final reviews, 88 focused tests, 5,001 compatibility tests with six skips per runtime, and both verified distributions.
-Bounded native validation and the restarted three-hour soak are next.
+Bounded native validation passed five Copy link/source returns, five Home advances, and two caption expansions over 262.978 seconds, with source hashes, cleanup, and Gboard restoration verified.
+Both repositioned captions correctly remain uncredited as long text; the restarted three-hour soak is next.
 The ten-minute native Home gate has passed.
 
 ## Foundation
