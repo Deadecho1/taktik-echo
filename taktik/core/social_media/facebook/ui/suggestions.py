@@ -8,7 +8,7 @@ from .models import Control, NavigationModule
 from .nodes import exposed, uncovered_part, visible
 
 GRID = "androidx.recyclerview.widget.RecyclerView"
-TITLES = {"Suggested Pages for you", "People you may know"}
+TITLES = {"Suggested Pages for you", "People you may know", "Suggested for you"}
 
 
 def profile_surfaces(grid, viewport, overlays):

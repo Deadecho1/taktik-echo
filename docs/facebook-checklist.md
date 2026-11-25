@@ -81,6 +81,7 @@ The approved Facebook scope remains the target; unchecked items remain required 
 - [x] Suggested Pages/People traversal and separate anonymous-card touch exclusions: 57 new regressions, 136 focused checks, both independent review rechecks, 4,733 compatibility tests with six skips per runtime, and both verified distributions.
 - [x] Native traversal through Suggested Pages and People sections at `270adf0a`, followed by eight advances before a separate wrapped-prompt failure; source hashes, cleanup, and Gboard restoration verified.
 - [x] Wrapped interest-prompt correction: 41 new regressions, 90 combined focused checks, both independent reviews, 4,774 compatibility tests with six skips per runtime, and both verified distributions.
-- [ ] Complete ten uninterrupted native Home minutes on the wrapped-prompt candidate; then resume the three-hour mixed soak.
+- [x] Suggested for you group-tray recognition: 18 new regressions, 122 combined focused checks, both reviews, 4,792 compatibility tests with six skips per runtime, and both verified distributions; group actions remain excluded.
+- [ ] Complete ten uninterrupted native Home minutes on the group-tray candidate; then resume the three-hour mixed soak.
 
 Publication, merge, consumer dependency changes, and Persona Engine adoption are subsequent actions.

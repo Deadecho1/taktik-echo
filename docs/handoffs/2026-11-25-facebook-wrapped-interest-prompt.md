@@ -30,6 +30,15 @@ Both source-to-wheel builds verify 68 wheel files and 72 source-distribution fil
 Lint, formatting, fixture integrity, repository layout, and whitespace checks pass.
 Python 3.10 and 3.14 each pass 4,774 compatibility tests with six skips, in 497.46 and 421.96 seconds respectively.
 The next native runner will seek the original source through at most eight verified, control-excluding reverse drags, reverify the canonical account, and require the same source before starting ten minutes of Home browsing.
+
+The reviewed repair is committed as `9f82eaf7`.
+Targeted run `wrapped-prompt-validation-1795591606342832463` launched on a different Home source after native feed refresh.
+One reverse movement was verified; the next gesture changed the first post and could not establish reverse continuity, so the diagnostic refused before public account startup or timed browsing.
+Cleanup and Gboard restoration passed, with no social mutation.
+The original source remains unavailable and receives no physical repair credit.
+Fresh ordinary Home run `home-guard-validation-1795591722497459697` passed startup and two advances, then stopped on a separate [Suggested for you tray](2026-11-25-facebook-suggested-groups-tray.md).
+Its source hashes match, cleanup and keyboard restoration passed, and one screenshot remains unreviewed.
+That run does not complete the ten-minute gate or recapture the original wrapped prompt.
 Keep recommendation text separate from authored captions only with native structure, roles, ancestry, and geometry evidence.
 Authored lookalike wording must remain authored when that evidence is absent.
 Preserve controls as touch exclusions, do not tap feedback, and do not change motion or attempt limits.

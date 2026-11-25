@@ -83,3 +83,8 @@ The feedback actions are clickable ViewGroups beneath a four-part prompt contain
 Source, successor, and previous author names and their captions are anonymized.
 Public regressions preserve the original source at the failed boundary and separately traverse the probe frames to their captured successor.
 Their synthetic startup and gesture injection do not establish success for the repaired production code on the phone.
+
+Twenty Suggested for you fixtures cover the original captionless-photo boundary and a later single-session public failure followed by exploratory group-tray continuation.
+They retain Join, Remove, Discover more groups, anonymous card ownership, and native header geometry while anonymizing source/successor/group names and captions.
+Eighteen continuation frames include repeated boundary reads; public replay injects them after simulated gestures and never claims uncaptured movement or native production success.
+The tray remains non-post navigation content, and every card/control stays outside the emitted gesture path.
