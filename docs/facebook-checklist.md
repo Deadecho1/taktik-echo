@@ -4,14 +4,16 @@ This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.
 Current phase: milestone 7, release validation.
-The latest committed production repair is `ec0857f1`; test checkpoint `643f3ae3` preserves the correct search-focus refusal without changing typing.
-The notification-menu repair against `643f3ae3` is uncommitted and has cleared final Standards and Spec reviews.
+The latest committed production repair is `5cd44cb3`, the notification-menu correction against `643f3ae3`.
+Final Standards and Spec reviews cleared it; the search-focus refusal checkpoint did not change typing.
 It waits without input for a notification to clear from a previously identified menu, refuses other observed changes immediately, and requires three stable uncovered samples within bounded readiness.
 All 149 focused checks and the captured public Browser/real Phone continuation replay pass.
 Python 3.10 and Python 3.14 each pass 5,038 compatibility tests with six skips, in 591.36 and 490.15 seconds respectively.
 Both sequential source-to-wheel builds verify 71 wheel and 75 source-distribution files byte-for-byte.
 All 213 fixture hashes, lint, formatting, layout, and whitespace checks pass.
-The reviewed local Reels link runner has not yet run on the phone.
+Bounded native run `reels-link-validation-1795640715011913151` passed nine Copy link/source returns and nine Reel advances over 261.084 seconds on `5cd44cb3`.
+All 44 source hashes, the saved runner hash, and 276 version checks match; cleanup and Gboard restoration passed without social mutations or screenshots.
+All 37 menu samples were uncovered, so physical notification clearance remains unobserved and the specific repair retains captured-replay evidence.
 Mixed soak `soak-1795631992377463132` failed after twenty Reel advances when a notification obscured the menu; cleanup and Gboard restoration passed without a pending mutation.
 See the [menu-notification handoff](handoffs/2026-11-25-facebook-menu-notification.md).
 The three-hour mixed soak and explicit native Photo coverage remain incomplete.
@@ -133,4 +135,5 @@ Cleanup and Gboard restoration succeeded with no pending mutation; the menu-read
   The bounded run subsequently failed on the recurring Photo layout after seven advances; it does not satisfy four uninterrupted minutes or the mixed-soak gate.
 
 - [x] Notification-menu readiness retains the last uncovered reference and refuses observed contradictions under an overlay: 35 overlay regressions, 149 focused checks, both final reviews, 5,038 compatibility tests with six skips per runtime, all 213 fixture hashes, and both verified distributions.
-- [ ] Bounded native Reels Copy link/source returns on the notification-menu correction.
+- [x] Bounded native Reels Copy link/source returns on `5cd44cb3`: nine links and nine advances over 261.084 seconds, with all source hashes, 276 version checks, cleanup, and Gboard restoration verified.
+- [ ] Physical notification clearance during post-menu readiness; no notification occurred in the bounded check.

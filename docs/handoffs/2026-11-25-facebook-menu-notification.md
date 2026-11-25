@@ -55,4 +55,7 @@ It preserves locks, reservations, exact pin, cancellation, checked cleanup, and 
 Python 3.10 and Python 3.14 each pass 5,038 compatibility tests with six skips, in 591.36 and 490.15 seconds respectively.
 Both sequential source-to-wheel builds verify 71 wheel and 75 source-distribution files byte-for-byte.
 All 213 fixture hashes, lint, formatting, layout, and whitespace checks pass.
-Bounded native execution remains required before the three-hour mixed soak.
+Bounded native run `reels-link-validation-1795640715011913151` passed nine Copy link/source returns and nine Reel advances over 261.084 seconds on `5cd44cb3`.
+All 44 source hashes, the saved runner hash, and 276 version checks match; cleanup and Gboard restoration passed without social mutations or screenshots.
+All 37 menu samples were uncovered, so physical notification clearance remains unobserved and the specific repair retains captured-replay evidence.
+The reviewed three-hour mixed soak is next.

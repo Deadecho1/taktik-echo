@@ -21,8 +21,8 @@ The final action still requires matching geometry, source continuity, fresh clip
 ## Candidate and automated validation
 
 Branch: `feature/facebook-platform`, based on maintained `origin/main` at `698696ab`.
-Latest committed production revision: `ec0857f1`; checkpoint `643f3ae3` adds search-focus refusal regressions without changing typing.
-The notification-menu correction is currently uncommitted and has cleared final Standards and Spec reviews.
+Latest committed production revision: `5cd44cb3`, notification-menu readiness.
+The correction has cleared final Standards and Spec reviews; earlier checkpoint `643f3ae3` added search-focus refusal regressions without changing typing.
 This is an unpublished local draft at milestone 7, release validation.
 Unrelated X validation edits and the X plan remain preserved.
 
@@ -34,7 +34,9 @@ Both sequential source-to-wheel builds verify 71 wheel and 75 source-distributio
 All 213 fixture hashes, lint, formatting, layout, and whitespace checks pass.
 These results follow the review correction and supersede the earlier 5,024-test candidate results.
 Both review axes cleared the local bounded Reels runner, requiring six verified Copy link/source returns and six advances over at least four minutes, with a 600-second Phone deadline.
-It has not yet run on the phone.
+Bounded native run `reels-link-validation-1795640715011913151` passed nine Copy link/source returns and nine Reel advances over 261.084 seconds on `5cd44cb3`.
+All 44 source hashes, the saved runner hash, and 276 version checks match; cleanup and Gboard restoration passed without social mutations or screenshots.
+All 37 menu samples were uncovered, so physical notification clearance remains unobserved and the specific repair retains captured-replay evidence.
 
 ## Native evidence and limits
 
@@ -51,7 +53,7 @@ All 44 source hashes and 1,030 version checks matched; cleanup and Gboard restor
 Two protected captures were unavailable and 28 PNGs remain unreviewed.
 A separate read-only owned probe captured eight clear menus identical to the original menu, with successful cleanup and Gboard restoration.
 The continuation replay combines that captured clearance with a synthetic clipboard receipt and source return; it is not physical repaired-action evidence.
-Bounded native validation must pass before restarting the three-hour mixed soak.
+Bounded native validation has passed; the three-hour mixed soak is next.
 
 The earlier intermittent search-focus cause remains unresolved.
 A successful unchanged native query-entry/replacement check and captured refusal regressions preserve exact-readback/no-submission behavior without claiming a typing fix.
