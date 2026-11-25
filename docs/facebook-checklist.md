@@ -79,6 +79,8 @@ The approved Facebook scope remains the target; unchecked items remain required 
 - [x] Native startup status-bar geometry: 93 focused tests, both reviews, 4,676 compatibility tests with six skips per runtime, both verified distributions, and native app-restart/account startup; the following Home advance stopped separately at a Suggested Pages module, and physical status-bar clearance remains unverified.
 - [ ] Reviewable PR description and exact tested revision.
 - [x] Suggested Pages/People traversal and separate anonymous-card touch exclusions: 57 new regressions, 136 focused checks, both independent review rechecks, 4,733 compatibility tests with six skips per runtime, and both verified distributions.
-- [ ] Ten uninterrupted native Home minutes on the suggestion-traversal candidate; then resume the three-hour mixed soak.
+- [x] Native traversal through Suggested Pages and People sections at `270adf0a`, followed by eight advances before a separate wrapped-prompt failure; source hashes, cleanup, and Gboard restoration verified.
+- [x] Wrapped interest-prompt correction: 41 new regressions, 90 combined focused checks, both independent reviews, 4,774 compatibility tests with six skips per runtime, and both verified distributions.
+- [ ] Complete ten uninterrupted native Home minutes on the wrapped-prompt candidate; then resume the three-hour mixed soak.
 
 Publication, merge, consumer dependency changes, and Persona Engine adoption are subsequent actions.

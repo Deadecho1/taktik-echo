@@ -77,3 +77,9 @@ They combine the public failure and subsequent exploratory traversal within one 
 Page/person names, source/successor names, story names, captions, and audio metadata are anonymized; geometry and anonymous clickable card controls remain intact.
 The public replay injects those frames after simulated gestures and uses synthetic startup chrome/account navigation.
 It checks movement, attribution, and touch exclusions without claiming physical success for the repaired production gestures.
+
+Nine further fixtures cover a wrapped interest prompt: the original one-drag failure pair and seven consecutive frames from a separate native continuation probe.
+The feedback actions are clickable ViewGroups beneath a four-part prompt container, while Close remains a nested Button.
+Source, successor, and previous author names and their captions are anonymized.
+Public regressions preserve the original source at the failed boundary and separately traverse the probe frames to their captured successor.
+Their synthetic startup and gesture injection do not establish success for the repaired production code on the phone.

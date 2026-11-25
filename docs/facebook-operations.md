@@ -76,6 +76,8 @@ Known author, audience, and timestamp evidence remains attached across header lo
 Native Meta AI modules can bridge Home movement only while their identifying title is visible and their controls retain the captured layout.
 Visible Facebook Plus modules likewise require their identifying title and native media/control layout; hidden labels supply no movement evidence.
 These modules supply no post attribution or engagement targets.
+Wrapped native interest prompts keep their title and feedback labels separate from authored captions when native ownership, control roles, ancestry, and geometry match.
+Authored lookalike wording outside the recognized prompt remains part of the caption.
 Panoramic-photo rendering layers and their native compass remain inside one excluded media surface.
 After the author header disappears, a unique native Share footer can preserve container recognition without author attribution or movement credit.
 Navigation still requires independent visible anchors, and an invalid present header cannot use that fallback.

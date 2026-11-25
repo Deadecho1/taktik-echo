@@ -37,7 +37,13 @@ Both final source-to-wheel builds verify 68 wheel files and 72 source-distributi
 Lint, format, fixture integrity, repository layout, and whitespace checks pass.
 Run `/tmp/facebook-py310/bin/python -m pytest tests/unit/social_media/facebook/test_suggestion_trays.py -q` for the maintained feedback loop.
 
-Ten uninterrupted minutes of native Home browsing are in progress on the frozen candidate.
+The repair is committed locally as `270adf0a`.
+Native run `home-guard-validation-1795590263731273288` crossed both recommendation sections and completed eight advances before a separate context-loss failure.
+Its last successful advance was at 286.834 seconds; that is not the failure duration.
+All production source hashes match, the audit records 88 verified movements and four anchor transfers, and cleanup/Gboard restoration passed.
+Two screenshots remain unreviewed, and no social mutation occurred.
+The [wrapped interest-prompt repair](2026-11-25-facebook-wrapped-interest-prompt.md) tracks the new one-drag reproduction, where native prompt text contaminates an authored caption.
+This run does not satisfy the ten-minute Home gate.
 Audit source hashes, movement, account verification, cleanup, and Gboard before resuming the authorized three-hour mixed soak.
 Preserve any new failure separately and repair its reproduced cause without loosening verification.
 The older native photo-boundary stall, unreviewed screenshots, and incomplete feature coverage remain separate limits.

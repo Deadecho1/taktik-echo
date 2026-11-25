@@ -2,9 +2,10 @@
 
 import re
 
-from taktik.core.shared.ui.geometry import bounds, text_of
+from taktik.core.shared.ui.geometry import bounds, intersection, text_of
 
 from .captions import reel_caption_details
+from .constants import PACKAGE
 from .media import photo_sphere
 from .models import Control, Media, Post, Span
 from .nodes import controls, exposed, spans, uncovered_part, visible
@@ -28,12 +29,76 @@ def album_counter(node):
     )
 
 
+def wrapped_interest_prompt(scope):
+    if (
+        scope.get("class") != "android.view.ViewGroup"
+        or len(scope) != 4
+        or any(
+            parent.get("package") != PACKAGE or parent.get("enabled") == "false"
+            for parent in scope.iterancestors()
+            if parent.tag != "hierarchy"
+        )
+    ):
+        return False
+    title, close_slot, interested_slot, uninterested_slot = scope
+    if (
+        text_of(title) != "Are you interested in this post?"
+        or len(title) != 1
+        or text_of(title[0]) != text_of(title)
+    ):
+        return False
+    buttons = [node for node in scope.iter("node") if node.get("clickable") == "true"]
+    if len(buttons) != 3:
+        return False
+    expected = (
+        ("Close", "android.widget.Button", close_slot),
+        ("Interested", "android.view.ViewGroup", interested_slot),
+        ("Not interested", "android.view.ViewGroup", uninterested_slot),
+    )
+    for button, (label, class_name, slot) in zip(buttons, expected):
+        if (
+            text_of(button) != label
+            or button.get("class") != class_name
+            or slot not in button.iterancestors()
+        ):
+            return False
+    if any(
+        node.get("package") != PACKAGE
+        or node.get("enabled") != "true"
+        or not exposed(node)
+        for node in scope.iter("node")
+    ):
+        return False
+    title_rect = bounds(title)
+    close_rect, interested_rect, uninterested_rect = map(bounds, buttons)
+    return (
+        all(
+            intersection(bounds(node), bounds(scope)) == bounds(node)
+            for node in (title, *buttons)
+        )
+        and title_rect[2] <= close_rect[0]
+        and close_rect[1] <= title_rect[1] < title_rect[3] <= close_rect[3]
+        and interested_rect[1] >= max(title_rect[3], close_rect[3])
+        and interested_rect[1::2] == uninterested_rect[1::2]
+        and interested_rect[2] < uninterested_rect[0]
+    )
+
+
 def interest_prompt(node, card):
-    if text_of(node) != "Are you interested in this post?":
+    label = text_of(node)
+    if label not in {
+        "Are you interested in this post?",
+        "Interested",
+        "Not interested",
+    }:
         return False
     for parent in node.iterancestors():
         if parent is card:
             break
+        if wrapped_interest_prompt(parent):
+            return True
+        if label != "Are you interested in this post?":
+            continue
         labels = {
             text_of(child)
             for child in parent.iter("node")
