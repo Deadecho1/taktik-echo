@@ -53,7 +53,10 @@ All 44 source hashes and 1,030 version checks matched; cleanup and Gboard restor
 Two protected captures were unavailable and 28 PNGs remain unreviewed.
 A separate read-only owned probe captured eight clear menus identical to the original menu, with successful cleanup and Gboard restoration.
 The continuation replay combines that captured clearance with a synthetic clipboard receipt and source return; it is not physical repaired-action evidence.
-Bounded native validation has passed; the three-hour mixed soak is next.
+Bounded native validation has passed.
+Mixed soak `soak-1795641082551240143` started on documentation checkpoint `34421fb8`, with production source matching validated repair `5cd44cb3`.
+It retains the full 10,800-second requirement and every explicit feature gate, including native Reel Photo advancement and source-bound image capture.
+The run subsequently failed during Home caption collapse; its final result is recorded below.
 
 The earlier intermittent search-focus cause remains unresolved.
 A successful unchanged native query-entry/replacement check and captured refusal regressions preserve exact-readback/no-submission behavior without claiming a typing fix.
@@ -66,5 +69,16 @@ Protected-content screenshots remain unavailable under the observed Android SECU
 Saved screenshots remain unreviewed under the instruction to continue without loading images into the conversation.
 Duration alone cannot satisfy the coverage evaluator, and these gaps prevent a release-readiness claim.
 
-See [validation](2026-11-23-facebook.md), [operations](../facebook-operations.md), [the checklist](../facebook-checklist.md), and [the current repair handoff](../handoffs/2026-11-25-facebook-menu-notification.md).
+See [validation](2026-11-23-facebook.md), [operations](../facebook-operations.md), [the checklist](../facebook-checklist.md), and [the current repair handoff](../handoffs/2026-11-26-facebook-caption-collapse.md).
 Publication, merge, consumer dependency updates, and Persona Engine adoption remain subsequent actions.
+
+Mixed soak `soak-1795641082551240143` failed during Home caption collapse with `Cannot verify original collapsed caption.`
+Last saved successful progress was 2,951.182 seconds, not exact failure duration; 42 Reel and 16 Home advances plus 59 native links were verified.
+All 44 source hashes, the runner hash, and 2,589 version checks match; cleanup and Gboard restoration passed with no pending mutation.
+No protected capture was unavailable; 79 PNGs remain unreviewed.
+The exact captured public Browser/real Phone replay reproduces the collapse tap opening hashtag Search.
+The correction uses a verified nonblank leading caption region above native clickable controls and refuses invalid descendant geometry before collapse input.
+Final Standards and Spec reviews, 23 new public regressions, 92 focused checks, and the captured continuation replay pass.
+Python 3.10 and 3.14 each passed 5,061 tests with six skips; both distribution builds and all fixture/lint/format/layout/whitespace checks passed.
+The original-source replay restoration is synthetic; a separate native plain-line diagnostic passed but does not count as production validation.
+Bounded production validation and the three-hour mixed soak remain incomplete.

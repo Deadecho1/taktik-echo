@@ -4,7 +4,11 @@ import re
 
 from taktik.core.shared.ui.geometry import bounds, intersection, text_of
 
-from .captions import reel_caption_details, reel_caption_exclusions
+from .captions import (
+    inline_collapse_target,
+    reel_caption_details,
+    reel_caption_exclusions,
+)
 from .constants import PACKAGE
 from .media import photo_sphere
 from .models import Control, Media, Post, Span
@@ -360,6 +364,11 @@ def feed_posts(window, viewport, overlays):
         labels = [s.text for s in evidence]
         context = {
             "album_count": album_count,
+            "caption_collapse_target": inline_collapse_target(
+                window, body[0], viewport, overlays
+            )
+            if len(body) == 1
+            else None,
             "audience": audience[0] if len(audience) == 1 else None,
             "translation": "translated" if "Rate this translation" in labels else None,
             "advertising": [

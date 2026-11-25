@@ -71,6 +71,9 @@ def read_inline(app, source, screen, max_scrolls):
     if len(controls) != 1:
         raise FacebookError("No unique native expanded-caption collapse target.")
     target = controls[0]
+    region = current.context.get("caption_collapse_target")
+    if region is None or intersection(region, target.bounds) != region:
+        raise FacebookError("No safe native expanded-caption collapse target.")
     exclusions = [*fresh.overlays]
     exclusions.extend(
         c.bounds
@@ -78,7 +81,7 @@ def read_inline(app, source, screen, max_scrolls):
         if c != target and intersection(c.bounds, target.bounds)
     )
     app.guard.check()
-    app.phone.tap(target.bounds, exclude=exclusions).require()
+    app.phone.tap(region, exclude=exclusions).require()
     app.phone.wait(0.3, purpose="readiness")
     restored = app._wait(
         lambda s: (

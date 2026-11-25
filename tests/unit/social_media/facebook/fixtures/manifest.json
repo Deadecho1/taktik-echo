@@ -1285,6 +1285,42 @@
       "source_sha256": "76b458280ebaff17b3607fb12eeb6c0e7d6af20fd11826a9a7df281e53efdc96",
       "synthetic_variant": false,
       "anonymized": true
+    },
+    "home-collapse-linked-collapsed.xml": {
+      "sha256": "6eebfe80de8f574b1edcec994f016e1a0973f595e20f8c94fb28a7fce938692e",
+      "source_sha256": "697fac331138558124dfe781be7fe4f23db00aa4f8102208eb2fad2bef2b87f0",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-linked-expanded.xml": {
+      "sha256": "28bb0e6a87b5024f0f865dc46a51027582f63a7b1e321c7faea14f34a62c697d",
+      "source_sha256": "d06b4076b2d221852a35d780a4b7cf2b6131356ce5dd457e67ff5f6aa2cc7bf0",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-linked-readable.xml": {
+      "sha256": "470a43a54a8300bcc511c321b94ad50fd2be7fe49f2dbf12d76d2c893dd2d0f9",
+      "source_sha256": "2daebfa2a50a102101dcbb40160d1d61ae7b708251c48b7dacb268820ab8a4bd",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-leading-collapsed.xml": {
+      "sha256": "e63bf6fcf4d28fcbd20b873da5204d9089c04bfb1bbb864ae02ab61ccaa792fb",
+      "source_sha256": "d238e84b09ee072ee7058f5dad3dbc3f326fbd5f4416a277a2ef1f3c1aad946d",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-leading-expanded.xml": {
+      "sha256": "ca90b5ccdf2ddf3edead88fc18c5f01fc3e8b61ce34c5768c492b5b765fe6fcc",
+      "source_sha256": "2aff9ff6ae2b934aa7f4cded85c50c1fff0a8421a71b1991065a6a4fa667fd51",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-leading-restored.xml": {
+      "sha256": "e63bf6fcf4d28fcbd20b873da5204d9089c04bfb1bbb864ae02ab61ccaa792fb",
+      "source_sha256": "d238e84b09ee072ee7058f5dad3dbc3f326fbd5f4416a277a2ef1f3c1aad946d",
+      "synthetic_variant": false,
+      "anonymized": true
     }
   }
 }

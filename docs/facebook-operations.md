@@ -122,6 +122,10 @@ Profile, detail, and comment visits must return to the original occurrence.
 Comments retain separate attribution and bounded, incomplete-result reporting.
 Captured Home captions can expand in place.
 That path reads only fully visible text, keeps the source author in view during bounded traversal, then taps the native caption to collapse and verifies the original content identity.
+When embedded controls are present, collapse uses only a nonblank native leading line at least 32 pixels high above every competing control.
+Whitespace beside or below hashtag bounds is not a safe collapse target.
+Caption descendants must retain contained, exposed, enabled geometry; unknown geometry and ambiguous targets refuse before collapse input.
+The final expanded post must remain identical, and source return must be verified before the inspection receives credit.
 A clipped expanded body remains incomplete even when accessibility exposes its full string.
 
 Like, Save, and Follow setters require known native states, verify no-ops, and verify outcomes after one attempt.

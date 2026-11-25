@@ -16,7 +16,10 @@ All 44 source hashes, the saved runner hash, and 276 version checks match; clean
 All 37 menu samples were uncovered, so physical notification clearance remains unobserved and the specific repair retains captured-replay evidence.
 Mixed soak `soak-1795631992377463132` failed after twenty Reel advances when a notification obscured the menu; cleanup and Gboard restoration passed without a pending mutation.
 See the [menu-notification handoff](handoffs/2026-11-25-facebook-menu-notification.md).
+Mixed soak `soak-1795641082551240143` failed during Home caption collapse after 42 Reel and 16 Home advances; cleanup and Gboard restoration passed without a pending mutation.
 The three-hour mixed soak and explicit native Photo coverage remain incomplete.
+The [inline-caption collapse correction](handoffs/2026-11-26-facebook-caption-collapse.md) has passed both final reviews, 92 focused checks, 5,061 tests with six skips on each Python runtime, both verified distributions, and fixture/lint/format/layout/whitespace gates.
+Bounded production native validation remains pending.
 The [search-focus follow-up](handoffs/2026-11-25-facebook-search-focus.md) records the unresolved intermittent focus loss and a successful unchanged query-entry/replacement check.
 No native screenshot review is claimed for saved images that remain unreviewed.
 The ten-minute native Home gate has passed.

@@ -5,13 +5,54 @@ import re
 from taktik.core.shared.ui.geometry import bounds, intersection, text_of
 
 from .constants import PACKAGE
-from .nodes import visible
+from .nodes import exposed, uncovered_part, visible
 
 PUBLICATION_DATE = re.compile(
     r"(?:January|February|March|April|May|June|July|August|September|October|"
     r"November|December) (?:[1-9]|[12][0-9]|3[01])(?:, [0-9]{4})?"
     r"|[1-9][0-9]* (?:minute|hour|day|week|month|year)s? ago"
 )
+
+
+def inline_collapse_target(window, caption, viewport, overlays):
+    if (
+        caption.get("clickable") != "true"
+        or caption.get("enabled") != "true"
+        or not uncovered_part(caption, viewport, overlays)
+    ):
+        return None
+    rect = intersection(bounds(caption), viewport)
+    ancestors = set(caption.iterancestors())
+    descendants = set(caption.iterdescendants("node"))
+    competitors = []
+    for node in window.iter("node"):
+        if node is caption or node in ancestors or node.get("clickable") != "true":
+            continue
+        other = bounds(node)
+        if other is None:
+            return None
+        if node in descendants and (
+            not exposed(node)
+            or node.get("enabled") != "true"
+            or intersection(bounds(caption), other) != other
+        ):
+            return None
+        if node in descendants or intersection(rect, other):
+            competitors.append(node)
+    if competitors:
+        body = text_of(caption)
+        if any(
+            not text_of(node)
+            or body.find(text_of(node)) <= 0
+            or not body[: body.find(text_of(node))].strip()
+            for node in competitors
+        ):
+            return None
+        # Native links can receive taps in whitespace beside or below their bounds.
+        rect = rect[:3] + (min(rect[3], *(bounds(node)[1] for node in competitors)),)
+    if rect[3] - rect[1] < 32 or intersection(rect, viewport) != rect:
+        return None
+    return rect
 
 
 def _caption_node(card, target):
