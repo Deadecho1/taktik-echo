@@ -9,6 +9,7 @@ from .constants import PACKAGE
 from .media import photo_sphere
 from .models import Control, Media, Post, Span
 from .nodes import controls, exposed, spans, uncovered_part, visible
+from .reel_layouts import reel_layouts
 from .reel_readiness import clipped_reel_author
 
 LIKE_OFF = frozenset(
@@ -396,7 +397,8 @@ def feed_posts(window, viewport, overlays):
 
 def reel_posts(window, viewport, overlays):
     result = []
-    for card in window.xpath('.//*[@content-desc="Reels tab details"]'):
+    for layout in reel_layouts(window, viewport, overlays):
+        card = layout.node
         rect = bounds(card)
         if not rect or rect[3] - rect[1] < (viewport[3] - viewport[1]) * 0.6:
             continue
@@ -412,17 +414,11 @@ def reel_posts(window, viewport, overlays):
         if len(authors) != 1 and pending is None:
             continue
         author, match = authors[0] if authors else (None, pending)
-        players = card.xpath(
-            './/*[@class="android.widget.FrameLayout" and @content-desc="Tap to show video controls"]'
-        )
-        media_visible = (
-            len(players) == 1
-            and not len(players[0])
-            and bounds(players[0]) == rect
-            and uncovered_part(players[0], viewport, overlays)
-        )
-        description = text_of(card.getparent())
-        caption_targets = [c for c in targets if c.label == description]
+        media_visible = layout.media_visible
+        description = layout.caption
+        caption_targets = [
+            c for c in targets if c.label == description and layout.media_kind == "reel"
+        ]
         # Accessibility descriptions can contain lines that the video never rendered.
         context = {
             "accessibility_caption": description or None,
@@ -460,7 +456,7 @@ def reel_posts(window, viewport, overlays):
                 targets,
                 (
                     Media(
-                        "reel",
+                        layout.media_kind,
                         rect,
                         description,
                         media_visible,

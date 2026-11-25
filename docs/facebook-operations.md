@@ -11,6 +11,12 @@ Unicode content and display names are preserved.
 Other devices, interface languages, and builds have no support claim.
 The build pin does not disable updates, install an APK, or downgrade the app.
 
+Dedicated Reels recognizes the captured single-photo layout separately from video.
+Native Photo geometry, pager ancestry, creator/avatar ownership, caption, one-item counter, and action rail must agree.
+Mixed video/Photo ownership, galleries, and malformed Photo geometry remain unsupported.
+The observation exposes image media with a distinct content identity; caption completeness stays unknown and Photo caption expansion is unavailable.
+Captured public replays pass, but neither bounded phone check encountered a Photo, so native Photo observation and image capture remain unverified.
+
 ## Ownership and enrollment
 
 The caller checks controller reservations and holds its existing account lock and `phone_interaction.locks.device_lock(serial)` before connecting.
@@ -187,6 +193,8 @@ Its reusable caption, media, link, profile, and comment checks verify source ret
 Caption and comment reports must stay within the requested scroll bounds and preserve consistent completeness and stopping evidence.
 Media credit requires decoded frames matching the native crop, and empty comment visits receive no comment-coverage credit.
 Its soak evaluation requires feature evidence as well as three elapsed hours.
+The current device-specific mixed runner additionally requires verified advancement from a Photo in dedicated Reels and a source-bound image capture there.
+Home image coverage cannot satisfy either Photo requirement.
 Targeted checks cannot rewrite an earlier failed soak result.
 
 ```bash

@@ -4,8 +4,9 @@ This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.
 Current phase: milestone 7, release validation.
-The latest production repair is `d34a8703`, adding bounded readiness for clipped Reel authors after the validated `cfdeb1e4` Home repair.
-The ten-minute native Home gate has passed; mixed soak `soak-1795600439002464381` stopped at a separate Reel author-geometry inconsistency after 27 advances.
+The latest production candidate recognizes captured single-photo cards in dedicated Reels, following caption-target repair `68ae79a2` and menu-readiness repair `39a701a5`.
+Its automated gates pass; native Photo coverage and the three-hour mixed soak remain incomplete.
+The ten-minute native Home gate has passed.
 
 ## Foundation
 
@@ -110,8 +111,11 @@ Cleanup and Gboard restoration succeeded with no pending mutation; the menu-read
 - [x] Bounded native post-menu validation: four Copy link/source returns and four Home advances over 270.877 seconds, successful native settling on other sources, matching source hashes, 214 version checks, cleanup, and Gboard restoration.
   The original five-pixel transition retains captured replay evidence; no social mutation or screenshot occurred.
 
-- [ ] Native Photo cards within the dedicated Reels tab: captured startup `caption-target-validation-1795608056690967014` lacks the required video markers and remains unsupported.
-  Its public startup replay preserves the refusal; a separate fresh startup returned supported video Reels and does not establish Photo-card coverage.
+- [x] Captured single-photo Reels parser and image identity: public startup replay passes, with 37 new Photo regressions, 62 focused checks, both final reviews, 4,969 compatibility tests with six skips per runtime, 205 fixture hashes, and both verified distributions.
+- [ ] Native Photo observation, advancement, and image capture in dedicated Reels.
+  Bounded checks completed 33 video advances plus three recoveries and twelve advances, with matching source hashes, cleanup, and Gboard restoration.
+  Neither encountered a Photo; both failed their explicit Photo coverage requirement and remain uncredited for that layout.
+  Photo caption expansion stays unavailable pending native evidence.
 
 - [x] Reel caption input excludes competing native controls across the window: 17 new public regressions, 131 focused checks, both final independent reviews, 4,932 compatibility tests with six skips per runtime, 203 fixture hashes, and both verified distributions.
 - [x] Native caption correction evidence: six expansions, including two with embedded controls, and two unavailable captions with no input and retained source.

@@ -1225,6 +1225,18 @@
       "source_sha256": "eb2710dd1e64b80c91dce20d307397c002ddb7b1ee60a7808355c6e69585ea30",
       "synthetic_variant": false,
       "anonymized": true
+    },
+    "reel-photo-first.xml": {
+      "sha256": "697128b094cdde78cc5b4093877dcaf62c2a7f5ac9207ba925f808d94ec07fb3",
+      "source_sha256": "d4e25c4c8681c46423e9d6eefef22846b0584a9bace9807a65e0c331dcef6dd3",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-photo-second.xml": {
+      "sha256": "dbf06e6b32439be5d27eeb0f064c7d0bcbdacba7a86e919c8296d898169c4f7f",
+      "source_sha256": "9bc4eefc2815e54262c8f72733106fda46b7e7703f149e5f9cf73f37a1fdaaa8",
+      "synthetic_variant": false,
+      "anonymized": true
     }
   }
 }
