@@ -372,6 +372,35 @@ def same_obscured_menu(before, after):
     return tuple(controls) == after.controls and spans == after.spans
 
 
+def menu_labels_pending(menu):
+    return any(not span.visible for span in menu.spans)
+
+
+def same_settling_menu(before, after):
+    if not menu_labels_pending(before):
+        return same_menu_layout(before, after)
+    pending = {index for index, span in enumerate(before.spans) if not span.visible}
+    normalized = []
+    owners = []
+    for menu in (before, after):
+        labels = {label.span_index: label for label in menu.menu_labels}
+        if not pending <= labels.keys() or any(
+            not span.visible and index not in pending
+            for index, span in enumerate(menu.spans)
+        ):
+            return False
+        owners.append({index: labels[index].control_index for index in pending})
+        # These virtual spans compare wrapper geometry only; visibility stays native.
+        spans = tuple(
+            replace(span, bounds=labels[index].wrapper, visible=True)
+            if index in pending
+            else span
+            for index, span in enumerate(menu.spans)
+        )
+        normalized.append(replace(menu, spans=spans))
+    return owners[0] == owners[1] and same_menu_layout(*normalized)
+
+
 def settled_menu(app, menu, *, reference=None):
     previous = reference or menu
     if previous.overlays or previous.clipboard_text is not None:
@@ -387,13 +416,16 @@ def settled_menu(app, menu, *, reference=None):
             raise FacebookError("The selected post menu changed before the action.")
         if menu.overlays:
             # Occlusion hides controls; keep the last uncovered menu as evidence.
-            if not same_obscured_menu(previous, menu):
+            if menu_labels_pending(previous) or not same_obscured_menu(previous, menu):
                 raise FacebookError("The selected post menu changed under an overlay.")
             stable = 0
         else:
-            if not same_menu_layout(previous, menu):
+            if not same_settling_menu(previous, menu):
                 raise FacebookError("The selected post menu changed before the action.")
-            stable = stable + 1 if menu.controls == previous.controls else 1
+            if menu_labels_pending(menu):
+                stable = 0
+            else:
+                stable = stable + 1 if menu.controls == previous.controls else 1
             if stable == 3:
                 return menu
             previous = menu

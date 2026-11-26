@@ -22,6 +22,13 @@ class Span:
 
 
 @dataclass(frozen=True)
+class MenuLabel:
+    span_index: int
+    control_index: int
+    wrapper: Rect
+
+
+@dataclass(frozen=True)
 class Media:
     kind: str
     bounds: Rect
@@ -94,6 +101,7 @@ class Screen:
     profile_actions: tuple[Control, ...] = ()
     navigation_modules: tuple[NavigationModule, ...] = ()
     scroll_exclusions: tuple[Rect, ...] = ()
+    menu_labels: tuple[MenuLabel, ...] = ()
 
     def control(self, label):
         if not label:

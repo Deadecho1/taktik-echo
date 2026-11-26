@@ -50,4 +50,7 @@ Both final review axes cleared production and runner behavior; the related selec
 Python 3.10 passed 5,162 tests with six skips in 596.59 seconds; Python 3.14 passed 5,162 tests with six skips in 475.88 seconds.
 Both sequential builds verified 71 wheel and 75 sdist files per runtime.
 All 255 fixture hashes, lint, formatting, layout, and whitespace checks passed.
-Bounded native validation remains pending.
+The bounded run on committed `f11a9aa6` subsequently verified eight advances, eight links/source returns, and two linked top32 caption collapses before a separate initial menu-label readiness refusal.
+All source/runner hashes, 348 pin checks, cleanup, and Gboard restoration passed.
+The complete bounded gate remains incomplete because no promotion traversal was verified.
+See the [menu-label follow-up](2026-11-26-facebook-menu-label-readiness.md).

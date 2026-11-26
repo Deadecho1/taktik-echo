@@ -1537,6 +1537,27 @@
       "source_sha256": "52eef71ad46a9fd574ff4fb4a482984b8c3a6df6cb7729491544640af3daaf2c",
       "synthetic_variant": false,
       "anonymized": true
+    },
+    "home-menu-label-source.xml": {
+      "sha256": "30de29cefc0492f0dc4164d32c92542f505697494ade06079fbd69d812ea01db",
+      "source_sha256": "268b2b5fb8928bd4ca9b59443d360eee18b50f57e3a54db6ea5f31d518a46b5e",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "variant": "Anonymized Facebook-window extraction; captured SystemUI status-bar window omitted. Facebook node geometry is unchanged."
+    },
+    "home-menu-label-clipped.xml": {
+      "sha256": "421d6c00269b38600125c6f518c6cbc521144c23dede8e5e13a66a6d529a2574",
+      "source_sha256": "a23929a6c8fd4e264c8e86134feaba0081db16a6767eae3a7e9edd299b21c0d6",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "variant": "Anonymized Facebook-window extraction; captured SystemUI status-bar window omitted. Facebook node geometry is unchanged."
+    },
+    "home-menu-label-clear.xml": {
+      "sha256": "825cf084591e339b74e553c8416b3add9fb26e22e4a4ee62d0506db5dc1b5e6d",
+      "source_sha256": "f51b59f99a46a0a56b67a7c4eedd836fca19066b04eaa3cef0f25984c5677f9c",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "variant": "Anonymized Facebook-window extraction; captured SystemUI status-bar window omitted. Facebook node geometry is unchanged."
     }
   }
 }

@@ -4,12 +4,17 @@ This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.
 Current phase: milestone 7, release validation.
-The current uncommitted [parent-caption preflight candidate](handoffs/2026-11-26-facebook-parent-caption-preflight.md) follows 360-photo menu repair `96df185d`, feedback-motion repair `55547bb7`, Meta Verified repair `19327311`, and top32 repair `8d1dfd09`.
-Both final reviews clear production and the bounded runner; 13 focused and 124 related checks pass.
-Python 3.10 passed 5,162 tests with six skips in 596.59 seconds; Python 3.14 passed 5,162 tests with six skips in 475.88 seconds.
-Both sequential builds verified 71 wheel and 75 sdist files per runtime.
-All 255 fixture hashes, lint, formatting, layout, and whitespace checks passed.
-Bounded native validation remains pending.
+The current [menu-label readiness candidate](handoffs/2026-11-26-facebook-menu-label-readiness.md) follows committed parent-caption repair `f11a9aa6`.
+The bounded Home run on that revision verified eight advances, eight links/source returns, and two linked top32 collapses before refusing initial menu-label clearance.
+All source/runner hashes and 348 pin checks matched; cleanup/Gboard passed without screenshots or social mutations.
+The new candidate preserves clipped visibility and waits for three clear stable samples before menu input.
+The captured public replay passes with synthetic options/clipboard/source-return continuation.
+Both final reviews clear this candidate and the bounded runner; 35 focused and 103 combined menu checks pass.
+Python 3.10 passed 5,197 tests with six skips in 735.06 seconds; Python 3.14 passed 5,197 tests with six skips in 614.81 seconds.
+Both sequential builds verified 72 wheel and 76 sdist files per runtime.
+All 258 fixture hashes, lint, formatting, layout, and whitespace checks pass.
+Bounded native validation is next.
+The preceding parent-caption repair passed both reviews, 13 focused and 124 related checks, 5,162 tests with six skips per runtime, both verified builds, and all 255 fixture/lint/format/layout/whitespace checks.
 The following completed menu gates belong to committed `96df185d`.
 The menu candidate passes both reviews, 28 regressions, and 218 related checks.
 Python 3.10 passed 5,149 tests with six skips in 438.78 seconds; Python 3.14 passed 5,149 tests with six skips in 375.35 seconds.
