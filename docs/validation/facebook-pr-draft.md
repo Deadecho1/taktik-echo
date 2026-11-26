@@ -41,7 +41,11 @@ The related selection passed 101 checks; independent Spec and Standards reviews 
 Python 3.10 passed 5,210 tests with six skips in 600.77 seconds; Python 3.14 passed 5,210 tests with six skips in 487.20 seconds.
 Both sequential builds verified 72 wheel and 76 source-distribution files per runtime.
 All 262 fixture hashes, lint, formatting, layout, and whitespace checks pass.
-The candidate is ready to commit before bounded native validation.
+The empty-detail classification is committed as `b842d386`.
+The latest bounded run verified 22 advances, six links/source returns, and one linked caption return before its deadline.
+A second caption return and native promotion traversal remain missing, so the complete bounded gate and three-hour mixed soak remain incomplete.
+All 45 source hashes, runner hash, 546 pin checks, and cleanup/Gboard passed without screenshots or social mutations.
+The specific empty-detail recovery did not recur and retains replay-only evidence.
 All 137 related checks and both full compatibility suites pass: 5,198 tests with six skips on each runtime.
 All 260 fixture hashes, lint, formatting, layout, and whitespace checks pass.
 Both sequential builds verify 72 wheel and 76 source-distribution files per runtime.

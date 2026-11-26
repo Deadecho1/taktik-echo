@@ -54,4 +54,18 @@ The parent passed 101 related checks; independent Spec and Standards reviews pas
 All 262 fixture hashes, lint, formatting, repository layout, and whitespace checks pass.
 Both sequential builds verify 72 wheel and 76 source-distribution files per runtime.
 Python 3.10 passed 5,210 tests with six skips in 600.77 seconds; Python 3.14 passed 5,210 tests with six skips in 487.20 seconds.
-The candidate is ready to commit before bounded native validation.
+The candidate was committed before bounded native validation.
+
+The capability classification is committed as `b842d386`.
+Bounded native run `home-release-validation-1795725458482145419` reached the 720-second operations deadline before completing required coverage.
+Its last successful checkpoint was 711.750 seconds, with 22 verified Home advances, six links/source returns, and one linked top32 caption return.
+A second caption return and native promotion traversal remain missing.
+No promotion title appeared in any captured XML.
+Two known unsafe caption opportunities were recorded unavailable before input.
+The empty-detail capability outcome did not recur, so its native recovery path remains unobserved.
+All 45 source hashes and runner hash matched; all 546 recorded pin checks succeeded.
+Cleanup/Gboard passed without screenshots, social mutations, or pending restoration.
+All 49 menu samples were uncovered and had no pending child label, so native clipping clearance remains unobserved.
+The failed run is not relabeled as passed; no three-hour mixed soak was started.
+No phone run is active.
+Further progress on the bounded gate requires eligible native caption and promotion opportunities.
