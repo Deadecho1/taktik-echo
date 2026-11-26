@@ -12,7 +12,9 @@ Single native Photo cards in Reels report image media separately from video, whi
 Independent native text/geometry evidence proves movement, with strict source ownership, control exclusion, foreground checks, eight no-progress attempts, and a 32-gesture limit.
 Shared Phone capture rejects generated fallback images and bounds read-only native retries.
 
-The current correction preserves Home navigation through the captured Meta Verified subscription promotion while keeping it separate from posts and engagement.
+The current correction preserves movement evidence when a native post caption clips at the status-bar edge.
+It recognizes the complete flat feedback prompt but adds only its title to the existing post-body evidence, requiring an independent moving anchor and preserving source identity.
+The preceding correction preserves Home navigation through the captured Meta Verified subscription promotion while keeping it separate from posts and engagement.
 Recognition requires native noninteractive containers, visible title, captured disclosure, scoped controls, and ordered offer geometry; it adds no touch surface.
 The preceding repair prevents a collapse tap beside or below an embedded hashtag from opening Search.
 Linked inline captions collapse only through the top 32 pixels of a verified nonblank leading region above competing native controls, with contained, exposed, enabled descendant geometry and strict final source equality.
@@ -23,7 +25,12 @@ Other observed menu changes refuse immediately; an initially obscured menu witho
 ## Candidate and automated validation
 
 Branch: `feature/facebook-platform`, based on maintained `origin/main` at `698696ab`.
-The reviewed promotion correction follows `8d1dfd09`, top-row inline-caption collapse, and `5cd44cb3`, notification-menu readiness.
+The feedback-motion candidate follows `19327311`, Meta Verified navigation; `8d1dfd09`, top-row inline-caption collapse; and `5cd44cb3`, notification-menu readiness.
+Its final reviews, 26 focused checks, and 216 related checks pass.
+Python 3.10 passed 5,121 tests with six skips in 446.20 seconds; Python 3.14 passed 5,121 tests with six skips in 370.61 seconds.
+Both sequential distribution builds verified 71 wheel and 75 sdist files per runtime.
+All 250 fixture hashes, lint, formatting, layout, and whitespace checks passed.
+
 This is an unpublished local draft at milestone 7, release validation.
 Unrelated X validation edits and the X plan remain preserved.
 
@@ -38,7 +45,8 @@ These final corrected-candidate results supersede the preceding 5,066-test check
 The preceding caption replay uses captured restoration of the exact native source from a bounded diagnostic; its earlier failure retains the explicitly synthetic continuation separately.
 The production bounded caption check failed on `a3f66db1`: a tap inside the leading region still opened hashtag Search.
 The 32-pixel minimum-height rule did not guarantee a safe collapse target.
-A bounded native diagnostic then restored that exact source with a top32 tap; the follow-up candidate caps its vertical range accordingly and awaits production validation.
+A bounded native diagnostic then restored that exact source with a top32 tap.
+Production subsequently verified one linked top32 collapse and source return in the combined Home run, which later failed during advancement.
 
 ## Native evidence and limits
 
@@ -72,8 +80,12 @@ The next bounded run on `8d1dfd09` verified a plain-caption collapse and one lin
 Cleanup/Gboard and all source/version checks passed.
 Both reviews cleared the navigation correction and 29 focused regressions pass; the captured replay ends explicitly at an uncaptured successor boundary.
 The exact promotion was unavailable to a direct probe and a bounded twelve-advance scan, so no production traversal credit is claimed.
-Bounded production linked-caption validation and the three-hour mixed soak remain incomplete.
+Combined run `home-release-validation-1795683727971500397` on `19327311` verified seven advances, eight links/source returns, and one linked top32 collapse before failing at a clipped-caption feedback boundary.
+Its last successful checkpoint was 370.894 seconds; all source/runner hashes and 322 pin checks matched, and cleanup/Gboard passed with no screenshots or social mutations.
+The new public replay retains nine captured movements and explicitly stops at its uncaptured successor boundary.
+The reviewed exact-source continuation diagnostic found that Facebook had replaced the source and refused before scrolling; cleanup/Gboard passed.
+The complete bounded production gate, promotion traversal, and three-hour mixed soak remain incomplete.
 Duration alone cannot satisfy the coverage evaluator, and these gaps prevent a release-readiness claim.
 
-See [validation](2026-11-23-facebook.md), [operations](../facebook-operations.md), [the checklist](../facebook-checklist.md), and [the current repair handoff](../handoffs/2026-11-26-facebook-meta-verified.md).
+See [validation](2026-11-23-facebook.md), [operations](../facebook-operations.md), [the checklist](../facebook-checklist.md), and [the current repair handoff](../handoffs/2026-11-26-facebook-feedback-motion.md).
 Publication, merge, consumer dependency updates, and Persona Engine adoption remain subsequent actions.

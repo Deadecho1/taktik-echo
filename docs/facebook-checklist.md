@@ -4,9 +4,16 @@ This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.
 Current phase: milestone 7, release validation.
-The current reviewed Meta Verified navigation correction follows committed top32 repair `8d1dfd09`.
-Both reviews, 5,095 tests with six skips per runtime, both verified builds, all 240 fixture hashes, lint, format, layout, and whitespace gates pass.
-The combined production Home gate remains pending.
+The current uncommitted [feedback-motion candidate](handoffs/2026-11-26-facebook-feedback-motion.md) follows Meta Verified repair `19327311` and top32 repair `8d1dfd09`.
+Both final reviews clear the corrected candidate, with 26 focused and 216 related checks passing.
+Python 3.10 passed 5,121 tests with six skips in 446.20 seconds; Python 3.14 passed 5,121 tests with six skips in 370.61 seconds.
+Both sequential distribution builds verified 71 wheel and 75 sdist files per runtime.
+All 250 fixture hashes, lint, formatting, layout, and whitespace checks passed.
+Bounded native validation remains pending.
+For the committed Meta Verified repair, both reviews, 5,095 tests with six skips per runtime, both verified builds, all 240 fixture hashes, lint, format, layout, and whitespace gates pass.
+The combined production Home gate failed at a later feedback boundary after seven advances, eight links/source returns, and one verified linked top32 collapse.
+All source/runner hashes and 322 pin checks matched; cleanup/Gboard passed without social mutations or screenshots.
+The full bounded gate and promotion-to-successor evidence remain pending.
 The [promotion handoff](handoffs/2026-11-26-facebook-meta-verified.md) records the new advance-limit failure and partial replay; native promotion-to-successor validation remains open.
 The preceding notification-menu correction is `5cd44cb3`, against `643f3ae3`.
 Final Standards and Spec reviews cleared both repairs; the search-focus refusal checkpoint did not change typing.
@@ -24,7 +31,7 @@ Mixed soak `soak-1795641082551240143` failed during Home caption collapse after 
 The three-hour mixed soak and explicit native Photo coverage remain incomplete.
 The [top32 inline-caption correction](handoffs/2026-11-26-facebook-caption-collapse.md) has passed both final reviews, 97 review checks, 5,066 tests with six skips on each Python runtime, both verified distributions, and all 224 fixture/lint/format/layout/whitespace gates.
 Bounded production native run `inline-collapse-validation-1795646270735163652` failed when a tap inside the leading region still opened hashtag Search.
-Cleanup/Gboard passed; a reviewed top32 native diagnostic restored the exact source and the narrower production candidate awaits bounded validation.
+Cleanup/Gboard passed; the subsequent combined production run verified one top32 linked collapse/source return before its later advancement failure.
 The soak was not restarted.
 The [search-focus follow-up](handoffs/2026-11-25-facebook-search-focus.md) records the unresolved intermittent focus loss and a successful unchanged query-entry/replacement check.
 No native screenshot review is claimed for saved images that remain unreviewed.

@@ -32,6 +32,72 @@ def evidence(nodes, viewport, overlays):
     )
 
 
+def body_feedback(row, viewport, overlays):
+    titles = named(row, "Are you interested in this post?", "android.view.ViewGroup")
+    if len(titles) != 1:
+        return ()
+    title = titles[0]
+    wrapper = title.getparent()
+    scope = wrapper.getparent()
+    if (
+        len(wrapper) != 1
+        or len(title)
+        or bounds(wrapper) != bounds(title)
+        or scope.get("class") != "android.view.View"
+        or scope.get("clickable") != "false"
+        or len(scope) != 3
+        or scope[0] is not wrapper
+    ):
+        return ()
+    _, close, actions = scope
+    if len(close) or len(actions) != 2:
+        return ()
+    buttons = (close, *actions)
+    for button, label in zip(buttons, ("Close", "Interested", "Not interested")):
+        if (
+            button.get("class") != "android.widget.Button"
+            or button.get("clickable") != "true"
+            or text_of(button) != label
+        ):
+            return ()
+        if button is not close and (
+            len(button) != 1 or len(button[0]) or text_of(button[0]) != label
+        ):
+            return ()
+    containers = []
+    for parent in scope.iterancestors():
+        containers.append(parent)
+        if parent is row:
+            break
+    if not containers or containers[-1] is not row:
+        return ()
+    for node in (*scope.iter("node"), *containers):
+        if not native(node) or node.get("enabled") != "true":
+            return ()
+        if (
+            node is not scope
+            and node not in buttons
+            and (
+                node.get("class") != "android.view.ViewGroup"
+                or node.get("clickable") != "false"
+            )
+        ):
+            return ()
+    title_rect, close_rect = bounds(title), bounds(close)
+    left, right = map(bounds, actions)
+    if (
+        title_rect[2] > close_rect[0]
+        or not close_rect[1] <= title_rect[1] < title_rect[3] <= close_rect[3]
+        or left[1] < max(title_rect[3], close_rect[3])
+        or left[1::2] != right[1::2]
+        or left[2] >= right[0]
+        or not all(visible(node, viewport, overlays) for node in (title, *buttons))
+    ):
+        return ()
+    # One anchor requires independent body movement, not a prompt-only reflow.
+    return (title,)
+
+
 def post_body(row, viewport, overlays):
     media = named(row, "Photo", "android.widget.ImageView") + named(
         row, "Reel", "android.widget.Button"
@@ -94,7 +160,11 @@ def post_body(row, viewport, overlays):
         return None
     return NavigationModule(
         ("post_body", text_of(caption), text_of(surface)),
-        evidence((caption, surface), viewport, overlays),
+        evidence(
+            (caption, surface, *body_feedback(row, viewport, overlays)),
+            viewport,
+            overlays,
+        ),
         text_anchors=(text_of(caption),),
         owner=owners[0] if owners else None,
     )

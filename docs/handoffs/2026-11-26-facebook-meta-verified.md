@@ -72,3 +72,20 @@ Credit is recorded only after the public advance succeeds.
 Review reproduced two false-credit cases, missing successor ordering and a stationary promotion with other moving content; both were fixed and independently tested before phone execution.
 Post-startup operations have a hard 720-second Phone deadline inside the 900-second session deadline, retaining ownership, reservations, canonical account startup, pin, cancellation, checked cleanup/Gboard, and no social mutations or screenshots.
 No production native run or three-hour soak can receive credit from the unavailable-target probes or partial replay.
+
+## Home feedback-boundary failure after verified linked collapse
+
+Combined production run `home-release-validation-1795683727971500397` on `19327311` failed with `Facebook browsing context was lost.`
+The last successful loop checkpoint was 370.894 seconds, not the exact failure duration.
+Seven Home advances, eight links/source returns, and one expanded linked-caption top32 collapse/source return passed; no promotion traversal was recorded.
+The native expanded frame is `read-01069-hierarchy.xml`; the collapse tap was `(596, 1791)` in region `(33, 1778, 1047, 1810)`, above hashtag controls beginning at y=1951.
+All 44 source hashes, runner hash, and 322 exact-version checks matched.
+Cleanup/Gboard passed with no screenshots, social mutations, or pending mutation.
+The full combined native gate and three-hour soak remain incomplete.
+
+The subsequent public advance failed after nine drags.
+Its captured public Browser/real Phone replay, `replay_home_advance.py`, reproduces the exact refusal in under one second.
+Between frames 1121 and 1125 the caption clips at the top edge, so its geometry correctly stops proving motion.
+Only the photo anchor remains; the visible native feedback prompt and shopping label each move by -32 pixels but currently supply no navigation evidence.
+The next diagnosis tests strictly scoped feedback evidence while preserving clipping safeguards, movement predicates, attribution boundaries, and attempt limits.
+The [feedback-motion follow-up](2026-11-26-facebook-feedback-motion.md) now records the reviewed correction; no phone run is active.

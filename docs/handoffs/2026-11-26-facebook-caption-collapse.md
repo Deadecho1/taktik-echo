@@ -133,3 +133,14 @@ The captured public replay reproduces the advancement refusal in fifteen drags.
 The selected post gives way to an unrecognized Meta Verified promotion; adding only its captured title and scoped option/Hide anchors in an offline diagnostic restores six missing movement measurements of 53 to 54 pixels.
 No production navigation change has been made; a bounded continuation probe is under review.
 The top32 correction remains pending complete bounded native validation, and the three-hour soak has not restarted.
+
+## Subsequent production linked-collapse evidence
+
+Combined production run `home-release-validation-1795683727971500397` on `19327311` verified one linked-caption expansion and top32 collapse/source return.
+Native expanded frame `read-01069-hierarchy.xml` precedes the tap `(596, 1791)` in region `(33, 1778, 1047, 1810)`; embedded hashtag controls begin at y=1951.
+The run later failed during the next Home advance with `Facebook browsing context was lost.`, after seven verified advances and eight links/source returns.
+Its last successful loop checkpoint was 370.894 seconds, not the exact failure duration.
+All 44 source hashes, runner hash, and 322 version checks matched; cleanup/Gboard passed with no screenshots or social mutations.
+This establishes native production evidence for the linked collapse, while the complete combined bounded gate and promotion-to-successor requirement remain open.
+The [feedback-motion follow-up](2026-11-26-facebook-feedback-motion.md) records the later advancement diagnosis and candidate.
+No new three-hour soak has started.
