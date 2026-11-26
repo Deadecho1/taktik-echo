@@ -4,12 +4,20 @@ This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.
 Current phase: milestone 7, release validation.
-The current uncommitted [feedback-motion candidate](handoffs/2026-11-26-facebook-feedback-motion.md) follows Meta Verified repair `19327311` and top32 repair `8d1dfd09`.
+The current uncommitted [360-photo menu candidate](handoffs/2026-11-26-facebook-photo-menu.md) follows feedback-motion repair `55547bb7`, Meta Verified repair `19327311`, and top32 repair `8d1dfd09`.
+The menu candidate passes both reviews, 28 regressions, and 218 related checks.
+Python 3.10 passed 5,149 tests with six skips in 438.78 seconds; Python 3.14 passed 5,149 tests with six skips in 375.35 seconds.
+Both sequential builds verify 71 wheel and 75 sdist files per runtime.
+All 253 fixture hashes, lint, formatting, layout, and whitespace checks passed.
+Native diagnostic expansion reached the regular Copy link menu with clean cleanup, but production Copy link/source return remains pending.
+The following complete gates apply to committed feedback-motion repair `55547bb7`.
 Both final reviews clear the corrected candidate, with 26 focused and 216 related checks passing.
 Python 3.10 passed 5,121 tests with six skips in 446.20 seconds; Python 3.14 passed 5,121 tests with six skips in 370.61 seconds.
 Both sequential distribution builds verified 71 wheel and 75 sdist files per runtime.
 All 250 fixture hashes, lint, formatting, layout, and whitespace checks passed.
-Bounded native validation remains pending.
+The next bounded run on `55547bb7` failed on an unrecognized 360-photo quick menu after four advances, four links/source returns, and one caption return.
+All source/runner hashes and 192 pin checks matched; cleanup/Gboard passed without screenshots or social mutations.
+Complete bounded native validation remains pending.
 For the committed Meta Verified repair, both reviews, 5,095 tests with six skips per runtime, both verified builds, all 240 fixture hashes, lint, format, layout, and whitespace gates pass.
 The combined production Home gate failed at a later feedback boundary after seven advances, eight links/source returns, and one verified linked top32 collapse.
 All source/runner hashes and 322 pin checks matched; cleanup/Gboard passed without social mutations or screenshots.

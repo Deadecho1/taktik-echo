@@ -52,3 +52,14 @@ Python 3.10 passed 5,121 tests with six skips in 446.20 seconds; Python 3.14 pas
 Both sequential distribution builds verified 71 wheel and 75 sdist files per runtime.
 All 250 fixture hashes, lint, formatting, layout, and whitespace checks passed.
 Bounded production validation remains pending; no new three-hour soak has started.
+
+## Subsequent bounded production menu failure
+
+Combined run `home-release-validation-1795685598322793179` on `55547bb7` failed with `Cannot verify selected post menu.`
+Its last successful checkpoint was 239.635 seconds, with four verified advances, four Copy links/source returns, and one plain-caption expansion/collapse.
+No linked collapse or promotion traversal was recorded.
+All 44 source hashes, runner hash, and 192 exact-version checks matched; cleanup/Gboard passed without screenshots, social mutations, or pending mutation.
+The source is a native 360-photo post whose quick menu contains Interested, Not interested, Save 360 photo, Report photo, AI content, and More options.
+Eight post-tap XML samples retain the same unsupported menu.
+The public Browser/real Phone replay `replay_photo_menu.py` in that run reproduces the exact refusal with one source-menu tap.
+No feedback-motion regression was observed, but complete bounded validation and promotion traversal remain open, and no new soak has started.

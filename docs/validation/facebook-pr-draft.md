@@ -12,7 +12,9 @@ Single native Photo cards in Reels report image media separately from video, whi
 Independent native text/geometry evidence proves movement, with strict source ownership, control exclusion, foreground checks, eight no-progress attempts, and a 32-gesture limit.
 Shared Phone capture rejects generated fallback images and bounds read-only native retries.
 
-The current correction preserves movement evidence when a native post caption clips at the status-bar edge.
+The current correction recognizes the captured 360-photo quick menu so Copy link can reach its regular options level using existing freshness and source-return checks.
+It adds no 360-photo Save state or image-capture capability.
+The preceding correction preserves movement evidence when a native post caption clips at the status-bar edge.
 It recognizes the complete flat feedback prompt but adds only its title to the existing post-body evidence, requiring an independent moving anchor and preserving source identity.
 The preceding correction preserves Home navigation through the captured Meta Verified subscription promotion while keeping it separate from posts and engagement.
 Recognition requires native noninteractive containers, visible title, captured disclosure, scoped controls, and ordered offer geometry; it adds no touch surface.
@@ -25,7 +27,13 @@ Other observed menu changes refuse immediately; an initially obscured menu witho
 ## Candidate and automated validation
 
 Branch: `feature/facebook-platform`, based on maintained `origin/main` at `698696ab`.
-The feedback-motion candidate follows `19327311`, Meta Verified navigation; `8d1dfd09`, top-row inline-caption collapse; and `5cd44cb3`, notification-menu readiness.
+The 360-photo menu candidate follows `55547bb7`, feedback movement; `19327311`, Meta Verified navigation; `8d1dfd09`, top-row inline-caption collapse; and `5cd44cb3`, notification-menu readiness.
+Both menu reviews pass, with 28 regressions and 218 related tests.
+Python 3.10 passed 5,149 tests with six skips in 438.78 seconds; Python 3.14 passed 5,149 tests with six skips in 375.35 seconds.
+Both sequential builds verify 71 wheel and 75 sdist files per runtime.
+All 253 fixture hashes, lint, formatting, layout, and whitespace checks passed.
+
+The following full gate results belong to committed feedback-motion repair `55547bb7`.
 Its final reviews, 26 focused checks, and 216 related checks pass.
 Python 3.10 passed 5,121 tests with six skips in 446.20 seconds; Python 3.14 passed 5,121 tests with six skips in 370.61 seconds.
 Both sequential distribution builds verified 71 wheel and 75 sdist files per runtime.
@@ -84,8 +92,13 @@ Combined run `home-release-validation-1795683727971500397` on `19327311` verifie
 Its last successful checkpoint was 370.894 seconds; all source/runner hashes and 322 pin checks matched, and cleanup/Gboard passed with no screenshots or social mutations.
 The new public replay retains nine captured movements and explicitly stops at its uncaptured successor boundary.
 The reviewed exact-source continuation diagnostic found that Facebook had replaced the source and refused before scrolling; cleanup/Gboard passed.
+The next bounded run, `home-release-validation-1795685598322793179`, verified four advances, four links/source returns, and one plain-caption return before refusing an unrecognized 360-photo quick menu.
+Its last successful checkpoint was 239.635 seconds; all 44 source hashes, runner hash, and 192 pin checks matched, and cleanup/Gboard passed.
+A reviewed native diagnostic then opened the regular Copy link menu in one More options tap and captured four stable XML samples, with all hashes, 20 pin checks, cleanup/Gboard passing.
+The public replay combines those native menus with an explicitly synthetic clipboard receipt and source-return ordering.
+Both reviews cleared a separate targeted public 360-photo Copy link/source-return and successor runner; it has not yet run.
 The complete bounded production gate, promotion traversal, and three-hour mixed soak remain incomplete.
 Duration alone cannot satisfy the coverage evaluator, and these gaps prevent a release-readiness claim.
 
-See [validation](2026-11-23-facebook.md), [operations](../facebook-operations.md), [the checklist](../facebook-checklist.md), and [the current repair handoff](../handoffs/2026-11-26-facebook-feedback-motion.md).
+See [validation](2026-11-23-facebook.md), [operations](../facebook-operations.md), [the checklist](../facebook-checklist.md), and [the current repair handoff](../handoffs/2026-11-26-facebook-photo-menu.md).
 Publication, merge, consumer dependency updates, and Persona Engine adoption remain subsequent actions.

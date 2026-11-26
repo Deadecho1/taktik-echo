@@ -1507,6 +1507,24 @@
       "source_sha256": "9b206fd5d166a8e0889b0f63ad22f6c39e68d76a3f1b81e3b01d50c535309733",
       "synthetic_variant": false,
       "anonymized": true
+    },
+    "home-photo-360-menu-source.xml": {
+      "sha256": "6167e98648a88ea71c8e445d4c12fd3166a82a2962e95dcdcc9bbe6cef14cdca",
+      "source_sha256": "78c6105ff67027491d3ce339a7c5185e1e7bbf5d23dc473ee9dc8f91bddef102",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-photo-360-quick-menu.xml": {
+      "sha256": "70c93fc94e71ca3723fe063fe8204f5f24b73a2e974715936d54a6f8faa79b68",
+      "source_sha256": "745b03d00ff0809ef52cf135180f84906d7196b8cede73d5d92d37b42ff0c932",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-photo-360-expanded-menu.xml": {
+      "sha256": "57e20bca18670d11b515afe57df416d92d6ea69bf66649baac89971bede67e93",
+      "source_sha256": "25330edcab7fa72e725ffd029ef29e4a0942cb4a95976530648825f61935e743",
+      "synthetic_variant": false,
+      "anonymized": true
     }
   }
 }

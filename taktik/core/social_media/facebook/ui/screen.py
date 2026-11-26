@@ -260,6 +260,7 @@ def read_screen(xml, size):
         and (
             bool({"Save post", "Unsave post"} & targets)
             or {"Save reel", "Report reel"} <= targets
+            or {"Save 360 photo", "Report photo"} <= targets
         )
     ):
         kind = "post_menu"

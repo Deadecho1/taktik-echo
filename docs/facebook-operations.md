@@ -83,6 +83,8 @@ Known author, audience, and timestamp evidence remains attached across header lo
 Native Meta AI modules can bridge Home movement only while their identifying title is visible and their controls retain the captured layout.
 Visible Facebook Plus modules likewise require their identifying title and native media/control layout; hidden labels supply no movement evidence.
 Captured Meta Verified subscription promotions require their visible title, exact disclosure, native noninteractive containers, scoped controls, and ordered offer geometry.
+Native 360-photo quick menus require the captured Save 360 photo / Report photo pair alongside the existing quick-menu controls before Copy link navigation.
+That signature grants no 360-photo Save-state support or image-capture capability.
 A fully visible native flat feedback prompt can supplement post-body movement only within the existing caption/media identity and retained owner.
 Its strict title/Close/action hierarchy and noninteractive native containers grant no caption attribution, action target, or gesture surface.
 Their local navigation identity retains the displayed account name and offer; changed evidence breaks continuity.
