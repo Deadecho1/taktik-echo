@@ -4,7 +4,10 @@ This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.
 Current phase: milestone 7, release validation.
-The latest committed production repair is `a3f66db1`, with a reviewed top32 follow-up awaiting commit.
+The current reviewed Meta Verified navigation correction follows committed top32 repair `8d1dfd09`.
+Both reviews, 5,095 tests with six skips per runtime, both verified builds, all 240 fixture hashes, lint, format, layout, and whitespace gates pass.
+The combined production Home gate remains pending.
+The [promotion handoff](handoffs/2026-11-26-facebook-meta-verified.md) records the new advance-limit failure and partial replay; native promotion-to-successor validation remains open.
 The preceding notification-menu correction is `5cd44cb3`, against `643f3ae3`.
 Final Standards and Spec reviews cleared both repairs; the search-focus refusal checkpoint did not change typing.
 It waits without input for a notification to clear from a previously identified menu, refuses other observed changes immediately, and requires three stable uncovered samples within bounded readiness.

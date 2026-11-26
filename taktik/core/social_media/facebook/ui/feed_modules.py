@@ -121,6 +121,9 @@ def recommendation(row, viewport, overlays):
         <= bounds(option)[3]
     ):
         return None
+    promotion = verified_badge_promotion(row, option, hide, viewport, overlays)
+    if promotion is not None:
+        return promotion
     titles = named(row, "Do more with Meta AI", "android.view.ViewGroup")
     if len(titles) == 1:
         title = titles[0]
@@ -158,6 +161,71 @@ def recommendation(row, viewport, overlays):
         ("facebook_plus", text_of(title)),
         evidence((title, option, hide), viewport, overlays),
         text_anchors=(text_of(title),),
+    )
+
+
+def verified_badge_promotion(row, option, hide, viewport, overlays):
+    titles = named(row, "Get a verified badge", "android.view.ViewGroup")
+    if len(titles) != 1 or not visible(titles[0], viewport, overlays):
+        return None
+    title = titles[0]
+    details = title.getparent()
+    container = details.getparent()
+    if (
+        len(details) != 2
+        or details[0] is not title
+        or len(container) != 3
+        or container[1] is not details
+    ):
+        return None
+    header, _, offer = container
+    description = details[1]
+    containers = []
+    for parent in title.iterancestors():
+        containers.append(parent)
+        if parent is row:
+            break
+    if not containers or containers[-1] is not row:
+        return None
+    nodes = (header, title, description, *containers)
+    if any(
+        node.get("class") != "android.view.ViewGroup"
+        or node.get("clickable") != "false"
+        or not native(node)
+        for node in nodes
+    ):
+        return None
+    names = [
+        node
+        for node in header
+        if text_of(node) and node.get("class") == "android.view.ViewGroup"
+    ]
+    if (
+        len(names) != 1
+        or not native(names[0])
+        or names[0].get("clickable") != "false"
+        or hide.get("clickable") != "true"
+        or option not in header.iterdescendants()
+        or text_of(description)
+        != (
+            "Profiles with a verified badge get more engagement on average. "
+            "Try Meta Verified free for 1 month. Cancel any time."
+        )
+        or offer.get("class") != "android.widget.Button"
+        or offer.get("clickable") != "true"
+        or not native(offer)
+        or not text_of(offer).startswith("Try for ")
+        or not bounds(header)[3]
+        <= bounds(title)[1]
+        < bounds(title)[3]
+        <= bounds(description)[1]
+        < bounds(description)[3]
+        <= bounds(offer)[1]
+    ):
+        return None
+    return NavigationModule(
+        ("meta_verified", text_of(names[0]), text_of(description), text_of(offer)),
+        evidence((title, option, hide), viewport, overlays),
     )
 
 

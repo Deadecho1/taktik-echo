@@ -124,3 +124,12 @@ Standards and Spec reviews cleared production code, runner evidence guards, and 
 The Standards selection passed 97 focused checks; Spec independently passed 80 focused checks and 29 checks after anonymization.
 All 224 fixture hashes, lint, formatting, layout, and whitespace gates passed.
 The exact-source native continuation replay passed; production-only bounded validation remains the next gate before restarting the soak.
+
+Bounded production run `inline-collapse-validation-1795673131729042915` on `8d1dfd09` failed with `Cannot verify a successor within the Facebook advance limit.`
+It verified one opaque link/source return and one plain caption expansion/collapse, but no linked collapse or completed Home advance.
+No successful loop-duration checkpoint was saved.
+All 44 source hashes, runner hash, and 69 version checks matched; cleanup/Gboard passed without social mutations or screenshots.
+The captured public replay reproduces the advancement refusal in fifteen drags.
+The selected post gives way to an unrecognized Meta Verified promotion; adding only its captured title and scoped option/Hide anchors in an offline diagnostic restores six missing movement measurements of 53 to 54 pixels.
+No production navigation change has been made; a bounded continuation probe is under review.
+The top32 correction remains pending complete bounded native validation, and the three-hour soak has not restarted.

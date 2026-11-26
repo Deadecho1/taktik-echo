@@ -12,7 +12,9 @@ Single native Photo cards in Reels report image media separately from video, whi
 Independent native text/geometry evidence proves movement, with strict source ownership, control exclusion, foreground checks, eight no-progress attempts, and a 32-gesture limit.
 Shared Phone capture rejects generated fallback images and bounds read-only native retries.
 
-The latest repair prevents a collapse tap beside or below an embedded hashtag from opening Search.
+The current correction preserves Home navigation through the captured Meta Verified subscription promotion while keeping it separate from posts and engagement.
+Recognition requires native noninteractive containers, visible title, captured disclosure, scoped controls, and ordered offer geometry; it adds no touch surface.
+The preceding repair prevents a collapse tap beside or below an embedded hashtag from opening Search.
 Linked inline captions collapse only through the top 32 pixels of a verified nonblank leading region above competing native controls, with contained, exposed, enabled descendant geometry and strict final source equality.
 Blank first lines and clipped caption tops refuse collapse input.
 The preceding notification-menu repair waits without input while an Android notification covers a previously identified menu and requires three stable uncovered samples within bounded readiness.
@@ -21,18 +23,19 @@ Other observed menu changes refuse immediately; an initially obscured menu witho
 ## Candidate and automated validation
 
 Branch: `feature/facebook-platform`, based on maintained `origin/main` at `698696ab`.
-Latest committed production revision: `a3f66db1`, inline-caption collapse; preceding notification-menu repair: `5cd44cb3`.
+The reviewed promotion correction follows `8d1dfd09`, top-row inline-caption collapse, and `5cd44cb3`, notification-menu readiness.
 This is an unpublished local draft at milestone 7, release validation.
 Unrelated X validation edits and the X plan remain preserved.
 
 Final Standards and Spec reviews cleared the corrected production candidate and its bounded native runner.
-The final review selection passed 97 focused checks and the captured continuation replay.
-The follow-up adds three public failure regressions and two reader safety checks.
-Python 3.10 and Python 3.14 each passed 5,066 compatibility tests with six skips, in 510.65 and 426.70 seconds respectively.
+Both final review axes cleared the promotion reader and all 29 focused regressions pass.
+The related navigation selection passed 169 checks before the final two container guards, which also passed independently.
+The public replay retains all fifteen native movements, then cancels at the uncaptured successor boundary without completed-advance credit.
+Python 3.10 and Python 3.14 each passed 5,095 compatibility tests with six skips, in 546.30 and 446.94 seconds respectively.
 Both sequential source-to-wheel builds verify 71 wheel and 75 source-distribution files byte-for-byte.
-All 224 fixture hashes, lint, formatting, layout, and whitespace checks pass.
-These final corrected-candidate results supersede the preceding 5,061-test checkpoint.
-The latest replay uses captured restoration of the exact native source from a bounded diagnostic; the earlier failure retains its explicitly synthetic continuation separately.
+All 240 fixture hashes, lint, formatting, layout, and whitespace checks pass.
+These final corrected-candidate results supersede the preceding 5,066-test checkpoint.
+The preceding caption replay uses captured restoration of the exact native source from a bounded diagnostic; its earlier failure retains the explicitly synthetic continuation separately.
 The production bounded caption check failed on `a3f66db1`: a tap inside the leading region still opened hashtag Search.
 The 32-pixel minimum-height rule did not guarantee a safe collapse target.
 A bounded native diagnostic then restored that exact source with a top32 tap; the follow-up candidate caps its vertical range accordingly and awaits production validation.
@@ -65,8 +68,12 @@ Protected-content screenshots remain unavailable under the observed Android SECU
 Saved screenshots remain unreviewed under the instruction to continue without loading images into the conversation.
 Bounded production run `inline-collapse-validation-1795646270735163652` failed after two verified advances and three links/source returns.
 All 44 source hashes, the runner hash, and 128 version checks matched; cleanup/Gboard passed without social mutations or screenshots.
-Bounded production caption validation and the three-hour mixed soak remain incomplete.
+The next bounded run on `8d1dfd09` verified a plain-caption collapse and one link, then refused Home advancement across an unrecognized Meta Verified promotion.
+Cleanup/Gboard and all source/version checks passed.
+Both reviews cleared the navigation correction and 29 focused regressions pass; the captured replay ends explicitly at an uncaptured successor boundary.
+The exact promotion was unavailable to a direct probe and a bounded twelve-advance scan, so no production traversal credit is claimed.
+Bounded production linked-caption validation and the three-hour mixed soak remain incomplete.
 Duration alone cannot satisfy the coverage evaluator, and these gaps prevent a release-readiness claim.
 
-See [validation](2026-11-23-facebook.md), [operations](../facebook-operations.md), [the checklist](../facebook-checklist.md), and [the current repair handoff](../handoffs/2026-11-26-facebook-caption-collapse.md).
+See [validation](2026-11-23-facebook.md), [operations](../facebook-operations.md), [the checklist](../facebook-checklist.md), and [the current repair handoff](../handoffs/2026-11-26-facebook-meta-verified.md).
 Publication, merge, consumer dependency updates, and Persona Engine adoption remain subsequent actions.

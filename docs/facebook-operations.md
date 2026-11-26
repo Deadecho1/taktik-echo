@@ -82,7 +82,9 @@ The captured inline Reel layout permits a native translation row between the cap
 Known author, audience, and timestamp evidence remains attached across header loss, and conflicting evidence refuses continuation.
 Native Meta AI modules can bridge Home movement only while their identifying title is visible and their controls retain the captured layout.
 Visible Facebook Plus modules likewise require their identifying title and native media/control layout; hidden labels supply no movement evidence.
-These modules supply no post attribution or engagement targets.
+Captured Meta Verified subscription promotions require their visible title, exact disclosure, native noninteractive containers, scoped controls, and ordered offer geometry.
+Their local navigation identity retains the displayed account name and offer; changed evidence breaks continuity.
+These modules supply no post attribution, engagement targets, or additional touch surfaces.
 Wrapped native interest prompts keep their title and feedback labels separate from authored captions when native ownership, control roles, ancestry, and geometry match.
 The wrapped title/Close fragment is recognized before feedback actions appear only when both controls and their module clip at the native feed container's bottom boundary.
 Two empty feedback slots may also identify that clipped fragment when their exact noninteractive nested structure aligns below the native title/Close header and ends at the same feed boundary.
