@@ -94,6 +94,8 @@ def read_more(app, *, max_scrolls=4):
                 "original_text_complete": False,
                 "expanded": True,
             }
+        if app.workflow == "home" and source.context.get("caption_expansion_blocked"):
+            raise unsupported("The Home caption has no safe expansion target.")
         exact = [c for c in source.controls if c.label in {"more", "See more"}]
         target = (
             exact[0]

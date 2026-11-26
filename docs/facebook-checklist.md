@@ -4,6 +4,15 @@ This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.
 Current phase: milestone 7, release validation.
+The new [explicit More preflight candidate](handoffs/2026-11-26-facebook-explicit-more-preflight.md) refuses already unsafe clickable captions before explicit expansion.
+The second bounded run on unchanged menu-label production reached six advances/six links and one linked caption before this separate refusal.
+All 45 source hashes, runner hash, 250 pin checks, and cleanup/Gboard passed without screenshots or social mutations.
+Both final review axes cleared production and the bounded runner.
+All 137 related checks pass; independent Spec and Standards reviews passed 93 and 85 checks respectively.
+Python 3.10 passed 5,198 tests with six skips in 509.48 seconds; Python 3.14 passed 5,198 tests with six skips in 424.36 seconds.
+All 260 fixture hashes, lint, formatting, layout, and whitespace checks pass.
+Both sequential builds verify 72 wheel and 76 sdist files per runtime.
+Bounded native validation is next; no phone run is active.
 The committed `c000fa7a` [menu-label readiness repair](handoffs/2026-11-26-facebook-menu-label-readiness.md) follows committed parent-caption repair `f11a9aa6`.
 The bounded Home run on that revision verified eight advances, eight links/source returns, and two linked top32 collapses before refusing initial menu-label clearance.
 All source/runner hashes and 348 pin checks matched; cleanup/Gboard passed without screenshots or social mutations.

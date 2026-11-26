@@ -363,6 +363,11 @@ def feed_posts(window, viewport, overlays):
             tuple(text_of(n) for n in body),
         )
         labels = [s.text for s in evidence]
+        expansion = (
+            inline_expansion_target(window, body[0], viewport, overlays)
+            if len(body) == 1
+            else None
+        )
         context = {
             "album_count": album_count,
             "caption_collapse_target": inline_collapse_target(
@@ -370,11 +375,10 @@ def feed_posts(window, viewport, overlays):
             )
             if len(body) == 1
             else None,
-            "caption_expansion_target": inline_expansion_target(
-                window, body[0], viewport, overlays
-            )
-            if len(body) == 1
-            else None,
+            "caption_expansion_target": expansion,
+            "caption_expansion_blocked": len(body) == 1
+            and body[0].get("clickable") == "true"
+            and expansion is None,
             "audience": audience[0] if len(audience) == 1 else None,
             "translation": "translated" if "Rate this translation" in labels else None,
             "advertising": [

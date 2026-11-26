@@ -1558,6 +1558,20 @@
       "synthetic_variant": true,
       "anonymized": true,
       "variant": "Anonymized Facebook-window extraction; captured SystemUI status-bar window omitted. Facebook node geometry is unchanged."
+    },
+    "home-explicit-more-unsafe-collapsed.xml": {
+      "sha256": "d5ef50d8e508169f44ee2c9402a3fec086e4cfe7451dad11968f13b79d85bbff",
+      "source_sha256": "df0af92cde83bfb54b5ebd9aea1fef6057965d17857e672dba5bd40fe3f8f0c3",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows and geometry retained; authored text and SystemUI status/notification labels anonymized."
+    },
+    "home-explicit-more-unsafe-expanded.xml": {
+      "sha256": "73c15eec16cd901b21dbd4cd4ac04d1db724f61c3abd3488caf3f96cf935422d",
+      "source_sha256": "63d66ef13588f60fcc2293706143758f655ede8ddbfb77fa300a20853233bf30",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows and geometry retained; authored text and SystemUI status/notification labels anonymized."
     }
   }
 }

@@ -8,7 +8,36 @@ from unit.social_media.facebook.test_inline_collapse_top import (
     running as linked_caption,
 )
 
+from scripts.eval.facebook_validation import Coverage, check_caption
 from taktik.core.shared.phone_interaction import InteractionError, Status
+
+
+def test_explicit_more_cannot_bypass_known_unsafe_caption_preflight(monkeypatch):
+    replay, browser, _ = running(
+        monkeypatch, xml("home-explicit-more-unsafe-collapsed")
+    )
+    if browser.observe().author_display_name != "Fixture Explicit Creator":
+        browser.advance()
+    source = browser.observe()
+    assert source.author_display_name == "Fixture Explicit Creator"
+    assert "more" in source.post_context["available_actions"]
+    assert source.post_context["caption_expansion_target"] is None
+    replay.transitions["captured-home", "more"] = "home-explicit-more-unsafe-expanded"
+    replay.taps.clear()
+    replay.gestures.clear()
+    coverage = Coverage()
+    with pytest.raises(
+        InteractionError, match="Home caption has no safe expansion target"
+    ) as error:
+        check_caption(browser, source, coverage=coverage)
+    assert error.value.result.status == Status.UNSUPPORTED
+    assert not replay.taps and not replay.gestures
+    assert replay.screen == "captured-home"
+    assert not browser.browsing_valid
+    assert coverage.missing({"read_more", "long_caption"}) == [
+        "long_caption",
+        "read_more",
+    ]
 
 
 def test_captured_unexposed_mentions_refuse_before_parent_expansion(monkeypatch):

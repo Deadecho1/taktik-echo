@@ -19,6 +19,7 @@ Persistent clipping exhausts the existing eight-read budget without a menu actio
 Notifications can clear over an already identified menu without discarding its last uncovered reference.
 
 Home caption expansion preflights native competing controls and safe expansion geometry.
+Known blocked clickable captions refuse before explicit More controls as well as parent fallback.
 Collapse and source return are verified afterward.
 Linked inline captions collapse only through the top 32 pixels of a verified nonblank leading region above competing controls.
 Native 360-photo quick menus can reach their regular Copy link options without adding 360-photo Save-state or capture support.
@@ -28,7 +29,12 @@ Home navigation retains verified movement through captured subscription promotio
 
 Branch: `feature/facebook-platform`, based on maintained `origin/main` at `698696ab`.
 The menu-label readiness repair is committed as `c000fa7a`, following parent-caption repair `f11a9aa6`.
-Both final review axes cleared the corrected production candidate and bounded runner.
+The committed menu-label correction cleared both review axes and automated gates.
+The subsequent explicit More preflight candidate and runner cleared both final reviews.
+All 137 related checks and both full compatibility suites pass: 5,198 tests with six skips on each runtime.
+All 260 fixture hashes, lint, formatting, layout, and whitespace checks pass.
+Both sequential builds verify 72 wheel and 76 source-distribution files per runtime.
+The following 5,197-test results belong to the preceding menu-label repair.
 All 35 new focused checks and 103 combined menu checks pass.
 The captured public Browser/real Phone replay passes with explicitly synthetic expanded-menu, clipboard-receipt, and source-return continuation.
 It is not physical repaired-action evidence.
@@ -73,4 +79,7 @@ Duration alone cannot satisfy the evaluator, and these gaps prevent a release-re
 This is an unpublished local draft at milestone 7.
 The unrelated X validation edit and X plan remain preserved.
 Publication and merge remain separate actions.
-See [validation](2026-11-23-facebook.md), [operations](../facebook-operations.md), [the checklist](../facebook-checklist.md), and [the current repair handoff](../handoffs/2026-11-26-facebook-menu-label-readiness.md).
+The following bounded attempt on unchanged menu-label production stopped after six advances, six links/source returns, and one linked caption return when explicit More bypassed a known unsafe parent-caption preflight.
+Its 45 source hashes, runner hash, 250 pin checks, and cleanup/Gboard passed.
+The new public replay verifies preflight refusal without input; it earns no caption-success credit.
+See [validation](2026-11-23-facebook.md), [operations](../facebook-operations.md), [the checklist](../facebook-checklist.md), and [the current repair handoff](../handoffs/2026-11-26-facebook-explicit-more-preflight.md).

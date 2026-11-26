@@ -12,6 +12,7 @@ from taktik.core.shared.phone_interaction import (
     InteractionCancelled,
     InteractionError,
     SessionExpired,
+    Status,
 )
 from taktik.core.shared.ui.geometry import bounds
 from taktik.core.social_media.facebook.services.browsing import FacebookBrowser
@@ -173,7 +174,7 @@ def test_unsafe_native_leading_line_refuses_collapse_without_tapping(
     assert not browser.browsing_valid
 
 
-def test_blank_padding_before_a_link_is_not_a_plain_caption_line(monkeypatch):
+def test_known_blank_padding_before_a_link_refuses_before_expansion(monkeypatch):
     changed = []
     for name in ("collapsed", "expanded"):
         root = etree.fromstring(xml(f"home-collapse-leading-{name}").encode())
@@ -185,9 +186,12 @@ def test_blank_padding_before_a_link_is_not_a_plain_caption_line(monkeypatch):
     replay, browser, source, points = running(
         monkeypatch, collapsed=changed[0], expanded=changed[1]
     )
-    with pytest.raises(InteractionError, match="safe native expanded-caption"):
+    with pytest.raises(
+        InteractionError, match="Home caption has no safe expansion target"
+    ) as error:
         browser.read_more(source)
-    assert replay.taps == ["more"]
+    assert error.value.result.status == Status.UNSUPPORTED
+    assert replay.taps == []
     assert not points
 
 
