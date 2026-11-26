@@ -86,3 +86,41 @@ Both sequential builds produced an sdist and a wheel built from it; each verifie
 All 219 fixture hashes, lint, formatting, layout, and whitespace gates passed.
 No production source changed during these final gates.
 Bounded production validation is the next gate before restarting the three-hour mixed soak.
+
+Bounded production run `inline-collapse-validation-1795646270735163652` on `a3f66db1` failed with `Cannot verify original collapsed caption.`
+Last saved successful progress was 117.623 seconds, not the exact failure duration; two Home advances and three links/source returns were verified.
+The collapse tap `(623, 1848)` was inside the leading band `(33, 1789, 1047, 1892)` yet opened hashtag Search.
+All 44 source hashes, runner hash, and 128 version checks matched; cleanup and Gboard restoration passed without a social mutation or screenshot.
+The new public Browser/real Phone replay reproduces this failure in under one second; the repair has not passed its native gate and the soak was not restarted.
+A diagnostic restriction to the top 32 pixels of the exact expanded source is under review, with no new production change yet.
+
+
+## Top-row follow-up
+
+The original leading band was 103 pixels high and included multiple text rows.
+The bounded native tap `(623, 1848)` lay above the declared hashtag rectangles but opened the second hashtag's Search.
+A public Browser/real Phone continuation replay reproduces the exact error; the historical failing sequence is saved as `replay_caption_collapse_original.py` in that failed run.
+Synthetic startup chrome is confined to account/Home startup; the selected source and action frames are captured native hierarchies.
+
+The ranked explanations were a native link hit area extending upward into lower text rows, temporarily displaced hit targets after scrolling, and broad caption click delegation.
+Reviewed diagnostic `caption-top-line-probe-1795646714849668964` returned from exact hashtag Search to the original expanded source, required three stable samples, then narrowed the existing production collapse region to its top 32 pixels.
+The probe tapped `(903, 1811)` inside `(33, 1789, 1047, 1821)` and verified the original collapsed source.
+All 44 source hashes, runner hash, and 15 exact-version checks matched; cleanup/Gboard passed without mutations or screenshots.
+It establishes one successful native top-row tap on the exact failed source, not general safety for every linked caption or production validation.
+A possible timing contribution remains unisolated because the probe returned via Back; the production check must exercise expansion and scrolling again.
+
+The follow-up candidate caps linked collapse at the top 32 pixels of the already validated leading region.
+It refuses blank first text lines and clipped caption tops, preserving all competing-control checks and final expanded-source equality.
+The height is the same minimum usable region already required, now also the maximum vertical range for linked collapse on the captured pin.
+Five new anonymized native fixtures preserve the original source, expansion, readable state, Search failure, and exact-source restoration, with raw source hashes.
+Three public regressions and two reader safety regressions failed before correction; all 28 combined collapse checks now pass.
+The updated continuation replay passes with the actual native restored source, without synthetic restoration.
+The bounded runner now requires its actual collapse tap region and point to lie within the native top-32-pixel region before awarding linked-collapse credit.
+Final review and compatibility/build gates are in progress; no new production native check or soak has started.
+
+Final top32 candidate gates passed: Python 3.10 reported 5,066 passed, six skipped in 510.65 seconds; Python 3.14 reported 5,066 passed, six skipped in 426.70 seconds.
+Both sequential distribution builds passed, each verifying 71 wheel files and 75 sdist files.
+Standards and Spec reviews cleared production code, runner evidence guards, and fixture privacy/provenance after two remaining creator labels were anonymized.
+The Standards selection passed 97 focused checks; Spec independently passed 80 focused checks and 29 checks after anonymization.
+All 224 fixture hashes, lint, formatting, layout, and whitespace gates passed.
+The exact-source native continuation replay passed; production-only bounded validation remains the next gate before restarting the soak.

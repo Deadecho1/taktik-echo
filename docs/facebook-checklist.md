@@ -4,13 +4,14 @@ This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.
 Current phase: milestone 7, release validation.
-The latest committed production repair is `5cd44cb3`, the notification-menu correction against `643f3ae3`.
-Final Standards and Spec reviews cleared it; the search-focus refusal checkpoint did not change typing.
+The latest committed production repair is `a3f66db1`, with a reviewed top32 follow-up awaiting commit.
+The preceding notification-menu correction is `5cd44cb3`, against `643f3ae3`.
+Final Standards and Spec reviews cleared both repairs; the search-focus refusal checkpoint did not change typing.
 It waits without input for a notification to clear from a previously identified menu, refuses other observed changes immediately, and requires three stable uncovered samples within bounded readiness.
-All 149 focused checks and the captured public Browser/real Phone continuation replay pass.
-Python 3.10 and Python 3.14 each pass 5,038 compatibility tests with six skips, in 591.36 and 490.15 seconds respectively.
+For the preceding notification-menu correction, all 149 focused checks and its captured public Browser/real Phone continuation replay passed.
+That correction passed 5,038 compatibility tests on each of Python 3.10 and Python 3.14 with six skips, in 591.36 and 490.15 seconds respectively.
 Both sequential source-to-wheel builds verify 71 wheel and 75 source-distribution files byte-for-byte.
-All 213 fixture hashes, lint, formatting, layout, and whitespace checks pass.
+Its 213 fixture hashes, lint, formatting, layout, and whitespace checks passed.
 Bounded native run `reels-link-validation-1795640715011913151` passed nine Copy link/source returns and nine Reel advances over 261.084 seconds on `5cd44cb3`.
 All 44 source hashes, the saved runner hash, and 276 version checks match; cleanup and Gboard restoration passed without social mutations or screenshots.
 All 37 menu samples were uncovered, so physical notification clearance remains unobserved and the specific repair retains captured-replay evidence.
@@ -18,8 +19,10 @@ Mixed soak `soak-1795631992377463132` failed after twenty Reel advances when a n
 See the [menu-notification handoff](handoffs/2026-11-25-facebook-menu-notification.md).
 Mixed soak `soak-1795641082551240143` failed during Home caption collapse after 42 Reel and 16 Home advances; cleanup and Gboard restoration passed without a pending mutation.
 The three-hour mixed soak and explicit native Photo coverage remain incomplete.
-The [inline-caption collapse correction](handoffs/2026-11-26-facebook-caption-collapse.md) has passed both final reviews, 92 focused checks, 5,061 tests with six skips on each Python runtime, both verified distributions, and fixture/lint/format/layout/whitespace gates.
-Bounded production native validation remains pending.
+The [top32 inline-caption correction](handoffs/2026-11-26-facebook-caption-collapse.md) has passed both final reviews, 97 review checks, 5,066 tests with six skips on each Python runtime, both verified distributions, and all 224 fixture/lint/format/layout/whitespace gates.
+Bounded production native run `inline-collapse-validation-1795646270735163652` failed when a tap inside the leading region still opened hashtag Search.
+Cleanup/Gboard passed; a reviewed top32 native diagnostic restored the exact source and the narrower production candidate awaits bounded validation.
+The soak was not restarted.
 The [search-focus follow-up](handoffs/2026-11-25-facebook-search-focus.md) records the unresolved intermittent focus loss and a successful unchanged query-entry/replacement check.
 No native screenshot review is claimed for saved images that remain unreviewed.
 The ten-minute native Home gate has passed.

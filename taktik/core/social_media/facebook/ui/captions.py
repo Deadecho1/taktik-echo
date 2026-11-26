@@ -41,6 +41,9 @@ def inline_collapse_target(window, caption, viewport, overlays):
             competitors.append(node)
     if competitors:
         body = text_of(caption)
+        lines = body.splitlines()
+        if not lines or not lines[0].strip() or rect[1] != bounds(caption)[1]:
+            return None
         if any(
             not text_of(node)
             or body.find(text_of(node)) <= 0
@@ -48,11 +51,11 @@ def inline_collapse_target(window, caption, viewport, overlays):
             for node in competitors
         ):
             return None
-        # Native links can receive taps in whitespace beside or below their bounds.
+        # Native link hit areas can extend upward into lower leading text rows.
         rect = rect[:3] + (min(rect[3], *(bounds(node)[1] for node in competitors)),)
     if rect[3] - rect[1] < 32 or intersection(rect, viewport) != rect:
         return None
-    return rect
+    return rect[:3] + (rect[1] + 32,) if competitors else rect
 
 
 def _caption_node(card, target):
