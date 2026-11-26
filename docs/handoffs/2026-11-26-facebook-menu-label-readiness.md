@@ -66,4 +66,15 @@ Both final review axes clear production and the unchanged bounded Home runner.
 Standards independently passed all 103 combined checks; its minor PR wording correction now distinguishes expansion preflight from later collapse/source-return verification.
 Python 3.10 passed 5,197 tests with six skips in 735.06 seconds; Python 3.14 passed 5,197 tests with six skips in 614.81 seconds.
 All 258 fixture hashes, lint, formatting, repository layout, and whitespace checks pass.
-The scoped repair is ready to commit before the bounded native gate.
+The scoped repair was committed before bounded native validation.
+
+The menu-label repair is committed as `c000fa7a`.
+Bounded run `home-release-validation-1795704659431897246` reached its 720-second operations deadline without required promotion coverage.
+Its last successful checkpoint was 711.508 seconds, with 13 advances, 13 links/source returns, and two linked top32 caption returns.
+No promotion title appeared in any captured XML, so no traversal attempt or success is credited.
+All 45 source hashes and the runner hash matched; 541 pin checks succeeded and one was cancelled at the deadline.
+Cleanup/Gboard passed without social mutations, pending restoration, or screenshots.
+All 107 menu samples were clear; physical clipping clearance remains unobserved.
+The historical run remains failed and the combined gate remains incomplete.
+The next runner candidate stops redundant Copy links after six verified links to prioritize advancement while retaining every mandatory coverage requirement and deadline.
+No soak has restarted.

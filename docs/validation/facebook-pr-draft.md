@@ -27,7 +27,7 @@ Home navigation retains verified movement through captured subscription promotio
 ## Candidate and automated validation
 
 Branch: `feature/facebook-platform`, based on maintained `origin/main` at `698696ab`.
-The menu-label readiness candidate follows committed parent-caption repair `f11a9aa6`.
+The menu-label readiness repair is committed as `c000fa7a`, following parent-caption repair `f11a9aa6`.
 Both final review axes cleared the corrected production candidate and bounded runner.
 All 35 new focused checks and 103 combined menu checks pass.
 The captured public Browser/real Phone replay passes with explicitly synthetic expanded-menu, clipboard-receipt, and source-return continuation.
@@ -38,7 +38,8 @@ Python 3.10 passed 5,197 compatibility tests with six skips in 735.06 seconds.
 Python 3.14 passed 5,197 compatibility tests with six skips in 614.81 seconds.
 Both sequential builds verified 72 wheel and 76 source-distribution files against checkout contents.
 All 258 fixture hashes, lint, formatting, repository layout, and whitespace checks pass.
-Bounded native validation and the three-hour mixed soak remain pending.
+The bounded run exercised 13 advances, 13 links/source returns, and two linked caption returns before its deadline, but no promotion opportunity appeared.
+The combined native gate and three-hour mixed soak remain incomplete.
 
 ## Native evidence and remaining gates
 
@@ -47,10 +48,13 @@ Known-off Like, Save, and Follow round trips restored their initial states.
 Home Save, opaque links, author-profile visits, visible image crops, Reel frames, comments, and caption expansion have separate physical source-return evidence.
 A keyboard interruption check verified partial query entry, no submission, browser invalidation, Gboard restoration, and lock release.
 
-The latest bounded Home run on `f11a9aa6` verified eight advances, eight Copy links/source returns, and two linked top32 caption collapses before refusing initial menu-label clearance.
-Its last successful checkpoint was 429.949 seconds, not exact failure duration.
-All 44 source hashes, runner hash, and 348 pin checks matched; cleanup/Gboard passed without screenshots or social mutations.
-The subsequent read-only probe found the original menu unavailable and refused without menu input or coverage credit.
+The latest bounded Home run on `c000fa7a` verified 13 advances, 13 Copy links/source returns, and two linked top32 caption returns before the 720-second operations deadline.
+Its last successful checkpoint was 711.508 seconds, not exact failure duration.
+No promotion title appeared in the captured XML, so promotion traversal receives no credit.
+All 45 source hashes and runner hash matched; 541 pin checks succeeded and one was cancelled at the deadline.
+Cleanup/Gboard passed without screenshots, social mutations, or pending restoration.
+All 107 menu samples were clear, so the clipping transition retains replay-only evidence.
+The failed result remains distinct from a complete bounded pass.
 
 The latest mixed soak failed during Home caption collapse after 42 Reel and 16 Home advances and 59 verified links.
 Its last successful checkpoint was 2,951.182 seconds; cleanup/Gboard passed without a pending mutation.

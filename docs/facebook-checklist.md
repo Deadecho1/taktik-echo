@@ -4,7 +4,7 @@ This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.
 Current phase: milestone 7, release validation.
-The current [menu-label readiness candidate](handoffs/2026-11-26-facebook-menu-label-readiness.md) follows committed parent-caption repair `f11a9aa6`.
+The committed `c000fa7a` [menu-label readiness repair](handoffs/2026-11-26-facebook-menu-label-readiness.md) follows committed parent-caption repair `f11a9aa6`.
 The bounded Home run on that revision verified eight advances, eight links/source returns, and two linked top32 collapses before refusing initial menu-label clearance.
 All source/runner hashes and 348 pin checks matched; cleanup/Gboard passed without screenshots or social mutations.
 The new candidate preserves clipped visibility and waits for three clear stable samples before menu input.
@@ -13,7 +13,8 @@ Both final reviews clear this candidate and the bounded runner; 35 focused and 1
 Python 3.10 passed 5,197 tests with six skips in 735.06 seconds; Python 3.14 passed 5,197 tests with six skips in 614.81 seconds.
 Both sequential builds verified 72 wheel and 76 sdist files per runtime.
 All 258 fixture hashes, lint, formatting, layout, and whitespace checks pass.
-Bounded native validation is next.
+The bounded run completed 13 advances, 13 links/source returns, and two linked caption returns before the deadline, without any promotion opportunity.
+Cleanup/Gboard passed; the combined bounded gate remains incomplete and no soak has restarted.
 The preceding parent-caption repair passed both reviews, 13 focused and 124 related checks, 5,162 tests with six skips per runtime, both verified builds, and all 255 fixture/lint/format/layout/whitespace checks.
 The following completed menu gates belong to committed `96df185d`.
 The menu candidate passes both reviews, 28 regressions, and 218 related checks.
