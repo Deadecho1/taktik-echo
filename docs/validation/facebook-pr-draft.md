@@ -25,12 +25,23 @@ Linked inline captions collapse only through the top 32 pixels of a verified non
 Native 360-photo quick menus can reach their regular Copy link options without adding 360-photo Save-state or capture support.
 Home navigation retains verified movement through captured subscription promotions and clipped feedback boundaries without treating those modules as authored posts.
 
+Native detail captions without readable body evidence remain unavailable.
+The current candidate classifies only a unique, header-compatible, non-shared empty detail as Unsupported, invalidates browsing, and grants no reading or source-return credit.
+Conflicting text or identity evidence retains a hard failure.
+A subsequent public recovery rechecks the account/context and starts a new occurrence.
+
 ## Candidate and automated validation
 
 Branch: `feature/facebook-platform`, based on maintained `origin/main` at `698696ab`.
 The menu-label readiness repair is committed as `c000fa7a`, following parent-caption repair `f11a9aa6`.
 The committed menu-label correction cleared both review axes and automated gates.
-The subsequent explicit More preflight candidate and runner cleared both final reviews.
+The explicit More preflight repair is committed as `07260fd3` and cleared both final reviews.
+Both final reviews cleared production and the bounded runner.
+The related selection passed 101 checks; independent Spec and Standards reviews passed 105 and 97 checks.
+Python 3.10 passed 5,210 tests with six skips in 600.77 seconds; Python 3.14 passed 5,210 tests with six skips in 487.20 seconds.
+Both sequential builds verified 72 wheel and 76 source-distribution files per runtime.
+All 262 fixture hashes, lint, formatting, layout, and whitespace checks pass.
+The candidate is ready to commit before bounded native validation.
 All 137 related checks and both full compatibility suites pass: 5,198 tests with six skips on each runtime.
 All 260 fixture hashes, lint, formatting, layout, and whitespace checks pass.
 Both sequential builds verify 72 wheel and 76 source-distribution files per runtime.
@@ -82,4 +93,4 @@ Publication and merge remain separate actions.
 The following bounded attempt on unchanged menu-label production stopped after six advances, six links/source returns, and one linked caption return when explicit More bypassed a known unsafe parent-caption preflight.
 Its 45 source hashes, runner hash, 250 pin checks, and cleanup/Gboard passed.
 The new public replay verifies preflight refusal without input; it earns no caption-success credit.
-See [validation](2026-11-23-facebook.md), [operations](../facebook-operations.md), [the checklist](../facebook-checklist.md), and [the current repair handoff](../handoffs/2026-11-26-facebook-explicit-more-preflight.md).
+See [validation](2026-11-23-facebook.md), [operations](../facebook-operations.md), [the checklist](../facebook-checklist.md), and [the current repair handoff](../handoffs/2026-11-26-facebook-detail-caption-readiness.md).

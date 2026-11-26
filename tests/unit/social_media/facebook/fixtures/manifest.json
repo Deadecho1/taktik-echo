@@ -1572,6 +1572,20 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Native windows and geometry retained; authored text and SystemUI status/notification labels anonymized."
+    },
+    "home-empty-detail-source.xml": {
+      "sha256": "a9040fbd1355ec1207519a3e210453a0877b912a988cc119d493fcb938cc0ef0",
+      "source_sha256": "0f7b5c2e054018a2e89f4c113b31b57476da2a09e2ab73fde1ccb8a8579fdefd",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows and geometry retained; authored text and SystemUI status/notification labels anonymized."
+    },
+    "home-empty-detail.xml": {
+      "sha256": "6c3fa48230bfc876c5ddd35c3ecea583998977a83a33fc8553f1dd62b43d231a",
+      "source_sha256": "c641ef3949543034cfa564542de8d8908175a87d3a7bb7f2de1d0925ddb71534",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows and geometry retained; authored text and SystemUI status/notification labels anonymized."
     }
   }
 }

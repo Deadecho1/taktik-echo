@@ -4,6 +4,16 @@ This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.
 Current phase: milestone 7, release validation.
+The current [empty-detail classification candidate](handoffs/2026-11-26-facebook-detail-caption-readiness.md) follows committed `07260fd3`.
+The next bounded run failed on missing native detail text; the read-only probe recorded eight empty-caption samples without source-identity credit.
+Cleanup/Gboard passed.
+Both final reviews cleared production and the bounded runner.
+The related selection passed 101 checks; independent Spec and Standards reviews passed 105 and 97 checks.
+Python 3.10 passed 5,210 tests with six skips in 600.77 seconds; Python 3.14 passed 5,210 tests with six skips in 487.20 seconds.
+Both sequential builds verified 72 wheel and 76 source-distribution files per runtime.
+All 262 fixture hashes, lint, formatting, layout, and whitespace checks pass.
+The candidate is ready to commit before bounded native validation.
+No phone run is active.
 The new [explicit More preflight candidate](handoffs/2026-11-26-facebook-explicit-more-preflight.md) refuses already unsafe clickable captions before explicit expansion.
 The second bounded run on unchanged menu-label production reached six advances/six links and one linked caption before this separate refusal.
 All 45 source hashes, runner hash, 250 pin checks, and cleanup/Gboard passed without screenshots or social mutations.

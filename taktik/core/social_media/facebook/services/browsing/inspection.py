@@ -124,6 +124,15 @@ def read_more(app, *, max_scrolls=4):
         )
         if detail.kind != "detail":
             return read_inline(app, source, detail, max_scrolls)
+        if len(detail.posts) == 1:
+            candidate = detail.posts[0]
+            if (
+                len(candidate.navigation_key) == 3
+                and candidate.navigation_key[:2] == source.navigation_key[:2]
+                and not candidate.navigation_key[2]
+                and candidate.context.get("shared_post") is None
+            ):
+                raise unsupported("Native detail caption is unavailable.")
         candidates = [
             p
             for p in detail.posts
