@@ -2,6 +2,7 @@
 
 import io
 import re
+from dataclasses import replace
 
 from taktik.core.shared.behavior.tap import free_tap_zone
 from taktik.core.shared.ui.geometry import free_regions, intersection
@@ -106,6 +107,11 @@ def read_more(app, *, max_scrolls=4):
                 ),
             )
         )
+        if app.workflow == "home" and len(exact) != 1:
+            region = source.context.get("caption_expansion_target")
+            if region is None or intersection(region, target.bounds) != region:
+                raise unsupported("The Home caption has no safe expansion target.")
+            target = replace(target, bounds=region)
         tap_source(app, target)
         detail = app._wait(
             lambda s: (

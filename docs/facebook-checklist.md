@@ -4,7 +4,13 @@ This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.
 Current phase: milestone 7, release validation.
-The current uncommitted [360-photo menu candidate](handoffs/2026-11-26-facebook-photo-menu.md) follows feedback-motion repair `55547bb7`, Meta Verified repair `19327311`, and top32 repair `8d1dfd09`.
+The current uncommitted [parent-caption preflight candidate](handoffs/2026-11-26-facebook-parent-caption-preflight.md) follows 360-photo menu repair `96df185d`, feedback-motion repair `55547bb7`, Meta Verified repair `19327311`, and top32 repair `8d1dfd09`.
+Both final reviews clear production and the bounded runner; 13 focused and 124 related checks pass.
+Python 3.10 passed 5,162 tests with six skips in 596.59 seconds; Python 3.14 passed 5,162 tests with six skips in 475.88 seconds.
+Both sequential builds verified 71 wheel and 75 sdist files per runtime.
+All 255 fixture hashes, lint, formatting, layout, and whitespace checks passed.
+Bounded native validation remains pending.
+The following completed menu gates belong to committed `96df185d`.
 The menu candidate passes both reviews, 28 regressions, and 218 related checks.
 Python 3.10 passed 5,149 tests with six skips in 438.78 seconds; Python 3.14 passed 5,149 tests with six skips in 375.35 seconds.
 Both sequential builds verify 71 wheel and 75 sdist files per runtime.

@@ -15,6 +15,29 @@ PUBLICATION_DATE = re.compile(
 
 
 def inline_collapse_target(window, caption, viewport, overlays):
+    return _inline_caption_target(window, caption, viewport, overlays)
+
+
+def inline_expansion_target(window, caption, viewport, overlays):
+    more = [node for node in caption if text_of(node) in {"more", "See more"}]
+    expansion = None
+    if len(more) == 1:
+        node = more[0]
+        if (
+            node.get("class") == "android.widget.Button"
+            and node.get("package") == PACKAGE
+            and node.get("enabled") == "true"
+            and node.get("clickable") == "true"
+            and node.get("visible-to-user") != "false"
+            and not len(node)
+        ):
+            expansion = node
+    return _inline_caption_target(
+        window, caption, viewport, overlays, expansion=expansion
+    )
+
+
+def _inline_caption_target(window, caption, viewport, overlays, *, expansion=None):
     if (
         caption.get("clickable") != "true"
         or caption.get("enabled") != "true"
@@ -31,6 +54,11 @@ def inline_collapse_target(window, caption, viewport, overlays):
         other = bounds(node)
         if other is None:
             return None
+        if node is expansion:
+            # This owned control has the same expansion intent as the parent.
+            if intersection(bounds(caption), other) is None:
+                return None
+            continue
         if node in descendants and (
             not exposed(node)
             or node.get("enabled") != "true"

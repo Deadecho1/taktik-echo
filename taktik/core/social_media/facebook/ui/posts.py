@@ -6,6 +6,7 @@ from taktik.core.shared.ui.geometry import bounds, intersection, text_of
 
 from .captions import (
     inline_collapse_target,
+    inline_expansion_target,
     reel_caption_details,
     reel_caption_exclusions,
 )
@@ -365,6 +366,11 @@ def feed_posts(window, viewport, overlays):
         context = {
             "album_count": album_count,
             "caption_collapse_target": inline_collapse_target(
+                window, body[0], viewport, overlays
+            )
+            if len(body) == 1
+            else None,
+            "caption_expansion_target": inline_expansion_target(
                 window, body[0], viewport, overlays
             )
             if len(body) == 1

@@ -238,3 +238,6 @@ The browsing workflow includes Facebook source and pin constants in source-distr
 See [the implementation checklist](facebook-checklist.md) for outstanding evidence and capability gaps.
 
 Stories, standalone Groups/Feeds workflows, Marketplace, publishing, commenting, messages, friendship changes, non-Like reactions, and Persona Engine integration remain outside this extension.
+
+Home parent-caption expansion requires a safe native region and taps only inside it.
+A sole direct native more control may share the expansion intent; other competing descendants retain strict geometry checks, and final collapse checks remain unchanged.

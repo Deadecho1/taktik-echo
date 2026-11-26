@@ -1525,6 +1525,18 @@
       "source_sha256": "25330edcab7fa72e725ffd029ef29e4a0942cb4a95976530648825f61935e743",
       "synthetic_variant": false,
       "anonymized": true
+    },
+    "home-parent-mention-collapsed.xml": {
+      "sha256": "9c3675be212b1ca09754a9333b90fb5a09529b84e0e93a35b10a84e0db3880c1",
+      "source_sha256": "d2287d70fccc2c89b59dbe5f6b131c39461006b816dac70d8931cf85e6024f22",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-parent-mention-expanded.xml": {
+      "sha256": "e15896fc281728a9e66b013dabd5aa9457beb98ff3ccf0d245f28c2b2158aedc",
+      "source_sha256": "52eef71ad46a9fd574ff4fb4a482984b8c3a6df6cb7729491544640af3daaf2c",
+      "synthetic_variant": false,
+      "anonymized": true
     }
   }
 }

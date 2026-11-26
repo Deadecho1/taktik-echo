@@ -12,7 +12,9 @@ Single native Photo cards in Reels report image media separately from video, whi
 Independent native text/geometry evidence proves movement, with strict source ownership, control exclusion, foreground checks, eight no-progress attempts, and a 32-gesture limit.
 Shared Phone capture rejects generated fallback images and bounds read-only native retries.
 
-The current correction recognizes the captured 360-photo quick menu so Copy link can reach its regular options level using existing freshness and source-return checks.
+The current correction refuses unsafe Home parent-caption expansion before input and confines safe fallback taps to native geometry.
+Expansion permits only a sole direct native more control sharing the intended action; competing links and final collapse guards remain strict.
+The preceding correction recognizes the captured 360-photo quick menu so Copy link can reach its regular options level using existing freshness and source-return checks.
 It adds no 360-photo Save state or image-capture capability.
 The preceding correction preserves movement evidence when a native post caption clips at the status-bar edge.
 It recognizes the complete flat feedback prompt but adds only its title to the existing post-body evidence, requiring an independent moving anchor and preserving source identity.
@@ -27,7 +29,13 @@ Other observed menu changes refuse immediately; an initially obscured menu witho
 ## Candidate and automated validation
 
 Branch: `feature/facebook-platform`, based on maintained `origin/main` at `698696ab`.
-The 360-photo menu candidate follows `55547bb7`, feedback movement; `19327311`, Meta Verified navigation; `8d1dfd09`, top-row inline-caption collapse; and `5cd44cb3`, notification-menu readiness.
+The parent-caption preflight candidate follows `96df185d`, 360-photo menus; `55547bb7`, feedback movement; `19327311`, Meta Verified navigation; `8d1dfd09`, top-row inline-caption collapse; and `5cd44cb3`, notification-menu readiness.
+Both preflight and runner reviews pass, with 13 new and 124 related checks.
+Python 3.10 passed 5,162 tests with six skips in 596.59 seconds; Python 3.14 passed 5,162 tests with six skips in 475.88 seconds.
+Both sequential builds verified 71 wheel and 75 sdist files per runtime.
+All 255 fixture hashes, lint, formatting, layout, and whitespace checks passed.
+
+The following completed menu gates belong to `96df185d`.
 Both menu reviews pass, with 28 regressions and 218 related tests.
 Python 3.10 passed 5,149 tests with six skips in 438.78 seconds; Python 3.14 passed 5,149 tests with six skips in 375.35 seconds.
 Both sequential builds verify 71 wheel and 75 sdist files per runtime.
@@ -96,9 +104,13 @@ The next bounded run, `home-release-validation-1795685598322793179`, verified fo
 Its last successful checkpoint was 239.635 seconds; all 44 source hashes, runner hash, and 192 pin checks matched, and cleanup/Gboard passed.
 A reviewed native diagnostic then opened the regular Copy link menu in one More options tap and captured four stable XML samples, with all hashes, 20 pin checks, cleanup/Gboard passing.
 The public replay combines those native menus with an explicitly synthetic clipboard receipt and source-return ordering.
-Both reviews cleared a separate targeted public 360-photo Copy link/source-return and successor runner; it has not yet run.
+The reviewed targeted 360-photo scan completed twelve public advances without finding an eligible source; all hashes, 177 pin checks, and cleanup/Gboard passed.
+The following combined Home run verified two advances and three links/source returns, then stopped on a known unsafe inline-caption collapse target.
+Its last successful checkpoint was 95.816 seconds; all source/runner hashes and 115 pin checks matched, with clean cleanup/Gboard.
+Captured collapsed geometry already exposed the unsafe parent fallback; the current public replay now verifies unsupported refusal before any tap.
+No caption-success credit is claimed for that refused layout.
 The complete bounded production gate, promotion traversal, and three-hour mixed soak remain incomplete.
 Duration alone cannot satisfy the coverage evaluator, and these gaps prevent a release-readiness claim.
 
-See [validation](2026-11-23-facebook.md), [operations](../facebook-operations.md), [the checklist](../facebook-checklist.md), and [the current repair handoff](../handoffs/2026-11-26-facebook-photo-menu.md).
+See [validation](2026-11-23-facebook.md), [operations](../facebook-operations.md), [the checklist](../facebook-checklist.md), and [the current repair handoff](../handoffs/2026-11-26-facebook-parent-caption-preflight.md).
 Publication, merge, consumer dependency updates, and Persona Engine adoption remain subsequent actions.

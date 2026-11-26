@@ -67,3 +67,8 @@ Its 480-second post-startup Phone deadline sits inside a 600-second owned sessio
 Review corrected its evidence helper to pair each native hierarchy with the recorded size, rejecting short viewports and missing size evidence.
 Both final review axes clear the runner, which has not yet run.
 The combined Home caption/promotion gate remains a separate requirement before the three-hour soak.
+
+Targeted native scan `photo-link-validation-1795686996755421037` on `96df185d` completed twelve public Home advances in 249.621 seconds, then stopped because no eligible 360-photo source appeared.
+All 44 source hashes, runner hash, and 177 exact-version checks matched; cleanup/Gboard passed without screenshots or social mutations.
+This is missing target coverage, not a new production failure, and it grants no 360-photo Copy link credit.
+The separate combined Home gate is starting on the same committed production revision.
