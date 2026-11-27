@@ -1,6 +1,7 @@
 # Facebook runtime refusal corrections
 
 Baseline: `2c4fb92170cab0ab08c52a242ed19c6933cc02e0`, production `f8a69cdd`.
+Committed correction: `be8a5dfb5fab0caffa2a39823886c530c4e6803b`.
 The user requested continued validation and repairs until milestone 7 is complete.
 Publication and merge remain separate.
 The unrelated X validation edit remains unchanged with SHA256 `2f73230bb25776e3d8ee3dc7977f9d92cef5d728953d22200e52e6574e69b319`.
@@ -35,8 +36,9 @@ Neither replay establishes physical caption return or overlay clearance.
 The targeted selection passes 74 tests, including backward refresh during traversal/collapse and source changes while covered or after clearance.
 All 287 fixture hashes, lint, formatting, layout, and whitespace pass.
 Before the monotonic follow-up, both full compatibility suites passed 5,313 tests with six skips: Python 3.10 in 670.60 seconds and Python 3.14 in 545.57 seconds.
-The final compatibility suites are running against the monotonic correction; their results must be polled and recorded before final gate credit.
+Both final compatibility suites completed and were polled against the monotonic correction: Python 3.10 session `29853` passed 5,315 tests with six skips in 918.54 seconds; Python 3.14 session `95815` passed 5,315 tests with six skips in 746.50 seconds.
 Both sequential builds passed with 72 wheel and 76 source-distribution files verified per runtime.
+Build session `51174` completed and was polled.
 Both final production reviews cleared after correcting the backward-refresh gap.
 Each reviewer independently passed the 99-test related selection and additional adverse header, author, overlay, and lifecycle cases.
 Logs remain in ignored `tests/smoke/facebook/release-gates-runtime-refusals/`.
@@ -49,4 +51,22 @@ It preserves account/device locks, reservations, pin/foreground guards, cancella
 It takes no screenshots and performs no social mutations.
 Its ordinary-path success is separate from exact failure-layout evidence, which is explicitly uncredited.
 The full-width caption-link target remains mandatory and may be handled if encountered during the user-authorized mixed soak.
-No native validation of these corrections or completed three-hour soak is claimed at this checkpoint.
+
+## Bounded native result and mixed soak
+
+Session `38493` completed and was polled: passed on `be8a5dfb`.
+Output: `runtime-validation-1795805547352856467`.
+Operations completed in 270.749 seconds with two caption expansions/returns, six Home advances, six Reel advances, and one Copy link/source return.
+All 45 source hashes, runner hash, 238 pin checks, checked cleanup, and both Gboard checks passed.
+No screenshots or social mutations occurred.
+Ordinary native inspection/navigation coverage passed; physical hour refresh and full-screen cover clearance remain uncredited.
+The saved `audit.json` records the completed integrity and restoration audit.
+
+The authorized mixed soak is active in session `70725` on unchanged `be8a5dfb`.
+Output: `soak-1795805891610359065`.
+Command: `/tmp/facebook-py314/bin/python tests/smoke/facebook/soak.py --seconds 10800`.
+Runner SHA256 remains `92fd1eb55f37955641729f61e162ab8097cd765cb23d176f5188e3b51893f007`.
+Do not start concurrent phone work or modify production while this run is active.
+Poll to completion and audit duration, integrity, pin checks, feature evidence, pending mutations, checked cleanup, and Gboard restoration.
+Do not load saved screenshots into the conversation.
+No three-hour result or release completion is claimed while the soak is running.
