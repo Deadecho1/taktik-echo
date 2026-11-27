@@ -13,7 +13,7 @@ Independent native text/geometry evidence proves movement, with source ownership
 Shared Phone capture rejects generated fallback images and bounds read-only native retries.
 
 Menu actions wait for three stable uncovered samples and retain strict final geometry and state checks.
-The current candidate handles initial child-label clipping using separately validated native wrapper geometry while preserving the label's clipped visibility.
+Initial child-label readiness handles clipping using separately validated native wrapper geometry while preserving the label's clipped visibility.
 Unexplained text, state, ownership, or geometry changes refuse before input.
 Persistent clipping exhausts the existing eight-read budget without a menu action.
 Notifications can clear over an already identified menu without discarding its last uncovered reference.
@@ -26,7 +26,7 @@ Native 360-photo quick menus can reach their regular Copy link options without a
 Home navigation retains verified movement through captured subscription promotions and clipped feedback boundaries without treating those modules as authored posts.
 
 Native detail captions without readable body evidence remain unavailable.
-The current candidate classifies only a unique, header-compatible, non-shared empty detail as Unsupported, invalidates browsing, and grants no reading or source-return credit.
+The detail-caption reader classifies only a unique, header-compatible, non-shared empty detail as Unsupported, invalidates browsing, and grants no reading or source-return credit.
 Conflicting text or identity evidence retains a hard failure.
 A subsequent public recovery rechecks the account/context and starts a new occurrence.
 
@@ -42,10 +42,20 @@ Python 3.10 passed 5,210 tests with six skips in 600.77 seconds; Python 3.14 pas
 Both sequential builds verified 72 wheel and 76 source-distribution files per runtime.
 All 262 fixture hashes, lint, formatting, layout, and whitespace checks pass.
 The empty-detail classification is committed as `b842d386`.
-The latest bounded run verified 22 advances, six links/source returns, and one linked caption return before its deadline.
+A bounded run verified 22 advances, six links/source returns, and one linked caption return before its deadline.
 A second caption return and native promotion traversal remain missing, so the complete bounded gate and three-hour mixed soak remain incomplete.
 All 45 source hashes, runner hash, 546 pin checks, and cleanup/Gboard passed without screenshots or social mutations.
-The specific empty-detail recovery did not recur and retains replay-only evidence.
+A later run verified one link and the empty-detail Unsupported classification, then account recovery stopped on an uncertain Back acknowledgement.
+A reviewed read-only probe found a different Home source after launch, leaving that Back outcome unknown.
+All hashes, pin checks, and cleanup/Gboard passed for both runs.
+The next run exercised successful empty-detail recovery and reached three advances/four links before refusing a newly captured Save reel / Report post quick menu.
+The [menu follow-up](../handoffs/2026-11-27-facebook-reel-report-post-menu.md) preserves the public reproduction; the bounded gate remains incomplete.
+The [recovery handoff](../handoffs/2026-11-27-facebook-recovery-back.md) records the evidence limits; recovery behavior remains unchanged.
+The quick-menu repair adds the captured Report post alternative while preserving all Copy link, source-return, mutation-state, and lifecycle checks.
+Both final reviews cleared this repair and the bounded runners; all 266 fixture hashes and static checks pass.
+Python 3.10 passed 5,238 tests with six skips in 535.22 seconds; Python 3.14 passed 5,238 tests with six skips in 443.85 seconds.
+Both sequential builds verified 72 wheel and 76 source-distribution files per runtime.
+Native repaired-action validation is next; the complete Home gate and three-hour mixed soak remain open.
 All 137 related checks and both full compatibility suites pass: 5,198 tests with six skips on each runtime.
 All 260 fixture hashes, lint, formatting, layout, and whitespace checks pass.
 Both sequential builds verify 72 wheel and 76 source-distribution files per runtime.
@@ -69,7 +79,7 @@ Known-off Like, Save, and Follow round trips restored their initial states.
 Home Save, opaque links, author-profile visits, visible image crops, Reel frames, comments, and caption expansion have separate physical source-return evidence.
 A keyboard interruption check verified partial query entry, no submission, browser invalidation, Gboard restoration, and lock release.
 
-The latest bounded Home run on `c000fa7a` verified 13 advances, 13 Copy links/source returns, and two linked top32 caption returns before the 720-second operations deadline.
+The earlier bounded Home run on `c000fa7a` verified 13 advances, 13 Copy links/source returns, and two linked top32 caption returns before the 720-second operations deadline.
 Its last successful checkpoint was 711.508 seconds, not exact failure duration.
 No promotion title appeared in the captured XML, so promotion traversal receives no credit.
 All 45 source hashes and runner hash matched; 541 pin checks succeeded and one was cancelled at the deadline.

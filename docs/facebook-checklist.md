@@ -4,13 +4,20 @@ This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.
 Current phase: milestone 7, release validation.
-The current production repair is `b842d386`, [unavailable native detail captions](handoffs/2026-11-26-facebook-detail-caption-readiness.md).
-Both final reviews and all automated gates pass: 5,210 tests with six skips per runtime, both verified builds, 262 fixture hashes, lint, formatting, layout, and whitespace.
+The latest production repair recognizes the captured [Save reel / Report post menu](handoffs/2026-11-27-facebook-reel-report-post-menu.md).
+Both final reviews and all automated gates pass: 5,238 tests with six skips per runtime, both verified builds, 266 fixture hashes, lint, formatting, layout, and whitespace.
+The separate targeted runner is reviewed and ready for native Copy link/source-return validation.
+The preceding production repair is `b842d386`, [unavailable native detail captions](handoffs/2026-11-26-facebook-detail-caption-readiness.md).
 The bounded run reached its deadline after 22 advances, six links/source returns, and one linked top32 caption return.
 A second caption return and native promotion traversal remain missing; the full bounded gate and three-hour mixed soak remain incomplete.
 All 45 source hashes, runner hash, 546 pin checks, and cleanup/Gboard passed without screenshots or social mutations.
-The specific empty-detail recovery and menu-label clipping transitions did not recur and retain replay-only evidence.
-No phone run is active.
+A subsequent run verified one link and the empty-detail Unsupported classification, then public recovery stopped on an uncertain Back acknowledgement.
+The [read-only follow-up](handoffs/2026-11-27-facebook-recovery-back.md) found a different Home source and cannot establish that Back outcome.
+Both runs cleaned up successfully; no production change is justified by this evidence.
+The next run exercised successful empty-detail account recovery, then stopped at a newly captured Save reel / Report post quick menu.
+The [menu follow-up](handoffs/2026-11-27-facebook-reel-report-post-menu.md) records the public reproduction and scoped recognition candidate.
+Menu-label clipping clearance still lacks native success evidence.
+The quick-menu repair is ready to commit before targeted native validation; the full Home gate remains separate.
 The following paragraphs preserve preceding repair evidence.
 The new [explicit More preflight candidate](handoffs/2026-11-26-facebook-explicit-more-preflight.md) refuses already unsafe clickable captions before explicit expansion.
 The second bounded run on unchanged menu-label production reached six advances/six links and one linked caption before this separate refusal.

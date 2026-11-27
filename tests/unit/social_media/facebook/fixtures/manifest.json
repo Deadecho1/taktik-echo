@@ -1586,6 +1586,30 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Native windows and geometry retained; authored text and SystemUI status/notification labels anonymized."
+    },
+    "home-reel-report-post-source.xml": {
+      "sha256": "8339f8343ef43f412f5af79d66f3b7b3d50e9c32bbde112479c53d08892ee0e0",
+      "source_sha256": "36db258ab7c5e1e3e7102cb5e63947e2a41cac6b2359bb9324189150b6923e4e",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-reel-report-post-menu.xml": {
+      "sha256": "9ea70cc171cc18264f731572bd86f24c37e9487ac0cde1238d38374c3849ddd1",
+      "source_sha256": "d6c3a026c0f54be9d9319babe9648f73b5f9aa25cdb984bead1117d233818ab8",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-reel-report-post-before.xml": {
+      "sha256": "93944bf632419836369d3716d73539b046dd149b7d97e626a044aff5e13a6592",
+      "source_sha256": "c332e3bcb8cd5bb6ee5e6f100d0b876be2239229160523eb2f188a02c2b7bb76",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-reel-report-post-expanded.xml": {
+      "sha256": "ab07310f26570508e5b9c04eef0d0fdd4ba2654e2f99a12e28384cd28035788c",
+      "source_sha256": "8bda4247af2c79b7a6f0baf7ad2bf13821f4b6264308e31cc65c19cb3751dc83",
+      "synthetic_variant": false,
+      "anonymized": true
     }
   }
 }

@@ -260,7 +260,10 @@ def read_screen(xml, size):
         {"Close", "Interested", "Not interested", "More options"} <= targets
         and (
             bool({"Save post", "Unsave post"} & targets)
-            or {"Save reel", "Report reel"} <= targets
+            or (
+                "Save reel" in targets
+                and bool({"Report reel", "Report post"} & targets)
+            )
             or {"Save 360 photo", "Report photo"} <= targets
         )
     ):

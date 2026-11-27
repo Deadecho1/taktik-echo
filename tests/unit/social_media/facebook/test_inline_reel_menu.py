@@ -4,37 +4,62 @@ import pytest
 from lxml import etree
 from unit.social_media.facebook.replay import Replay, xml
 from unit.social_media.facebook.test_browser import ACCOUNT
+from unit.social_media.facebook.test_home_modules import running as start_home
 from unit.social_media.facebook.test_links import copied
 
 from taktik.core.shared.phone_interaction import InteractionError
 from taktik.core.social_media.facebook.services.browsing import FacebookBrowser
+from taktik.core.social_media.facebook.services.browsing.engagement import (
+    menu_save_state,
+)
 from taktik.core.social_media.facebook.ui.screen import read_screen
 
 
-@pytest.fixture
-def running(monkeypatch):
+@pytest.fixture(params=["reel", "post"])
+def running(monkeypatch, request):
     monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)
-    replay = Replay()
-    replay.screens["home"] = xml("home-inline-reel-menu-source")
-    browser = FacebookBrowser(replay.phone, {"home"})
-    browser.start(ACCOUNT, "home")
+    origin = "home"
+    if request.param == "post":
+        replay, browser, _ = start_home(
+            monkeypatch, xml("home-reel-report-post-before")
+        )
+        replay.next_scroll = "home-reel-report-post-source"
+        replay.screens[replay.next_scroll] = xml(replay.next_scroll)
+        browser.advance()
+        origin = replay.screen
+        replay.screens["home-inline-reel-quick-menu"] = xml(
+            "home-reel-report-post-menu"
+        )
+        replay.screens["home-inline-reel-expanded-menu"] = xml(
+            "home-reel-report-post-expanded"
+        )
+    else:
+        replay = Replay()
+        replay.screens["home"] = xml("home-inline-reel-menu-source")
+        browser = FacebookBrowser(replay.phone, {"home"})
+        browser.start(ACCOUNT, "home")
     source = browser.observe()
     label = next(
         c
         for c in source.post_context["available_actions"]
         if c.startswith("More options for ")
     )
-    replay.transitions["home", label] = "home-inline-reel-quick-menu"
+    replay.transitions[origin, label] = "home-inline-reel-quick-menu"
     replay.transitions["home-inline-reel-quick-menu", "More options "] = (
         "home-inline-reel-expanded-menu"
     )
     replay.transitions["home-inline-reel-expanded-menu", "Copy link "] = "copied-home"
-    replay.returns["home-inline-reel-expanded-menu"] = "home"
-    # The receipt combines native Android clipboard structure with the captured Home.
+    replay.returns["home-inline-reel-expanded-menu"] = origin
+    # The clipboard receipt and return ordering are synthetic; source and menus are native.
     root = etree.fromstring(
         copied("https://www.facebook.com/share/r/FixtureInline/").encode()
     )
-    root.replace(root[0], etree.fromstring(replay.screens["home"].encode())[0])
+    source_window = next(
+        window
+        for window in etree.fromstring(replay.dump_hierarchy().encode())
+        if window.get("package") == "com.facebook.katana"
+    )
+    root.replace(root[0], source_window)
     replay.screens["copied-home"] = etree.tostring(root, encoding="unicode")
     original = replay.dump_hierarchy
 
@@ -57,7 +82,7 @@ def test_public_inline_reel_copy_link_expands_menu_and_retains_source(running):
     assert reference.url == "https://www.facebook.com/share/r/FixtureInline/"
     assert browser.observe().identity == source.identity
     assert replay.taps == [
-        "More options for Fixture Inline Author’s post",
+        f"More options for {source.author_display_name}’s post",
         "More options ",
         "Copy link ",
     ]
@@ -75,8 +100,13 @@ def test_public_inline_reel_copy_link_expands_menu_and_retains_source(running):
     ],
 )
 @pytest.mark.parametrize("change", ["missing", "hidden", "foreign", "disabled"])
-def test_inline_reel_menu_requires_exposed_native_signature(label, change):
-    root = etree.fromstring(xml("home-inline-reel-quick-menu").encode())
+@pytest.mark.parametrize("report", ["reel", "post"])
+def test_inline_reel_menu_requires_exposed_native_signature(label, change, report):
+    fixture = "home-inline-reel-quick-menu"
+    if report == "post":
+        fixture = "home-reel-report-post-menu"
+        label = label.replace("Report reel", "Report post")
+    root = etree.fromstring(xml(fixture).encode())
     node = next(
         n
         for n in root.iter("node")
@@ -126,8 +156,9 @@ def test_inline_reel_copy_refuses_a_replaced_source_on_return(running):
             replay.screen == "home-inline-reel-expanded-menu"
             and "Copy link " in replay.taps
         ):
-            replay.screens["home"] = replay.screens["home"].replace(
-                "Fixture Inline Author", "Other Author"
+            origin = replay.returns["home-inline-reel-expanded-menu"]
+            replay.screens[origin] = replay.screens[origin].replace(
+                source.author_display_name, "Other Author"
             )
         return raw
 
@@ -136,3 +167,10 @@ def test_inline_reel_copy_refuses_a_replaced_source_on_return(running):
         browser.copy_link(source)
     assert replay.taps.count("Copy link ") == 1
     assert not browser.browsing_valid
+
+
+def test_reel_report_post_menu_does_not_establish_save_state():
+    screen = read_screen(xml("home-reel-report-post-menu"), (1080, 2340))
+    assert screen.kind == "post_menu"
+    with pytest.raises(InteractionError, match="Save state"):
+        menu_save_state(screen)
