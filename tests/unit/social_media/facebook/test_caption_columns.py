@@ -7,6 +7,7 @@ from unit.social_media.facebook.test_browser import ACCOUNT
 from unit.social_media.facebook.test_inline_collapse_top import startup_chrome
 
 from scripts.eval.facebook_validation import Coverage, check_caption
+from taktik.core.shared.phone_interaction import InteractionError, Status
 from taktik.core.shared.ui.geometry import intersection
 from taktik.core.social_media.facebook.services.browsing import FacebookBrowser
 from taktik.core.social_media.facebook.ui.captions import inline_collapse_target
@@ -91,3 +92,73 @@ def test_all_native_link_columns_are_excluded_from_collapse():
             intersection(region, (link.bounds[0], region[1], link.bounds[2], region[3]))
             is None
         )
+
+
+@pytest.mark.parametrize("seed", [1, 3, 6])
+@pytest.mark.parametrize("changed_source", [False, True])
+def test_new_full_width_link_requires_recovery_without_caption_credit(
+    monkeypatch, seed, changed_source
+):
+    monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)
+    replay = Replay(seed=seed)
+    raw = xml("home-full-width-link-collapsed")
+    replay.screens["captured"] = startup_chrome(raw)
+    replay.screens["expanded"] = xml("home-full-width-link-expanded")
+    replay.screens["readable"] = xml("home-full-width-link-readable")
+    replay.transitions["own-profile", "Home, tab 1 of 6"] = "captured"
+    replay.transitions["captured", "more"] = "expanded"
+    replay.next_scroll = "readable"
+    original_read = replay.dump_hierarchy
+    readable_reads = 0
+
+    def read():
+        nonlocal readable_reads
+        raw = original_read()
+        if replay.screen == "readable":
+            readable_reads += 1
+            if changed_source and readable_reads > 1:
+                raw = raw.replace("Fixture Caption Creator", "Different Creator")
+        return raw
+
+    replay.dump_hierarchy = read
+    browser = FacebookBrowser(replay.phone, {"home"})
+    try:
+        browser.start(ACCOUNT, "home")
+        replay.screens["captured"] = raw
+        browser.advance()
+        source = browser.observe()
+        assert source.author_display_name == "Fixture Caption Creator"
+        replay.taps.clear()
+        replay.gestures.clear()
+        coverage = Coverage()
+        with pytest.raises(InteractionError) as error:
+            check_caption(browser, source, coverage=coverage)
+        assert error.value.result.status == (
+            Status.FAILED if changed_source else Status.UNSUPPORTED
+        )
+        assert str(error.value) == (
+            "Expanded caption changed before native collapse."
+            if changed_source
+            else "No safe native expanded-caption collapse target."
+        )
+        assert replay.taps == ["more"] and len(replay.gestures) == 1
+        assert not browser.browsing_valid
+        assert coverage.missing({"read_more", "long_caption"}) == [
+            "long_caption",
+            "read_more",
+        ]
+        with pytest.raises(InteractionError):
+            browser.observe(previous=source)
+        assert replay.taps == ["more"]
+        # Recovery startup is synthetic; it grants a new occurrence, not source return.
+        replay.screen = "home"
+        del replay.transitions["own-profile", "Home, tab 1 of 6"]
+        browser.recover()
+        current = browser.observe()
+        assert browser.browsing_valid and current.identity != source.identity
+        assert "text_inspection" not in current.post_context
+        assert "More profile settings" in replay.taps
+        with pytest.raises(InteractionError):
+            browser.read_more(source)
+    finally:
+        replay.phone.close().require()

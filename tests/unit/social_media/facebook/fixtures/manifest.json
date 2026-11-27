@@ -1696,6 +1696,27 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Native caption, date, translation control, windows, geometry, and non-text attributes retained; authored and SystemUI text anonymized. The expanded parent reveals a date without increasing caption height."
+    },
+    "home-full-width-link-collapsed.xml": {
+      "sha256": "0db5c21c6a546ecb512ca8961f6daf1480cc1d311cd4b90cbe03cde821941062",
+      "source_sha256": "e516765b0f576cd4775bafb74c1789c4c97d3114e8630c434383e73c08d7891d",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, structure, geometry, and non-text attributes retained; authored and SystemUI text anonymized. Expanded caption reveals a full-width link absent from the collapsed tree; no native collapse was attempted or observed."
+    },
+    "home-full-width-link-expanded.xml": {
+      "sha256": "469c9dd9df24cb7354fc0c8f36e5fd978739149967ea95a2fa2112f5edbaaa53",
+      "source_sha256": "a5319a5211b6c23892f74b194934bb553de8dadda51dfa6788ed86a1bcf519c1",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, structure, geometry, and non-text attributes retained; authored and SystemUI text anonymized. Expanded caption reveals a full-width link absent from the collapsed tree; no native collapse was attempted or observed."
+    },
+    "home-full-width-link-readable.xml": {
+      "sha256": "2f7b58b175df6a0547007bcbe2b8639c8d17085d0c54c6af5135f68d8b0a2e3a",
+      "source_sha256": "2a098d2ee0a7aa9d9393e66bd7cadf0c332a2da9d90aa99bec02dd5690af8638",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, structure, geometry, and non-text attributes retained; authored and SystemUI text anonymized. Expanded caption reveals a full-width link absent from the collapsed tree; no native collapse was attempted or observed."
     }
   }
 }

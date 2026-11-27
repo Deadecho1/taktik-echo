@@ -5,7 +5,7 @@ from dataclasses import replace
 from taktik.core.shared.ui.geometry import intersection
 from taktik.core.social_media.facebook.services.browsing.version import FacebookError
 
-from .navigation import motion
+from .navigation import motion, unsupported
 
 
 def expanded_post(screen, source):
@@ -72,7 +72,9 @@ def read_inline(app, source, screen, max_scrolls):
         raise FacebookError("No unique native expanded-caption collapse target.")
     target = controls[0]
     region = current.context.get("caption_collapse_target")
-    if region is None or intersection(region, target.bounds) != region:
+    if region is None:
+        raise unsupported("No safe native expanded-caption collapse target.")
+    if intersection(region, target.bounds) != region:
         raise FacebookError("No safe native expanded-caption collapse target.")
     exclusions = [*fresh.overlays]
     exclusions.extend(

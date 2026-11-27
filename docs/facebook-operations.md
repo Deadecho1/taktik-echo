@@ -133,6 +133,11 @@ The first text row and native caption top must be visible; a blank first line or
 Whitespace beside or below hashtag bounds, and lower leading text rows above those bounds, are not safe collapse targets.
 Caption descendants must retain contained, exposed, enabled geometry; unknown geometry and ambiguous targets refuse before collapse input.
 The final expanded post must remain identical, and source return must be verified before the inspection receives credit.
+A newly revealed full-width link can leave no safe collapse column even when expansion was eligible.
+When the unchanged expanded post has no safe collapse target, `read_more` raises `Status.UNSUPPORTED`, invalidates browsing, and returns no inspection report or source-return credit.
+Callers may explicitly recover through account verification to begin a new occurrence; retained observations remain unusable.
+Changed source evidence and a computed collapse region outside its target remain failures.
+Stable layouts with unknown descendant geometry can also lack a safe region and remain unsupported.
 A clipped expanded body remains incomplete even when accessibility exposes its full string.
 
 Like, Save, and Follow setters require known native states, verify no-ops, and verify outcomes after one attempt.

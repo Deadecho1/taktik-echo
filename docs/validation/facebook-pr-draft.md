@@ -69,6 +69,13 @@ All 45 source hashes, runner hash, 178 pin checks, cleanup, and Gboard passed wi
 The repaired-action gate is complete; the three-hour mixed soak remains pending.
 The previous Home-return transient remains unresolved despite a later passing bounded check on unchanged production.
 
+The restarted mixed soak on `5df5bbfe` stopped after 42 Reel advances and two Home advances because an expanded full-width link left no safe collapse column.
+All hashes, 1,925 pin checks, cleanup, and Gboard passed; no mutation remains pending.
+Two native SECURE captures were unavailable; sixty images remain unreviewed.
+The new candidate classifies the unchanged source's unavailable collapse as unsupported, preserving invalidation and requiring explicit account-verified recovery with no caption credit.
+Both compatibility runtimes passed 5,279 tests with six skips; builds, fixture integrity, repository checks, and both production/runner review axes passed.
+Bounded native refusal/recovery acceptance remains pending.
+
 This is an unpublished local draft.
 Publication and merge remain separate actions.
 See [validation](2026-11-23-facebook.md), [operations](../facebook-operations.md), [the checklist](../facebook-checklist.md), and [the caption repair handoff](../handoffs/2026-11-27-facebook-caption-link-columns.md).

@@ -4,7 +4,15 @@ This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.
 Current phase: milestone 7, release validation.
-The latest mixed soak on `f8497178` stopped after three Reel advances at a translated short-caption expansion.
+The latest mixed soak on `5df5bbfe` stopped after 42 Reel advances and two Home advances because a newly revealed full-width caption link left no safe collapse column.
+The [unavailable-collapse candidate](handoffs/2026-11-27-facebook-full-width-caption-link.md) preserves the refusal and requires explicit recovery without caption credit.
+All hashes, 1,925 pin checks, cleanup, and Gboard passed; no mutation remains pending.
+Two native SECURE captures were unavailable and sixty PNGs remain unreviewed.
+Compatibility passed 5,279 tests with six skips per runtime; both builds, 282 fixture hashes, lint, formatting, layout, and whitespace passed.
+Both production and bounded-runner reviews cleared; native refusal/recovery validation is pending.
+
+The following translated-caption checkpoint remains passed independently of the new failure.
+The preceding mixed soak on `f8497178` stopped after three Reel advances at a translated short-caption expansion.
 Its last successful checkpoint was 484.428 seconds; all 45 source hashes, 488 pin checks, cleanup, and Gboard passed with no pending mutation.
 The [translated-caption candidate](handoffs/2026-11-27-facebook-translated-reel-caption.md) recognizes the captured Meta AI translation control while preserving strict date/source/geometry checks and unknown text completeness.
 Both production reviews cleared; 110 related checks and the original public replay pass.
