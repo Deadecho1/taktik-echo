@@ -4,16 +4,15 @@ This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.
 Current phase: milestone 7, release validation.
-The linked-caption column repair is committed as `8c918a47` and passed its automated and bounded native gates.
-The latest mixed soak stopped after 41 Reel advances at the first Reels-to-Home return because movement toward the toolbar could not be verified.
-Its last successful checkpoint was 1,804.070 seconds; all hashes, 1,735 pin checks, checked cleanup, and Gboard passed with no pending mutation.
-The [Home-return handoff](handoffs/2026-11-27-facebook-home-toolbar-return.md) preserves the native refusal and public regression.
-Two bounded diagnostics did not reproduce the transient; no production correction is claimed.
-Both reviews cleared the refusal regression and bounded public Home-return validation runner.
-Compatibility reruns passed 5,247 tests with six skips per runtime; both distribution builds, 277 fixture hashes, lint, formatting, layout, and whitespace passed.
-The regression is committed as `b415aa66`; bounded native Home-return validation passed with eight Reel advances, Home/account return, one link/source return, and one Home successor in 137.454 seconds.
-All 45 source hashes, runner hash, 149 pin checks, cleanup, and Gboard passed without screenshots or social mutations.
-This unchanged-path success does not resolve the earlier transient.
+The latest mixed soak on `f8497178` stopped after three Reel advances at a translated short-caption expansion.
+Its last successful checkpoint was 484.428 seconds; all 45 source hashes, 488 pin checks, cleanup, and Gboard passed with no pending mutation.
+The [translated-caption candidate](handoffs/2026-11-27-facebook-translated-reel-caption.md) recognizes the captured Meta AI translation control while preserving strict date/source/geometry checks and unknown text completeness.
+Both production reviews cleared; 110 related checks and the original public replay pass.
+Full compatibility passed 5,273 tests with six skips per runtime; both builds, 279 fixture hashes, lint, formatting, layout, and whitespace passed.
+Both final bounded-runner reviews cleared the corrected native-frame evidence binding.
+The repair is ready to commit; repaired native action validation is pending.
+The preceding Home-return bounded validation passed on unchanged production; its earlier transient remains unresolved.
+The linked-caption column repair remains committed as `8c918a47` with passed automated and bounded native gates.
 The three-hour mixed soak and explicit native Reel Photo advancement/capture remain incomplete.
 
 The following paragraphs preserve historical repair checkpoints and their limits.

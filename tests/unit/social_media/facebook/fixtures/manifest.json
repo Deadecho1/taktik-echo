@@ -1682,6 +1682,20 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Native windows, geometry, and non-text attributes retained; authored/SystemUI text anonymized. Both short Home captions remain below the long-caption motion threshold."
+    },
+    "reel-translated-caption-collapsed.xml": {
+      "sha256": "8672a532d0e2c35fb63e28e1c90de8ad781d4b0015a8fa7cdd018f8804876b43",
+      "source_sha256": "4f87a23cb0c3777a264f67449cebf6e9d327945faecac0b3481b83f0b612d8da",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native caption, date, translation control, windows, geometry, and non-text attributes retained; authored and SystemUI text anonymized. The expanded parent reveals a date without increasing caption height."
+    },
+    "reel-translated-caption-expanded.xml": {
+      "sha256": "63885524cce9ec99c49e4615f3934bad1b4625dc1dfd613150cbe52275145b37",
+      "source_sha256": "ff2637012304b6b268be6b1d7f71b48e5e62f1184bad5c946dff213e50f70ecd",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native caption, date, translation control, windows, geometry, and non-text attributes retained; authored and SystemUI text anonymized. The expanded parent reveals a date without increasing caption height."
     }
   }
 }

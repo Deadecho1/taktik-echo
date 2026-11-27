@@ -150,13 +150,22 @@ def reel_caption_details(card, target, viewport, overlays):
             for ancestor in group.iterancestors("node")
         )
         or not visible(group, viewport, overlays)
-        or len(group) not in {1, 2}
+        or len(group) not in {1, 2, 3}
         or group[0] is not caption
     ):
         return None
+    siblings = list(group)[1:]
+    translation = None
+    if siblings and siblings[-1].get("class") == "android.widget.Button":
+        translation = _reel_translation(siblings.pop(), group, viewport, overlays)
+        if translation is None:
+            return None
+    if len(siblings) > 1:
+        return None
     publication_date = None
-    if len(group) == 2:
-        date = group[1]
+    bottom = target.bounds[3]
+    if siblings:
+        date = siblings[0]
         label = text_of(date)
         if (
             date.get("class") != "android.view.ViewGroup"
@@ -169,7 +178,43 @@ def reel_caption_details(card, target, viewport, overlays):
             or PUBLICATION_DATE.fullmatch(label) is None
             or not visible(date, viewport, overlays)
             or bounds(date)[1] < target.bounds[3]
+            or intersection(bounds(date), bounds(group)) != bounds(date)
         ):
             return None
         publication_date = label
-    return {"bounds": bounds(group), "publication_date": publication_date}
+        bottom = bounds(date)[3]
+    if translation and translation["bounds"][1] < bottom:
+        return None
+    return {
+        "bounds": bounds(group),
+        "publication_date": publication_date,
+        "translation": translation,
+    }
+
+
+def _reel_translation(node, group, viewport, overlays):
+    if (
+        node.get("package") != PACKAGE
+        or node.get("clickable") != "true"
+        or node.get("enabled") != "true"
+        or node.get("text") != ""
+        or node.get("content-desc") != "Translated with Meta AI"
+        or len(node) != 1
+        or not visible(node, viewport, overlays)
+        or intersection(bounds(node), bounds(group)) != bounds(node)
+    ):
+        return None
+    child = node[0]
+    if (
+        child.get("class") != "android.view.ViewGroup"
+        or child.get("package") != PACKAGE
+        or child.get("clickable") != "false"
+        or child.get("enabled") != "true"
+        or child.get("text") != "Translated with AI"
+        or child.get("content-desc") != "Translated with AI"
+        or len(child)
+        or not visible(child, viewport, overlays)
+        or intersection(bounds(child), bounds(node)) != bounds(child)
+    ):
+        return None
+    return {"bounds": bounds(node), "text_bounds": bounds(child)}

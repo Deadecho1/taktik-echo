@@ -31,6 +31,7 @@ def revealed_caption_date(source, expanded):
         or not after
         or before["publication_date"] is not None
         or after["publication_date"] is None
+        or before.get("translation") != after.get("translation")
     ):
         return False
     original, current = before["bounds"], after["bounds"]
