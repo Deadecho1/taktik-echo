@@ -63,7 +63,10 @@ Its last successful checkpoint was 484.428 seconds; all source hashes, 488 pin c
 The captured frame revealed a date beside an unchanged Meta AI translation control that the caption metadata reader did not recognize.
 The scoped parser candidate preserves strict source/geometry checks and unknown text completeness; both production reviews and the original public replay pass.
 Full compatibility passed 5,273 tests with six skips per runtime; both distributions and final runner reviews passed.
-The repair remains uncommitted and bounded native validation is pending.
+The repair is committed as `e6c1da11`; the first bounded native run exhausted twelve advances without an eligible target.
+The second bounded run passed in 118.550 seconds with the repaired native expansion, Copy link/source return, and target successor.
+All 45 source hashes, runner hash, 178 pin checks, cleanup, and Gboard passed without screenshots or social mutations.
+The repaired-action gate is complete; the three-hour mixed soak remains pending.
 The previous Home-return transient remains unresolved despite a later passing bounded check on unchanged production.
 
 This is an unpublished local draft.

@@ -10,7 +10,10 @@ The [translated-caption candidate](handoffs/2026-11-27-facebook-translated-reel-
 Both production reviews cleared; 110 related checks and the original public replay pass.
 Full compatibility passed 5,273 tests with six skips per runtime; both builds, 279 fixture hashes, lint, formatting, layout, and whitespace passed.
 Both final bounded-runner reviews cleared the corrected native-frame evidence binding.
-The repair is ready to commit; repaired native action validation is pending.
+The repair is committed as `e6c1da11`; the first bounded native run exhausted twelve advances without the target.
+The second bounded native run passed in 118.550 seconds with the repaired date reveal, Copy link/source return, and target successor.
+All 45 source hashes, runner hash, 178 pin checks, cleanup, and Gboard passed without screenshots or social mutations.
+The authorized three-hour mixed soak can restart; the first attempt remains separately recorded as missing coverage.
 The preceding Home-return bounded validation passed on unchanged production; its earlier transient remains unresolved.
 The linked-caption column repair remains committed as `8c918a47` with passed automated and bounded native gates.
 The three-hour mixed soak and explicit native Reel Photo advancement/capture remain incomplete.

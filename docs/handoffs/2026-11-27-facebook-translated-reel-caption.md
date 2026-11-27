@@ -64,3 +64,13 @@ The runner takes no screenshots and performs no social mutations.
 Commit the scoped repair after all automated gates and reviews pass, then run the bounded native check before restarting the authorized three-hour mixed soak.
 Every explicit soak coverage requirement, including native Reel Photo advancement and source-bound image capture, remains unchanged.
 Publication and merge remain separate actions.
+
+## Committed repair and native acceptance
+
+The repair is committed as `e6c1da11bac9733eaa18ab6d58949f26a4101190`.
+The first bounded run, `translated-caption-validation-1795788800957187258`, found no eligible target in twelve advances and receives no repaired-action credit.
+The second run, `translated-caption-validation-1795788963291922170`, passed in 118.550 seconds with nine seeking advances, the repaired native date reveal, opaque Copy link/source return, and one target successor.
+Native frames `read-00305-hierarchy.xml` and `read-00309-hierarchy.xml` preserve the source and translation geometry while revealing a date with 79-pixel upward parent growth and unchanged 54-pixel caption height.
+All 45 source hashes, runner hash, 178 pin checks, checked cleanup, and both final Gboard checks passed.
+Neither run took screenshots or performed social mutations.
+The current repaired-action prerequisite is satisfied; the three-hour mixed soak remains required with every explicit coverage requirement retained.
