@@ -21,6 +21,10 @@ Inline Home inspection permits one adjacent forward hour-label refresh while pre
 Backward refresh and other header changes refuse.
 An externally covered Reel retains only unobservable identity for bounded no-input observation waits; covered controls remain unavailable.
 
+Native Reel creators can expose a privacy-setting profile label or a verified profile label.
+The verified role requires a matching avatar owner and native control geometry; verification does not reveal audience, username, or stable account identity.
+Verified creators with clipped author geometry remain unavailable, while previously supported privacy-label clipping behavior remains unchanged.
+
 ## Ownership and enrollment
 
 The caller checks controller reservations and holds its existing account lock and `phone_interaction.locks.device_lock(serial)` before connecting.

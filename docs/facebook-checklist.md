@@ -8,7 +8,12 @@ The active [runtime correction continuation](handoffs/2026-11-27-facebook-runtim
 It passes 74 targeted checks, both builds, both production/runner reviews, and bounded native validation on `be8a5dfb`.
 The bounded run verified two caption returns, six Home advances, six Reel advances, and a link/source return with all hashes, 238 pin checks, cleanup, and Gboard restoration.
 Final compatibility passed 5,315 tests with six skips on each Python runtime; all 287 fixture hashes and repository checks passed.
-The three-hour soak remains in progress; exact hour-refresh/cover-clearance physical evidence remains uncredited.
+The mixed soak failed after 42 Reel, 30 Home, and 143 search advances, refusing a native verified-creator label when returning to dedicated Reels.
+All hashes, 4,712 pin checks, cleanup, Gboard, and engagement restoration passed; no mutation remains pending.
+Home image capture passed; three SECURE captures remain unavailable and 104 PNGs remain unreviewed.
+The [verified-author correction](handoffs/2026-11-27-facebook-verified-reel-author.md) passes its public replay, 148 targeted tests, and 5,342 compatibility tests with six skips on each Python runtime.
+Both builds, all 289 fixture hashes, repository checks, and both production/runner reviews passed; the native recheck remains pending.
+Exact hour-refresh/cover-clearance physical evidence and three-hour completion remain uncredited.
 The following results retain their historical scope.
 The user directed a three-hour mixed soak before separate full-width-link acceptance, with that layout handled if encountered.
 Two attempts on `4bd226d7` / production `f8a69cdd` stopped before three hours: an empty System UI overlay after two Reel advances, then a native `13h` to `14h` caption-header change after forty Reel and seven Home advances.

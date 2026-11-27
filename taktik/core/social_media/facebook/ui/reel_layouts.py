@@ -9,6 +9,7 @@ from taktik.core.shared.ui.geometry import bounds, intersection, text_of
 
 from .constants import PACKAGE
 from .nodes import controls, exposed, uncovered_part, visible
+from .reel_authors import read_reel_author
 
 
 @dataclass(frozen=True)
@@ -81,7 +82,7 @@ def _photo_caption(card, viewport, overlays):
         node
         for node in card.iter("node")
         if node.get("class") == "android.widget.Button"
-        and re.fullmatch(r"(.+), Privacy setting (.+)\. View profile", text_of(node))
+        and read_reel_author(node) is not None
     ]
     if (
         len(authors) != 1
@@ -90,9 +91,7 @@ def _photo_caption(card, viewport, overlays):
     ):
         return None
     author = authors[0]
-    name = re.fullmatch(r"(.+), Privacy setting (.+)\. View profile", text_of(author))[
-        1
-    ]
+    name = read_reel_author(author).display_name
     metadata = author.getparent()
     if (
         not _native(metadata)

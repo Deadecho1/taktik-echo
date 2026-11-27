@@ -14,6 +14,7 @@ from .constants import PACKAGE
 from .media import photo_sphere
 from .models import Control, Media, Post, Span
 from .nodes import controls, exposed, spans, uncovered_part, visible
+from .reel_authors import read_reel_author
 from .reel_layouts import reel_layouts
 from .reel_readiness import clipped_reel_author, occluded_reel_author
 
@@ -423,10 +424,13 @@ def reel_posts(window, viewport, overlays):
             continue
         targets = controls(card, viewport, overlays)
         authors = [
-            (c, re.fullmatch(r"(.+), Privacy setting (.+)\. View profile", c.label))
+            (c, details)
+            for node in card.iter("node")
+            if bounds(node) and (details := read_reel_author(node)) is not None
             for c in targets
+            if c.label == text_of(node)
+            and intersection(bounds(node), c.bounds) == c.bounds
         ]
-        authors = [(c, match) for c, match in authors if match]
         pending = None
         occluded = None
         if not authors:
@@ -434,7 +438,7 @@ def reel_posts(window, viewport, overlays):
             occluded = occluded_reel_author(card, viewport, overlays)
         if len(authors) != 1 and pending is None and occluded is None:
             continue
-        author, match = authors[0] if authors else (None, pending or occluded)
+        author, creator = authors[0] if authors else (None, pending or occluded)
         media_visible = layout.media_visible
         description = layout.caption
         caption_targets = [
@@ -444,7 +448,7 @@ def reel_posts(window, viewport, overlays):
         context = {
             "accessibility_caption": description or None,
             "caption_visibility": "unverified" if description else "absent",
-            "audience": match[2],
+            "audience": creator.audience,
             "reaction": reaction_state(targets),
             "advertising": [
                 c.label
@@ -468,9 +472,11 @@ def reel_posts(window, viewport, overlays):
         }
         if pending is not None:
             context["author_layout_pending"] = True
+        if creator.verified is not None:
+            context["author_verified"] = creator.verified
         result.append(
             Post(
-                match[1],
+                creator.display_name,
                 None,
                 rect,
                 author,

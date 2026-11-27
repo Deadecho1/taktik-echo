@@ -1,23 +1,16 @@
 """Recognize identity evidence while a native Reel author row is clipped."""
 
-import re
-
 from taktik.core.shared.ui.geometry import bounds, intersection, text_of
 
 from .constants import PACKAGE
 from .nodes import covering_frames, exposed, visible
+from .reel_authors import read_reel_author
 
 
 def occluded_reel_author(card, viewport, overlays):
     if not overlays:
         return None
-    authors = [
-        (
-            node,
-            re.fullmatch(r"(.+), Privacy setting (.+)\. View profile", text_of(node)),
-        )
-        for node in card.iter("node")
-    ]
+    authors = [(node, read_reel_author(node)) for node in card.iter("node")]
     authors = [(node, match) for node, match in authors if match]
     if len(authors) != 1:
         return None
@@ -45,13 +38,7 @@ def clipped_reel_author(card, targets, viewport, overlays):
         or sum(c.label == description for c in targets) != 1
     ):
         return None
-    authors = [
-        (
-            node,
-            re.fullmatch(r"(.+), Privacy setting (.+)\. View profile", text_of(node)),
-        )
-        for node in card.iter("node")
-    ]
+    authors = [(node, read_reel_author(node)) for node in card.iter("node")]
     authors = [(node, match) for node, match in authors if match]
     if len(authors) != 1:
         return None

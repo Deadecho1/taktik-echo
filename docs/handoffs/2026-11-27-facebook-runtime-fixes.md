@@ -62,11 +62,16 @@ No screenshots or social mutations occurred.
 Ordinary native inspection/navigation coverage passed; physical hour refresh and full-screen cover clearance remain uncredited.
 The saved `audit.json` records the completed integrity and restoration audit.
 
-The authorized mixed soak is active in session `70725` on unchanged `be8a5dfb`.
+The authorized mixed soak in session `70725` completed and was polled: failed on unchanged `be8a5dfb`.
 Output: `soak-1795805891610359065`.
 Command: `/tmp/facebook-py314/bin/python tests/smoke/facebook/soak.py --seconds 10800`.
 Runner SHA256 remains `92fd1eb55f37955641729f61e162ab8097cd765cb23d176f5188e3b51893f007`.
-Do not start concurrent phone work or modify production while this run is active.
-Poll to completion and audit duration, integrity, pin checks, feature evidence, pending mutations, checked cleanup, and Gboard restoration.
+It verified 42 Reel, 30 Home, and 143 search advances before refusing a newly captured verified-creator label on the return to dedicated Reels.
+Last progress was 5568.697 seconds, not exact failure duration.
+All 45 recorded-commit source hashes, runner hash, 4,712 pin checks, cleanup, Gboard restoration, and initial-off engagement restoration passed; no mutation remains pending.
+Home image capture, 69 opaque links, and three caption inspections received verified coverage.
+Three SECURE captures were unavailable and 104 PNGs remain unreviewed.
+The full-width-link target did not occur, and three-hour completion remains uncredited.
+No phone run remains active.
 Do not load saved screenshots into the conversation.
-No three-hour result or release completion is claimed while the soak is running.
+The verified-creator refusal has a separate public replay and repair in progress.
