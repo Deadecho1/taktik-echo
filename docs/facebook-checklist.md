@@ -202,7 +202,8 @@ Cleanup and Gboard restoration succeeded with no pending mutation; the menu-read
 - [x] Bounded native Reels Copy link/source returns on `5cd44cb3`: nine links and nine advances over 261.084 seconds, with all source hashes, 276 version checks, cleanup, and Gboard restoration verified.
 - [ ] Physical notification clearance during post-menu readiness; no notification occurred in the bounded check.
 
-- [ ] Linked-caption column repair: both production reviews cleared, 68 related checks and independent 92-test Spec selection pass, and all 274 fixture hashes match.
+- [x] Linked-caption column repair: both production reviews cleared, 68 related checks and independent 92-test Spec selection pass, and all 274 fixture hashes match.
   The alternate-source diagnostic recorded native collapse return, but interruption prevented a final passing record; separate cleanup recovery passed.
   Full compatibility gates pass with 5,244 tests and six skips per runtime; both builds and archive checks pass.
-  Bounded production action validation remains pending.
+  Bounded native validation passed on 8c918a47: one narrowed linked-caption return, one Copy link/source return, and two advances, with operations completed in 80.408 seconds.
+  All 45 hashes, 77 pin checks, cleanup, and Gboard restoration passed without screenshots or social mutations.
