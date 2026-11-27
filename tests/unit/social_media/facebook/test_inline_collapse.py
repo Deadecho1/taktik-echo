@@ -99,21 +99,31 @@ def running(monkeypatch, layout="leading", seed=1, expanded=None, collapsed=None
     return replay, browser, source, points
 
 
-@pytest.mark.parametrize("layout", ["linked", "leading"])
 @pytest.mark.parametrize("seed", [1, 3, 6])
-def test_linked_inline_caption_collapses_through_plain_leading_line(
-    monkeypatch, layout, seed
-):
-    replay, browser, source, points = running(monkeypatch, layout, seed)
+def test_linked_inline_caption_collapses_through_plain_leading_line(monkeypatch, seed):
+    replay, browser, source, points = running(monkeypatch, "leading", seed)
     coverage = Coverage()
     report = check_caption(browser, source, coverage=coverage)
     assert report["expanded"] and report["text_complete"]
-    assert report["scrolls"] == (1 if layout == "linked" else 0)
+    assert report["scrolls"] == 0
     assert browser.observe().identity == source.identity
     assert browser.observe().caption == source.caption
     assert len(points) == 1
     assert replay.taps == ["more", "collapse"]
     assert coverage.missing({"long_caption"}) == ["long_caption"]
+
+
+def test_full_width_native_link_refuses_collapse_without_input(monkeypatch):
+    replay, browser, source, points = running(monkeypatch, "linked")
+    coverage = Coverage()
+    with pytest.raises(
+        InteractionError, match="No safe native expanded-caption collapse target"
+    ):
+        check_caption(browser, source, coverage=coverage)
+    assert replay.taps == ["more"] and not points
+    assert len(replay.gestures) == 1
+    assert not browser.browsing_valid
+    assert coverage.missing({"read_more"}) == ["read_more"]
 
 
 @pytest.mark.parametrize(

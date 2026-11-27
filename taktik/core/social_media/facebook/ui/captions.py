@@ -2,7 +2,7 @@
 
 import re
 
-from taktik.core.shared.ui.geometry import bounds, intersection, text_of
+from taktik.core.shared.ui.geometry import bounds, free_regions, intersection, text_of
 
 from .constants import PACKAGE
 from .nodes import exposed, uncovered_part, visible
@@ -83,7 +83,17 @@ def _inline_caption_target(window, caption, viewport, overlays, *, expansion=Non
         rect = rect[:3] + (min(rect[3], *(bounds(node)[1] for node in competitors)),)
     if rect[3] - rect[1] < 32 or intersection(rect, viewport) != rect:
         return None
-    return rect[:3] + (rect[1] + 32,) if competitors else rect
+    if not competitors:
+        return rect
+    band = rect[:3] + (rect[1] + 32,)
+    # Native links can also receive taps above their declared first row.
+    columns = [(bounds(n)[0], band[1], bounds(n)[2], band[3]) for n in competitors]
+    regions = (
+        area
+        for area in free_regions(band, [*columns, *overlays], 32)
+        if area[1] == band[1] and area[3] == band[3]
+    )
+    return max(regions, key=lambda area: area[2] - area[0], default=None)
 
 
 def _caption_node(card, target):

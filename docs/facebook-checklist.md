@@ -4,9 +4,13 @@ This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.
 Current phase: milestone 7, release validation.
+A new [linked-caption collapse failure](handoffs/2026-11-27-facebook-caption-link-columns.md) blocks the next soak.
+The native top-32 tap opened hashtag Search; the public replay reproduces the failure, and a guarded column diagnostic is running.
+Cleanup/Gboard passed, with no social mutation or pending restoration.
 The latest production repair recognizes the captured [Save reel / Report post menu](handoffs/2026-11-27-facebook-reel-report-post-menu.md).
 Both final reviews and all automated gates pass: 5,238 tests with six skips per runtime, both verified builds, 266 fixture hashes, lint, formatting, layout, and whitespace.
-The separate targeted runner is reviewed and ready for native Copy link/source-return validation.
+Targeted native validation remains incomplete: a startup-only refusal was followed by one ordinary 360-photo link/source return and a correct no-safe-gesture refusal.
+Both runs verified cleanup/Gboard without mutation or screenshots; the repaired target variant did not appear.
 The preceding production repair is `b842d386`, [unavailable native detail captions](handoffs/2026-11-26-facebook-detail-caption-readiness.md).
 The bounded run reached its deadline after 22 advances, six links/source returns, and one linked top32 caption return.
 A second caption return and native promotion traversal remain missing; the full bounded gate and three-hour mixed soak remain incomplete.
@@ -17,7 +21,7 @@ Both runs cleaned up successfully; no production change is justified by this evi
 The next run exercised successful empty-detail account recovery, then stopped at a newly captured Save reel / Report post quick menu.
 The [menu follow-up](handoffs/2026-11-27-facebook-reel-report-post-menu.md) records the public reproduction and scoped recognition candidate.
 Menu-label clipping clearance still lacks native success evidence.
-The quick-menu repair is ready to commit before targeted native validation; the full Home gate remains separate.
+The quick-menu repair is committed as `5c575e38`; the full Home gate remains separate.
 The following paragraphs preserve preceding repair evidence.
 The new [explicit More preflight candidate](handoffs/2026-11-26-facebook-explicit-more-preflight.md) refuses already unsafe clickable captions before explicit expansion.
 The second bounded run on unchanged menu-label production reached six advances/six links and one linked caption before this separate refusal.
@@ -197,3 +201,8 @@ Cleanup and Gboard restoration succeeded with no pending mutation; the menu-read
 - [x] Notification-menu readiness retains the last uncovered reference and refuses observed contradictions under an overlay: 35 overlay regressions, 149 focused checks, both final reviews, 5,038 compatibility tests with six skips per runtime, all 213 fixture hashes, and both verified distributions.
 - [x] Bounded native Reels Copy link/source returns on `5cd44cb3`: nine links and nine advances over 261.084 seconds, with all source hashes, 276 version checks, cleanup, and Gboard restoration verified.
 - [ ] Physical notification clearance during post-menu readiness; no notification occurred in the bounded check.
+
+- [ ] Linked-caption column repair: both production reviews cleared, 68 related checks and independent 92-test Spec selection pass, and all 274 fixture hashes match.
+  The alternate-source diagnostic recorded native collapse return, but interruption prevented a final passing record; separate cleanup recovery passed.
+  Full compatibility gates pass with 5,244 tests and six skips per runtime; both builds and archive checks pass.
+  Bounded production action validation remains pending.

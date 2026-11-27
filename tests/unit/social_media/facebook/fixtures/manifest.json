@@ -1610,6 +1610,57 @@
       "source_sha256": "8bda4247af2c79b7a6f0baf7ad2bf13821f4b6264308e31cc65c19cb3751dc83",
       "synthetic_variant": false,
       "anonymized": true
+    },
+    "home-collapse-column-before.xml": {
+      "sha256": "03e6d75494f3d1020f85de8a963fc77f42fa05c3000b2c2ef231c86d78825854",
+      "source_sha256": "901fb9d4a9c8a097ba2c3bc2a4d955b2fc42d995a82a392de6a3a67b6d58d540",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-column-collapsed.xml": {
+      "sha256": "928bd96cd5598161b8096a99ce72d615d898e3ba4468aae1b75b67fc1248bdf4",
+      "source_sha256": "56e05931407bfd656acef2832b2f9179220e715dfa56f899ac0ff143605cb4c1",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-column-expanded.xml": {
+      "sha256": "76e491e6bd390f47b9ae5d2939587df0aa2e720a367c3f7fb6d974972c026a3b",
+      "source_sha256": "c7b669514d782fe7a6715b322f2215370ef3300ef3ac0d0f7b63fb8e873167c8",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-column-readable.xml": {
+      "sha256": "398c0d60ff33b40867c840e76cc73697a2295a408d6ccbee00c1e49898bf3ffe",
+      "source_sha256": "8471cc3d4185a2ccf5b39c44daa8b2504f4ea6fd5a72a63588b3619904b46687",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-column-search.xml": {
+      "sha256": "bef9dec4202bd9e5f0bd017a59106880d3d2a2921817efd9da2e2413bf14d374",
+      "source_sha256": "5ffbb2b513318d9afeb6a4219f4e029a7c7063a99d0d3076e149984cd147b190",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-column-probe-collapsed.xml": {
+      "sha256": "ee973984091018520ebd01cd7290db65e9f0d31fb2312fed159c71353f58d437",
+      "source_sha256": "fa18aca838776b609742d4371656a3551fbcbeee192c0fe1f125b2daec394ec9",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native diagnostic frames retain geometry and non-text attributes; authored and SystemUI text anonymized. Run finalization was interrupted; these frames do not grant production validation credit."
+    },
+    "home-collapse-column-probe-expanded.xml": {
+      "sha256": "2bf78e4506a585ee1efdbc7539eb9042dd56f55e27615875f48f700f5822bdf3",
+      "source_sha256": "a4e0bbbdb81d87a2679a5bca7c9f125d14169f5752a2bfa96c99911ad9cdadca",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native diagnostic frames retain geometry and non-text attributes; authored and SystemUI text anonymized. Run finalization was interrupted; these frames do not grant production validation credit."
+    },
+    "home-collapse-column-probe-restored.xml": {
+      "sha256": "ee973984091018520ebd01cd7290db65e9f0d31fb2312fed159c71353f58d437",
+      "source_sha256": "546c0f5019972a3f4d6a8bc0433f5755c73cbdf11241f1af64b879119686d659",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native diagnostic frames retain geometry and non-text attributes; authored and SystemUI text anonymized. Run finalization was interrupted; these frames do not grant production validation credit."
     }
   }
 }

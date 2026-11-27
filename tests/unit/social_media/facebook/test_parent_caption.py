@@ -75,7 +75,9 @@ def test_parent_expansion_stays_above_known_competing_link(monkeypatch, seed):
     more.set("content-desc", "native")
     replay.screens["collapsed"] = etree.tostring(root, encoding="unicode")
     source = browser.observe()
-    assert source.post_context["caption_collapse_target"] == (33, 2133, 1047, 2165)
+    region = source.post_context["caption_collapse_target"]
+    assert region[0] == 33 and region[1] == 2133 and region[3] == 2165
+    assert region[2] <= 858  # The native competing control starts in this column.
     assert "more" not in source.post_context["available_actions"]
     label = next(
         c for c in source.post_context["available_actions"] if c.endswith("… more")
@@ -94,7 +96,7 @@ def test_parent_expansion_stays_above_known_competing_link(monkeypatch, seed):
     assert report["expanded"] and report["text_complete"]
     assert browser.observe().identity == source.identity
     assert len(expansion_points) == len(collapse_points) == 1
-    assert all(33 <= x < 1047 and 2133 <= y < 2165 for x, y in expansion_points)
+    assert all(33 <= x < 858 and 2133 <= y < 2165 for x, y in expansion_points)
     assert "native" not in replay.taps
 
 

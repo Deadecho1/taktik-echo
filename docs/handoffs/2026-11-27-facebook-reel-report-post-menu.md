@@ -58,3 +58,30 @@ It permits at most thirteen links and twelve seeking advances, plus a target suc
 All account, ownership, reservation, pin, foreground, cancellation, cleanup, and Gboard guards remain; social mutations and screenshots are absent.
 Target recognition and bounded-loop behavior passed independent offline checks.
 Its result remains separate from the unchanged full Home coverage gate.
+
+## Targeted native attempts after commit
+
+The repair is committed as `5c575e38`.
+Targeted run `reel-report-post-link-validation-1795767452646720275` refused an unrecognized nested native layer at startup, before content input.
+Its 45 source hashes, runner hash, two pin checks, and cleanup/Gboard passed.
+The next run, `reel-report-post-link-validation-1795767490177865073`, verified one ordinary 360-photo Copy link/source return, then refused Unsupported: `No native scroll region excludes Facebook controls.`
+It encountered no repaired target menu and injected no advance gesture.
+Its 45 source hashes, runner hash, 37 pin checks, and cleanup/Gboard passed without screenshots, social mutations, or pending restoration.
+Neither run has a completed advancement checkpoint or a successful target-validation result.
+
+The second run's public Browser/real Phone replay, `replay_advance.py`, reproduces the no-safe-region refusal before input.
+The native story tray and interactive 360-photo fill the usable viewport, leaving no safe region of the required gesture height.
+This is an appropriate capability refusal, and no gesture safeguard is relaxed.
+An optional bounded Home refresh is being reviewed as validation setup, followed by full public account revalidation and a new occurrence.
+Refresh receives no advancement, source-return, or target coverage credit; the complete Home gate and three-hour soak remain open.
+
+The optional Home-refresh setup cleared both review axes, including independent lifecycle/refusal checks.
+Run `reel-report-post-link-validation-1795767903752537330` refused startup before refresh or content input; its 45 hashes, runner hash, two pin checks, and cleanup/Gboard passed.
+Run `reel-report-post-link-validation-1795767998201360097` completed the one refresh tap and public canonical-account revalidation into a new occurrence with different content.
+Refresh received no coverage credit.
+It then verified nine links/source returns and eight Home advances before reaching the 480-second operation deadline.
+The last successful advancement checkpoint was 432.031 seconds, not the exact failure duration.
+No Save reel / Report post target menu appeared; captured quick menus instead contained Save reel / Report reel, Save post / Report photo, and Save post / Report post.
+All 45 source hashes and runner hash matched; 349 pin checks succeeded and one was cancelled at the deadline.
+Cleanup/Gboard passed without screenshots, social mutations, or pending restoration.
+The targeted result remains incomplete, and the broader unchanged Home gate is continuing on `5c575e38`.

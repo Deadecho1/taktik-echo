@@ -21,7 +21,8 @@ Notifications can clear over an already identified menu without discarding its l
 Home caption expansion preflights native competing controls and safe expansion geometry.
 Known blocked clickable captions refuse before explicit More controls as well as parent fallback.
 Collapse and source return are verified afterward.
-Linked inline captions collapse only through the top 32 pixels of a verified nonblank leading region above competing controls.
+Linked inline captions collapse only through the top 32 pixels of a verified nonblank leading region, outside competing controls and their horizontal columns.
+Full-width links or insufficient uncovered columns leave no safe collapse target and receive no reading credit.
 Native 360-photo quick menus can reach their regular Copy link options without adding 360-photo Save-state or capture support.
 Home navigation retains verified movement through captured subscription promotions and clipped feedback boundaries without treating those modules as authored posts.
 
@@ -55,7 +56,9 @@ The quick-menu repair adds the captured Report post alternative while preserving
 Both final reviews cleared this repair and the bounded runners; all 266 fixture hashes and static checks pass.
 Python 3.10 passed 5,238 tests with six skips in 535.22 seconds; Python 3.14 passed 5,238 tests with six skips in 443.85 seconds.
 Both sequential builds verified 72 wheel and 76 source-distribution files per runtime.
-Native repaired-action validation is next; the complete Home gate and three-hour mixed soak remain open.
+A targeted scan verified nine links/source returns and eight advances but did not encounter the repaired menu variant.
+The next Home run found a [caption-return failure](../handoffs/2026-11-27-facebook-caption-link-columns.md) after five advances and six links.
+All hashes and cleanup/Gboard checks passed; diagnosis is active and no new soak has started.
 All 137 related checks and both full compatibility suites pass: 5,198 tests with six skips on each runtime.
 All 260 fixture hashes, lint, formatting, layout, and whitespace checks pass.
 Both sequential builds verify 72 wheel and 76 source-distribution files per runtime.
@@ -108,3 +111,11 @@ The following bounded attempt on unchanged menu-label production stopped after s
 Its 45 source hashes, runner hash, 250 pin checks, and cleanup/Gboard passed.
 The new public replay verifies preflight refusal without input; it earns no caption-success credit.
 See [validation](2026-11-23-facebook.md), [operations](../facebook-operations.md), [the checklist](../facebook-checklist.md), and [the current repair handoff](../handoffs/2026-11-26-facebook-detail-caption-readiness.md).
+
+The later caption-column candidate addresses a native leading-strip tap that opened hashtag Search above its declared link bounds.
+Both production reviews cleared, 68 related regressions and the independent 92-test Spec selection pass, and all 274 fixture hashes match.
+Both distribution builds and archive checks pass.
+Python 3.10 and 3.14 each pass 5,244 compatibility tests with six skips (531.93 and 441.37 seconds respectively).
+A diagnostic captured native return after a narrowed-column tap but was interrupted before finalization; it remains uncredited, with separate successful owned cleanup/Gboard recovery.
+The production runner cleared both review axes after a final coverage-accounting correction.
+Bounded native validation, repaired Report post menu coverage, promotion traversal, and the three-hour mixed soak remain open.
