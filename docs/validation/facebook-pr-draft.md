@@ -13,6 +13,8 @@ Native text and geometry must independently prove movement; successful input inj
 Menu actions require three stable uncovered samples within an eight-read budget and preserve strict final geometry and state checks.
 Notifications may clear over an already identified menu without discarding its last uncovered reference; observed contradictions still refuse before input.
 An externally covered Reel retains only its evidenced identity for bounded no-input observation waits, while covered controls remain unavailable.
+Verified creator profile labels are bound to a matching native avatar and geometry; verification remains separate from unknown audience and stable identity.
+Verified creators with clipped author geometry remain unsupported.
 Home caption expansion preflights competing controls, including before explicit More.
 Inline inspection accepts one adjacent forward hour-label refresh while retaining author, audience, caption, geometry, and native return checks; backward refresh and other header changes refuse.
 Linked inline captions collapse through a verified nonblank leading strip outside native link columns and overlays, then verify return to the original occurrence.
@@ -23,13 +25,13 @@ Public recovery rechecks account/context and starts a new occurrence.
 ## Candidate validation
 
 Branch: `feature/facebook-platform`, based on maintained `origin/main` at `698696ab`.
-Current production revision: `be8a5dfb5fab0caffa2a39823886c530c4e6803b`.
-Both final review axes cleared the runtime continuity corrections and bounded runner.
+Current production revision: `99a88b4f77e681168b3bed261cde2979d5f7e27a`.
+Both final review axes cleared the verified-creator correction and the revised 36-advance bounded runner.
 
-- Python 3.10: 5,315 compatibility tests passed, six skipped, 918.54 seconds.
-- Python 3.14: 5,315 compatibility tests passed, six skipped, 746.50 seconds.
-- Both sequential builds passed; archive verification checked 72 wheel and 76 source-distribution files per runtime.
-- All 287 fixture hashes, fixture privacy/provenance, lint, formatting, layout, and whitespace checks passed.
+- Python 3.10: 5,342 compatibility tests passed, six skipped, 528.09 seconds.
+- Python 3.14: 5,342 compatibility tests passed, six skipped, 441.17 seconds.
+- Both sequential builds passed; archive verification checked 73 wheel and 77 source-distribution files per runtime.
+- All 289 fixture hashes, fixture privacy/provenance, lint, formatting, layout, and whitespace checks passed.
 - Native failures were reproduced through public Browser and real Phone/backend with simulated transport before correction.
   Replays verify bounded forward hour refresh and no-input waiting under a full external cover; physical clearance and return require separate evidence.
 
@@ -37,6 +39,8 @@ Bounded native run `runtime-validation-1795805547352856467` passed on `be8a5dfb`
 It verified two Home caption expansions/returns, six Home advances, six Reel advances, and one Copy link/source return.
 All 45 source hashes, runner hash, 238 pin checks, cleanup, and both Gboard checks passed without screenshots or social mutations.
 The run establishes ordinary inspection/navigation coverage; it does not establish a physical clock refresh or full-cover clearance.
+Three verified-creator rechecks on `99a88b4f` completed twelve, 36, and 36 advances without an eligible target and remain uncredited.
+All 46 source hashes, saved runner hashes, 186, 493, and 496 pin checks respectively, cleanup, and Gboard restoration passed without screenshots or social mutations.
 
 Historical bounded runs passed ten uninterrupted minutes of Home, dedicated Reels, and Reels search.
 Known-off Like, Save, and Follow round trips restored their initial states.
@@ -46,7 +50,11 @@ The keyboard interruption check verified partial query entry, no submission, bro
 ## Remaining release evidence
 
 Milestone 7 remains incomplete, and no passing three-hour mixed result is claimed.
-The current mixed soak is active on unchanged `be8a5dfb`, output `soak-1795805891610359065`.
+The latest mixed soak on `be8a5dfb`, output `soak-1795805891610359065`, failed on an unrecognized verified-creator label when returning to dedicated Reels.
+It verified 42 Reel, 30 Home, and 143 search advances; last progress was 5568.697 seconds, not exact failure duration.
+All hashes, 4,712 pin checks, cleanup, Gboard restoration, and engagement restoration passed with no pending mutation.
+Three SECURE captures were unavailable; 104 PNGs remain unreviewed.
+The captured refusal is corrected in `99a88b4f`; exact native repaired-transition evidence and a restarted three-hour completion remain pending.
 The user authorized running the soak and handling the full-width-caption-link layout if encountered.
 The soak retains every explicit coverage requirement, including native Reel Photo advancement and source-bound image capture.
 Duration alone cannot satisfy the evaluator.

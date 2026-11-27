@@ -1,6 +1,7 @@
 # Verified native Reel author correction
 
 Baseline HEAD: `1a0d258e`; production: `be8a5dfb5fab0caffa2a39823886c530c4e6803b`.
+Committed correction: `99a88b4f77e681168b3bed261cde2979d5f7e27a`.
 The user requested a continuing validation/fix loop until validation is complete.
 Publication and merge remain separate.
 The unrelated X edit retains SHA256 `2f73230bb25776e3d8ee3dc7977f9d92cef5d728953d22200e52e6574e69b319`.
@@ -57,15 +58,27 @@ Full Python 3.14 session `31731` completed and was polled: 5,342 passed, six ski
 Sequential build session `24743` completed and was polled: 73 wheel and 77 source-distribution files verified per runtime.
 All 289 fixture hashes and repository checks passed.
 Both final production reviews cleared without remaining material findings.
+Bounded phone session `2069` completed and was polled on unchanged `99a88b4f`, output `verified-author-validation-1795816620869417299`: 36 advances without the target.
+Last progress was 334.121 seconds; all 46 recorded-commit source hashes, runner hash, 493 pin checks, checked cleanup, and Gboard restoration passed.
+No screenshots or social mutations occurred and no target credit was granted.
+Session `27470` also completed and was polled on the same revision and runner, output `verified-author-validation-1795817016333896435`: 36 advances without the target.
+Last progress was 350.014 seconds; all 46 recorded-commit source hashes, runner hash, 496 pin checks, cleanup, and Gboard restoration passed without screenshots or social mutations.
+The three scans total 84 verified advances but no exact verified-creator native coverage.
 No phone run is active.
+Resume the user-directed mixed soak loop with the exact target still uncredited.
 Logs are under ignored `tests/smoke/facebook/release-gates-verified-author/`.
 
 The bounded runner is `tests/smoke/facebook/verified_author_validation.py`.
-SHA256: `2ddb53046e9a74de32b06d90e9d5277b6edfbcd883e517c355a520e82771874b`.
-It requires a native Home-to-Reels transition, a verified creator within twelve seeking advances, profile/source return, link/source return, and one target successor.
+Original SHA256: `2ddb53046e9a74de32b06d90e9d5277b6edfbcd883e517c355a520e82771874b`.
+It requires a native Home-to-Reels transition, a verified creator, profile/source return, link/source return, and one target successor.
 It retains ownership, reservation, version, foreground, deadline, cancellation, checked cleanup, and both Gboard checks without screenshots or social mutations.
 Both runner reviews cleared, including 27 Standards and 29 Spec operation/lifecycle scenarios.
-Physical execution remains pending.
+Session `44463` completed and was polled on `99a88b4f`: twelve seeking advances without the target, so no target credit.
+Output: `verified-author-validation-1795816218607109563`.
+Last progress was 134.168 seconds; all 46 source hashes, runner hash, 186 pin checks, checked cleanup, and Gboard restoration passed without screenshots or social mutations.
+The revised runner extends the seeking limit to 36 plus one target successor within the same 480-second operation and 600-second ownership limits.
+Revised SHA256: `d61756acae34879cd262128cc9a2ef121d6627de327080c2838e4a7d4d9f4e6f`.
+Spec cleared all 32 revised boundary, deadline, and lifecycle scenarios; Standards also cleared the revised runner hash.
 Do not claim physical repaired-transition coverage from the captured replay or synthetic verified-Photo cases.
 
 ## Separate prepared image check
