@@ -74,7 +74,9 @@ All hashes, 1,925 pin checks, cleanup, and Gboard passed; no mutation remains pe
 Two native SECURE captures were unavailable; sixty images remain unreviewed.
 The new candidate classifies the unchanged source's unavailable collapse as unsupported, preserving invalidation and requiring explicit account-verified recovery with no caption credit.
 Both compatibility runtimes passed 5,279 tests with six skips; builds, fixture integrity, repository checks, and both production/runner review axes passed.
-Bounded native refusal/recovery acceptance remains pending.
+The correction is committed as `f8a69cdd`; native acceptance remains incomplete after a separate timestamp-change refusal and three complete scans totaling 36 Home advances without the target.
+All four bounded runs passed source/runner integrity, pin checks, cleanup, and Gboard restoration without screenshots or social mutations.
+No run is active; the mixed soak has not restarted after this correction.
 
 This is an unpublished local draft.
 Publication and merge remain separate actions.

@@ -55,3 +55,39 @@ Spec passed the native baseline, 31 adversarial evidence cases, 16 operation cas
 The bounded runner requires a newly revealed full-width link, unchanged-source unsupported refusal, no collapse tap or caption credit, explicit account-verified recovery to a new occurrence, link/source return, a successor, checked cleanup, and both final Gboard checks.
 It permits twelve seeking Home advances and one recovered successor within 480-second operations and a 600-second owned session, without screenshots, social mutations, or runtime overrides.
 Bounded native acceptance remains pending.
+
+## First bounded acceptance attempt
+
+The candidate is committed as `f8a69cdd44f75b2dedfb27607a599ac8aa80203d`.
+Run `unavailable-collapse-validation-1795794744007267465` failed before the target with `Cannot verify native post text.`
+Two Home advances and one supported caption inspection passed; last progress was 45.346 seconds, not exact duration.
+All 45 source hashes, runner hash, 66 pin checks, checked cleanup, and Gboard passed; no screenshots or social mutations occurred.
+`replay_expansion.py` in the run directory reproduces the separate refusal twice through public Browser and real Phone/backend using native frames 177 and 181.
+The native header changes from `7h•Shared with: Public` to `8h•Shared with: Public` across the More tap.
+Restoring only the original timestamp in a synthetic probe makes expanded-source recognition succeed.
+This is the existing strict source-continuity refusal, not evidence that the unavailable-collapse status correction failed.
+No identity guard is relaxed and no correction for timestamp changes is claimed.
+A separate bounded attempt is allowed after this completed cleanup; the first run remains failed with no target coverage.
+
+Second bounded run `unavailable-collapse-validation-1795794925871641552` exhausted twelve verified Home advances without the target.
+It completed one supported caption inspection but receives no unavailable-collapse/recovery coverage.
+The final advancement checkpoint was 301.546 seconds.
+All 45 source hashes, runner hash, 228 pin checks, checked cleanup, and Gboard restoration passed without screenshots or social mutations.
+This is missing target coverage, with no new production failure.
+A third bounded scan uses the unchanged reviewed runner and `f8a69cdd` production.
+
+Third bounded run `unavailable-collapse-validation-1795795288473911541` exhausted twelve verified Home advances without the target in 237.657 seconds of recorded progress.
+Two supported caption inspections passed; no unavailable-collapse/recovery coverage is credited.
+All 45 source hashes, runner hash, 221 pin checks, checked cleanup, and Gboard restoration passed without screenshots or social mutations.
+The second and third scans each exposed fourteen observable native Home sources and shared only one source key.
+They therefore reached substantially different content; a fourth bounded scan retains the same reviewed requirements and unchanged production.
+
+Fourth bounded run `unavailable-collapse-validation-1795795608576237335` exhausted twelve verified Home advances without the target at a 278.986-second final advancement checkpoint.
+One supported caption inspection passed; no unavailable-collapse/recovery coverage is credited.
+All 45 source hashes, runner hash, 221 pin checks, checked cleanup, and Gboard restoration passed without screenshots or social mutations.
+The three complete scans total 36 verified Home advances and four supported caption inspections without the required full-width-link target.
+The first attempt remains a separate timestamp-change refusal after two advances and one supported caption inspection.
+No phone, test, build, or review remains active.
+Native acceptance for `f8a69cdd` is incomplete; the three-hour mixed soak has not restarted after this correction.
+The remaining gate requires an actual newly revealed full-width link, unsupported refusal without collapse input or caption credit, explicit account-verified recovery, new-occurrence link/source return, a successor, checked cleanup, and Gboard restoration.
+Publication and merge have not occurred, and the unrelated X edit remains unchanged.

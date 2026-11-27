@@ -9,7 +9,10 @@ The [unavailable-collapse candidate](handoffs/2026-11-27-facebook-full-width-cap
 All hashes, 1,925 pin checks, cleanup, and Gboard passed; no mutation remains pending.
 Two native SECURE captures were unavailable and sixty PNGs remain unreviewed.
 Compatibility passed 5,279 tests with six skips per runtime; both builds, 282 fixture hashes, lint, formatting, layout, and whitespace passed.
-Both production and bounded-runner reviews cleared; native refusal/recovery validation is pending.
+Both production and bounded-runner reviews cleared; the correction is committed as `f8a69cdd`.
+Native acceptance remains incomplete: one attempt hit a strict timestamp-change refusal, then three complete scans verified 36 Home advances without the full-width-link target.
+All four bounded runs passed integrity, exact-pin checks, cleanup, and Gboard restoration without screenshots or social mutations.
+No phone run is active; the three-hour mixed soak has not restarted after this correction.
 
 The following translated-caption checkpoint remains passed independently of the new failure.
 The preceding mixed soak on `f8497178` stopped after three Reel advances at a translated short-caption expansion.
