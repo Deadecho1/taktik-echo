@@ -4,9 +4,17 @@ This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.
 Current phase: milestone 7, release validation.
-A new [linked-caption collapse failure](handoffs/2026-11-27-facebook-caption-link-columns.md) blocks the next soak.
-The native top-32 tap opened hashtag Search; the public replay reproduces the failure, and a guarded column diagnostic is running.
-Cleanup/Gboard passed, with no social mutation or pending restoration.
+The linked-caption column repair is committed as `8c918a47` and passed its automated and bounded native gates.
+The latest mixed soak stopped after 41 Reel advances at the first Reels-to-Home return because movement toward the toolbar could not be verified.
+Its last successful checkpoint was 1,804.070 seconds; all hashes, 1,735 pin checks, checked cleanup, and Gboard passed with no pending mutation.
+The [Home-return handoff](handoffs/2026-11-27-facebook-home-toolbar-return.md) preserves the native refusal and public regression.
+Two bounded diagnostics did not reproduce the transient; no production correction is claimed.
+Both reviews cleared the refusal regression and bounded public Home-return validation runner.
+Compatibility reruns passed 5,247 tests with six skips per runtime; both distribution builds, 277 fixture hashes, lint, formatting, layout, and whitespace passed.
+The regression is ready to commit before bounded native Home-return validation.
+The three-hour mixed soak and explicit native Reel Photo advancement/capture remain incomplete.
+
+The following paragraphs preserve historical repair checkpoints and their limits.
 The latest production repair recognizes the captured [Save reel / Report post menu](handoffs/2026-11-27-facebook-reel-report-post-menu.md).
 Both final reviews and all automated gates pass: 5,238 tests with six skips per runtime, both verified builds, 266 fixture hashes, lint, formatting, layout, and whitespace.
 Targeted native validation remains incomplete: a startup-only refusal was followed by one ordinary 360-photo link/source return and a correct no-safe-gesture refusal.

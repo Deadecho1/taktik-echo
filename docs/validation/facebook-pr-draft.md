@@ -58,9 +58,10 @@ Protected-content screenshots remain unavailable where Android's SECURE policy i
 Saved images remain unreviewed under the instruction to continue without loading screenshots into the conversation.
 These limits prevent a release-readiness claim.
 
-The latest historical mixed soak failed during Home caption collapse after 42 Reel and 16 Home advances and 59 verified links.
-Its last successful checkpoint was 2,951.182 seconds; cleanup/Gboard passed without a pending mutation.
-That failed result remains distinct from subsequent repairs and bounded checks.
+The latest mixed soak, on documentation checkpoint `26009069` with production `8c918a47`, stopped at the first Reels-to-Home transition after 41 Reel advances.
+Its last successful checkpoint was 1,804.070 seconds; movement toward the Home toolbar could not be verified.
+All source hashes, 1,735 pin checks, cleanup, and Gboard restoration passed with no pending mutation.
+The captured public replay reproduces the refusal; diagnosis is active, and this failed result remains separate from the passed caption repair.
 
 This is an unpublished local draft.
 Publication and merge remain separate actions.

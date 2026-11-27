@@ -1661,6 +1661,27 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Native diagnostic frames retain geometry and non-text attributes; authored and SystemUI text anonymized. Run finalization was interrupted; these frames do not grant production validation credit."
+    },
+    "home-return-motion-reels.xml": {
+      "sha256": "58cdb9e547dacec019f2e18b3ced7847e1f0c4997238896a2fbdc03063d09b24",
+      "source_sha256": "464e3575c44ea34e350f212d05946a275c3356fcd39bf50425246dfdc47a7f65",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, geometry, and non-text attributes retained; authored/SystemUI text anonymized. Both short Home captions remain below the long-caption motion threshold."
+    },
+    "home-return-motion-before.xml": {
+      "sha256": "78451682037e9119e51d0814f39d7ce5ae73a921c30fa2ac52a543cfaa8f0d8a",
+      "source_sha256": "0126a8b64618d7f979db50f822b0b839e1892b39dd4fd027958770491b62cf2b",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, geometry, and non-text attributes retained; authored/SystemUI text anonymized. Both short Home captions remain below the long-caption motion threshold."
+    },
+    "home-return-motion-after.xml": {
+      "sha256": "ef12c75e8621521f28515ed76cef999c66bde1c0b13bf221d91a3805f62e9070",
+      "source_sha256": "e29a8f2e3c6a420ddbe3c6faebb37a54c141b70b6da67aeee6f8cac778a52703",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, geometry, and non-text attributes retained; authored/SystemUI text anonymized. Both short Home captions remain below the long-caption motion threshold."
     }
   }
 }
