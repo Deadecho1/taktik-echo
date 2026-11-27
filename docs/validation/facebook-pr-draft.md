@@ -78,6 +78,13 @@ The correction is committed as `f8a69cdd`; native acceptance remains incomplete 
 All four bounded runs passed source/runner integrity, pin checks, cleanup, and Gboard restoration without screenshots or social mutations.
 No run is active; the mixed soak has not restarted after this correction.
 
+At the user's direction, two further three-hour attempts ran on `4bd226d7` without waiting for the separate full-width-link target.
+They stopped at 400.377-second and 2410.176-second last progress checkpoints, first on a full-screen System UI notification transition and then on a `13h` to `14h` header change during caption expansion.
+Both passed integrity, exact-pin checks, cleanup, Gboard, and engagement restoration; neither encountered the full-width-link layout.
+The longer attempt verified forty Reel and seven Home advances plus Home image capture, but neither completed three hours.
+The native failures have public Browser/real Phone replays; no production correction is claimed.
+No run is active, and milestone 7 remains incomplete.
+
 This is an unpublished local draft.
 Publication and merge remain separate actions.
 See [validation](2026-11-23-facebook.md), [operations](../facebook-operations.md), [the checklist](../facebook-checklist.md), and [the caption repair handoff](../handoffs/2026-11-27-facebook-caption-link-columns.md).

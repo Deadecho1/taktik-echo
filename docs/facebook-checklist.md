@@ -4,6 +4,13 @@ This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.
 Current phase: milestone 7, release validation.
+The user directed a three-hour mixed soak before separate full-width-link acceptance, with that layout handled if encountered.
+Two attempts on `4bd226d7` / production `f8a69cdd` stopped before three hours: an empty System UI overlay after two Reel advances, then a native `13h` to `14h` caption-header change after forty Reel and seven Home advances.
+Their last progress checkpoints were 400.377 and 2410.176 seconds, not exact failure durations.
+Both passed all source/runner hashes, exact-pin checks, checked cleanup, Gboard restoration, and engagement restoration; no mutation remains pending.
+Neither encountered the full-width-link layout; no phone run is active and no production correction is claimed for these refusals.
+The user-directed order supersedes the historical pre-soak gate below; all coverage requirements remain mandatory.
+
 The latest mixed soak on `5df5bbfe` stopped after 42 Reel advances and two Home advances because a newly revealed full-width caption link left no safe collapse column.
 The [unavailable-collapse candidate](handoffs/2026-11-27-facebook-full-width-caption-link.md) preserves the refusal and requires explicit recovery without caption credit.
 All hashes, 1,925 pin checks, cleanup, and Gboard passed; no mutation remains pending.
