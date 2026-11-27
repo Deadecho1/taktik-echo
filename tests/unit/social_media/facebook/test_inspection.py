@@ -4,10 +4,12 @@ import pytest
 from lxml import etree
 from unit.social_media.facebook.replay import Replay, with_home_chrome, xml
 from unit.social_media.facebook.test_browser import ACCOUNT
+from unit.social_media.facebook.test_inline_collapse_top import startup_chrome
 
 from scripts.eval.facebook_validation import Coverage, check_caption, check_media
 from taktik.core.shared.phone_interaction import InteractionError
 from taktik.core.social_media.facebook.services.browsing import FacebookBrowser
+from taktik.core.social_media.facebook.ui.screen import read_screen
 
 
 @pytest.fixture
@@ -33,7 +35,7 @@ def test_native_detail_read_and_return_retains_outer_source(running):
 
 
 @pytest.mark.parametrize("max_scrolls", [0, 1])
-@pytest.mark.parametrize("changed_header", [False, True])
+@pytest.mark.parametrize("changed_header", [False, True, "age"])
 def test_inline_caption_expands_reads_and_collapses_to_original_occurrence(
     monkeypatch, max_scrolls, changed_header
 ):
@@ -52,9 +54,25 @@ def test_inline_caption_expands_reads_and_collapses_to_original_occurrence(
         "inline-caption-collapsed-scrolled"
     )
     browser = FacebookBrowser(replay.phone, {"home"})
+    if changed_header == "age":
+        for name in (
+            "inline-caption-collapsed",
+            "inline-caption-expanded",
+            "inline-caption-readable",
+            "inline-caption-collapsed-scrolled",
+        ):
+            replay.screens[name] = xml(name).replace(
+                "6d•Shared with: Public",
+                ("13h" if name == "inline-caption-collapsed" else "14h")
+                + "•Shared with: Public",
+            )
+        replay.screens["refreshed-collapse"] = replay.screens[
+            "inline-caption-collapsed"
+        ].replace("13h•Shared with: Public", "14h•Shared with: Public")
+        replay.transitions["inline-caption-expanded", body] = "refreshed-collapse"
     browser.start(ACCOUNT, "home")
     source = browser.observe()
-    if changed_header:
+    if changed_header is True:
         target = (
             "inline-caption-collapsed-scrolled"
             if max_scrolls
@@ -80,6 +98,139 @@ def test_inline_caption_expands_reads_and_collapses_to_original_occurrence(
     assert browser.observe().identity == source.identity
     assert browser.observe().caption == "CAPTURED CAPTION"
     assert coverage.missing({"long_caption"}) == ["long_caption"]
+
+
+@pytest.mark.parametrize("stage", ["expansion", "collapse"])
+@pytest.mark.parametrize(
+    "header",
+    [
+        "12h•Shared with: Public",
+        "15h•Shared with: Public",
+        "14h•Shared with: Friends",
+        "14d•Shared with: Public",
+        "November 27•Shared with: Public",
+        "14h•Edited•Shared with: Public",
+    ],
+)
+def test_hour_refresh_does_not_accept_other_header_changes(monkeypatch, stage, header):
+    monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)
+    replay = Replay()
+    for name, age in (
+        ("inline-caption-collapsed", "13h"),
+        ("inline-caption-expanded", "14h"),
+    ):
+        replay.screens[name] = xml(name).replace(
+            "6d•Shared with: Public", age + "•Shared with: Public"
+        )
+    replay.transitions["own-profile", "Home, tab 1 of 6"] = "inline-caption-collapsed"
+    replay.transitions["inline-caption-collapsed", "CAPTURED CAPTION… more"] = (
+        "inline-caption-expanded"
+    )
+    body = (
+        read_screen(replay.screens["inline-caption-expanded"], (1080, 2340))
+        .posts[0]
+        .navigation_key[2][0]
+    )
+    replay.screens["returned"] = xml("inline-caption-collapsed").replace(
+        "6d•Shared with: Public", header
+    )
+    replay.transitions["inline-caption-expanded", body] = "returned"
+    if stage == "expansion":
+        replay.screens["inline-caption-expanded"] = xml(
+            "inline-caption-expanded"
+        ).replace("6d•Shared with: Public", header)
+    browser = FacebookBrowser(replay.phone, {"home"})
+    try:
+        browser.start(ACCOUNT, "home")
+        source = browser.observe()
+        replay.taps.clear()
+        replay.gestures.clear()
+        with pytest.raises(InteractionError):
+            browser.read_more(source, max_scrolls=0)
+        assert len(replay.taps) == (1 if stage == "expansion" else 2)
+        assert not replay.gestures
+        assert not browser.browsing_valid
+    finally:
+        replay.phone.close().require()
+
+
+@pytest.mark.parametrize("stage", ["traversal", "collapse"])
+def test_hour_refresh_cannot_reverse_to_original_time(monkeypatch, stage):
+    monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)
+    replay = Replay()
+    for name, age in (
+        ("inline-caption-collapsed", "13h"),
+        ("inline-caption-expanded", "14h"),
+        ("inline-caption-readable", "13h"),
+    ):
+        replay.screens[name] = xml(name).replace(
+            "6d•Shared with: Public", age + "•Shared with: Public"
+        )
+    replay.transitions["own-profile", "Home, tab 1 of 6"] = "inline-caption-collapsed"
+    replay.transitions["inline-caption-collapsed", "CAPTURED CAPTION… more"] = (
+        "inline-caption-expanded"
+    )
+    body = (
+        read_screen(replay.screens["inline-caption-expanded"], (1080, 2340))
+        .posts[0]
+        .navigation_key[2][0]
+    )
+    replay.transitions["inline-caption-expanded", body] = "inline-caption-collapsed"
+    replay.next_scroll = "inline-caption-readable"
+    browser = FacebookBrowser(replay.phone, {"home"})
+    try:
+        browser.start(ACCOUNT, "home")
+        source = browser.observe()
+        replay.taps.clear()
+        replay.gestures.clear()
+        with pytest.raises(
+            InteractionError, match="source evidence|restore the selected occurrence"
+        ):
+            browser.read_more(source, max_scrolls=int(stage == "traversal"))
+        assert len(replay.taps) == (1 if stage == "traversal" else 2)
+        assert len(replay.gestures) == int(stage == "traversal")
+        assert not browser.browsing_valid
+    finally:
+        replay.phone.close().require()
+
+
+@pytest.mark.parametrize("seed", [1, 3, 6])
+def test_native_hour_refresh_reaches_bounded_caption_traversal(monkeypatch, seed):
+    class NativeTraversalReached(BaseException):
+        pass
+
+    monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)
+    replay = Replay(seed=seed)
+    raw = xml("home-age-refresh-collapsed")
+    replay.screens["captured"] = startup_chrome(raw)
+    replay.screens["expanded"] = xml("home-age-refresh-expanded")
+    replay.transitions["own-profile", "Home, tab 1 of 6"] = "captured"
+    target = next(
+        c.label
+        for c in read_screen(raw, (1080, 2340)).posts[-1].controls
+        if c.label.endswith("… more")
+    )
+    replay.transitions["captured", target] = "expanded"
+    browser = FacebookBrowser(replay.phone, {"home"})
+    try:
+        browser.start(ACCOUNT, "home")
+        replay.screens["captured"] = raw
+        browser.advance()
+        source = browser.observe()
+        replay.taps.clear()
+        replay.gestures.clear()
+
+        def stop_before_uncaptured_scroll(points, duration):
+            raise NativeTraversalReached()
+
+        replay.swipe_points = stop_before_uncaptured_scroll
+        with pytest.raises(NativeTraversalReached):
+            browser.read_more(source)
+        assert replay.taps == [target]
+        assert not replay.gestures
+        assert not browser.browsing_valid
+    finally:
+        replay.phone.close().require()
 
 
 def test_profile_visit_return_preserves_source(running):

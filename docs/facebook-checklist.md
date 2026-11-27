@@ -4,6 +4,9 @@ This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.
 Current phase: milestone 7, release validation.
+The active [runtime correction continuation](handoffs/2026-11-27-facebook-runtime-fixes.md) addresses the captured hour refresh and empty System UI cover.
+It passes 74 targeted checks, both builds, and both production/runner reviews; final compatibility gates, bounded phone validation, and the three-hour soak remain in progress.
+The following results retain their historical scope.
 The user directed a three-hour mixed soak before separate full-width-link acceptance, with that layout handled if encountered.
 Two attempts on `4bd226d7` / production `f8a69cdd` stopped before three hours: an empty System UI overlay after two Reel advances, then a native `13h` to `14h` caption-header change after forty Reel and seven Home advances.
 Their last progress checkpoints were 400.377 and 2410.176 seconds, not exact failure durations.

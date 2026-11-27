@@ -5,7 +5,35 @@ import re
 from taktik.core.shared.ui.geometry import bounds, intersection, text_of
 
 from .constants import PACKAGE
-from .nodes import covering_frames, exposed
+from .nodes import covering_frames, exposed, visible
+
+
+def occluded_reel_author(card, viewport, overlays):
+    if not overlays:
+        return None
+    authors = [
+        (
+            node,
+            re.fullmatch(r"(.+), Privacy setting (.+)\. View profile", text_of(node)),
+        )
+        for node in card.iter("node")
+    ]
+    authors = [(node, match) for node, match in authors if match]
+    if len(authors) != 1:
+        return None
+    author, match = authors[0]
+    if (
+        author.get("class") != "android.widget.Button"
+        or author.get("clickable") != "true"
+        or not visible(author, viewport)
+        or any(
+            node.get("package") != PACKAGE or node.get("enabled") != "true"
+            for node in (author, *author.iterancestors("node"))
+        )
+        or not any(intersection(bounds(author), overlay) for overlay in overlays)
+    ):
+        return None
+    return match
 
 
 def clipped_reel_author(card, targets, viewport, overlays):

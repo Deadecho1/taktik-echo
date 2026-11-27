@@ -1717,6 +1717,41 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Native windows, structure, geometry, and non-text attributes retained; authored and SystemUI text anonymized. Expanded caption reveals a full-width link absent from the collapsed tree; no native collapse was attempted or observed."
+    },
+    "home-age-refresh-collapsed.xml": {
+      "sha256": "57411dc8fdcba15df8e560d4b2e28283aed39d8b04e285b2df82db6b60142a7e",
+      "source_sha256": "417c9db77348d7bf1f9bcfb245e4fae89ab2900e007f1c08b14c7204648d17aa",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, tree, geometry, and non-text attributes retained; authored and SystemUI text anonymized. Captured failure only; no native source return or overlay clearance is claimed."
+    },
+    "home-age-refresh-expanded.xml": {
+      "sha256": "3768ed559a4bcd5b84cb9d2d8912e292222796cd9c26eb6137399f8ab08b5d1c",
+      "source_sha256": "18d9ca03cb59f1ff2f9e216d23112d92e8587174586867f8d58c662a4c792ed5",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, tree, geometry, and non-text attributes retained; authored and SystemUI text anonymized. Captured failure only; no native source return or overlay clearance is claimed."
+    },
+    "reel-before-system-cover.xml": {
+      "sha256": "a67a5fa3d756fdd9a1462a741e4669c44b8f0e26b3c4313efcb4703aa8015d96",
+      "source_sha256": "d026918aa8dd60cfc217a8389ed4930aaac40a6f92decb014537ff9292bbf36d",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, tree, geometry, and non-text attributes retained; authored and SystemUI text anonymized. Captured failure only; no native source return or overlay clearance is claimed."
+    },
+    "reel-notification-before-cover.xml": {
+      "sha256": "3ee5a2256a351d36ee7ad22cf9d3cd77c22b4974df4fd74f78b8950f05b87a4f",
+      "source_sha256": "46d878594496abdd4764f015421cabb92eab3f947a3772e045003ff46760608e",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, tree, geometry, and non-text attributes retained; authored and SystemUI text anonymized. Captured failure only; no native source return or overlay clearance is claimed."
+    },
+    "reel-empty-system-cover.xml": {
+      "sha256": "9d4599a1973538d48141b7a56315a986c850302413371de4fa72ac31c157b00c",
+      "source_sha256": "063c759229a02db637328fbcc6b71dbb763faf6f34ae13366ad122cd08f820bf",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, tree, geometry, and non-text attributes retained; authored and SystemUI text anonymized. Captured failure only; no native source return or overlay clearance is claimed."
     }
   }
 }

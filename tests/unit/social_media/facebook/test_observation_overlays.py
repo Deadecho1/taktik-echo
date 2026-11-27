@@ -14,6 +14,7 @@ from taktik.core.shared.phone_interaction import (
 )
 from taktik.core.social_media.facebook.services.browsing import FacebookBrowser
 from taktik.core.social_media.facebook.services.browsing.navigation import ATTEMPTS
+from taktik.core.social_media.facebook.ui.screen import read_screen
 
 
 @pytest.fixture
@@ -197,4 +198,108 @@ def test_observation_refuses_without_unique_occluded_source(running, variant):
     with pytest.raises(InteractionError):
         browser.observe()
     assert len(reads) == 1
+    assert not browser.browsing_valid
+
+
+@pytest.fixture
+def covered_reel(monkeypatch):
+    monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)
+    replay = Replay()
+    replay.screens["reels"] = xml("reel-before-system-cover")
+    browser = FacebookBrowser(replay.phone, {"reels"})
+    browser.start(ACCOUNT, "reels")
+    source = browser.observe()
+    replay.taps.clear()
+    replay.gestures.clear()
+    yield replay, browser, source
+    replay.phone.close().require()
+
+
+def test_empty_system_cover_retains_only_unobservable_native_identity():
+    before = read_screen(xml("reel-before-system-cover"), (1080, 2340)).posts[0]
+    screen = read_screen(xml("reel-empty-system-cover"), (1080, 2340))
+    assert len(screen.posts) == 1
+    covered = screen.posts[0]
+    assert covered.content_key == before.content_key
+    assert covered.bounds == before.bounds
+    assert not covered.observable and covered.author is None
+    assert not covered.controls and not any(m.visible for m in covered.media)
+    assert not any(s.visible for s in covered.spans)
+    assert screen.overlays == ((0, 0, 1080, 2340),)
+
+
+@pytest.mark.parametrize("cover_reads", [1, 3, 6])
+def test_native_notification_cover_can_clear_without_input(covered_reel, cover_reads):
+    replay, browser, source = covered_reel
+    reads = captured_sequence(
+        replay,
+        [xml("reel-notification-before-cover")]
+        + [xml("reel-empty-system-cover")] * cover_reads
+        + [xml("reel-before-system-cover")],
+    )
+    current = browser.observe(previous=source)
+    assert current.identity == source.identity
+    assert len(reads) == cover_reads + 2
+    assert not replay.taps and not replay.gestures
+
+
+def test_persistent_empty_cover_uses_existing_read_limit(covered_reel):
+    replay, browser, source = covered_reel
+    reads = captured_sequence(replay, [xml("reel-empty-system-cover")])
+    with pytest.raises(InteractionError, match="obscured"):
+        browser.observe(previous=source)
+    assert len(reads) == ATTEMPTS
+    assert not replay.taps and not replay.gestures
+    assert not browser.browsing_valid
+
+
+@pytest.mark.parametrize("when", ["covered", "cleared"])
+@pytest.mark.parametrize("change", ["creator", "caption", "position"])
+def test_full_cover_refuses_a_changed_source(covered_reel, when, change):
+    replay, browser, source = covered_reel
+    raw = xml(
+        "reel-empty-system-cover" if when == "covered" else "reel-before-system-cover"
+    )
+    old, new = {
+        "creator": ("Fixture Overlay Creator", "Different Creator"),
+        "caption": ("A fixture Reel caption", "A changed Reel caption"),
+        "position": ("[0,136][1080,2120]", "[0,137][1080,2121]"),
+    }[change]
+    assert old in raw
+    reads = captured_sequence(
+        replay, [xml("reel-empty-system-cover"), raw.replace(old, new)]
+    )
+    with pytest.raises(InteractionError, match="changed outside navigation"):
+        browser.observe(previous=source)
+    assert len(reads) == 2
+    assert not replay.taps and not replay.gestures
+    assert not browser.browsing_valid
+
+
+@pytest.mark.parametrize(
+    "variant", ["missing", "duplicate", "disabled", "hidden", "foreign", "clipped"]
+)
+def test_full_cover_requires_unique_valid_native_author(covered_reel, variant):
+    replay, browser, source = covered_reel
+    root = etree.fromstring(xml("reel-empty-system-cover").encode())
+    author = root.xpath(
+        './/*[@class="android.widget.Button" and contains(@text, "View profile")]'
+    )[0]
+    if variant == "missing":
+        author.getparent().remove(author)
+    elif variant == "duplicate":
+        author.getparent().append(deepcopy(author))
+    else:
+        attribute, value = {
+            "disabled": ("enabled", "false"),
+            "hidden": ("visible-to-user", "false"),
+            "foreign": ("package", "com.example.other"),
+            "clipped": ("bounds", "[155,100][517,1930]"),
+        }[variant]
+        author.set(attribute, value)
+    reads = captured_sequence(replay, [etree.tostring(root, encoding="unicode")])
+    with pytest.raises(InteractionError, match="changed outside navigation"):
+        browser.observe(previous=source)
+    assert len(reads) == 1
+    assert not replay.taps and not replay.gestures
     assert not browser.browsing_valid

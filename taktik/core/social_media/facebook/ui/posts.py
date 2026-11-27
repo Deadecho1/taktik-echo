@@ -15,7 +15,7 @@ from .media import photo_sphere
 from .models import Control, Media, Post, Span
 from .nodes import controls, exposed, spans, uncovered_part, visible
 from .reel_layouts import reel_layouts
-from .reel_readiness import clipped_reel_author
+from .reel_readiness import clipped_reel_author, occluded_reel_author
 
 LIKE_OFF = frozenset(
     {
@@ -428,11 +428,13 @@ def reel_posts(window, viewport, overlays):
         ]
         authors = [(c, match) for c, match in authors if match]
         pending = None
+        occluded = None
         if not authors:
             pending = clipped_reel_author(card, targets, viewport, overlays)
-        if len(authors) != 1 and pending is None:
+            occluded = occluded_reel_author(card, viewport, overlays)
+        if len(authors) != 1 and pending is None and occluded is None:
             continue
-        author, match = authors[0] if authors else (None, pending)
+        author, match = authors[0] if authors else (None, pending or occluded)
         media_visible = layout.media_visible
         description = layout.caption
         caption_targets = [

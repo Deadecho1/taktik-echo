@@ -17,6 +17,10 @@ Mixed video/Photo ownership, galleries, and malformed Photo geometry remain unsu
 The observation exposes image media with a distinct content identity; caption completeness stays unknown and Photo caption expansion is unavailable.
 Captured public replays pass, but neither bounded phone check encountered a Photo, so native Photo observation and image capture remain unverified.
 
+Inline Home inspection permits one adjacent forward hour-label refresh while preserving author, audience, source text, geometry, and return checks.
+Backward refresh and other header changes refuse.
+An externally covered Reel retains only unobservable identity for bounded no-input observation waits; covered controls remain unavailable.
+
 ## Ownership and enrollment
 
 The caller checks controller reservations and holds its existing account lock and `phone_interaction.locks.device_lock(serial)` before connecting.

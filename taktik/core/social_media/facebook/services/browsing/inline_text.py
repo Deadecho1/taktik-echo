@@ -1,11 +1,30 @@
 """Read captured in-place Home expansion, then verify native collapse."""
 
+import re
 from dataclasses import replace
 
 from taktik.core.shared.ui.geometry import intersection
 from taktik.core.social_media.facebook.services.browsing.version import FacebookError
 
 from .navigation import motion, unsupported
+
+
+def same_inline_header(source, candidate):
+    before, after = source.navigation_key[:2], candidate.navigation_key[:2]
+    if before == after:
+        return True
+    if len(before) != 2 or len(after) != 2 or before[0] != after[0]:
+        return False
+    if len(before[1]) != 1 or len(after[1]) != 1:
+        return False
+    pattern = r"([1-9]|1[0-9]|2[0-3])h(•Shared with: .+)"
+    old, new = re.fullmatch(pattern, before[1][0]), re.fullmatch(pattern, after[1][0])
+    return (
+        old is not None
+        and new is not None
+        and old[2] == new[2]
+        and int(new[1]) == int(old[1]) + 1
+    )
 
 
 def expanded_post(screen, source):
@@ -15,7 +34,7 @@ def expanded_post(screen, source):
         p
         for p in screen.posts
         if p.author is not None
-        and p.navigation_key[:2] == source.navigation_key[:2]
+        and same_inline_header(source, p)
         and len(p.navigation_key[2]) == 1
         and p.navigation_key[2] != source.navigation_key[2]
         and p.navigation_key[2][0].startswith(source.caption)
@@ -55,6 +74,7 @@ def read_inline(app, source, screen, max_scrolls):
         if (
             candidate is None
             or candidate.navigation_key[2] != (body,)
+            or not same_inline_header(main, candidate)
             or motion(screen, after) is None
         ):
             raise FacebookError("Inline text traversal lost its source evidence.")
@@ -96,7 +116,8 @@ def read_inline(app, source, screen, max_scrolls):
         (i, p)
         for i, p in enumerate(restored.posts)
         if p.content_key == source.content_key
-        and p.navigation_key[:2] == source.navigation_key[:2]
+        and same_inline_header(source, p)
+        and same_inline_header(main, p)
         and p.observable
         and p.bounds[:2] == main.bounds[:2]
     ]
