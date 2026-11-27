@@ -61,7 +61,9 @@ These limits prevent a release-readiness claim.
 The latest mixed soak, on documentation checkpoint `26009069` with production `8c918a47`, stopped at the first Reels-to-Home transition after 41 Reel advances.
 Its last successful checkpoint was 1,804.070 seconds; movement toward the Home toolbar could not be verified.
 All source hashes, 1,735 pin checks, cleanup, and Gboard restoration passed with no pending mutation.
-The captured public replay reproduces the refusal; diagnosis is active, and this failed result remains separate from the passed caption repair.
+The captured public replay and committed regression preserve the refusal; two subsequent diagnostics did not reproduce the transient.
+Bounded unchanged-path validation on `b415aa66` passed eight Reel advances, Home/account return, one link/source return, and one Home successor, with cleanup/Gboard verified.
+That success does not resolve the earlier transient; the three-hour mixed soak remains incomplete.
 
 This is an unpublished local draft.
 Publication and merge remain separate actions.

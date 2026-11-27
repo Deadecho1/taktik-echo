@@ -11,7 +11,9 @@ The [Home-return handoff](handoffs/2026-11-27-facebook-home-toolbar-return.md) p
 Two bounded diagnostics did not reproduce the transient; no production correction is claimed.
 Both reviews cleared the refusal regression and bounded public Home-return validation runner.
 Compatibility reruns passed 5,247 tests with six skips per runtime; both distribution builds, 277 fixture hashes, lint, formatting, layout, and whitespace passed.
-The regression is ready to commit before bounded native Home-return validation.
+The regression is committed as `b415aa66`; bounded native Home-return validation passed with eight Reel advances, Home/account return, one link/source return, and one Home successor in 137.454 seconds.
+All 45 source hashes, runner hash, 149 pin checks, cleanup, and Gboard passed without screenshots or social mutations.
+This unchanged-path success does not resolve the earlier transient.
 The three-hour mixed soak and explicit native Reel Photo advancement/capture remain incomplete.
 
 The following paragraphs preserve historical repair checkpoints and their limits.
