@@ -56,3 +56,10 @@ Both Spec and Standards reviews cleared the forensic resolution and both runners
 The forensic audit SHA256 is `b0107376a416590490a7c37d454782522d46e1122a85c7bcd82a024fa136603d`; its resolution JSON SHA256 is `4d9d8b9592b247a2a909e59afad6fb0c2103a889f2f7be0ff843e05edf24cfcb`.
 All 28 existing Follow regressions passed; production is unchanged from the fully validated caption-edge correction.
 Bounded native Follow acceptance on another creator is next.
+
+First bounded session `60652` completed and was polled: unavailable initial relationship before any social mutation.
+Output: `follow-reversion-validation-1795888631157480011`.
+All 49 hashes, runner hash, 23 pin checks, cleanup/Gboard passed; no pending mutation or screenshots.
+The runner now records only getter `Status.UNSUPPORTED` as unavailable, recovers through the public browser, and verifies advancement before inspecting the next candidate.
+Uncertainty, unknown state, and other errors still stop; all candidate/deadline/exclusion/restoration bounds remain unchanged.
+Both review axes cleared the updated runner SHA256 `464eddfb33021023c737c9965e64b6929efdc94cef20ddd146053795abcc041b`.
