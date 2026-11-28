@@ -130,3 +130,23 @@ The unchanged reviewed ordinary `search_exit_validation.py` runner will exercise
 Its runner SHA256 is `33aee207a92a136a0b7005822e00da69e666061ae31c16bb88005020a384deaf`.
 The offline native-settings audit requires checked Back, matching own profile before Home input, and stable Home for each settings exit.
 Logs: `tests/smoke/facebook/release-gates-settings-exit/`.
+
+## Ordinary acceptance on the committed correction
+
+Production correction: `06aa1e257e3ce762b3cfa685c237a6153d67f966`.
+Ordinary acceptance session `32999` completed and was polled: passed in 162.415 seconds.
+Output: `search-exit-validation-1795883824824840699`.
+Both exact queries, two public Search exits, and four Search/Reel successors passed.
+All 49 recorded-commit/current source hashes, unchanged runner hash, 112 pin checks, checked cleanup, and both Gboard checks passed.
+No screenshot or social mutation occurred.
+
+The native XML/event audit confirms five unique checked Settings Back taps, matching own-profile return before Home input, and stable Home afterward.
+The settings/profile/final-Home frame triples were 37/41/61, 93/97/117, 193/197/217, 281/285/305, and 381/385/405.
+Both native Search Back returns also passed their independent saved-evidence audit.
+No Android Back was used in the five canonical Settings returns.
+This supplies ordinary physical acceptance for the correction; the native cause of the prior Android Back foreground loss remains unknown.
+
+A fresh 10,800-second mixed soak is next using the unchanged reviewed `soak_back_diagnostic.py`, SHA256 `1b07f6d13f0b7cc3ca832bf8b39086e9e352d5b62ac886a4744db9f2b528db63`.
+Failed prior durations cannot contribute, and duration alone cannot satisfy coverage.
+Exact comments Close acceptance and the existing named coverage gaps remain pending.
+No phone operation is active at this checkpoint.
