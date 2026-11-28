@@ -84,7 +84,12 @@ Test files are excluded from the source distribution, so the test-package marker
 Gate logs: `tests/smoke/facebook/release-gates-search-prefix/`.
 No phone operation is active during these gates.
 
-All candidate gates are complete; commit the scoped correction, then run the unchanged reviewed `search_transition_validation.py` without `--diagnostic`.
-Require both exact native queries/categories and successors, source/runner hashes, pin checks, cleanup, and both Gboard checks before the next soak.
-Audit any native prefix-recovery sequence separately; ordinary success cannot claim recovery credit.
+Production correction committed as `2e247d6d05baba2de597b8d622c1fdd3dbd44b68`.
+Ordinary native session `7279` completed and was polled: passed in 95.860 seconds before checked cleanup.
+Output: `search-transition-validation-1795867692362362953`.
+The unchanged reviewed runner verified Home-to-search and query replacement with exact `astronomy` and `space science` Reels queries, each followed by a verified successor.
+All 49 recorded-commit/current source hashes, runner hash, 64 pin checks, checked cleanup, and both Gboard checks passed without screenshots or social mutations.
+The separate `search-input-audit.json` records two successful text-entry events and focused exact-query native snapshots before submission.
+Neither query exercised prefix recovery, so native full-query recovery remains uncredited.
+This ordinary native acceptance permits restarting the unchanged mixed soak; failed historical durations cannot be combined.
 The runner SHA256 remains `2d1b609012cf289296604039f53ab6716c1b792f5bddd08b41ee14d1d4995fc9`.

@@ -38,11 +38,14 @@ Public recovery rechecks account/context and starts a new occurrence.
 ## Candidate validation
 
 Branch: `feature/facebook-platform`, based on maintained `origin/main` at `698696ab`.
-Current candidate: Search-prefix continuation based on `92dc6af62ac78c8ce4837674379be9dedcc1760e`.
+Current production correction: Search-prefix continuation at `2e247d6d05baba2de597b8d622c1fdd3dbd44b68`.
 Both final review axes cleared after fixing a late field-usability gap in the final submission snapshot.
 The final snapshot applies the shared scoped-field resolver to the same native XML as the context/query check.
 All 116 targeted checks and both raw replay modes pass; native full-query recovery remains uncredited.
 The bounded native search runner is reviewed at SHA256 `2d1b609012cf289296604039f53ab6716c1b792f5bddd08b41ee14d1d4995fc9`.
+Ordinary native run `search-transition-validation-1795867692362362953` passed both exact queries/categories and two successors in 95.860 seconds.
+All 49 recorded-commit/current hashes, runner hash, 64 pin checks, cleanup, and both Gboard checks passed without screenshots or social mutations.
+Both text-entry events succeeded without recovery, so this establishes ordinary transition/replacement coverage only.
 
 - Python 3.10: 5,491 compatibility tests passed, six skipped, 530.31 seconds.
 - Python 3.14: 5,491 compatibility tests passed, six skipped, 441.22 seconds.
