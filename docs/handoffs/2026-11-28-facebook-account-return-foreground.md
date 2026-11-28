@@ -55,3 +55,78 @@ The unavailable caption in this soak was audited separately in `unavailable-capt
 Frames 5243/5247/5251 show three non-URL native caption descendants and no unique full-width HTTPS link; the requested exact target was absent.
 The existing unsupported refusal and explicit recovery received no caption-return credit.
 The source-bound Home image crop was `[0,1370,1080,2186]`.
+
+## Recurrence after Search and comments exit corrections
+
+Documentation checkpoint: `d085281e3af13bf441b6f431b01712c9e6b9ce8f`; production correction: `87cc2949cdbf57f73b1ce16f4369d7b326dc5ee8`.
+Session `2485` completed and was polled: failed with Facebook not foreground during account revalidation before Search.
+Output: `soak-back-diagnostic-1795878646322446853`.
+Last saved progress was 3680.039 seconds, not exact failure duration.
+The run verified 38 Reel advances, 26 Home advances, 64 opaque links, eight caption checks, comments/profile, video, and a source-bound Home image.
+Like, Save, and Follow restored their initial states; no mutation remains pending.
+All 49 recorded-commit/current hashes, runner hash, 3,019 pin checks, checked cleanup, and both Gboard checks passed.
+Two captures were unavailable under native SECURE policies; 88 PNGs remain unopened.
+No three-hour or Search-transition completion is claimed.
+
+Native Home frames 8809/8813/8817 led to own profile 8821 and Profile Settings 8825/8829/8833/8837.
+Settings ran in `com.facebook.timeline.actionbar.ProfileDynamicActionBarOverflowActivity`, with unchanged Facebook process ID.
+After three verified settings scrolls revealed the canonical account reference, Android Back succeeded and the next app read reported the Android launcher.
+No further navigation input occurred before checked cleanup; no post-Back hierarchy establishes duration or cause of foreground loss.
+The fresh public `replay_account_return.py` reproduced twice, and its `--minimal` variant reproduced twice with the already-scrolled settings frame.
+Both preserve foreground refusal, invalid browsing, and no Search tap or query submission.
+
+Ranked possibilities are activity-stack unwinding, transient foreground change, and app-driven navigation.
+The captured settings screen retains a unique native Back at `[28,147,127,246]`.
+The proposed `settings_native_back_diagnostic.py` tests that semantic control while keeping foreground checks strict.
+SHA256: `d5566ab03ce38f5b6537842d3532ee5c391a2c7bde501fe96aa1ab5e11eabf74`.
+It requires two canonical account checks, bounded verified settings scrolls, one native Back per visit, bounded own-profile return with display-name agreement, and stable Home.
+The existing 480/600-second bounds, guards, ownership/reservations, cleanup, and Gboard checks remain intact.
+No screenshots, social mutations, uncertain-input retries, production override, or acceptance credit are used.
+Both Spec and Standards reviews cleared the runner.
+Six offline helper cases passed through the real Phone/backend: successful return, missing Back, uncertain applied/unapplied tap, foreground loss, and canonical account mismatch.
+Native diagnostic session `28018` completed and was polled: passed in 41.360 seconds.
+Output: `settings-native-back-diagnostic-1795882641865447768`.
+Both native Back taps returned to the matching own profile and stable Home: settings 85 to profile 89 to Home 105, then settings 137 to profile 141 to Home 157.
+All 49 source hashes, runner hash, 32 pin checks, checked cleanup, and both Gboard checks passed.
+No screenshots or social mutations occurred; diagnostic coverage remains false.
+
+The separate `unavailable-expansion-audit.json` records a caption refusal before input.
+The selected caption had an explicit More but competing native controls blocked expansion; no expanded-caption or exact full-width-collapse credit is claimed.
+This expected refusal recovered explicitly and did not terminate the soak.
+
+## Candidate settings-exit correction
+
+The original 14 public-browser regressions produced 13 failures and one version-refusal pass.
+Replacing Android Back with a checked native tap exposed a second failure: a transient own-profile return could reverse to Settings and make ordinary Home recovery send another Android Back.
+The corrected return requires one unique usable native Back, a bounded own-profile observation, expected display-name agreement, and stable Home before committing account verification.
+The profile-to-Home path refuses Settings or unrelated contexts before input and checks the profile name again on fresh snapshots.
+Missing, disabled, clipped, or duplicate controls, uncertain applied/unapplied taps, timeout, reversal, identity mismatch, version drift, cancellation, deadline, and foreground loss invalidate browsing without retry.
+Ordinary Home recovery for other callers remains unchanged.
+
+Two anonymized native fixtures preserve tree structure, geometry, and non-text attributes.
+Their pairing is synthetic because the failed soak supplied Settings and the successful diagnostic supplied the returned profile.
+The shared replay transport now recognizes the explicit native Settings Back control.
+The captured profile replay resolves Home from the interpreted native tab because offscreen descendants share its geometry.
+The original raw reproduction is retained as `replay_account_return_historical.py`.
+The new `--verify-native-exit` mode exercises public Home startup through the same account-return path using unchanged raw native XML.
+It verifies one native Back and stable Home twice for both full and minimal variants; cross-run pairing remains synthetic and grants no physical acceptance.
+
+The underlying cause or duration of the Android Back foreground loss is still unproven.
+This correction follows the native control demonstrated by the diagnostic and retains strict foreground refusal.
+Compatibility suites, both review axes, fixture checks, and release builds passed as recorded below.
+Ordinary native acceptance and a fresh three-hour soak remain pending.
+
+The added fresh-snapshot name-drift case brings the new settings suite to 15 tests.
+The new startup tap exposed one incomplete hour-refresh replay mapping: its legitimate nested more button lacked the expansion transition.
+The transport now accepts either the caption parent or its nested more button while still requiring exactly one tap and preserving bounded traversal checks.
+All 54 settings/inspection targeted checks passed.
+Both Spec and Standards reviews cleared production SHA256 `6f6dcf15f55a4274bc10090d1711e7a847f4aede2ce0a3dd6768a46cfe89796b` and the incremental replay correction without remaining findings.
+All 310 fixture hashes and both new raw provenance hashes, lint, format, layout, and whitespace checks passed.
+Superseded sessions `39100` and `85857` were interrupted and polled after the replay correction.
+Final compatibility sessions `40236` (Python 3.10) and `86941` (Python 3.14) completed and were polled: 5,541 passed and six skipped each, in 579.22 and 487.41 seconds respectively.
+Sequential build session `28208` completed and was polled: 76 wheel and 80 sdist source/asset files verified per runtime.
+No phone operation is active.
+The unchanged reviewed ordinary `search_exit_validation.py` runner will exercise five public canonical account checks, two exact Search queries/exits, and four Search/Reel successors.
+Its runner SHA256 is `33aee207a92a136a0b7005822e00da69e666061ae31c16bb88005020a384deaf`.
+The offline native-settings audit requires checked Back, matching own profile before Home input, and stable Home for each settings exit.
+Logs: `tests/smoke/facebook/release-gates-settings-exit/`.

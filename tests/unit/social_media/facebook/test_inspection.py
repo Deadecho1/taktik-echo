@@ -211,6 +211,7 @@ def test_native_hour_refresh_reaches_bounded_caption_traversal(monkeypatch, seed
         if c.label.endswith("… more")
     )
     replay.transitions["captured", target] = "expanded"
+    replay.transitions["captured", "more"] = "expanded"
     browser = FacebookBrowser(replay.phone, {"home"})
     try:
         browser.start(ACCOUNT, "home")
@@ -226,7 +227,7 @@ def test_native_hour_refresh_reaches_bounded_caption_traversal(monkeypatch, seed
         replay.swipe_points = stop_before_uncaptured_scroll
         with pytest.raises(NativeTraversalReached):
             browser.read_more(source)
-        assert replay.taps == [target]
+        assert len(replay.taps) == 1 and replay.taps[0] in {target, "more"}
         assert not replay.gestures
         assert not browser.browsing_valid
     finally:

@@ -37,6 +37,9 @@ Enroll through the native own-profile tab, More profile settings, and the Your p
 The captured canonical URL identifies the expected account; an optional display name adds a check.
 Display names and opaque `/share/` tokens cannot establish account identity.
 Startup and recovery repeat this native verification.
+Leaving verified Profile Settings uses one unique usable native Back control.
+The return must show the own profile, match the optional expected display name, and reach stable Home before account verification is committed.
+A reversal to Settings or another context stops this return before further input; an uncertain tap is never retried.
 Home requires a loaded post, recognized empty state, or visible evidence from a recognized feed module and must settle across three equal interpreted snapshots before its own-profile tab is used.
 Module-only readiness does not supply post attribution; initial framing must still reach an observable post through verified movement.
 A recognized native photo viewer is dismissed through Back before enrollment checks.

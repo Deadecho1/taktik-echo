@@ -1899,6 +1899,20 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Native selected Reel, comments sheet, scrolled comments and same Reel after uncertain Android Back. Names, authored text, profile ID, clocks and notifications anonymized; tree, geometry and non-text attributes unchanged. Close-tap outcomes in replays are synthetic; native return follows uncertain Back, not Close."
+    },
+    "settings-exit-canonical.xml": {
+      "sha256": "0cf701bc02a7ce810db6f3ad50ce5085001a6ed5c02a69952ca35b0abdf49c7b",
+      "source_sha256": "e14fd8546372eef414794a07d6f6846b9ae03aea5774d27005ff7a6bd02c451c",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native canonical Profile Settings before Android Back foreground loss, and own profile returned by a separate native Back diagnostic. Account reference, names, clocks, and notifications anonymized; native tree, geometry, and all non-text attributes retained. Frames come from separate native runs; replay pairing is synthetic."
+    },
+    "settings-exit-profile.xml": {
+      "sha256": "a473d89e85d8c9c154dba94ed264ee8583f0e097095b6fd64e4e2876928f6351",
+      "source_sha256": "7ba2b990edc9d2b659755560f4c2a26406f8e5b3ca0cc71fc6a8157cbed94fbb",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native canonical Profile Settings before Android Back foreground loss, and own profile returned by a separate native Back diagnostic. Account reference, names, clocks, and notifications anonymized; native tree, geometry, and all non-text attributes retained. Frames come from separate native runs; replay pairing is synthetic."
     }
   }
 }

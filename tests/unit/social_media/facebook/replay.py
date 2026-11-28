@@ -113,6 +113,8 @@ class Replay:
             self.screen = "own-profile"
         elif label == "More profile settings":
             self.screen = "own-settings"
+        elif label == "Back" and self.screen in {"own-settings", "own-settings-link"}:
+            self.screen = "own-profile"
         elif label.startswith("Home, tab"):
             self.screen = "home"
         elif label.startswith("Reels, tab"):

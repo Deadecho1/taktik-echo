@@ -262,11 +262,18 @@ class Facebook:
         self.phone.command("back").require()
         self.phone.wait(0.3, purpose="readiness")
 
-    def _home(self):
+    def _home(self, *, from_profile=None):
         screen = self._snapshot()
         previous, settled = None, 0
         search_exit_pending = False
         for _ in range(ATTEMPTS):
+            if from_profile is not None:
+                if screen.kind not in {"own_profile", "home", "feed", "missing_window"}:
+                    raise FacebookError(
+                        "Facebook context changed after Profile Settings."
+                    )
+                if screen.kind == "own_profile":
+                    self._check_profile_name(screen, from_profile)
             if screen.kind == "home":
                 ready = (
                     bool(screen.posts)
@@ -338,6 +345,13 @@ class Facebook:
             screen = self._snapshot()
         raise FacebookError("Facebook Home return limit reached.")
 
+    def _check_profile_name(self, profile, expected):
+        if (
+            expected.display_name is not None
+            and profile.display_name != expected.display_name
+        ):
+            raise FacebookError("Facebook own-profile display name does not match.")
+
     def _verify_account(self, expected):
         home = self._home()
         profiles = [
@@ -347,11 +361,7 @@ class Facebook:
             raise unsupported("No unique native own-profile tab.")
         self._tap(home, profiles[0])
         profile = self._wait(lambda s: s.kind == "own_profile", "own profile")
-        if (
-            expected.display_name is not None
-            and profile.display_name != expected.display_name
-        ):
-            raise FacebookError("Facebook own-profile display name does not match.")
+        self._check_profile_name(profile, expected)
         self._tap(profile, "More profile settings")
         settings = self._wait(
             lambda s: s.kind == "own_settings", "native Profile Settings"
@@ -374,8 +384,12 @@ class Facebook:
             raise FacebookError(
                 "Facebook canonical own-profile reference does not match."
             )
-        self._back()
-        self._home()
+        self._tap(settings, "Back")
+        profile = self._wait(
+            lambda s: s.kind == "own_profile", "own profile after Profile Settings"
+        )
+        self._check_profile_name(profile, expected)
+        self._home(from_profile=expected)
         self.verified_account = expected
 
     def start(self, account, workflow="home", *, query="", search_tab="posts"):
