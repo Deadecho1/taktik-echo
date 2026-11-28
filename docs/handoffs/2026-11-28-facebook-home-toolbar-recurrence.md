@@ -66,3 +66,20 @@ Spec passed 32 extracted offline scenarios and Standards passed 23, including ch
 Compilation and whitespace checks pass.
 Three guarded pre-tap samples and extra version checks still differ from production timing; an absent transient cannot establish that relaunch has no effect.
 The reviewed launch diagnostic is ready for physical execution with no acceptance credit.
+
+## Launch diagnostic result and next mixed soak
+
+Session `84635` completed and was polled: 64 verified Reel advances and link/source returns, checked relaunch, one Home tap, and eight read-only samples in 1824.944 seconds.
+Output: `home-return-launch-settlement-probe-1795898701650002604`, recorded revision `04312d673f6ae08f89095d7e5683d3e8d37389ea`.
+All 50 recorded/current source hashes, runner hash, 1,766 pin checks, checked cleanup, and Gboard restoration passed without screenshots or social mutations.
+All eight post-tap screens were identical Home immediately, with a status-bar overlay above the feed viewport.
+The only input after the Home tap was checked cleanup to Android Home.
+The transient was absent and receives no correction or acceptance credit.
+Extra guarded pre-tap samples remain a timing difference from production.
+
+The next full soak uses `soak_home_settlement_diagnostic.py`, SHA256 `d60713c88c8a7c60bc05a6151d6b23df56acdb4bd6ab7f2032146a160e262564`.
+Both reviews cleared: 19 Spec and 18 Standards extracted offline scenarios passed; compilation passed.
+Compared with the previously reviewed `soak_follow_exclusion.py`, the only execution change is up to eight guarded read-only samples after the exact failed Home movement error, recorded separately under `after_home_movement_refusal` before the original error is re-raised.
+There is no retry, gesture, recovery, or coverage credit in this diagnostic branch.
+Existing rejected-Back sampling, uncertain Follow creator exclusion, every duration/coverage requirement, locks, reservations, version/foreground guards, cancellation, deadlines, cleanup, and keyboard restoration are unchanged.
+Production remains `8ff70361`; no repair for the Home movement transient is claimed.
