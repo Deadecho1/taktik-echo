@@ -122,6 +122,10 @@ The bounded follow-up reproduced separate query-focus loss.
 A diagnostic captured retained `a`, one explicit refocus, three transient ambiguous-window reads, and stable focused `as` after one additional character.
 The candidate uses that evidence; full-query replay completion is synthetic, and three full-suffix diagnostic runs missed the recovery branch.
 No native full-query recovery credit or three-hour completion is claimed.
+Fresh soak `soak-1795867934144064678` on documentation checkpoint `6867b39a`, production `2e247d6d`, stopped on uncertain Back during recovery after unsupported comment scrolling.
+All 49 recorded-commit/current hashes, runner hash, 142 pin checks, cleanup, and Gboard passed; Save restored and no mutation remains pending.
+Last saved progress was 123.766 seconds with no advances or links; one PNG remains unopened.
+The captured public replay reproduces refusal for simulated applied and unapplied Back, without establishing a physical post-Back state or repair.
 The verified-creator correction still lacks exact native target coverage.
 The user authorized running the soak and handling the full-width-caption-link layout if encountered.
 The soak retains every explicit coverage requirement, including native Reel Photo advancement and source-bound image capture.
