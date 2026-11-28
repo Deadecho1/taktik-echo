@@ -54,3 +54,13 @@ Current raw `replay_menu_notification.py --verify` requires eight unchanged cove
 Both full and minimal verification variants pass without inventing a native clearing frame.
 After final offline gates, use the unchanged reviewed `menu_tail_validation.py` for four ordinary Home link/source returns and successors.
 Exact notification-clearance acceptance remains uncredited unless the actual target is captured.
+
+## Passed ordinary native acceptance
+
+Correction committed as `8ff70361e09c6872d5c44affd41958717b4eb82b`.
+Session `98428` completed and was polled: four public Home link/source returns and four successors passed in 202.863 seconds.
+Output: `menu-tail-validation-1795893967027719802`.
+All 50 recorded-commit/current source hashes, runner hash, 158 version checks, checked cleanup, and both Gboard checks passed.
+No screenshot or social mutation occurred.
+The native notification audit found no disjoint initial-notification candidate, so exact clearance acceptance remains uncredited.
+Ordinary acceptance passed; the reviewed fresh 10,800-second `soak_follow_exclusion.py` is next with all coverage requirements intact.
