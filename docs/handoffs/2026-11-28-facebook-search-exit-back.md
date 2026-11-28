@@ -76,7 +76,7 @@ Twelve regression cases failed before correction and the version refusal remaine
 All thirteen new cases and 48 related checks now pass, covering missing/disabled/clipped/duplicate controls, applied/unapplied uncertain taps, persistent non-Home results, version drift, cancellation, deadline, and foreground loss.
 The first candidate test run stopped because its cancellation assertion caught the wrong base class; the assertion now expects `InteractionCancelled`/`SessionExpired` explicitly.
 Both full and minimal raw replays pass twice with `--verify-native-back`, checking one native tap, no rejected key, fresh account verification, and dedicated Reels.
-All offline release gates passed; ordinary native acceptance remains before the soak restart.
+All offline release gates and ordinary native acceptance passed before the soak restart.
 The initial Standards review cleared the candidate; Spec found transient Home followed by Search could trigger a second Back tap during settlement.
 The added public regression reproduced that second tap before correction.
 Home settlement now refuses any context reversal after the native exit, without further input.
@@ -92,3 +92,17 @@ The ordinary `search_exit_validation.py` runner, SHA256 `33aee207a92a136a0b70058
 After two rate-limited Standards recheck attempts, the fresh scoped Standards review cleared the final production correction and runner without findings.
 It replaces direct diagnostic exit calls with public search-to-Reels transitions and requires two exact queries, two public exits, and four successors before checked cleanup/Gboard credit.
 No phone operation is active.
+
+## Ordinary production acceptance
+
+Production correction: `ad09cd5c31777a0ee9eefa54ef5cd3e2b47c5a79`.
+Session `71174` completed and was polled: passed in 162.968 seconds.
+Output: `search-exit-validation-1795875818165923271`.
+The reviewed ordinary runner verified both exact queries, two public Search-to-Reels exits with fresh account checks, and four search/Reel successors.
+All 49 recorded-commit/current source hashes, runner hash, 111 pin checks, checked cleanup, and both Gboard checks passed.
+No screenshots or social mutations occurred.
+The separate `native-search-exit-audit.json` pairs each native Search-entry hierarchy with its unique Back target and successful tap.
+The first tap follows frame 165 and precedes Home frames 169/173/177; the second follows frame 345 and precedes Home frames 349/353/357.
+Neither sequence contains navigation input between the native exit and stable Home observations.
+Ordinary production acceptance is credited for these Search-entry exits, independently of the earlier diagnostic probe.
+A fresh 10,800-second mixed soak is next; previous failed durations cannot combine.
