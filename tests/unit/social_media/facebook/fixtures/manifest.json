@@ -1808,6 +1808,20 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Native consecutive menu frames; SystemUI notification text anonymized. Geometry, tree structure, and non-text attributes retained."
+    },
+    "reel-single-parent-before.xml": {
+      "sha256": "ba51425bff14ee14dea019c9d867c0aa56c7c6d448a34189588f8ccc37738c94",
+      "source_sha256": "c9d0588c48a80c0b8daf9fd4db966a00d96df9b94eedaa2502f8fd5ad7020dcd",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Consecutive native source and single-parent clipping after comment return. Names, caption, comment, and SystemUI notifications anonymized; geometry and all non-text attributes retained. Clearing sequences in tests are synthetic."
+    },
+    "reel-single-parent-pending.xml": {
+      "sha256": "2eaf94a4c9874c7561b1984f90181057c606343f13923e35e071df63d9bfca1a",
+      "source_sha256": "74fdab471ebb7b0dc9975b64cbde25b2f207c67ef560d290197f063ae9297feb",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Consecutive native source and single-parent clipping after comment return. Names, caption, comment, and SystemUI notifications anonymized; geometry and all non-text attributes retained. Clearing sequences in tests are synthetic."
     }
   }
 }

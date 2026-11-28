@@ -81,9 +81,9 @@ def clipped_reel_author(card, targets, viewport, overlays):
             return None
         clipped.append((index, outer))
     if (
-        len(clipped) != 2
-        or clipped[1][0] != clipped[0][0] + 1
-        or clipped[0][1] != clipped[1][1]
+        not 1 <= len(clipped) <= 2
+        or len(clipped) == 2
+        and (clipped[1][0] != clipped[0][0] + 1 or clipped[0][1] != clipped[1][1])
     ):
         return None
     return match

@@ -16,6 +16,9 @@ An externally covered Reel retains only its evidenced identity for bounded no-in
 Verified and plain creator profile labels are bound to a matching native avatar and geometry.
 Plain labels preserve unknown verification and audience; verification remains separate from stable identity.
 Plain and verified creators with clipped author geometry remain unsupported.
+The existing audience-labelled creator readiness path accepts one native clipping ancestor or two adjacent equal clipping ancestors.
+It carries pending identity only through at most eight no-input reads, requiring unchanged source/bounds and full author exposure before continuation.
+Persistent clipping, malformed ancestry, and changed source still refuse without observation or action credit.
 Compact profile toolbar names require native Back/Search/settings ownership, visible geometry, a unique passive title, and agreement with any recognized body heading.
 The exact selected-author and original-source-return checks remain unchanged; toolbar evidence does not enable relationship actions.
 A captured Home photo-menu tail that begins clipped at the viewport bottom waits for native clearance before an action.
@@ -31,13 +34,13 @@ Public recovery rechecks account/context and starts a new occurrence.
 ## Candidate validation
 
 Branch: `feature/facebook-platform`, based on maintained `origin/main` at `698696ab`.
-Current production revision: `401ae3ab430bd0330f10dcea7f46af83b3cffdda`.
-Both final review axes cleared the clipped-menu correction and the bounded Home menu/link runner.
+Current candidate: single-parent readiness correction based on `0d3ca5e7320dbdf89d8dccf9b88e211eafda98dd`.
+Both final review axes cleared the single-parent correction; the ordinary comments-return runner remains unchanged from its reviewed SHA256 `2dfc1e694bb45a214fbc7e4e9ed842496175b40ec10e884bfe7f54ee2e8d0d47`.
 
-- Python 3.10: 5,431 compatibility tests passed, six skipped, 560.59 seconds.
-- Python 3.14: 5,431 compatibility tests passed, six skipped, 475.03 seconds.
+- Python 3.10: 5,454 compatibility tests passed, six skipped, 648.48 seconds.
+- Python 3.14: 5,454 compatibility tests passed, six skipped, 533.98 seconds.
 - Both sequential builds passed; archive verification checked 75 wheel and 79 source-distribution files per runtime.
-- All 295 fixture hashes, fixture privacy/provenance, lint, formatting, layout, and whitespace checks passed.
+- All 297 fixture hashes, fixture privacy/provenance, lint, formatting, layout, and whitespace checks passed.
 - Native failures were reproduced through public Browser and real Phone/backend with simulated transport before correction.
   Replays verify bounded forward hour refresh and no-input waiting under a full external cover; physical clearance and return require separate evidence.
 
@@ -84,6 +87,18 @@ Both final compatibility suites, builds, fixture integrity/provenance, and repos
 Bounded native run `menu-tail-validation-1795858644728575598` passed on `401ae3ab` in 213.695 seconds with four Home link returns and four successors.
 All 48 source hashes, runner hash, 159 pin checks, cleanup, and both Gboard checks passed without screenshots or social mutations.
 Sixteen native menu frames had complete tails and none had a clipped tail, so exact clipping-clearance acceptance remains uncredited.
+The next mixed soak `soak-1795858929216093030` failed during comment return with an uncertain rejected Back on documentation checkpoint `0d3ca5e7`.
+Its last saved progress was 124.400 seconds; Save restored, Follow was unavailable, and no mutation remains pending.
+All 48 recorded-commit hashes, runner hash, 139 pin checks, checked cleanup, and Gboard restoration passed; one PNG remains unreviewed.
+A separate bounded check reproduced the uncertain Back; two subsequent diagnostic runs passed ordinary returns without entering the rejection branch and grant no repair credit.
+The following ordinary run `comments-return-validation-1795859566531680496` succeeded at Back but refused a changed occurrence when an inline comment preview clipped the original author under one passive ancestor.
+All 48 hashes, runner hash, 28 pin checks, cleanup, and Gboard passed without screenshots or mutations.
+The public Browser/real Phone replay reproduced twice before correction; five new regression cases failed before the single-parent readiness correction.
+All 23 new tests and 98 related cases pass, and both review axes cleared the correction after fixing a handoff attribution error.
+Persistent native clipping remains a bounded refusal; the passing replay clearance sequence is synthetic.
+Eight exposed native samples after relaunch do not establish uninterrupted clipping clearance or source return.
+Both complete compatibility suites, sequential builds, fixture integrity/provenance, and repository checks passed for this correction.
+Bounded native acceptance is pending.
 The verified-creator correction still lacks exact native target coverage, and no three-hour completion is claimed.
 The user authorized running the soak and handling the full-width-caption-link layout if encountered.
 The soak retains every explicit coverage requirement, including native Reel Photo advancement and source-bound image capture.

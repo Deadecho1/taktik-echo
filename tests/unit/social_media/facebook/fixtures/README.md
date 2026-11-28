@@ -94,3 +94,8 @@ The last More options row begins clipped at the native viewport bottom without a
 SystemUI notification text is anonymized; tree structure, geometry, and all non-text attributes remain unchanged.
 Public regressions use an existing captured source with synthetic account startup, expanded-menu continuation, clipboard receipt, and source return.
 These regressions do not establish physical clearance or source-return acceptance.
+
+The single-parent Reel pair captures an exposed source followed by inline comment-preview geometry after a native comment return.
+The creator moves above one passive parent's top bound; its caption remains separate from the comment preview.
+Names, caption, comment, and SystemUI notifications are anonymized while native structure and non-text attributes remain intact.
+Clearing sequences reuse the earlier exposed frame in a synthetic order and do not establish uninterrupted physical clearance.
