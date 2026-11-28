@@ -84,3 +84,24 @@ Both final review axes, all 322 fixture hashes/provenance, lint/format/layout, a
 The final source and runner hashes match the reviewed values above.
 No production change followed these checks.
 Ordinary native Home acceptance is next; no phone operation is active.
+
+## Ordinary native acceptance and fresh soak
+
+Production correction committed as `c4cb66c8e772ebd86d2657f9b3405448f9bfbc2c`.
+Ordinary acceptance session `93930` completed and was polled: six verified Home successors in 128.053 seconds.
+Output: `home-body-edge-validation-1795887857471601877`.
+All 49 recorded-commit/current source hashes, unchanged runner hash, 98 pin checks, checked cleanup, and both Gboard checks passed.
+No screenshots or social mutations occurred.
+The separate body-edge trace audit found no exact caption-edge target, so exact-layout physical acceptance remains uncredited.
+Ordinary Home acceptance does not close that coverage gap.
+
+The saved Settings-exit audit initially assumed Home chrome appeared immediately after the Home tab.
+This trace returned through feed and one checked toolbar-return scroll, then stable Home.
+The offline audit now retains that supported intermediate step and passed settings/profile/final-Home frames 37/41/73.
+No production or runner change was needed.
+
+Fresh 10,800-second mixed soak session `83595` is active on recorded revision `c4cb66c8e772ebd86d2657f9b3405448f9bfbc2c`.
+Output: `soak-back-diagnostic-1795888053198392148`.
+Runner SHA256 remains `1b07f6d13f0b7cc3ca832bf8b39086e9e352d5b62ac886a4744db9f2b528db63`.
+The runner owns the phone; no concurrent phone operations.
+Prior failed durations cannot contribute; duration alone cannot satisfy coverage.
