@@ -1857,6 +1857,20 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Captured initial Search, exact retained prefix with lost focus, transient refocus window, focused prefix, and one-character continuation. Names and notifications anonymized; structure/geometry/non-text attributes retained. Full-query continuation in tests is synthetic."
+    },
+    "search-exit-entry-keyboard.xml": {
+      "sha256": "5d7c3e23a142576b63df13372e3d334fd20112c54ad5f31481790d6a6233e70b",
+      "source_sha256": "5bce6633c50efccf5926ed479f9e53677ffde4c31e566ec37954eb980e697376",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Search entry before and after keyboard dismissal, preceding a rejected Android Back acknowledgement with stable Home subsequently observed. Names, notification text, and clocks anonymized; tree, geometry, and non-text attributes retained. Native Back tap transitions in replay tests are simulated."
+    },
+    "search-exit-entry.xml": {
+      "sha256": "8c6b630bc04c0c0c904cfb9aa8a01c033b2276d69d99801b1f41ec4ef51f49be",
+      "source_sha256": "5355ec9b2ca47829844c7c2acf19558e2f85928be1ae4cb693c66f0271a463d7",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Search entry before and after keyboard dismissal, preceding a rejected Android Back acknowledgement with stable Home subsequently observed. Names, notification text, and clocks anonymized; tree, geometry, and non-text attributes retained. Native Back tap transitions in replay tests are simulated."
     }
   }
 }

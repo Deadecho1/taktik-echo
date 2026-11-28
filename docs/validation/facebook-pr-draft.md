@@ -8,6 +8,8 @@ Search typing may recover once from captured focus loss using a fresh native Sea
 The opt-in shared Phone continuation refocuses a scoped field within eight reads and appends only after repeated unchanged-prefix checks.
 Facebook disables simulated typos for this path and rechecks the exact native query/context and app pin before Enter.
 Other callers retain existing typing defaults; malformed, ambiguous, changed, interrupted, or uncertain state still refuses.
+Search entry exits through its unique native Back control after captured Android Back acknowledgement failures despite a visible Home return.
+The checked tap requires Home within eight no-input reads, then account revalidation proceeds; missing controls, uncertain input, or failed return refuses without fallback or retry.
 
 The extension includes Like, Save, Follow/Unfollow, exact recommendation feedback with Undo verification, native Copy link receipts, and bounded text/profile/comment/media inspection.
 Captions use native accessibility and visible geometry; accessibility text alone does not establish complete visible reading.
@@ -38,7 +40,17 @@ Public recovery rechecks account/context and starts a new occurrence.
 ## Candidate validation
 
 Branch: `feature/facebook-platform`, based on maintained `origin/main` at `698696ab`.
-Current production correction: Search-prefix continuation at `2e247d6d05baba2de597b8d622c1fdd3dbd44b68`.
+Current candidate: native Search-entry Back exit based on `f4fbe293edaa14e414b928a6723db1caacc256b4`, with production previously at `2e247d6d`.
+Fourteen exit regressions and all 49 related checks pass, alongside both raw replay variants.
+Two native Search-entry fixtures preserve geometry/tree/non-text attributes; the manifest now covers 304 files.
+The diagnostic verified two native Back exits, account revalidation, and four search/Reel successors in 174.753 seconds.
+All 49 hashes, runner hash, 116 pin checks, cleanup, and Gboard passed without screenshots or social mutations.
+Both final production reviews passed, with 5,505 tests and six skips on each runtime: Python 3.10 in 584.01 seconds and Python 3.14 in 467.64 seconds.
+Both final builds verified 76 wheel and 80 sdist files per runtime; fixture integrity/provenance, lint, format, layout, and whitespace checks passed.
+Ordinary native acceptance remains pending before the fresh three-hour soak.
+The first Spec review found a transient Home-to-Search reversal could repeat the exit tap; a failing regression now guards the corrected no-input settlement.
+Final Spec and Standards reviews cleared the correction and ordinary acceptance runner without remaining findings.
+The preceding Search-prefix correction at `2e247d6d` has the following completed gates.
 Both final review axes cleared after fixing a late field-usability gap in the final submission snapshot.
 The final snapshot applies the shared scoped-field resolver to the same native XML as the context/query check.
 All 116 targeted checks and both raw replay modes pass; native full-query recovery remains uncredited.
@@ -126,6 +138,13 @@ Fresh soak `soak-1795867934144064678` on documentation checkpoint `6867b39a`, pr
 All 49 recorded-commit/current hashes, runner hash, 142 pin checks, cleanup, and Gboard passed; Save restored and no mutation remains pending.
 Last saved progress was 123.766 seconds with no advances or links; one PNG remains unopened.
 The captured public replay reproduces refusal for simulated applied and unapplied Back, without establishing a physical post-Back state or repair.
+The reviewed diagnostic soak `soak-back-diagnostic-1795868530321938157` on `f4fbe293`, production `2e247d6d`, reached 39 Reel, 28 Home, and 134 search advances before an uncertain Back leaving Search entry.
+Last saved progress was 5555.499 seconds; all 49 hashes, runner hash, 4,592 pin checks, cleanup, and Gboard passed with no pending mutation.
+Eight guarded post-rejection samples showed stable Facebook Home without further navigation input.
+This provides native post-rejection state but no repaired transition or three-hour credit.
+One SECURE capture was unavailable and 104 PNGs remain unopened.
+The public replay and its minimal Search-entry variant reproduced the refusal; both now pass the native-control candidate.
+The bounded native Back probe passed two exits and account-reverified Reels returns; ordinary production acceptance remains separate.
 The verified-creator correction still lacks exact native target coverage.
 The user authorized running the soak and handling the full-width-caption-link layout if encountered.
 The soak retains every explicit coverage requirement, including native Reel Photo advancement and source-bound image capture.

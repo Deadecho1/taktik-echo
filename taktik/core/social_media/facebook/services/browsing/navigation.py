@@ -265,6 +265,7 @@ class Facebook:
     def _home(self):
         screen = self._snapshot()
         previous, settled = None, 0
+        search_exit_pending = False
         for _ in range(ATTEMPTS):
             if screen.kind == "home":
                 ready = (
@@ -283,6 +284,8 @@ class Facebook:
                 self.phone.wait(0.3, purpose="readiness")
                 screen = self._snapshot()
                 continue
+            if search_exit_pending:
+                raise FacebookError("Facebook Home changed after Search exit.")
             previous, settled = None, 0
             if screen.kind == "missing_window":
                 self.phone.wait(0.3, purpose="readiness")
@@ -296,6 +299,13 @@ class Facebook:
                     raise FacebookError(
                         "Cannot verify movement toward the Home toolbar."
                     )
+                continue
+            if screen.kind == "search_entry":
+                self._tap(screen, "Back")
+                screen = self._wait(
+                    lambda current: current.kind == "home", "Home after Search exit"
+                )
+                search_exit_pending = True
                 continue
             labels = [
                 c.label for c in screen.controls if c.label.startswith("Home, tab ")
@@ -315,7 +325,6 @@ class Facebook:
                 "follow_settings",
                 "page_follow_settings",
                 "copy_introduction",
-                "search_entry",
                 "search_results",
                 "profile",
                 "detail",

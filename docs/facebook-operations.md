@@ -70,6 +70,10 @@ Exact full-query readback and a fresh native Search/version check are required b
 The final native snapshot must also expose a focused, usable scoped field under the same window, geometry, and overlay rules used for typing.
 The captured native diagnostic proves one-character continuation; full-query recovery acceptance remains pending.
 Captured Reel result surfaces permit scrolling across the grid while nested action controls remain excluded.
+Leaving Search entry uses its unique visible native Back control and requires an observed Home return before account revalidation continues.
+Missing or ambiguous Back controls refuse without an Android-key fallback.
+The tap must succeed, and Home must appear within eight no-input reads; uncertain input or a failed return stops navigation without retry.
+If Home changes to another context before its stable-state check completes, navigation refuses without another exit input.
 
 ## Observation and action contracts
 
