@@ -34,7 +34,7 @@ Public recovery rechecks account/context and starts a new occurrence.
 ## Candidate validation
 
 Branch: `feature/facebook-platform`, based on maintained `origin/main` at `698696ab`.
-Current candidate: single-parent readiness correction based on `0d3ca5e7320dbdf89d8dccf9b88e211eafda98dd`.
+Current production revision: `94711dd3efbf0a5666a6a35912c26f210f682deb`.
 Both final review axes cleared the single-parent correction; the ordinary comments-return runner remains unchanged from its reviewed SHA256 `2dfc1e694bb45a214fbc7e4e9ed842496175b40ec10e884bfe7f54ee2e8d0d47`.
 
 - Python 3.10: 5,454 compatibility tests passed, six skipped, 648.48 seconds.
@@ -98,7 +98,11 @@ All 23 new tests and 98 related cases pass, and both review axes cleared the cor
 Persistent native clipping remains a bounded refusal; the passing replay clearance sequence is synthetic.
 Eight exposed native samples after relaunch do not establish uninterrupted clipping clearance or source return.
 Both complete compatibility suites, sequential builds, fixture integrity/provenance, and repository checks passed for this correction.
-Bounded native acceptance is pending.
+Bounded native check `comments-return-validation-1795860836922325234` first stopped on the separate uncertain Back; all 48 hashes, runner hash, 26 pin checks, cleanup, and Gboard passed without screenshots/mutations.
+The unchanged diagnostic then passed two returns/successors without entering its rejection branch, granting no repair credit.
+Ordinary check `comments-return-validation-1795861006188486363` passed two comment returns and successors in 45.476 seconds on `94711dd3`.
+All 48 recorded-commit hashes, runner hash, 73 pin checks, cleanup, and Gboard passed without screenshots/mutations.
+No pending author frame appeared, so exact single-parent native clearance remains uncredited.
 The verified-creator correction still lacks exact native target coverage, and no three-hour completion is claimed.
 The user authorized running the soak and handling the full-width-caption-link layout if encountered.
 The soak retains every explicit coverage requirement, including native Reel Photo advancement and source-bound image capture.

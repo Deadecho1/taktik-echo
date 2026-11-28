@@ -49,3 +49,20 @@ Complete compatibility sessions `53999` (Python 3.10) and `68034` (Python 3.14) 
 Logs and fixture audit: `tests/smoke/facebook/release-gates-single-parent/`.
 All automated gates passed; commit the scoped correction and run the reviewed ordinary comments-return runner before the soak restarts.
 No phone operation is active before that bounded check.
+
+## Committed native checks
+
+Production correction: `94711dd3efbf0a5666a6a35912c26f210f682deb`.
+Ordinary comments-return session `76489` completed and was polled: failed with `press: Device rejected the operation.` before return/successor credit.
+Output: `comments-return-validation-1795860836922325234`.
+All 48 recorded-commit/current source hashes, runner hash, 26 pin checks, checked cleanup, and both Gboard checks passed without screenshots or mutations.
+The separate unchanged diagnostic session `92089` completed and was polled: passed two comment returns and successors in 46.780 seconds without entering its rejection branch.
+Output: `comments-back-diagnostic-1795860913013957457`.
+All 48 hashes, runner hash, 73 pin checks, cleanup, and both Gboard checks passed without screenshots or mutations; diagnostic coverage credit remains false.
+No rejected-Back repair is claimed.
+Ordinary acceptance session `96770` completed and was polled: passed two attributed-comment inspections, original-source returns, and two successors in 45.476 seconds.
+Output: `comments-return-validation-1795861006188486363`.
+All 48 recorded-commit/current source hashes, unchanged runner hash, 73 pin checks, checked cleanup, and both Gboard checks passed without screenshots or social mutations.
+Offline XML audit found no pending author frames; exact single-parent native clearance remains uncredited.
+The separate intermittent rejected Back remains unresolved.
+The unchanged three-hour soak is next; failed durations cannot be combined and duration alone cannot satisfy coverage.
