@@ -13,8 +13,11 @@ Native text and geometry must independently prove movement; successful input inj
 Menu actions require three stable uncovered samples within an eight-read budget and preserve strict final geometry and state checks.
 Notifications may clear over an already identified menu without discarding its last uncovered reference; observed contradictions still refuse before input.
 An externally covered Reel retains only its evidenced identity for bounded no-input observation waits, while covered controls remain unavailable.
-Verified creator profile labels are bound to a matching native avatar and geometry; verification remains separate from unknown audience and stable identity.
-Verified creators with clipped author geometry remain unsupported.
+Verified and plain creator profile labels are bound to a matching native avatar and geometry.
+Plain labels preserve unknown verification and audience; verification remains separate from stable identity.
+Plain and verified creators with clipped author geometry remain unsupported.
+Compact profile toolbar names require native Back/Search/settings ownership, visible geometry, a unique passive title, and agreement with any recognized body heading.
+The exact selected-author and original-source-return checks remain unchanged; toolbar evidence does not enable relationship actions.
 Home caption expansion preflights competing controls, including before explicit More.
 Inline inspection accepts one adjacent forward hour-label refresh while retaining author, audience, caption, geometry, and native return checks; backward refresh and other header changes refuse.
 Linked inline captions collapse through a verified nonblank leading strip outside native link columns and overlays, then verify return to the original occurrence.
@@ -25,13 +28,13 @@ Public recovery rechecks account/context and starts a new occurrence.
 ## Candidate validation
 
 Branch: `feature/facebook-platform`, based on maintained `origin/main` at `698696ab`.
-Current production revision: `99a88b4f77e681168b3bed261cde2979d5f7e27a`.
-Both final review axes cleared the verified-creator correction and the revised 36-advance bounded runner.
+Current production revision: `7056c5a0c5930ac57a876ccee45d8e7e800af32a`.
+Both final review axes cleared the compact-profile correction and the unchanged 36-advance plain-creator runner.
 
-- Python 3.10: 5,342 compatibility tests passed, six skipped, 528.09 seconds.
-- Python 3.14: 5,342 compatibility tests passed, six skipped, 441.17 seconds.
-- Both sequential builds passed; archive verification checked 73 wheel and 77 source-distribution files per runtime.
-- All 289 fixture hashes, fixture privacy/provenance, lint, formatting, layout, and whitespace checks passed.
+- Python 3.10: 5,389 compatibility tests passed, six skipped, 501.45 seconds.
+- Python 3.14: 5,389 compatibility tests passed, six skipped, 417.52 seconds.
+- Both sequential builds passed; archive verification checked 74 wheel and 78 source-distribution files per runtime.
+- All 293 fixture hashes, fixture privacy/provenance, lint, formatting, layout, and whitespace checks passed.
 - Native failures were reproduced through public Browser and real Phone/backend with simulated transport before correction.
   Replays verify bounded forward hour refresh and no-input waiting under a full external cover; physical clearance and return require separate evidence.
 
@@ -50,7 +53,7 @@ The keyboard interruption check verified partial query entry, no submission, bro
 ## Remaining release evidence
 
 Milestone 7 remains incomplete, and no passing three-hour mixed result is claimed.
-The latest mixed soak, output `soak-1795817441090258677`, failed entering search with `Text focus changed; nothing submitted.` on documentation checkpoint `aeb042b9` and production `99a88b4f`.
+Mixed soak `soak-1795817441090258677` failed entering search with `Text focus changed; nothing submitted.` on documentation checkpoint `aeb042b9` and production `99a88b4f`.
 It verified 42 Reel and 28 Home advances, 69 opaque links, six caption inspections, and a source-bound Home image crop 286 pixels high.
 Last progress was 3700.243 seconds, not exact failure duration.
 All 46 recorded-commit hashes, runner hash, 3,062 pin checks, checked cleanup, Gboard restoration, and engagement restoration passed with no pending mutation.
@@ -60,6 +63,14 @@ A bounded instrumented native probe reproduced the search focus loss, and a fres
 Two diagnostic checks passed with simulated typos disabled but never entered their refocus path, so they grant no repair credit.
 The subsequent ordinary-typing probe passed entry, query replacement, category selection, and both advances in 92.934 seconds, with 58 pin checks, all hashes, cleanup, and Gboard restoration.
 No repair for this intermittent native focus change is claimed; the user-directed soak loop continues.
+The next restart, `soak-1795851656365480960` on `840a67ce`, failed before timed browsing when the native creator had a plain profile label.
+All 46 recorded-commit hashes, runner hash, 13 pin checks, cleanup, and Gboard passed without screenshots or mutations.
+That captured refusal is corrected in `2670d8a0`; its first native check found a plain creator after nine advances, then refused an unrecognized compact profile header.
+All 46 recorded-commit hashes, runner hash, 154 pin checks, cleanup, and Gboard passed without screenshots or social mutations.
+The compact-profile refusal is corrected in `7056c5a0`; bounded native run `plain-author-validation-1795853827045661890` passed in 85.772 seconds.
+It verified plain-creator interpretation, profile/link original-source returns, and three advances including the target successor.
+All 47 source hashes, saved runner hash, 100 pin checks, checked cleanup, and both Gboard checks passed without screenshots or social mutations.
+The native profile contained matching compact-toolbar and body headings; toolbar-only native acceptance remains uncredited.
 The verified-creator correction still lacks exact native target coverage, and no three-hour completion is claimed.
 The user authorized running the soak and handling the full-width-caption-link layout if encountered.
 The soak retains every explicit coverage requirement, including native Reel Photo advancement and source-bound image capture.

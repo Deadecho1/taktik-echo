@@ -1,6 +1,7 @@
 # Compact native Facebook profile toolbar
 
 Baseline: `2670d8a0b54a8c39c60de40025caf9f028c1c936`.
+Committed correction: `7056c5a0c5930ac57a876ccee45d8e7e800af32a`.
 The user authorized continuing the native validation and repair loop.
 Publication and merge remain separate.
 The unrelated X edit retains SHA256 `2f73230bb25776e3d8ee3dc7977f9d92cef5d728953d22200e52e6574e69b319`.
@@ -44,7 +45,7 @@ The combined header, inspection, and engagement selection passes 110 tests.
 The original raw replay now passes.
 Its source return uses simulated transport and does not establish physical return coverage.
 
-## Gates and next native check
+## Gates and bounded native check
 
 All 293 fixture hashes, lint, format, layout, and whitespace checks pass.
 Python 3.10 session `5337` completed and was polled: 5,389 passed, six skipped in 501.45 seconds.
@@ -52,7 +53,13 @@ Python 3.14 session `83118` completed and was polled: 5,389 passed, six skipped 
 Sequential build session `41199` completed and was polled: 74 wheel and 78 source-distribution files verified per runtime.
 Logs are under `tests/smoke/facebook/release-gates-profile-toolbar/`.
 Both independent production reviews cleared without material findings.
-No native phone operation is active.
-After all gates and reviews pass, commit the correction and rerun the unchanged reviewed `plain_author_validation.py` at SHA256 `d35887efdd74145b10a2700c7908c24be366e45c887253e2918695a18a85a9ff`.
-Audit the actual profile frames to distinguish compact-toolbar acceptance from an ordinary profile visit.
+Bounded native session `59859` completed and was polled: passed on the committed correction in 85.772 seconds before checked cleanup.
+Output: `plain-author-validation-1795853827045661890`.
+The run used the unchanged reviewed `plain_author_validation.py` at SHA256 `d35887efdd74145b10a2700c7908c24be366e45c887253e2918695a18a85a9ff`.
+It verified Home-to-Reels, a plain native creator after two seeking advances, profile and opaque-link original-source returns, and one successor.
+Unknown audience, verification, username, profile URL, and stable identifiers remained unknown.
+All 47 recorded-commit and current source hashes, saved runner hash, 100 pin checks, checked cleanup, and both final Gboard checks passed.
+No screenshots or social mutations occurred.
+The saved `audit.json` identifies profile frame `read-00185-hierarchy.xml`: the compact toolbar matches the selected author, but a recognized body heading also exists.
+This validates the combined-heading path; the exact toolbar-only native layout remains uncredited.
 The user-directed mixed soak loop follows bounded native validation; historical failed runs retain their own results.
