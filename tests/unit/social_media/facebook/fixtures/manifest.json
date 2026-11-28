@@ -1766,6 +1766,20 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Native windows, tree, geometry, and non-text attributes retained; creator, authored caption, and SystemUI text anonymized. Verified profile control has no privacy-setting label. Captured startup refusal only; no physical repaired transition is claimed."
+    },
+    "reel-plain-author.xml": {
+      "sha256": "42d120d716eb7b43db0dd62180b9c718c60e36f741bf66fec17889782f3c25ef",
+      "source_sha256": "bd281598590ca5786c6e1adabb79415513eb7a6f013dc15b6d349142626c69bc",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, tree, geometry, and non-text attributes retained; creator, caption, music, location, and SystemUI text anonymized. Native profile control has no audience or verification label. Captured startup refusal only; no physical repaired transition is claimed."
+    },
+    "reel-plain-author-settled.xml": {
+      "sha256": "9b6681dbbd557ac9a00c298127528b3ce5316d0efa86279ea0069cd7fb8ab30b",
+      "source_sha256": "374624658acfdb3df61f10d6297f1a9e74ad42c3f0573e988715b0b70f6e0854",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, tree, geometry, and non-text attributes retained; creator, caption, music, location, and SystemUI text anonymized. Native profile control has no audience or verification label. Captured startup refusal only; no physical repaired transition is claimed."
     }
   }
 }

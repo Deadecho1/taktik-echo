@@ -28,7 +28,7 @@ def _native_button(node):
     )
 
 
-def _verified_profile_owner(node, name):
+def _profile_owner(node, name):
     parent = node.getparent()
     if (
         parent is None
@@ -57,6 +57,9 @@ def read_reel_author(node):
     if match and match[1].strip() and match[2].strip():
         return ReelAuthor(match[1], match[2])
     match = re.fullmatch(r"(.+), Verified\. View profile", label)
-    if match and match[1].strip() and _verified_profile_owner(node, match[1]):
+    if match and match[1].strip() and _profile_owner(node, match[1]):
         return ReelAuthor(match[1], verified=True)
+    match = re.fullmatch(r"(.+)\. View profile", label)
+    if match and match[1].strip() and _profile_owner(node, match[1]):
+        return ReelAuthor(match[1])
     return None
