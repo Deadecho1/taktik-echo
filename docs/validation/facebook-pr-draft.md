@@ -50,11 +50,17 @@ The keyboard interruption check verified partial query entry, no submission, bro
 ## Remaining release evidence
 
 Milestone 7 remains incomplete, and no passing three-hour mixed result is claimed.
-The latest mixed soak on `be8a5dfb`, output `soak-1795805891610359065`, failed on an unrecognized verified-creator label when returning to dedicated Reels.
-It verified 42 Reel, 30 Home, and 143 search advances; last progress was 5568.697 seconds, not exact failure duration.
-All hashes, 4,712 pin checks, cleanup, Gboard restoration, and engagement restoration passed with no pending mutation.
-Three SECURE captures were unavailable; 104 PNGs remain unreviewed.
-The captured refusal is corrected in `99a88b4f`; exact native repaired-transition evidence and a restarted three-hour completion remain pending.
+The latest mixed soak, output `soak-1795817441090258677`, failed entering search with `Text focus changed; nothing submitted.` on documentation checkpoint `aeb042b9` and production `99a88b4f`.
+It verified 42 Reel and 28 Home advances, 69 opaque links, six caption inspections, and a source-bound Home image crop 286 pixels high.
+Last progress was 3700.243 seconds, not exact failure duration.
+All 46 recorded-commit hashes, runner hash, 3,062 pin checks, checked cleanup, Gboard restoration, and engagement restoration passed with no pending mutation.
+One SECURE capture was unavailable; 93 saved PNGs remain unreviewed.
+The full-width-link target was absent; another caption layout correctly reported Unsupported and recovered explicitly.
+A bounded instrumented native probe reproduced the search focus loss, and a fresh public Browser/real Phone replay preserves the refusal without submission.
+Two diagnostic checks passed with simulated typos disabled but never entered their refocus path, so they grant no repair credit.
+The subsequent ordinary-typing probe passed entry, query replacement, category selection, and both advances in 92.934 seconds, with 58 pin checks, all hashes, cleanup, and Gboard restoration.
+No repair for this intermittent native focus change is claimed; the user-directed soak loop continues.
+The verified-creator correction still lacks exact native target coverage, and no three-hour completion is claimed.
 The user authorized running the soak and handling the full-width-caption-link layout if encountered.
 The soak retains every explicit coverage requirement, including native Reel Photo advancement and source-bound image capture.
 Duration alone cannot satisfy the evaluator.
@@ -71,4 +77,4 @@ These limits prevent a release-readiness claim.
 
 This is an unpublished local draft.
 Publication and merge remain separate actions.
-See [validation](2026-11-23-facebook.md), [operations](../facebook-operations.md), [the checklist](../facebook-checklist.md), and [the runtime repair handoff](../handoffs/2026-11-27-facebook-runtime-fixes.md).
+See [validation](2026-11-23-facebook.md), [operations](../facebook-operations.md), [the checklist](../facebook-checklist.md), and [the runtime repair handoff](../handoffs/2026-11-27-facebook-runtime-fixes.md), and [the latest focus recurrence](../handoffs/2026-11-28-facebook-search-focus-recurrence.md).
