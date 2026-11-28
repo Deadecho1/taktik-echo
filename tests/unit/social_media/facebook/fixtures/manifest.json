@@ -1822,6 +1822,41 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Consecutive native source and single-parent clipping after comment return. Names, caption, comment, and SystemUI notifications anonymized; geometry and all non-text attributes retained. Clearing sequences in tests are synthetic."
+    },
+    "search-prefix-before.xml": {
+      "sha256": "259a1930c507adf9736353ac962c8d86440bd32e59a30758ee4f866b71e2ed6b",
+      "source_sha256": "5d4ac5296550bc8829b6824fef9cb459e7ca0322f0e446b8c8b61d398826655b",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Captured initial Search, exact retained prefix with lost focus, transient refocus window, focused prefix, and one-character continuation. Names and notifications anonymized; structure/geometry/non-text attributes retained. Full-query continuation in tests is synthetic."
+    },
+    "search-prefix-lost.xml": {
+      "sha256": "ed68b75c27543c77f7820410097c92371b044c44defa118481e8596b5d6c2aba",
+      "source_sha256": "f65ecff4b39faf0813d914021a4f4556b161fb44b07f26b6133a2b9cf58b4cf2",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Captured initial Search, exact retained prefix with lost focus, transient refocus window, focused prefix, and one-character continuation. Names and notifications anonymized; structure/geometry/non-text attributes retained. Full-query continuation in tests is synthetic."
+    },
+    "search-prefix-refocus-pending.xml": {
+      "sha256": "a055ca3daa798c3b174af5d716249dbbed053f69dbecd27dba6c62d1adea0494",
+      "source_sha256": "c2e2cb05ee72b5d94cb3237d4b2fb3321da358b00cdf5f7c70c1e59c0a59c542",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Captured initial Search, exact retained prefix with lost focus, transient refocus window, focused prefix, and one-character continuation. Names and notifications anonymized; structure/geometry/non-text attributes retained. Full-query continuation in tests is synthetic."
+    },
+    "search-prefix-refocused.xml": {
+      "sha256": "d032b7ff11307f61182a0304d30a055b81f8ddb2054880b5cbfb6974e46f3fdc",
+      "source_sha256": "7d77e524113e1bd4b23763425007333008a0c23d609ff05b1ffe068daf3840ed",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Captured initial Search, exact retained prefix with lost focus, transient refocus window, focused prefix, and one-character continuation. Names and notifications anonymized; structure/geometry/non-text attributes retained. Full-query continuation in tests is synthetic."
+    },
+    "search-prefix-appended.xml": {
+      "sha256": "fef56da65437dc4fcc9010d18c21fdc530b5321c01616f55a0f8ad33340c1cb4",
+      "source_sha256": "3aae694821b8cb175afaeea84be970b7045e44f9f89da5d57927ba73e20019b2",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Captured initial Search, exact retained prefix with lost focus, transient refocus window, focused prefix, and one-character continuation. Names and notifications anonymized; structure/geometry/non-text attributes retained. Full-query continuation in tests is synthetic."
     }
   }
 }

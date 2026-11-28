@@ -219,12 +219,12 @@ class TaktikDevice:
     def drag(self, start, end, region):
         return self._gestures.drag(start, end, self.zone(region))
 
-    def enter_text(self, field, text, submit):
+    def enter_text(self, field, text, submit, **options):
         from ._keyboard import Keyboard
 
         if self._keyboard is None:
             self._keyboard = Keyboard(self)
-        return self._keyboard.enter(field, text, submit)
+        return self._keyboard.enter(field, text, submit, **options)
 
     def field(self, resource_id):
         from ._fields import TextField, resolve_field

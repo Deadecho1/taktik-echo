@@ -99,3 +99,8 @@ The single-parent Reel pair captures an exposed source followed by inline commen
 The creator moves above one passive parent's top bound; its caption remains separate from the comment preview.
 Names, caption, comment, and SystemUI notifications are anonymized while native structure and non-text attributes remain intact.
 Clearing sequences reuse the earlier exposed frame in a synthetic order and do not establish uninterrupted physical clearance.
+
+The Search prefix series captures initial entry, retained `a` with lost focus, a transient refocus window, a uniquely focused `a`, and native one-character continuation to `as`.
+The source is `search-prefix-readiness-1795865367664602792`, with original hashes in the manifest.
+Names and notifications are anonymized; native hierarchy, geometry, and non-text attributes remain unchanged.
+Full-query completion and altered query/context/lifecycle sequences in the tests are explicitly synthetic and provide no native completion credit.

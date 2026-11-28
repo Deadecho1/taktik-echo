@@ -190,14 +190,22 @@ class Phone:
         """Precise displacement between bounded endpoints, with no momentum."""
         return self._run("drag", lambda: self._backend.drag(start, end, region))
 
-    def enter_text(self, field, text, *, submit=None):
+    def enter_text(self, field, text, *, submit=None, expected_prefix=None, typos=True):
         """Focus a resource ID or scoped TextField, type and verify exactly.
 
         A callable submission resolves the current platform control after verification.
         No submission takes place after partial input, failed verification or cancellation.
+        An expected prefix resumes a scoped TextField without clearing it, after
+        bounded refocus and fresh prefix verification. Other callers still replace text.
         """
+        options = {}
+        if expected_prefix is not None:
+            options["expected_prefix"] = expected_prefix
+        if typos is not True:
+            options["typos"] = typos
         return self._run(
-            "text_entry", lambda: self._backend.enter_text(field, text, submit)
+            "text_entry",
+            lambda: self._backend.enter_text(field, text, submit, **options),
         )
 
     def close(self, *, home=True):

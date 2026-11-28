@@ -4,6 +4,10 @@ Facebook has no native browsing extension in the maintained baseline.
 This change adds Home, explicit Posts/Reels search, and dedicated Reels through one owned Phone, pinned to `com.facebook.katana` `587.0.0.39.55` / `707414324`.
 Native own-profile verification, permanent refusal after build drift or unreadable metadata, and source-occurrence checks protect navigation and actions.
 Unknown attribution, completeness, reaction state, and mutation outcomes remain unknown.
+Search typing may recover once from captured focus loss using a fresh native Search context, nonempty exact prefix, and native Clear text evidence.
+The opt-in shared Phone continuation refocuses a scoped field within eight reads and appends only after repeated unchanged-prefix checks.
+Facebook disables simulated typos for this path and rechecks the exact native query/context and app pin before Enter.
+Other callers retain existing typing defaults; malformed, ambiguous, changed, interrupted, or uncertain state still refuses.
 
 The extension includes Like, Save, Follow/Unfollow, exact recommendation feedback with Undo verification, native Copy link receipts, and bounded text/profile/comment/media inspection.
 Captions use native accessibility and visible geometry; accessibility text alone does not establish complete visible reading.
@@ -34,13 +38,16 @@ Public recovery rechecks account/context and starts a new occurrence.
 ## Candidate validation
 
 Branch: `feature/facebook-platform`, based on maintained `origin/main` at `698696ab`.
-Current production revision: `94711dd3efbf0a5666a6a35912c26f210f682deb`.
-Both final review axes cleared the single-parent correction; the ordinary comments-return runner remains unchanged from its reviewed SHA256 `2dfc1e694bb45a214fbc7e4e9ed842496175b40ec10e884bfe7f54ee2e8d0d47`.
+Current candidate: Search-prefix continuation based on `92dc6af62ac78c8ce4837674379be9dedcc1760e`.
+Both final review axes cleared after fixing a late field-usability gap in the final submission snapshot.
+The final snapshot applies the shared scoped-field resolver to the same native XML as the context/query check.
+All 116 targeted checks and both raw replay modes pass; native full-query recovery remains uncredited.
+The bounded native search runner is reviewed at SHA256 `2d1b609012cf289296604039f53ab6716c1b792f5bddd08b41ee14d1d4995fc9`.
 
-- Python 3.10: 5,454 compatibility tests passed, six skipped, 648.48 seconds.
-- Python 3.14: 5,454 compatibility tests passed, six skipped, 533.98 seconds.
-- Both sequential builds passed; archive verification checked 75 wheel and 79 source-distribution files per runtime.
-- All 297 fixture hashes, fixture privacy/provenance, lint, formatting, layout, and whitespace checks passed.
+- Python 3.10: 5,491 compatibility tests passed, six skipped, 530.31 seconds.
+- Python 3.14: 5,491 compatibility tests passed, six skipped, 441.22 seconds.
+- Both sequential builds passed; archive verification checked 76 wheel and 80 source-distribution files per runtime.
+- All 302 fixture hashes, fixture privacy/provenance, lint, formatting, layout, and whitespace checks passed.
 - Native failures were reproduced through public Browser and real Phone/backend with simulated transport before correction.
   Replays verify bounded forward hour refresh and no-input waiting under a full external cover; physical clearance and return require separate evidence.
 
@@ -103,7 +110,16 @@ The unchanged diagnostic then passed two returns/successors without entering its
 Ordinary check `comments-return-validation-1795861006188486363` passed two comment returns and successors in 45.476 seconds on `94711dd3`.
 All 48 recorded-commit hashes, runner hash, 73 pin checks, cleanup, and Gboard passed without screenshots/mutations.
 No pending author frame appeared, so exact single-parent native clearance remains uncredited.
-The verified-creator correction still lacks exact native target coverage, and no three-hour completion is claimed.
+The subsequent soak `soak-1795861121493734843` on `92dc6af6` stopped after successful Profile Settings Back reported Android launcher foreground during account revalidation, before Search opened.
+It verified 42 Reel and 30 Home advances, 68 opaque links, four caption expansions, profile/comments, video, and Home image capture.
+Last saved progress was 3699.317 seconds, not exact failure duration.
+All 48 recorded-commit hashes, runner hash, 3,071 pin checks, cleanup, Gboard, and Like/Save/Follow restoration passed; no mutation remains pending and 91 PNGs remain unopened.
+The exact foreground-loss path reproduced twice in a public Browser/real Phone replay; no cause or clearance repair is claimed.
+The bounded follow-up reproduced separate query-focus loss.
+A diagnostic captured retained `a`, one explicit refocus, three transient ambiguous-window reads, and stable focused `as` after one additional character.
+The candidate uses that evidence; full-query replay completion is synthetic, and three full-suffix diagnostic runs missed the recovery branch.
+No native full-query recovery credit or three-hour completion is claimed.
+The verified-creator correction still lacks exact native target coverage.
 The user authorized running the soak and handling the full-width-caption-link layout if encountered.
 The soak retains every explicit coverage requirement, including native Reel Photo advancement and source-bound image capture.
 Duration alone cannot satisfy the evaluator.

@@ -1,5 +1,7 @@
 """Pure interpretation of the captured English Facebook shell."""
 
+from taktik.core.shared.phone_interaction import InteractionError, TextField
+from taktik.core.shared.phone_interaction._fields import resolve_field
 from taktik.core.shared.ui.geometry import bounds, intersection, text_of
 from taktik.core.social_media.facebook.ui.account import canonical_profile
 from taktik.core.social_media.facebook.ui.constants import PACKAGE
@@ -14,6 +16,14 @@ from .modules import navigation_modules
 from .nodes import controls, parse, spans, status_bar_bounds, visible
 from .posts import feed_posts, reel_posts, search_reels
 from .suggestions import card_exclusions
+
+
+def _query_input_ready(xml, size):
+    try:
+        field = resolve_field(xml, size, TextField(PACKAGE, "android:id/content"))
+    except InteractionError:
+        return False
+    return field["focused"]
 
 
 def read_screen(xml, size):
@@ -398,4 +408,5 @@ def read_screen(xml, size):
         )
         if kind == "post_menu"
         else None,
+        query_input_ready=kind == "search_entry" and _query_input_ready(xml, size),
     )

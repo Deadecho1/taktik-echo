@@ -61,6 +61,14 @@ Requesting Posts therefore fails as unsupported and receives no success credit.
 Mixed All results are never returned as browsable posts.
 An arbitrary query can still return suggested content; this is not evidence of an empty result.
 Search startup waits for interpreted results while retaining the exact query and category.
+Search typing disables simulated typos and may refocus once after an exact focus-loss refusal.
+Continuation requires a fresh native Search entry, a nonempty matching query prefix, and its native Clear text control.
+The shared Phone continuation requires a scoped field and unchanged text before refocus and every remaining chunk; it never clears the retained prefix.
+At most eight reads may wait for the captured transient refocus window to clear.
+Changed text/context, unresolved focus or ambiguity, uncertain typing, version drift, and lifecycle interruptions refuse without submission.
+Exact full-query readback and a fresh native Search/version check are required before Enter.
+The final native snapshot must also expose a focused, usable scoped field under the same window, geometry, and overlay rules used for typing.
+The captured native diagnostic proves one-character continuation; full-query recovery acceptance remains pending.
 Captured Reel result surfaces permit scrolling across the grid while nested action controls remain excluded.
 
 ## Observation and action contracts

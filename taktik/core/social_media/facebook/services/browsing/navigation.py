@@ -5,7 +5,7 @@ from contextlib import contextmanager
 from dataclasses import replace
 
 from taktik.core.shared.behavior.gesture_primitives import _minimum_controlled_travel
-from taktik.core.shared.phone_interaction import Result, Status, TextField
+from taktik.core.shared.phone_interaction import Result, Status
 from taktik.core.shared.ui.geometry import free_regions, intersection
 from taktik.core.social_media.facebook.services.browsing.version import (
     PACKAGE,
@@ -407,11 +407,11 @@ class Facebook:
             return self._first(screen)
 
     def _search(self, screen, query, tab):
+        from .search_input import enter_query
+
         self._tap(screen, "Search Facebook")
         self._wait(lambda s: s.kind == "search_entry", "global Search")
-        self.phone.enter_text(
-            TextField(PACKAGE, "android:id/content"), query, submit="enter"
-        ).require()
+        enter_query(self, query)
         results = self._wait(
             lambda s: s.kind == "search_results" and s.query == query,
             "submitted search query",

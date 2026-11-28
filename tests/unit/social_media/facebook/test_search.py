@@ -123,7 +123,15 @@ def test_captured_native_focus_loss_stops_typing_and_submission(
 ):
     replay, browser = search
     original = replay.dump_hierarchy
+    original_click = replay.click
     chunks = []
+    field_taps = []
+
+    def click(x, y):
+        if replay.screen == "search-entry":
+            field_taps.append((x, y))
+            return
+        original_click(x, y)
 
     def hierarchy():
         if replay.screen == "search-entry":
@@ -135,11 +143,13 @@ def test_captured_native_focus_loss_stops_typing_and_submission(
         return True
 
     monkeypatch.setattr(replay, "dump_hierarchy", hierarchy)
+    monkeypatch.setattr(replay, "click", click)
     monkeypatch.setattr(keyboard, "type_text_human", type_text)
     browser.start(ACCOUNT, "home")
-    with pytest.raises(InteractionError, match="Text focus changed"):
+    with pytest.raises(InteractionError, match="did not receive focus"):
         browser.transition("search", query, search_tab="reels")
     assert chunks == [query[:8]]
+    assert len(field_taps) == 2
     assert not replay.submissions
     assert not browser.browsing_valid
     replay.phone.close().require()

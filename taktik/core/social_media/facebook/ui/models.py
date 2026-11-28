@@ -103,6 +103,7 @@ class Screen:
     scroll_exclusions: tuple[Rect, ...] = ()
     menu_labels: tuple[MenuLabel, ...] = ()
     menu_tail_clipped: bool | None = None
+    query_input_ready: bool = False
 
     def control(self, label):
         if not label:
