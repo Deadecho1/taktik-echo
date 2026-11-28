@@ -88,3 +88,9 @@ Twenty Suggested for you fixtures cover the original captionless-photo boundary 
 They retain Join, Remove, Discover more groups, anonymous card ownership, and native header geometry while anonymizing source/successor/group names and captions.
 Eighteen continuation frames include repeated boundary reads; public replay injects them after simulated gestures and never claims uncaptured movement or native production success.
 The tray remains non-post navigation content, and every card/control stays outside the emitted gesture path.
+
+The menu-tail pair captures consecutive frames while a Home photo menu opens.
+The last More options row begins clipped at the native viewport bottom without a child label, then moves upward with the other rows and exposes its passive matching label.
+SystemUI notification text is anonymized; tree structure, geometry, and all non-text attributes remain unchanged.
+Public regressions use an existing captured source with synthetic account startup, expanded-menu continuation, clipboard receipt, and source return.
+These regressions do not establish physical clearance or source-return acceptance.

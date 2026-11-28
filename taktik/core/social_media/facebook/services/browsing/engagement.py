@@ -7,6 +7,7 @@ from taktik.core.shared.browsing import ActionResult
 from taktik.core.shared.phone_interaction import InteractionError, Result, Status
 from taktik.core.shared.ui.geometry import free_regions, intersection
 from taktik.core.social_media.facebook.services.browsing.version import FacebookError
+from taktik.core.social_media.facebook.ui.menu_tail import tail_at_edge, translated_tail
 from taktik.core.social_media.facebook.ui.posts import LIKE_OFF, LIKE_ON
 
 from .navigation import ATTEMPTS, unsupported
@@ -305,6 +306,7 @@ def same_menu_layout(before, after):
         or before.size != after.size
         or before.viewport != after.viewport
         or before.overlays != after.overlays
+        or before.menu_tail_clipped != after.menu_tail_clipped
         or before.clipboard_text is not None
         or after.clipboard_text is not None
         or [(c.label, c.selected) for c in before.controls]
@@ -373,10 +375,13 @@ def same_obscured_menu(before, after):
 
 
 def menu_labels_pending(menu):
-    return any(not span.visible for span in menu.spans)
+    return tail_at_edge(menu) or any(not span.visible for span in menu.spans)
 
 
 def same_settling_menu(before, after):
+    if tail_at_edge(before):
+        pair = translated_tail(before, after)
+        return pair is not None and same_menu_layout(*pair)
     if not menu_labels_pending(before):
         return same_menu_layout(before, after)
     pending = {index for index, span in enumerate(before.spans) if not span.visible}

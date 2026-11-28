@@ -8,6 +8,7 @@ from .clipboard import receipt
 from .inspection import comments, profile_actions, profile_name
 from .media import photo_sphere, photo_sphere_heading
 from .menu_labels import menu_labels
+from .menu_tail import tail_clipped
 from .models import Control, Screen
 from .modules import navigation_modules
 from .nodes import controls, parse, spans, status_bar_bounds, visible
@@ -363,6 +364,11 @@ def read_screen(xml, size):
         if kind in {"home", "feed"}
         else ()
     )
+    owned_menu_labels = (
+        menu_labels(window, all_controls, all_spans, viewport, overlays)
+        if kind == "post_menu"
+        else ()
+    )
     return Screen(
         kind,
         size,
@@ -386,7 +392,10 @@ def read_screen(xml, size):
         scroll_exclusions=card_exclusions(window, viewport, modules)
         if kind in {"home", "feed"}
         else (),
-        menu_labels=menu_labels(window, all_controls, all_spans, viewport, overlays)
+        menu_labels=owned_menu_labels,
+        menu_tail_clipped=tail_clipped(
+            window, all_controls, all_spans, owned_menu_labels, viewport, overlays
+        )
         if kind == "post_menu"
-        else (),
+        else None,
     )

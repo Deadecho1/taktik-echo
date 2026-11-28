@@ -102,6 +102,7 @@ class Screen:
     navigation_modules: tuple[NavigationModule, ...] = ()
     scroll_exclusions: tuple[Rect, ...] = ()
     menu_labels: tuple[MenuLabel, ...] = ()
+    menu_tail_clipped: bool | None = None
 
     def control(self, label):
         if not label:

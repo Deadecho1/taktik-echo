@@ -18,6 +18,9 @@ Plain labels preserve unknown verification and audience; verification remains se
 Plain and verified creators with clipped author geometry remain unsupported.
 Compact profile toolbar names require native Back/Search/settings ownership, visible geometry, a unique passive title, and agreement with any recognized body heading.
 The exact selected-author and original-source-return checks remain unchanged; toolbar evidence does not enable relationship actions.
+A captured Home photo-menu tail that begins clipped at the viewport bottom waits for native clearance before an action.
+The unchanged menu prefix must translate consistently, the new child label must match its native owner, and ownership evidence persists through the final pre-tap refresh.
+Persistent clipping, changed labels/state/ownership, or contradictory geometry refuses before menu input.
 Home caption expansion preflights competing controls, including before explicit More.
 Inline inspection accepts one adjacent forward hour-label refresh while retaining author, audience, caption, geometry, and native return checks; backward refresh and other header changes refuse.
 Linked inline captions collapse through a verified nonblank leading strip outside native link columns and overlays, then verify return to the original occurrence.
@@ -28,13 +31,13 @@ Public recovery rechecks account/context and starts a new occurrence.
 ## Candidate validation
 
 Branch: `feature/facebook-platform`, based on maintained `origin/main` at `698696ab`.
-Current production revision: `7056c5a0c5930ac57a876ccee45d8e7e800af32a`.
-Both final review axes cleared the compact-profile correction and the unchanged 36-advance plain-creator runner.
+Current production candidate: clipped-menu correction on documentation baseline `5616f412`, following production `7056c5a0`.
+Both final review axes cleared the clipped-menu correction and the bounded Home menu/link runner.
 
-- Python 3.10: 5,389 compatibility tests passed, six skipped, 501.45 seconds.
-- Python 3.14: 5,389 compatibility tests passed, six skipped, 417.52 seconds.
-- Both sequential builds passed; archive verification checked 74 wheel and 78 source-distribution files per runtime.
-- All 293 fixture hashes, fixture privacy/provenance, lint, formatting, layout, and whitespace checks passed.
+- Python 3.10: 5,431 compatibility tests passed, six skipped, 560.59 seconds.
+- Python 3.14: 5,431 compatibility tests passed, six skipped, 475.03 seconds.
+- Both sequential builds passed; archive verification checked 75 wheel and 79 source-distribution files per runtime.
+- All 295 fixture hashes, fixture privacy/provenance, lint, formatting, layout, and whitespace checks passed.
 - Native failures were reproduced through public Browser and real Phone/backend with simulated transport before correction.
   Replays verify bounded forward hour refresh and no-input waiting under a full external cover; physical clearance and return require separate evidence.
 
@@ -71,6 +74,14 @@ The compact-profile refusal is corrected in `7056c5a0`; bounded native run `plai
 It verified plain-creator interpretation, profile/link original-source returns, and three advances including the target successor.
 All 47 source hashes, saved runner hash, 100 pin checks, checked cleanup, and both Gboard checks passed without screenshots or social mutations.
 The native profile contained matching compact-toolbar and body headings; toolbar-only native acceptance remains uncredited.
+The subsequent mixed soak `soak-1795854023669650326` on documentation checkpoint `5616f412` failed during Home Copy link with `The selected post menu changed before the action.`
+It verified 44 Reel and 24 Home advances, 66 opaque links, profile/comments, caption expansion, video, and a source-bound Home image crop.
+Last saved progress was 3312.758 seconds, not exact failure duration.
+All 47 recorded-commit hashes, runner hash, 2,816 pin checks, checked cleanup, Gboard, and engagement restoration passed; no mutation remains pending.
+All 86 saved PNGs remain unreviewed.
+A fresh public Browser/real Phone replay reproduced the bottom-row clipping refusal twice; the candidate correction passes the raw replay and 145 targeted tests, with both final production and runner reviews clear.
+Both final compatibility suites, builds, fixture integrity/provenance, and repository checks passed on the reviewed menu correction.
+Bounded native acceptance follows; replay clearance remains separate from physical evidence.
 The verified-creator correction still lacks exact native target coverage, and no three-hour completion is claimed.
 The user authorized running the soak and handling the full-width-caption-link layout if encountered.
 The soak retains every explicit coverage requirement, including native Reel Photo advancement and source-bound image capture.

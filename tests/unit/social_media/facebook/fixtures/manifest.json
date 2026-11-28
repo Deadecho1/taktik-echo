@@ -1794,6 +1794,20 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Native tree, geometry, and non-text attributes retained; creator, authored caption, biography, and SystemUI notification text anonymized. Captured plain-creator profile visit with a compact non-clickable toolbar title; no physical source return is claimed."
+    },
+    "home-menu-tail-clipped.xml": {
+      "sha256": "a2585b52c0bc04b4af623148bb479e44c0aae0f57130c1a84ad595711e8d8cf9",
+      "source_sha256": "a3fc4f74ae2286f8db06c860f58c3e8019046526024aa6b1c85d3bfc76b90e98",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native consecutive menu frames; SystemUI notification text anonymized. Geometry, tree structure, and non-text attributes retained."
+    },
+    "home-menu-tail-clear.xml": {
+      "sha256": "44b8f1b29b19a682c9e779c449d7efb11fcd429f1d2a73399de085a40f8cdf74",
+      "source_sha256": "9c48e516b38b78e5ff2cc6f585af3f6e8839d2820d12cc114d1937c9bb91bd12",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native consecutive menu frames; SystemUI notification text anonymized. Geometry, tree structure, and non-text attributes retained."
     }
   }
 }
