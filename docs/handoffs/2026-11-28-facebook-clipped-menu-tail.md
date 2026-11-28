@@ -2,6 +2,7 @@
 
 Baseline documentation checkpoint: `5616f412495bdb3bf9c287c4b2752363e3ab7fd5`.
 Production baseline: `7056c5a0c5930ac57a876ccee45d8e7e800af32a`.
+Committed correction: `401ae3ab430bd0330f10dcea7f46af83b3cffdda`.
 The user authorized the continuing repair, bounded validation, and three-hour soak loop.
 Publication and merge remain separate.
 Preserve the unrelated X edit with SHA256 `2f73230bb25776e3d8ee3dc7977f9d92cef5d728953d22200e52e6574e69b319`.
@@ -53,5 +54,11 @@ Logs: `tests/smoke/facebook/release-gates-menu-tail/`.
 Bounded runner: `tests/smoke/facebook/menu_tail_validation.py`, SHA256 `8371c0b2b596b9e51a73b97fd9aa22e40e991739af1e325156ebd92c55fa4947`.
 It requires four Home Copy-link original-source returns and four verified successors, with 480-second operations inside 600-second ownership, checked cleanup, and both Gboard checks.
 It uses no screenshots or social mutations; exact clipping acceptance remains false until the actual native frames are independently audited.
-All automated gates and final reviews passed; commit the scoped correction and run the bounded native check before restarting the soak.
-No phone operation is active while the candidate is under validation.
+All automated gates and final reviews passed.
+Bounded native session `95310` completed and was polled: passed on `401ae3ab` in 213.695 seconds before checked cleanup.
+Output: `menu-tail-validation-1795858644728575598`.
+All four Home Copy-link original-source returns and four successors passed.
+All 48 recorded-commit/current source hashes, saved runner hash, 159 pin checks, checked cleanup, and both Gboard checks passed without screenshots or social mutations.
+The saved `audit.json` identifies sixteen complete-tail frames and no clipped-tail frame.
+Ordinary menu/link acceptance passed; exact native clipping clearance remains uncredited.
+The authorized mixed soak can resume on unchanged production, retaining every duration and feature requirement.

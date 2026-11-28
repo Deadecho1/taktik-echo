@@ -31,7 +31,7 @@ Public recovery rechecks account/context and starts a new occurrence.
 ## Candidate validation
 
 Branch: `feature/facebook-platform`, based on maintained `origin/main` at `698696ab`.
-Current production candidate: clipped-menu correction on documentation baseline `5616f412`, following production `7056c5a0`.
+Current production revision: `401ae3ab430bd0330f10dcea7f46af83b3cffdda`.
 Both final review axes cleared the clipped-menu correction and the bounded Home menu/link runner.
 
 - Python 3.10: 5,431 compatibility tests passed, six skipped, 560.59 seconds.
@@ -81,7 +81,9 @@ All 47 recorded-commit hashes, runner hash, 2,816 pin checks, checked cleanup, G
 All 86 saved PNGs remain unreviewed.
 A fresh public Browser/real Phone replay reproduced the bottom-row clipping refusal twice; the candidate correction passes the raw replay and 145 targeted tests, with both final production and runner reviews clear.
 Both final compatibility suites, builds, fixture integrity/provenance, and repository checks passed on the reviewed menu correction.
-Bounded native acceptance follows; replay clearance remains separate from physical evidence.
+Bounded native run `menu-tail-validation-1795858644728575598` passed on `401ae3ab` in 213.695 seconds with four Home link returns and four successors.
+All 48 source hashes, runner hash, 159 pin checks, cleanup, and both Gboard checks passed without screenshots or social mutations.
+Sixteen native menu frames had complete tails and none had a clipped tail, so exact clipping-clearance acceptance remains uncredited.
 The verified-creator correction still lacks exact native target coverage, and no three-hour completion is claimed.
 The user authorized running the soak and handling the full-width-caption-link layout if encountered.
 The soak retains every explicit coverage requirement, including native Reel Photo advancement and source-bound image capture.
