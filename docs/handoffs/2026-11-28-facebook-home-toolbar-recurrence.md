@@ -47,3 +47,22 @@ Both review axes cleared the diagnostic at SHA256 `a774fbd6308ce6a196220da6835ee
 Spec independently passed 22 extracted offline scenarios; Standards passed 16, including duration/advance bounds, stale source refusal, target guards, lifecycle interruption, uncertain input without retry, cleanup, and Gboard failures.
 All three existing Home-return refusal regressions pass on unchanged production.
 The reviewed diagnostic can now run; it never grants native correction or three-hour coverage credit.
+
+## Timed diagnostic result and launch comparison
+
+Session `50910` completed and was polled: 63 verified Reel advances and link/source returns, then one Home tap and eight read-only samples, in 1828.137 seconds.
+Output: `home-return-settlement-probe-1795896530535550882`, recorded revision `ae3a45b657a92f37fa34f37e856f91627d519109`.
+All 50 recorded/current hashes, runner hash, 1,741 pin checks, cleanup, and Gboard passed without screenshots or social mutations.
+All eight post-tap samples were identical Home screens immediately; the transient was absent and receives no clearance or correction credit.
+The only post-tap input was checked session cleanup to Android Home.
+
+Comparing the native traces identified a causal-test difference: the failed public transition relaunched Facebook before selecting Home, while this diagnostic did not.
+`home_return_launch_settlement_probe.py` preserves the same thirty-minute prefix, bounds, target checks, sampling, and cleanup, and adds one checked `launch` plus the production 0.5-second readiness wait before the existing Home-target samples.
+This isolates relaunch as the next experimental variable; no production correction is proposed.
+Both review axes must clear the new runner before physical use.
+
+Both independent review axes cleared the launch variant at SHA256 `7fba9a04acd26353ed95a0799255b288a1a2de34e2dc28e2c959fd4d6663f1ce`.
+Spec passed 32 extracted offline scenarios and Standards passed 23, including checked launch failure/uncertainty without retry, version/foreground refusal, cancellation/deadlines, target guards, and cleanup/Gboard failures.
+Compilation and whitespace checks pass.
+Three guarded pre-tap samples and extra version checks still differ from production timing; an absent transient cannot establish that relaunch has no effect.
+The reviewed launch diagnostic is ready for physical execution with no acceptance credit.
