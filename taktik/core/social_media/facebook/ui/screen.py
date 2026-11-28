@@ -10,6 +10,7 @@ from .clipboard import receipt
 from .inspection import comments, comments_close_present, profile_actions, profile_name
 from .media import photo_sphere, photo_sphere_heading
 from .menu_labels import menu_labels
+from .menu_surface import menu_bounds
 from .menu_tail import tail_clipped
 from .models import Control, Screen
 from .modules import navigation_modules
@@ -411,4 +412,5 @@ def read_screen(xml, size):
         query_input_ready=kind == "search_entry" and _query_input_ready(xml, size),
         comments_close_present=kind == "comments"
         and comments_close_present(window, viewport, size),
+        menu_bounds=menu_bounds(window, viewport) if kind == "post_menu" else None,
     )

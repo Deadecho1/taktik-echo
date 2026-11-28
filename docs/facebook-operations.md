@@ -207,7 +207,10 @@ Rows must retain their order, sizes, horizontal geometry, and disjoint bounds; s
 Changed labels, selection, text, geometry within a row, viewport, or clipboard evidence stop the operation.
 When an external notification obscures a previously identified menu, readiness waits without input for clearance and requires three stable uncovered samples within each eight-read pass.
 The last uncovered menu remains the reference; only control clipping and span visibility explained by the actual overlay geometry may differ while covered.
-Other observed changes refuse immediately, and an initially obscured menu without an uncovered reference remains unsupported.
+Other observed changes refuse immediately, and an initially obscured menu without an uncovered reference remains refused.
+A notification wholly outside an intact native menu sheet may seed that same bounded wait from the complete observed menu.
+The sheet's native ownership, ancestry, visibility, and geometry must be proven; unknown or intersecting geometry refuses.
+The notification still must clear before three stable samples and the final target refresh permit any menu action.
 The final refresh preserves the selected action geometry, source identity, foreground/version checks, cancellation, and the Phone deadline.
 The action uses the settled bounds after a strict immediate refresh; uncertain actions are never retried.
 

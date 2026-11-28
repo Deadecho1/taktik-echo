@@ -1997,6 +1997,13 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-menu-top-notification.xml": {
+      "sha256": "40933f987a0b2cb8e2add4281215f83ac75e0c23d81ffc7f0a97ebe8b8eacdfe",
+      "source_sha256": "e62462e99cf989181cf95fa94046ea86fef1e9252ebaef2f480e7ce964642fcc",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native expanded Home menu immediately after More options, with external notification wholly above the sheet. Notification creator/body anonymized; tree, geometry, non-text attributes unchanged. Subsequent clearance, copy receipt, and source return in replay are synthetic; no native clearance credit."
     }
   }
 }

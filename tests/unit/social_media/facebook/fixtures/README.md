@@ -104,3 +104,8 @@ The Search prefix series captures initial entry, retained `a` with lost focus, a
 The source is `search-prefix-readiness-1795865367664602792`, with original hashes in the manifest.
 Names and notifications are anonymized; native hierarchy, geometry, and non-text attributes remain unchanged.
 Full-query completion and altered query/context/lifecycle sequences in the tests are explicitly synthetic and provide no native completion credit.
+
+The initial expanded-menu notification fixture captures a Home menu whose complete native sheet lies below a newly arrived external notification.
+Only the notification creator and body are anonymized; all geometry, hierarchy, and non-text attributes remain native.
+Tests remove the external notification to model clearance and combine the menu with a synthetic clipboard/source-return sequence.
+That continuation grants no physical notification-clearance acceptance.

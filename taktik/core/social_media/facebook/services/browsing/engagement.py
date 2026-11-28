@@ -408,6 +408,16 @@ def same_settling_menu(before, after):
 
 def settled_menu(app, menu, *, reference=None):
     previous = reference or menu
+    disjoint_initial_cover = (
+        reference is None
+        and bool(menu.overlays)
+        and menu.menu_bounds is not None
+        and not menu_labels_pending(menu)
+        and not any(intersection(menu.menu_bounds, cover) for cover in menu.overlays)
+    )
+    if disjoint_initial_cover:
+        # Native sheet bounds prove the initial cover hides no menu evidence.
+        previous = replace(menu, overlays=())
     if previous.overlays or previous.clipboard_text is not None:
         raise FacebookError("An uncovered post menu is required before waiting.")
     stable = 0
@@ -417,6 +427,7 @@ def settled_menu(app, menu, *, reference=None):
             or menu.size != previous.size
             or menu.viewport != previous.viewport
             or menu.clipboard_text is not None
+            or (disjoint_initial_cover and menu.menu_bounds != previous.menu_bounds)
         ):
             raise FacebookError("The selected post menu changed before the action.")
         if menu.overlays:

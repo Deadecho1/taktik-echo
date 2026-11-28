@@ -105,6 +105,7 @@ class Screen:
     menu_tail_clipped: bool | None = None
     query_input_ready: bool = False
     comments_close_present: bool = False
+    menu_bounds: Rect | None = None
 
     def control(self, label):
         if not label:
