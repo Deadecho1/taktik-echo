@@ -98,3 +98,14 @@ Exact native Close acceptance remains uncredited until an eligible physical targ
 
 All offline gates passed; commit the scoped correction, run the reviewed ordinary comments-return check, audit its native exit path, then restart a fresh 10,800-second soak.
 Ordinary runner SHA256: `2dfc1e694bb45a214fbc7e4e9ed842496175b40ec10e884bfe7f54ee2e8d0d47`.
+
+## Ordinary native acceptance
+
+Correction committed as `87cc2949cdbf57f73b1ce16f4369d7b326dc5ee8`.
+Session `82959` completed and was polled: passed in 45.576 seconds.
+Output: `comments-return-validation-1795878490757718079`.
+Both attributed-comment inspections, original-source returns, and two successors passed.
+All 49 recorded-commit/current source hashes, runner hash, 73 pin checks, checked cleanup, and both Gboard checks passed without screenshots or social mutations.
+The separate `comments-exit-audit.json` confirms both layouts lacked a native Close header and used successful Android Back returns with original-source evidence.
+Ordinary production acceptance is credited; exact native Close acceptance remains uncredited.
+A fresh 10,800-second soak is next, preserving every coverage requirement and post-rejection diagnostic.
