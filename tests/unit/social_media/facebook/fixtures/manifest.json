@@ -1780,6 +1780,20 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Native windows, tree, geometry, and non-text attributes retained; creator, caption, music, location, and SystemUI text anonymized. Native profile control has no audience or verification label. Captured startup refusal only; no physical repaired transition is claimed."
+    },
+    "reel-plain-profile-source.xml": {
+      "sha256": "99596dd17dff040c2068f02541b7012fb20d8bfaaf89b863e74af6b7aabb9329",
+      "source_sha256": "5ce560427052b477a24a7b3adab98745096fba742cb5b07f76db983ebd921183",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native tree, geometry, and non-text attributes retained; creator, authored caption, biography, and SystemUI notification text anonymized. Captured plain-creator profile visit with a compact non-clickable toolbar title; no physical source return is claimed."
+    },
+    "profile-compact-toolbar.xml": {
+      "sha256": "693432e4eb0d795683d1a02c37b309d5eef079f0ed0c3e4e57328bb4fb4949c7",
+      "source_sha256": "2acb81621e98399656dfb8b091bfc7ab2820799712d70f0a8aeb8f4e2d0723f2",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native tree, geometry, and non-text attributes retained; creator, authored caption, biography, and SystemUI notification text anonymized. Captured plain-creator profile visit with a compact non-clickable toolbar title; no physical source return is claimed."
     }
   }
 }

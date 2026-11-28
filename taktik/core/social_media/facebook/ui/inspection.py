@@ -7,6 +7,7 @@ from taktik.core.shared.ui.geometry import bounds, text_of
 
 from .models import Post
 from .nodes import controls, spans, visible
+from .profile_headers import toolbar_profile_name
 
 
 def comments(window, viewport, overlays):
@@ -74,7 +75,12 @@ def profile_names(window, viewport, overlays):
 
 def profile_name(window, viewport, overlays):
     names = profile_names(window, viewport, overlays)
-    return names[0].get("text") if len(names) == 1 else None
+    toolbar = toolbar_profile_name(window, viewport, overlays)
+    if not names:
+        return toolbar
+    if len(names) != 1 or toolbar not in {None, names[0].get("text")}:
+        return None
+    return names[0].get("text")
 
 
 def profile_actions(window, viewport, overlays):

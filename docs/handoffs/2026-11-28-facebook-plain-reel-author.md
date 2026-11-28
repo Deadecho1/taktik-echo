@@ -2,6 +2,7 @@
 
 Baseline HEAD: `840a67ce9c06d7c4c286a704e1fec9d2544c0a39`.
 Baseline production: `99a88b4f77e681168b3bed261cde2979d5f7e27a`.
+Committed correction: `2670d8a0b54a8c39c60de40025caf9f028c1c936`.
 The user requested a continuing native validation and repair loop.
 Publication and merge remain separate.
 Preserve the unrelated X edit with SHA256 `2f73230bb25776e3d8ee3dc7977f9d92cef5d728953d22200e52e6574e69b319`.
@@ -51,12 +52,16 @@ Sequential build session `53438` completed and was polled: 73 wheel and 77 sourc
 Python 3.10 session `90739` completed and was polled: 5,365 passed, six skipped in 556.76 seconds.
 Python 3.14 session `84220` completed and was polled: 5,365 passed, six skipped in 459.50 seconds.
 Logs are under `tests/smoke/facebook/release-gates-plain-author/`.
-No native phone operation is active.
+Bounded native session `60326` completed and was polled: failed after nine seeking advances when profile inspection could not read the compact native toolbar name.
+The exact plain creator was observed, but profile/link/return coverage did not complete.
+Last progress was 105.025 seconds; all 46 recorded-commit hashes, runner hash, 154 pin checks, cleanup, and Gboard restoration passed without screenshots or social mutations.
+No complete target credit is granted.
+Output: `plain-author-validation-1795852598437888945`.
 
 The bounded native runner is `tests/smoke/facebook/plain_author_validation.py`.
 SHA256: `d35887efdd74145b10a2700c7908c24be366e45c887253e2918695a18a85a9ff`.
 It requires the exact plain creator, unknown metadata, profile and link returns to the original occurrence, and a verified successor.
 It retains 36 seeking advances plus one successor, 480-second operation and 600-second ownership bounds, account/device locks, reservations, exact pin, foreground, cancellation, checked cleanup, and Gboard restoration.
 It performs no screenshots or social mutations.
-Both runner reviews cleared the exact hash without material findings; it has not executed.
-Commit the candidate after all automated gates and reviews pass, then perform the bounded native check before restarting the user-directed soak loop.
+Both runner reviews cleared the exact hash without material findings.
+The native profile failure is reproducible twice through `replay_profile.py` in its raw output; the compact-toolbar reader is the next correction.
