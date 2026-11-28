@@ -63,3 +63,14 @@ All 49 hashes, runner hash, 23 pin checks, cleanup/Gboard passed; no pending mut
 The runner now records only getter `Status.UNSUPPORTED` as unavailable, recovers through the public browser, and verifies advancement before inspecting the next candidate.
 Uncertainty, unknown state, and other errors still stop; all candidate/deadline/exclusion/restoration bounds remain unchanged.
 Both review axes cleared the updated runner SHA256 `464eddfb33021023c737c9965e64b6929efdc94cef20ddd146053795abcc041b`.
+
+## Passed bounded Follow acceptance
+
+Session `75980` completed and was polled: passed in 159.564 seconds.
+Output: `follow-reversion-validation-1795888786559139158`; recorded revision `03b2eeb94eb3f3fe79ce720732418c78c4234412`.
+One public known-off Follow/Unfollow round trip on another creator restored the initial state and original occurrence, then verified one successor.
+The native audit confirmed exactly one Follow from frame 125 and one Unfollow from frame 333.
+All 49 recorded-commit/current source hashes, runner hash, 146 pin checks, checked cleanup, and both Gboard checks passed.
+No mutation is pending; no screenshot occurred.
+Production remains unchanged from `c4cb66c8`.
+The reviewed fresh 10,800-second `soak_follow_exclusion.py` run is next; the failed creator remains excluded from Follow eligibility and all coverage requirements remain mandatory.
