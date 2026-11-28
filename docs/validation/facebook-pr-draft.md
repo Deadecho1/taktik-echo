@@ -40,6 +40,17 @@ Public recovery rechecks account/context and starts a new occurrence.
 ## Candidate validation
 
 Branch: `feature/facebook-platform`, based on maintained `origin/main` at `698696ab`.
+Current uncommitted candidate uses the native comments header Close after the latest soak captured rejected Android Back followed by eight unchanged original-Reel snapshots.
+Sheets without that header retain checked Back; authored Close text cannot become an exit target, and loss of an observed header refuses without fallback.
+Twenty-one new cases and all 60 related checks pass, along with full and minimal raw replays.
+The first Spec review found initially clipped Close could fall through to Back; a failing regression now guards native header-presence evidence independent of tap eligibility.
+Four native fixtures preserve tree, geometry, and all non-text attributes; the manifest now covers 308 files.
+Two bounded probes completed eight ordinary returns/successors each without encountering Close, including one with preceding profile visits.
+They establish no exact Close-target acceptance.
+Both final production reviews cleared the correction.
+Python 3.10 and 3.14 each passed 5,526 tests with six skips, in 574.04 and 482.54 seconds respectively.
+Final builds verified 76 wheel and 80 sdist files per runtime; all 308 fixture hashes, raw provenance, lint, formatting, layout, and whitespace checks passed.
+Ordinary native checking remains pending before the fresh three-hour soak.
 Current production correction: native Search-entry Back exit at `ad09cd5c31777a0ee9eefa54ef5cd3e2b47c5a79`.
 Fourteen exit regressions and all 49 related checks pass, alongside both raw replay variants.
 Two native Search-entry fixtures preserve geometry/tree/non-text attributes; the manifest now covers 304 files.
@@ -84,6 +95,10 @@ The keyboard interruption check verified partial query entry, no submission, bro
 ## Remaining release evidence
 
 Milestone 7 remains incomplete, and no passing three-hour mixed result is claimed.
+Latest soak `soak-back-diagnostic-1795876068597583193` on `3b0b415b` failed on uncertain comments Back after Save and Follow were restored.
+Last saved progress was 246.588 seconds with no advances; eight subsequent guarded snapshots showed the original Reel.
+All 49 source hashes, runner hash, 262 pin checks, cleanup, and Gboard passed; no mutation is pending and two PNGs remain unopened.
+The native Close candidate addresses this captured sheet; the separate uncertain comment-recovery Back and account-return foreground loss remain unresolved.
 Mixed soak `soak-1795817441090258677` failed entering search with `Text focus changed; nothing submitted.` on documentation checkpoint `aeb042b9` and production `99a88b4f`.
 It verified 42 Reel and 28 Home advances, 69 opaque links, six caption inspections, and a source-bound Home image crop 286 pixels high.
 Last progress was 3700.243 seconds, not exact failure duration.

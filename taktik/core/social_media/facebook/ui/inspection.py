@@ -10,6 +10,24 @@ from .nodes import controls, spans, visible
 from .profile_headers import toolbar_profile_name
 
 
+def comments_close_present(window, viewport, size):
+    for node in window.iter("node"):
+        if text_of(node) != "Close" or node.get("class") != "android.widget.Button":
+            continue
+        header = node.getparent()
+        rect = bounds(header) if header is not None else None
+        if (
+            rect is not None
+            and header.get("class") == "android.view.ViewGroup"
+            and header.get("clickable") == "false"
+            and not text_of(header)
+            and (rect[0], rect[1], rect[2]) == viewport[:3]
+            and 0 < rect[3] - rect[1] < size[0] * 0.25
+        ):
+            return True
+    return False
+
+
 def comments(window, viewport, overlays):
     result = []
     for avatar in window.iter("node"):

@@ -104,6 +104,7 @@ class Screen:
     menu_labels: tuple[MenuLabel, ...] = ()
     menu_tail_clipped: bool | None = None
     query_input_ready: bool = False
+    comments_close_present: bool = False
 
     def control(self, label):
         if not label:

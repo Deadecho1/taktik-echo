@@ -132,6 +132,11 @@ Absolute dates and relative-age labels remain metadata and do not establish visi
 That description is recorded separately and never establishes complete reading.
 Caption expansion can be verified while text completeness remains unknown.
 Explicit media inspection captures the visible source region with its crop and partial-visibility metadata; native video letterboxing may remain inside that source region.
+Comment sheets with a native Close at the top of their short header return through that control after a fresh comments-context check.
+Once that header is observed, lost, unusable, or ambiguous Close controls refuse without an Android-key fallback.
+Authored comment text saying Close is not a header exit target.
+The separately captured comments layout without a Close header retains its checked Android Back return.
+Both return paths still require the original source occurrence before any inspection report is credited; uncertain input stops without retry.
 Native paint layers cannot supply movement evidence or qualify covered media for capture.
 The captured native 360-photo container is recognized only with its exact child signature, post ownership, and valid visible ancestor geometry.
 Its interactive panorama is excluded from feed gestures and remains unavailable for image capture.

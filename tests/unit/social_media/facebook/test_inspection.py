@@ -317,7 +317,7 @@ def test_comments_remain_bounded_and_separately_attributed(running):
     )
     replay.screens["home"] = etree.tostring(root, encoding="unicode")
     replay.transitions["home", "Comment, 12 comments"] = "comments"
-    replay.returns["comments"] = "home"
+    replay.transitions["comments", "Close"] = "home"
     report = browser.inspect_thread(source, max_posts=1, max_scrolls=0)
     assert len(report["comments"]) == 1
     assert report["main_author"] == source.author_display_name
@@ -396,7 +396,7 @@ def test_reel_comment_entry_uses_count_label_and_returns_to_reel(running):
         c for c in source.post_context["available_actions"] if c.endswith(" comments")
     )
     replay.transitions["reels", label] = "comments"
-    replay.returns["comments"] = "reels"
+    replay.transitions["comments", "Close"] = "reels"
     report = browser.inspect_thread(source, max_posts=1, max_scrolls=0)
     assert len(report["comments"]) == 1
     assert browser.observe().identity == source.identity

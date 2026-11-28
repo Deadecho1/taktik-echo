@@ -7,7 +7,7 @@ from taktik.core.social_media.facebook.ui.account import canonical_profile
 from taktik.core.social_media.facebook.ui.constants import PACKAGE
 
 from .clipboard import receipt
-from .inspection import comments, profile_actions, profile_name
+from .inspection import comments, comments_close_present, profile_actions, profile_name
 from .media import photo_sphere, photo_sphere_heading
 from .menu_labels import menu_labels
 from .menu_tail import tail_clipped
@@ -409,4 +409,6 @@ def read_screen(xml, size):
         if kind == "post_menu"
         else None,
         query_input_ready=kind == "search_entry" and _query_input_ready(xml, size),
+        comments_close_present=kind == "comments"
+        and comments_close_present(window, viewport, size),
     )

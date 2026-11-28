@@ -1871,6 +1871,34 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Native Search entry before and after keyboard dismissal, preceding a rejected Android Back acknowledgement with stable Home subsequently observed. Names, notification text, and clocks anonymized; tree, geometry, and non-text attributes retained. Native Back tap transitions in replay tests are simulated."
+    },
+    "comments-close-source.xml": {
+      "sha256": "11b1efbe88106134913f2250aaf19adf668a615099b0f5b63e749a5653989503",
+      "source_sha256": "5563ad91e0bbc8118454c9cedf259a6952e223133dc6374639b117c94f015e15",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native selected Reel, comments sheet, scrolled comments and same Reel after uncertain Android Back. Names, authored text, profile ID, clocks and notifications anonymized; tree, geometry and non-text attributes unchanged. Close-tap outcomes in replays are synthetic; native return follows uncertain Back, not Close."
+    },
+    "comments-close-entry.xml": {
+      "sha256": "a92f8f53dffeea4728fabedd80c7f5256676e3fab97d64ecf60313a0983319c6",
+      "source_sha256": "82b5d57be9bc293ebc817cbbc09a249e0a610b940761359f4319e1f62fad209b",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native selected Reel, comments sheet, scrolled comments and same Reel after uncertain Android Back. Names, authored text, profile ID, clocks and notifications anonymized; tree, geometry and non-text attributes unchanged. Close-tap outcomes in replays are synthetic; native return follows uncertain Back, not Close."
+    },
+    "comments-close-scrolled.xml": {
+      "sha256": "896c5ab56e265523ececc1e186d16f1fb256f26499fac06fd43e2f9001607f1b",
+      "source_sha256": "08bd2967d2475ed8937dfe39b9b01ea22c02f24e4e3bc4147e6d1d845bcae87a",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native selected Reel, comments sheet, scrolled comments and same Reel after uncertain Android Back. Names, authored text, profile ID, clocks and notifications anonymized; tree, geometry and non-text attributes unchanged. Close-tap outcomes in replays are synthetic; native return follows uncertain Back, not Close."
+    },
+    "comments-close-returned.xml": {
+      "sha256": "d66fdc6473dd2d208c4a538dd016c38a8476ef2b6166db7cc24d94b70da4886e",
+      "source_sha256": "81b5353dd718ee16068b6d8829f989834b309327fc1c7fd0a8391e296d5dd8a3",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native selected Reel, comments sheet, scrolled comments and same Reel after uncertain Android Back. Names, authored text, profile ID, clocks and notifications anonymized; tree, geometry and non-text attributes unchanged. Close-tap outcomes in replays are synthetic; native return follows uncertain Back, not Close."
     }
   }
 }

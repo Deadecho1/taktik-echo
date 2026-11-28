@@ -16,11 +16,35 @@ from .text_reading import CaptionReading
 
 def _return(app, source):
     app._back()
+    _verify_return(app, source)
+
+
+def _verify_return(app, source):
     current = app.observe()
     if current is None or current.content_key != source.content_key:
         raise FacebookError(
             "Facebook inspection did not restore its source occurrence."
         )
+
+
+def _comments_close_header(screen, bounds):
+    return (
+        bounds[1] == screen.viewport[1] and bounds[3] - bounds[1] < screen.size[0] * 0.1
+    )
+
+
+def _return_from_comments(app, source, close_expected):
+    screen = app._snapshot()
+    if screen.kind != "comments":
+        raise FacebookError("Facebook comment context changed before return.")
+    if close_expected or screen.comments_close_present:
+        target = screen.control("Close")
+        if target is None or not _comments_close_header(screen, target.bounds):
+            raise unsupported("Missing or ambiguous native comments Close.")
+        app._tap(screen, "Close")
+    else:
+        app._back()
+    _verify_return(app, source)
 
 
 def revealed_caption_date(source, expanded):
@@ -332,6 +356,7 @@ def inspect_thread(app, *, max_posts=10, max_scrolls=4):
         )
         tap_source(app, target)
         screen = app._wait(lambda s: s.kind == "comments", "selected post comments")
+        close_expected = screen.comments_close_present
         posts, seen, scrolls = [], set(), 0
         stop_reason = "scroll_limit"
         while True:
@@ -357,11 +382,12 @@ def inspect_thread(app, *, max_posts=10, max_scrolls=4):
                 raise FacebookError(
                     "Facebook comment context changed during inspection."
                 )
+            close_expected = close_expected or after.comments_close_present
             if motion(screen, after) is None:
                 stop_reason = "no_progress"
                 break
             screen = after
-        _return(app, source)
+        _return_from_comments(app, source, close_expected)
         return {
             "source_key": source.content_key,
             "comments": posts,
