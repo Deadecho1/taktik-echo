@@ -23,6 +23,35 @@ def unsupported(message):
     return FacebookError(message, result=Result(Status.UNSUPPORTED, detail=message))
 
 
+def caption_edge_shift(previous, current, edge):
+    bottom = current.bounds[3] - previous.bounds[3]
+    if (
+        edge is not None
+        and bottom < -2
+        and current.bounds[1] == edge
+        and previous.bounds[1] > edge
+        and previous.bounds[1] + bottom < edge
+        and current.bounds[3] > edge
+    ):
+        return bottom
+    return None
+
+
+def isolated_body_key(before, after):
+    # Clipping cannot bypass lost or conflicting recommendation evidence.
+    if len(before.navigation_modules) != 1:
+        return None
+    body = before.navigation_modules[0]
+    matches = [module for module in after.navigation_modules if module.key == body.key]
+    if (
+        body.key[0] == "post_body"
+        and len(matches) == 1
+        and len(body.spans) == len(matches[0].spans) == 2
+    ):
+        return body.key
+    return None
+
+
 def motion(before, after):
     module_owners = {}
     for screen in (before, after):
@@ -89,11 +118,22 @@ def motion(before, after):
     new_counts = Counter(key(s) for s in current_anchors)
     old = {key(s): s for s in previous_anchors if old_counts[key(s)] == 1}
     movements = {}
+    body_media_shifts = {}
+    clipped_captions = []
+    clipping_body = isolated_body_key(before, after)
+    edge = (
+        feed_top(before)
+        if before.viewport is not None
+        and before.viewport == after.viewport
+        and before.overlays == after.overlays
+        and before.size == after.size
+        else None
+    )
     for anchor in current_anchors:
         previous = old.get(key(anchor))
         if previous is None or new_counts[key(anchor)] != 1:
             continue
-        _, span, caption = anchor
+        owner, span, caption = anchor
         previous = previous[1]
         if not intersection(span.bounds, after.viewport) or not intersection(
             previous.bounds, before.viewport
@@ -101,13 +141,25 @@ def motion(before, after):
             continue
         top = span.bounds[1] - previous.bounds[1]
         bottom = span.bounds[3] - previous.bounds[3]
+        physical = previous.bounds, span.bounds
+        body = len(owner) == 3 and owner[0] == "post_body"
         if top < -2 and abs(top - bottom) <= 2:
-            physical = previous.bounds, span.bounds
             length = len(span.text) if caption else 0
             movements[physical] = (
                 top,
                 max(length, movements.get(physical, (0, 0))[1]),
             )
+            if body and span.text == owner[2]:
+                body_media_shifts.setdefault(owner, []).append(top)
+        elif body and owner == clipping_body and caption and len(span.text) >= 32:
+            shift = caption_edge_shift(previous, span, edge)
+            if shift is not None:
+                clipped_captions.append((owner, physical, shift))
+    for owner, physical, shift in clipped_captions:
+        media = body_media_shifts.get(owner, ())
+        if len(media) == 1 and abs(media[0] - shift) <= 2:
+            # Clipping alone cannot distinguish scrolling from caption reflow.
+            movements[physical] = (shift, 0)
     shifts = list(movements.values())
     if not shifts or (len(shifts) < 2 and shifts[0][1] < 32):
         return None

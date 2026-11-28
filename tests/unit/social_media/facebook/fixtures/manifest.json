@@ -1913,6 +1913,90 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Native canonical Profile Settings before Android Back foreground loss, and own profile returned by a separate native Back diagnostic. Account reference, names, clocks, and notifications anonymized; native tree, geometry, and all non-text attributes retained. Frames come from separate native runs; replay pairing is synthetic."
+    },
+    "home-body-edge-00.xml": {
+      "sha256": "5dc61a851c0be24850c28ff43394a5ff81b9bc0070127467021c0478c4755ed7",
+      "source_sha256": "cba3b3480fc5b047d7cb74a1dfa4b0d2a65471236b4daa23e4e4b25f7274eb76",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-body-edge-01.xml": {
+      "sha256": "d3f5e68501ef2a92171a2d0b19d00c4b5c81a4b2e02fa0b21d0bde1ae3e1f13d",
+      "source_sha256": "1f7a5e3465460983fd1b9c8fef64edc38bd3d23890e723730b66963486271d5e",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-body-edge-02.xml": {
+      "sha256": "abc46ea3707ad99cda7c624c3190bd24aa674d1743b3c0d930dc75345d9679e0",
+      "source_sha256": "fafb33a866e8e52a3b00899df3bb7e2a7e754ad1392b40797fbf87f8921702b0",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-body-edge-03.xml": {
+      "sha256": "84d46fe49fb4bb4df80883b081e57847477eaf2a6e07cfb2d2489841bd01df38",
+      "source_sha256": "c14f4500fe06f849a94f561ca1162c512e923d8537806a834002a7c3a4b5eb2b",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-body-edge-04.xml": {
+      "sha256": "c31b6d54d79acd04e44f8471da2ed0888381a9b87e277de93b978517d6dc2e28",
+      "source_sha256": "14b85ec40a2984012659bb98201c243af14ad73607b3f4358091056e68f2d863",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-body-edge-05.xml": {
+      "sha256": "e90b7ccd833bea9025bb631ec8351016df083f87b701c1e98eb6463a65601b08",
+      "source_sha256": "fd333d18cfbec34591925f28a2eae6f89c1c0e36c9acea47b878956923b5f543",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-body-edge-06.xml": {
+      "sha256": "73d6b41d49c06cbb2f2721e02d582597d6955e7464a6b792763c4f32f137e018",
+      "source_sha256": "c1826cc04e8eb93f7137206abd822e6437c6f67dcf57d3aa353a70593a2dc682",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-body-edge-07.xml": {
+      "sha256": "bf6893b0542af170fd355b9cdc2e579a3d4ab9e2a765409ca222277aa13d39da",
+      "source_sha256": "0d70fef5774c50640cad987b01250f8379ecf896699c4e1cefdd94398b744c18",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-body-edge-08.xml": {
+      "sha256": "0244eaef60a5080c8eec0f0d7c1e7a6ee6bda119e13af3179952eb80f7263802",
+      "source_sha256": "fb8fc60b5b4569d51c79e0ceec4c4959fc4b07aeaa537203f3e4ca910e27ba63",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-body-edge-09.xml": {
+      "sha256": "c9882e37fb0a0b47542dad749a43b87f83643331a2b7b9d45f4640ccb9d86274",
+      "source_sha256": "46ce72a300df3da1bdb1ef2e40dee509a8275061e0d1aba1a03ebf0f024badec",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-body-edge-10.xml": {
+      "sha256": "4c16f4254bde863423f7185067b966c5954961c69aa3e69e4994682685ccc41b",
+      "source_sha256": "e204ce160dc1b6fc7d7571d06d5beffe41365d1692296910a856965b008b812e",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-body-edge-11.xml": {
+      "sha256": "af8a08803d4720617714d8f6a78e8a7baec4395a4d312b15da22b828604c97ec",
+      "source_sha256": "a19a2aed5bf04cd24d147017052410854f60d7539cd53172bef40fce2c0c65bb",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
     }
   }
 }
