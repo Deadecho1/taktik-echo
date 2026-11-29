@@ -48,7 +48,7 @@ def test_suggestion_headers_transfer_visible_movement_without_posts(index):
         assert not any(post.observable for post in before.posts)
 
 
-def assert_suggestion_controls_excluded(captured, points):
+def assert_suggestion_controls_excluded(captured, points, *, exclusions=()):
     root = etree.fromstring(captured.encode())
     path = (
         min(p[0] for p in points),
@@ -56,6 +56,7 @@ def assert_suggestion_controls_excluded(captured, points):
         max(p[0] for p in points) + 1,
         max(p[1] for p in points) + 1,
     )
+    assert all(intersection(path, excluded) is None for excluded in exclusions)
     for row in root.xpath(
         './/*[@class="androidx.recyclerview.widget.RecyclerView"]/node'
     ):
@@ -246,17 +247,33 @@ def test_missing_labels_never_expose_anonymous_card_controls(
     monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)
     replay = Replay(seed=seed)
     replay.screens["home"] = captured
+    screen = read_screen(captured, (1080, 2340))
+    _, exclusions = scroll_region(screen)
 
     def scroll(points, duration):
         replay.gestures.append(points)
-        assert_suggestion_controls_excluded(original, points)
+        assert_suggestion_controls_excluded(original, points, exclusions=exclusions)
 
     replay.swipe_points = scroll
     app = Facebook(replay.phone)
-    if defect == "people_title":
-        with pytest.raises(InteractionError, match="No native scroll region"):
-            app._gesture(read_screen(captured, (1080, 2340)))
-        assert not replay.gestures
-    else:
-        app._gesture(read_screen(captured, (1080, 2340)))
+    try:
+        app._gesture(screen)
         assert replay.gestures
+        if defect == "people_title":
+            row = tray_row(etree.fromstring(original.encode()), "People you may know")
+            portraits = [
+                node
+                for node in row.xpath('.//*[@class="android.widget.ImageView"]')
+                if text_of(node).endswith("'s profile picture")
+            ]
+            assert len(portraits) == 2
+            before = len(replay.gestures)
+            for portrait in portraits:
+                assert bounds(portrait) in exclusions
+                blocked = replace(screen, scroll_regions=(bounds(portrait),))
+                with pytest.raises(InteractionError, match="No native scroll region"):
+                    app._gesture(blocked)
+                assert len(replay.gestures) == before
+        assert not replay.taps
+    finally:
+        replay.phone.close().require()

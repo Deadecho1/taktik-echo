@@ -17,6 +17,7 @@ from taktik.core.social_media.facebook.ui.screen import read_screen
 
 ATTEMPTS = 8
 MAX_GESTURES = 32
+SCROLL_TRAVEL_RATIO = 0.55
 
 
 def unsupported(message):
@@ -265,6 +266,11 @@ def scroll_region(screen, *, settings=False):
             or c.bounds[3] - c.bounds[1] < width * 0.2
         )
     )
+    minimum_height = (
+        width * 0.12
+        if settings
+        else _minimum_controlled_travel(screen.size[1]) / SCROLL_TRAVEL_RATIO
+    )
     candidates = []
     for region in screen.scroll_regions:
         clipped = intersection(region, screen.viewport)
@@ -272,7 +278,7 @@ def scroll_region(screen, *, settings=False):
             candidates.extend(
                 r
                 for r in free_regions(clipped, exclusions, width * 0.08)
-                if r[3] - r[1] >= width * (0.12 if settings else 0.2)
+                if r[3] - r[1] >= minimum_height
             )
     if not candidates:
         raise unsupported("No native scroll region excludes Facebook controls.")
@@ -692,7 +698,7 @@ class Facebook:
     ):
         region, exclude = scroll_region(screen, settings=settings)
         self.guard.check()
-        distance = (region[3] - region[1]) * (0.75 if page else 0.55)
+        distance = (region[3] - region[1]) * (0.75 if page else SCROLL_TRAVEL_RATIO)
         if not page and not settings:
             distance = min(distance, screen.size[1] * 0.16)
             if direction == "up" and self._post is not None:

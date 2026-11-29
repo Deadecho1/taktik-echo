@@ -112,6 +112,8 @@ The captured prompt title and adjacent Close control also identify the prompt wh
 The no-progress limit is eight attempts and the total advance limit is 32 gestures, also bounded by Phone cancellation and deadline.
 Home drags retain source-header evidence above the native scroll-container boundary and external top overlays until later content can supply movement anchors.
 The boundary accounts for collapsible Home chrome, and requested travel respects Phone's shared minimum controlled-drag distance.
+Normal feed scrolling derives its minimum clear region height from that shared travel minimum and the requested travel ratio.
+Short corridors retain all control, panorama, overlay, viewport, and width exclusions; a prepared path still requires independent native movement and successor evidence.
 When a photo or inline Reel post's header leaves the screen, its uniquely identified visible caption and native media geometry can retain navigation evidence.
 Short nonempty captions remain eligible in that native body structure, but movement still requires two independently moving physical anchors unless the existing long-caption exception applies.
 A long body caption crossing the exact unchanged feed-top edge may retain movement evidence when its bottom moves with intact native media from the same body.

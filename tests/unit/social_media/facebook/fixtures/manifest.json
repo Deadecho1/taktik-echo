@@ -2158,6 +2158,20 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Native empty-detail recovery capture; tree, geometry and non-text attributes unchanged. Authored/header/SystemUI text anonymized. Returned frame follows uncertain Android Back, not a captured Close tap."
+    },
+    "home-short-scroll-before.xml": {
+      "sha256": "970dfbe859cd5e44de8ddea3ca304fb242d2d2aa9a7516f3c4252dab8aea43bc",
+      "source_sha256": "1f68cf42f51550b09b2129754f50db36bb62b984349c09b0c1ce579ec390faee",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home frames before and after one verified scroll beside an excluded interactive 360 photo. The following selected Reel leaves a 182-pixel clear corridor. Names, caption, hashtags, clocks, notifications anonymized; tree, geometry, and non-text attributes preserved. No continuation beyond the refused boundary was captured."
+    },
+    "home-short-scroll-after.xml": {
+      "sha256": "152c2eb0292cd5ca902998eb09cb9de7aedf26aa168263aab6db1a386a696b06",
+      "source_sha256": "d63f1902294142e35a9d7d439148d35f639a42904ec588ec21d0117ab01e51d0",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home frames before and after one verified scroll beside an excluded interactive 360 photo. The following selected Reel leaves a 182-pixel clear corridor. Names, caption, hashtags, clocks, notifications anonymized; tree, geometry, and non-text attributes preserved. No continuation beyond the refused boundary was captured."
     }
   }
 }

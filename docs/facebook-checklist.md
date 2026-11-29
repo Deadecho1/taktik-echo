@@ -1,5 +1,22 @@
 # Facebook implementation checklist
 
+Latest short-scroll checkpoint, 2026-11-29.
+The latest mixed soak on `6d64540e` stopped at a Home panorama boundary after a 2999.669-second last progress checkpoint, with 130 Reel and 36 Home advances.
+All 54 source/current/commit hashes, runner hash, 3,016 version checks, cleanup, and Gboard restoration passed; Save, Like, and Follow were restored with no pending mutation.
+All forty saved PNGs remain unopened, and no protected capture failed.
+A public Browser/real Phone replay reproduces the refusal twice: the next selected post leaves a 182-pixel clear corridor beside an excluded interactive 360 photo, below the old width-based 216-pixel cutoff.
+The candidate derives minimum feed-region height from the existing shared controlled-drag minimum and requested travel ratio.
+The captured path can prepare 100 pixels of controlled travel above the 75-pixel minimum without intersecting any excluded control; no uncaptured successor is credited.
+Fourteen regressions pass after six relevant failures before the correction, including stationary-frame refusal, guard interruption, and blocked or undersized corridors.
+Both independent production and bounded-runner reviews pass.
+Final compatibility passes 5,854 tests with six skips on each runtime, in 733.20 seconds on Python 3.10 and 637.25 seconds on Python 3.14.
+Both builds verify 81 wheel and 85 source-distribution files; all 347 fixture hashes, provenance checks, repository checks, and 446 frozen candidate hashes pass.
+The suggestion-tray regressions verify complete path exclusions and refuse either anonymous portrait when it is the sole region.
+Bounded native acceptance and a fresh three-hour mixed soak remain pending.
+The failed run remains failed, and the earlier native recovery-context/detail-Close and scarce-feature gaps remain uncredited.
+Publication and merge remain separate.
+Earlier checkpoints below retain their historical scope.
+
 Latest recovery-context checkpoint, 2026-11-29.
 A public Browser/real Phone replay of foreground loss after Profile Settings Back exposed a separate recovery bookkeeping defect.
 After an interrupted Reels-to-Home transition, recovery verified Home but returned an observation labelled Reels.
