@@ -1,5 +1,12 @@
 # Facebook implementation checklist
 
+Latest checkpoint, 2026-11-29: the [Continue watching correction](handoffs/2026-11-29-facebook-continue-watching.md) passes both reviews, 82 focused regressions, 5,664 tests with six skips per runtime, and both verified distributions.
+It identifies the native playback prompt that stopped the latest mixed soak after a 7216.957-second checkpoint with 75 Reel, 29 Home, and 141 Search advances.
+All run hashes, 5,899 version checks, cleanup, Gboard restoration, and engagement restoration passed; no mutation remains pending.
+The correction keeps the covered Reel unobservable, permits one guarded Continue tap, and requires stable unchanged-source clearance.
+The later diagnostic found no prompt and made no tap; exact native clearance, bounded acceptance, and the three-hour soak remain incomplete.
+The earlier checkpoint records below retain their historical scope.
+
 This checklist records evidence, not a release approval.
 The original X plan is unchanged.
 The approved Facebook scope remains the target; unchecked items remain required work or explicit capability gaps.

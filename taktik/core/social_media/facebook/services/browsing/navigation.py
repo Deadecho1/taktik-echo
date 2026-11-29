@@ -190,6 +190,8 @@ def retain_module_owners(before, after):
 
 
 def scroll_region(screen, *, settings=False):
+    if screen.playback_prompt is not None:
+        raise unsupported("Cannot gesture through a native playback confirmation.")
     if screen.viewport is None:
         raise unsupported("No verified Facebook viewport.")
     if any(p.context.get("author_layout_pending") for p in screen.posts):
@@ -561,6 +563,9 @@ class Facebook:
         raise unsupported("No observable Facebook post within the framing limit.")
 
     def _settle_reel_author(self, screen):
+        from .playback import resume_reel
+
+        screen = resume_reel(self, screen)
         if not any(p.context.get("author_layout_pending") for p in screen.posts):
             return screen
         if screen.kind != "reels" or len(screen.posts) != 1:
@@ -602,7 +607,9 @@ class Facebook:
                         "The selected Facebook occurrence changed outside navigation."
                     )
                 index, post = candidates[0]
-                if post.context.get("author_layout_pending"):
+                if screen.playback_prompt is not None or post.context.get(
+                    "author_layout_pending"
+                ):
                     screen = self._settle_reel_author(screen)
                     index, post = 0, screen.posts[0]
                 if post.observable:

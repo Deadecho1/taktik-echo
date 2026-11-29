@@ -22,6 +22,13 @@ class Span:
 
 
 @dataclass(frozen=True)
+class PlaybackPrompt:
+    bounds: Rect
+    control: Control
+    spans: tuple[Span, ...]
+
+
+@dataclass(frozen=True)
 class MenuLabel:
     span_index: int
     control_index: int
@@ -106,6 +113,7 @@ class Screen:
     query_input_ready: bool = False
     comments_close_present: bool = False
     menu_bounds: Rect | None = None
+    playback_prompt: PlaybackPrompt | None = None
 
     def control(self, label):
         if not label:

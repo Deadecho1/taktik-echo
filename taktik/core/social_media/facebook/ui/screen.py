@@ -1,5 +1,7 @@
 """Pure interpretation of the captured English Facebook shell."""
 
+from dataclasses import replace
+
 from taktik.core.shared.phone_interaction import InteractionError, TextField
 from taktik.core.shared.phone_interaction._fields import resolve_field
 from taktik.core.shared.ui.geometry import bounds, intersection, text_of
@@ -15,6 +17,7 @@ from .menu_tail import tail_clipped
 from .models import Control, Screen
 from .modules import navigation_modules
 from .nodes import controls, parse, spans, status_bar_bounds, visible
+from .playback_prompt import playback_prompt
 from .posts import feed_posts, reel_posts, search_reels
 from .suggestions import card_exclusions
 
@@ -370,6 +373,37 @@ def read_screen(xml, size):
         posts = search_reels(window, viewport, overlays)
     elif kind == "comments":
         posts = comments(window, viewport, overlays)
+    prompt = None
+    if kind == "reels":
+        try:
+            prompt = playback_prompt(window, viewport, overlays)
+        except ValueError as error:
+            return Screen("unsupported", size, reason=str(error))
+    if prompt is not None:
+        overlays.append(prompt.bounds)
+        all_controls = tuple(
+            control
+            for control in all_controls
+            if control == prompt.control
+            or not intersection(control.bounds, prompt.bounds)
+        )
+        all_spans = tuple(
+            replace(span, visible=False)
+            if intersection(span.bounds, prompt.bounds) and span not in prompt.spans
+            else span
+            for span in all_spans
+        )
+        posts = tuple(
+            replace(
+                post,
+                observable=False,
+                author=None,
+                controls=(),
+                media=tuple(replace(media, visible=False) for media in post.media),
+                spans=tuple(replace(span, visible=False) for span in post.spans),
+            )
+            for post in posts
+        )
     modules = (
         navigation_modules(window, viewport, overlays)
         if kind in {"home", "feed"}
@@ -393,6 +427,7 @@ def read_screen(xml, size):
         tab,
         profile_url,
         name,
+        playback_prompt=prompt,
         reason="unrecognized native layout" if kind == "unsupported" else "",
         clipboard_text=clipboard[0] if clipboard else None,
         clipboard_bounds=clipboard[1] if clipboard else None,

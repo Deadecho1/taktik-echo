@@ -109,3 +109,9 @@ The initial expanded-menu notification fixture captures a Home menu whose comple
 Only the notification creator and body are anonymized; all geometry, hierarchy, and non-text attributes remain native.
 Tests remove the external notification to model clearance and combine the menu with a synthetic clipboard/source-return sequence.
 That continuation grants no physical notification-clearance acceptance.
+
+The playback-confirmation fixture captures a native Reel covered by `Are you still watching?` and its explicit `Continue watching` control after a two-hour soak.
+Creator, caption, and notification text are anonymized; native tree, geometry, and non-text attributes remain intact.
+The original trace retained the prompt through eight gestures and did not establish a successor.
+Offline positive continuations remove that captured layer synthetically and require unchanged-source clearance before observation or advancement credit.
+A later diagnostic found a different Reel without the prompt and supplies no native dismissal evidence.

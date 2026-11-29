@@ -2004,6 +2004,13 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Native expanded Home menu immediately after More options, with external notification wholly above the sheet. Notification creator/body anonymized; tree, geometry, non-text attributes unchanged. Subsequent clearance, copy receipt, and source return in replay are synthetic; no native clearance credit."
+    },
+    "reel-continue-covered.xml": {
+      "sha256": "06bfb5e20ce643defb0a0edb3feae6c993013b62b83510b3bc6dca56252583fa",
+      "source_sha256": "bc68073f27fa128f58ab3267ac2ec2aa37b4b28a04df6b6462413b02db9d7b25",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Reel with Are you still watching? and Continue watching overlay after two-hour soak. Creator, caption, and notification text anonymized; native tree, geometry, and non-text attributes unchanged. Prompt removal in offline tests is explicitly synthetic pending native dismissal evidence."
     }
   }
 }

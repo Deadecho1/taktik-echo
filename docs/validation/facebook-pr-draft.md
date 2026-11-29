@@ -19,6 +19,8 @@ Native text and geometry must independently prove movement; successful input inj
 Menu actions require three stable uncovered samples within an eight-read budget and preserve strict final geometry and state checks.
 Notifications may clear over an already identified menu without discarding its last uncovered reference; observed contradictions still refuse before input.
 An externally covered Reel retains only its evidenced identity for bounded no-input observation waits, while covered controls remain unavailable.
+The native `Are you still watching?` layer also blocks observation and gestures until its explicit Continue control passes stable, fresh target checks.
+One tap must clear the prompt and retain the same Reel through stable refreshed samples; uncertainty or source changes refuse without retry.
 Verified and plain creator profile labels are bound to a matching native avatar and geometry.
 Plain labels preserve unknown verification and audience; verification remains separate from stable identity.
 Plain and verified creators with clipped author geometry remain unsupported.
@@ -38,6 +40,10 @@ A unique, header-compatible empty native detail also remains Unsupported.
 Public recovery rechecks account/context and starts a new occurrence.
 
 ## Candidate validation
+
+Latest local validation: the [playback-confirmation correction](../handoffs/2026-11-29-facebook-continue-watching.md) passes both reviews, 82 focused tests, 5,664 tests/six skips on both Python runtimes, 324 fixture hashes, repository checks, and both verified distributions.
+Its preceding mixed soak failed after a 7216.957-second checkpoint; that duration cannot combine with a later attempt.
+The native diagnostic found no prompt and made no tap, so exact clearance, bounded acceptance, and three-hour completion remain uncredited.
 
 Branch: `feature/facebook-platform`, based on maintained `origin/main` at `698696ab`.
 Latest production correction `87cc2949cdbf57f73b1ce16f4369d7b326dc5ee8` uses the native comments header Close after the latest soak captured rejected Android Back followed by eight unchanged original-Reel snapshots.

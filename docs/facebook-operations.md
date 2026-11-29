@@ -21,6 +21,11 @@ Inline Home inspection permits one adjacent forward hour-label refresh while pre
 Backward refresh and other header changes refuse.
 An externally covered Reel retains only unobservable identity for bounded no-input observation waits; covered controls remain unavailable.
 
+The captured native `Are you still watching?` prompt blocks Reel observation, media capture, and gestures until its explicit `Continue watching` control is safely resolved.
+The browser requires three stable target samples plus a fresh check, taps once, then verifies stable prompt clearance and the unchanged source.
+Malformed ancestry, covering layers, source changes, uncertain input, cancellation, or deadline expiry refuse without a repeated tap.
+Offline and compatibility gates pass; exact native clearance remains uncredited in the [playback-confirmation record](handoffs/2026-11-29-facebook-continue-watching.md).
+
 Native Reel creators can expose a privacy-setting profile label or a verified profile label.
 The verified role requires a matching avatar owner and native control geometry; verification does not reveal audience, username, or stable account identity.
 Verified creators with clipped author geometry remain unavailable, while previously supported privacy-label clipping behavior remains unchanged.
