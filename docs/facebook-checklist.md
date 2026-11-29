@@ -1,5 +1,13 @@
 # Facebook implementation checklist
 
+Latest Home checkpoint, 2026-11-29: bounded acceptance after `041b38e4` reached eight Reel advances, public Home/account return, and one link/source return before a Home advance-limit refusal.
+All 52 source hashes, runner hash, 155 version checks, cleanup, and Gboard passed without screenshots or social mutations.
+The [Home Reel tail correction](handoffs/2026-11-29-facebook-reel-tail.md) retains movement across disappearing captions while refusing media resize as scrolling.
+Both review axes, 89 focused tests, 5,753 compatibility tests with six skips per runtime, 341 fixture hashes, repository checks, and both builds pass.
+Bounded native acceptance remains next; all 92 candidate hashes stayed unchanged.
+Exact playback clearance and three-hour completion remain uncredited.
+The following checkpoints retain their historical scope.
+
 Latest checkpoint, 2026-11-29: the [Continue watching correction](handoffs/2026-11-29-facebook-continue-watching.md) passes both reviews, 82 focused regressions, 5,664 tests with six skips per runtime, and both verified distributions.
 It identifies the native playback prompt that stopped the latest mixed soak after a 7216.957-second checkpoint with 75 Reel, 29 Home, and 141 Search advances.
 All run hashes, 5,899 version checks, cleanup, Gboard restoration, and engagement restoration passed; no mutation remains pending.

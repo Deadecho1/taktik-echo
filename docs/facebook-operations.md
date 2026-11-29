@@ -149,6 +149,10 @@ Authored comment text saying Close is not a header exit target.
 The separately captured comments layout without a Close header retains its checked Android Back return.
 Both return paths still require the original source occurrence before any inspection report is credited; uncertain input stops without retry.
 Native paint layers cannot supply movement evidence or qualify covered media for capture.
+The captured inline Reel tail can retain navigation after its caption disappears, using its native media, sound control, and counted five-button footer.
+All three landmarks must translate together without media resizing or clipping; footer motion alone is insufficient.
+A following Facebook Plus module can provide separate navigation evidence when its native title is partially visible at the bottom viewport edge and its header controls remain fully visible.
+That partial title remains unreadable and supplies no post or inspection credit.
 The captured native 360-photo container is recognized only with its exact child signature, post ownership, and valid visible ancestor geometry.
 Its interactive panorama is excluded from feed gestures and remains unavailable for image capture.
 Media visibility and crop geometry are checked before and after every screenshot.

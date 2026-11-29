@@ -37,6 +37,14 @@ def exposed(node):
     return True
 
 
+def native(node):
+    return exposed(node) and all(
+        parent.get("package") == PACKAGE and parent.get("enabled") != "false"
+        for parent in (node, *node.iterancestors())
+        if parent.tag != "hierarchy"
+    )
+
+
 def status_bar_bounds(window):
     bars = window.xpath('.//*[@resource-id="android:id/statusBarBackground"]')
     if not bars:

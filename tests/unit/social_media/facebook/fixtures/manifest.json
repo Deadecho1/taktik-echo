@@ -2011,6 +2011,125 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Native Reel with Are you still watching? and Continue watching overlay after two-hour soak. Creator, caption, and notification text anonymized; native tree, geometry, and non-text attributes unchanged. Prompt removal in offline tests is explicitly synthetic pending native dismissal evidence."
+    },
+    "home-reel-tail-00.xml": {
+      "sha256": "d1f3c8a88a5ccc2c3c5e2fe8f44c62288a6ca1ad8bf95cf27116fe2efb6313af",
+      "source_sha256": "2e24b53e76f87e8301ea4f9236bed95b5082c1b437ca1d19824c2e15c256e3f1",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-01.xml": {
+      "sha256": "fb86218577dd35bc0dc66d9953c0e9c796fe2326746c978faf79bf239ac6fc1a",
+      "source_sha256": "ccfe5026a173fd0b326fdc9143b1c6211a6c850dd01dda248e63b7dd1c6278ba",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-02.xml": {
+      "sha256": "66fd52f3bfd8b8ee405202d34ef1fa03c8f5ccc85feb63f0a7c7cf003bef798e",
+      "source_sha256": "498d35d6c6e9f85adb93712880c9322daf412fa947bd56ff818d897c0f4f22b6",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-03.xml": {
+      "sha256": "e9dbf123248dfa6a7b62a95f2ec581591ed5018835fb605f061b1fd50bb5f9c2",
+      "source_sha256": "04b8161792f1ff0a1580d729d8c04e2a846102963ec10dbcdb4b8e4c2953a92d",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-04.xml": {
+      "sha256": "37a7a69ead2b40c62a29b03ed620077b68d0b0ab1ae7e2f9459c0ef9c40c34c6",
+      "source_sha256": "04bce433879b5aa556ffde533d93697648bf84933d5d9935f513bf800eb4fe75",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-05.xml": {
+      "sha256": "06062b9f0d764646390bd76410e5eab9a19ff464aeccec6e25da4eb37b4c2e4e",
+      "source_sha256": "287e36bbf9976ecb7d1eb5e388b52d1b16c40266362bdee5bd6b3bdcf67f3b17",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-06.xml": {
+      "sha256": "9e47d56b186d58f2eb4c794179e6dc4ee1778fe74de193e68f821113a858d0ba",
+      "source_sha256": "b8dff99f8c9431a408981dc0d38ee47f1f84689c24907c3cdb93e6b5f0ebbbb7",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-07.xml": {
+      "sha256": "eb52ec1600e9574095595777e76c0e47f90503277b725f182afbf148a202b0e2",
+      "source_sha256": "3790a80bb38e03da25bf545167b902cde05bab1baf1468704f75bfac92408254",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-08.xml": {
+      "sha256": "3e6d8335dd32dcb5a90981d546a04aeec8a7a084b329c1de1dec0a6ce97e9309",
+      "source_sha256": "8f22c1134f14814a746978ad857005cb046f49e0c5db6cad5d4b32b45735a719",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-09.xml": {
+      "sha256": "1be74ae16a28c5c025c3c4ef483957bf3df72e314a974b192ea3f3384b43746d",
+      "source_sha256": "7a2d958a019b8761d3895e1ea9c048218684fd4a7f5de3c0aba6ebac99a87dbf",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-10.xml": {
+      "sha256": "6a45381d26db410cc0cc8e9799d7a63fc36b446191322fab3f196c44a20257ea",
+      "source_sha256": "b0ceaa0144d1d099091fdab8d0a621d51942ab52eaad3b2319cd0a7da75715b9",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-11.xml": {
+      "sha256": "adc235b9b0c486489b0cf80ed297213342b178275f0817f93b8f778e14cdb53e",
+      "source_sha256": "8d2eb9ef2c2be826b13bc700aa2296a5c6c5b959b088fb0d6a4aa5d3da1a541e",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-12.xml": {
+      "sha256": "093382b7c293b4e5135ad54f4fdd13a98d658674dd91811724cec337230c0d68",
+      "source_sha256": "b204043f430de587789fc09bc932f115220d85eaa83b2be16e8640cab3b357f4",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-13.xml": {
+      "sha256": "c68a9983942dfcf4653727c9effa843f50c9056779b36c5c36b32c5ba26453f4",
+      "source_sha256": "3a771aaa2b30d8904ebd2fd0b0a1299bdb9e80803be08b9a4cfdad5c66704442",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-14.xml": {
+      "sha256": "5905abf43913f0e65243ff3a94e515c9c47394e8ea59792fbf3f04a508ce8b40",
+      "source_sha256": "d70a274beeb6b2bd86e42677e2019b507bc2549dfb20a7c761ed3579b398e4b6",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-15.xml": {
+      "sha256": "8d6440dcba0560106513351d043ca7269cd314279bfd3f2916a607fe8a001804",
+      "source_sha256": "25a8204471320047c967b2fd1f065e4c9766adf39102fd14c8ed4efc535a8c28",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-16.xml": {
+      "sha256": "6bb7fb0efee0262e98763a5edbbaf49e3ccb86009c9f0cd4b64ac97ef41f318b",
+      "source_sha256": "06959ebe9a791d233c991eacacbf4834db9088deec18e93a94ae24df3038cfd8",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
     }
   }
 }

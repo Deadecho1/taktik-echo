@@ -15,6 +15,9 @@ The extension includes Like, Save, Follow/Unfollow, exact recommendation feedbac
 Captions use native accessibility and visible geometry; accessibility text alone does not establish complete visible reading.
 Single native Photo cards in Reels report image media separately from video, while ambiguous galleries and mixed ownership remain unavailable.
 Native text and geometry must independently prove movement; successful input injection alone receives no advancement credit.
+The captured Home Reel tail retains movement evidence after caption loss through matched media, playback-control, and footer geometry.
+Media resizing or clipping cannot establish tail movement; the following native promotion provides separate evidence at that boundary.
+Its partially visible native title supplies navigation identity only and remains uncredited as readable text.
 
 Menu actions require three stable uncovered samples within an eight-read budget and preserve strict final geometry and state checks.
 Notifications may clear over an already identified menu without discarding its last uncovered reference; observed contradictions still refuse before input.
@@ -46,7 +49,7 @@ Its preceding mixed soak failed after a 7216.957-second checkpoint; that duratio
 The native diagnostic found no prompt and made no tap, so exact clearance, bounded acceptance, and three-hour completion remain uncredited.
 
 Branch: `feature/facebook-platform`, based on maintained `origin/main` at `698696ab`.
-Latest production correction `87cc2949cdbf57f73b1ce16f4369d7b326dc5ee8` uses the native comments header Close after the latest soak captured rejected Android Back followed by eight unchanged original-Reel snapshots.
+Earlier production correction `87cc2949cdbf57f73b1ce16f4369d7b326dc5ee8` uses the native comments header Close after the latest soak captured rejected Android Back followed by eight unchanged original-Reel snapshots.
 Sheets without that header retain checked Back; authored Close text cannot become an exit target, and loss of an observed header refuses without fallback.
 Twenty-one new cases and all 60 related checks pass, along with full and minimal raw replays.
 The first Spec review found initially clipped Close could fall through to Back; a failing regression now guards native header-presence evidence independent of tap eligibility.

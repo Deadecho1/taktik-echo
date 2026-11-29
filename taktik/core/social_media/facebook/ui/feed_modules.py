@@ -4,17 +4,9 @@ import re
 
 from taktik.core.shared.ui.geometry import bounds, text_of
 
-from .constants import PACKAGE
 from .models import NavigationModule, Span
-from .nodes import exposed, visible
-
-
-def native(node):
-    return exposed(node) and all(
-        parent.get("package") == PACKAGE and parent.get("enabled") != "false"
-        for parent in (node, *node.iterancestors())
-        if parent.tag != "hierarchy"
-    )
+from .nodes import native, uncovered_part, visible
+from .reel_tail import reel_tail
 
 
 def named(row, label, class_name):
@@ -170,6 +162,19 @@ def post_body(row, viewport, overlays):
     )
 
 
+def plus_title_present(node, viewport, overlays):
+    if visible(node, viewport, overlays):
+        return True
+    if not uncovered_part(node, viewport, overlays):
+        return False
+    left, top, right, bottom = bounds(node)
+    # Partial native identification supplies navigation context, not readable text.
+    return (
+        viewport[0] <= left < right <= viewport[2]
+        and viewport[1] <= top < viewport[3] < bottom
+    )
+
+
 def recommendation(row, viewport, overlays):
     if any(
         text_of(node).startswith("More options for ")
@@ -216,7 +221,7 @@ def recommendation(row, viewport, overlays):
         if node.get("class") == "android.view.ViewGroup"
         and re.fullmatch(r".+, upgrade to Facebook Plus", text_of(node))
         and native(node)
-        and visible(node, viewport, overlays)
+        and plus_title_present(node, viewport, overlays)
     ]
     if len(reels) != 1 or len(titles) != 1:
         return None
@@ -306,8 +311,12 @@ def feed_modules(window, viewport, overlays):
     ):
         if row.get("class") != "android.view.ViewGroup" or not native(row):
             continue
-        for reader in (post_body, recommendation):
-            module = reader(row, viewport, overlays)
+        body = post_body(row, viewport, overlays)
+        for module in (
+            body,
+            reel_tail(row, body, viewport, overlays),
+            recommendation(row, viewport, overlays),
+        ):
             if module is not None:
                 result.append(module)
     return tuple(result)

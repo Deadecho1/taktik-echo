@@ -52,7 +52,45 @@ def isolated_body_key(before, after):
     return None
 
 
+def moving_reel_tails(before, after):
+    if (
+        before.viewport is None
+        or before.viewport != after.viewport
+        or before.overlays != after.overlays
+        or before.size != after.size
+    ):
+        return set()
+    verified = set()
+    for previous in before.navigation_modules:
+        if previous.key[0] != "reel_tail":
+            continue
+        matches = [m for m in after.navigation_modules if m.key == previous.key]
+        if len(matches) != 1 or len(previous.spans) != 3 or len(matches[0].spans) != 3:
+            continue
+        current = matches[0]
+        pairs = list(zip(previous.spans, current.spans))
+        if len(pairs) != 3 or any(
+            not old.visible or not new.visible or old.bounds[0::2] != new.bounds[0::2]
+            for old, new in pairs
+        ):
+            continue
+        old_media, new_media = pairs[0]
+        shift = new_media.bounds[3] - old_media.bounds[3]
+        if shift >= -2 or any(
+            abs(new.bounds[edge] - old.bounds[edge] - shift) > 2
+            for old, new in pairs[1:]
+            for edge in (1, 3)
+        ):
+            continue
+        # A media resize can move both bottom controls without moving the feed.
+        top = new_media.bounds[1] - old_media.bounds[1]
+        if abs(top - shift) <= 2:
+            verified.add(previous.key)
+    return verified
+
+
 def motion(before, after):
+    reel_tails = moving_reel_tails(before, after)
     module_owners = {}
     for screen in (before, after):
         for module in screen.navigation_modules:
@@ -69,6 +107,8 @@ def motion(before, after):
         result = []
         modules = Counter(module.key for module in screen.navigation_modules)
         for module in screen.navigation_modules:
+            if module.key[0] == "reel_tail" and module.key not in reel_tails:
+                continue
             known = module_owners.get(module.key, ())
             if (
                 modules[module.key] == 1
