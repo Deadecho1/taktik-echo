@@ -192,3 +192,9 @@ These limits prevent a release-readiness claim.
 This is an unpublished local draft.
 Publication and merge remain separate actions.
 See [validation](2026-11-23-facebook.md), [operations](../facebook-operations.md), [the checklist](../facebook-checklist.md), and [the runtime repair handoff](../handoffs/2026-11-27-facebook-runtime-fixes.md), and [the latest focus recurrence](../handoffs/2026-11-28-facebook-search-focus-recurrence.md).
+
+
+Home Reel tail correction `53db8f45` passes both reviews, 89 focused regressions, 5,753 compatibility tests/six skips per runtime, 341 fixture hashes, repository checks, and both verified distributions.
+Bounded native acceptance passed in 172.218 seconds with the exact repaired tail/promotion traversal, eight Reel advances, Home/account return, a link/source return, and a Home successor.
+All 53 source hashes, runner hash, 165 pins, cleanup, and Gboard passed without screenshots or social mutations.
+The fresh three-hour soak remains required; playback confirmation clearance stays uncredited because the prompt did not appear.

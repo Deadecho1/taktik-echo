@@ -4,7 +4,9 @@ Latest Home checkpoint, 2026-11-29: bounded acceptance after `041b38e4` reached 
 All 52 source hashes, runner hash, 155 version checks, cleanup, and Gboard passed without screenshots or social mutations.
 The [Home Reel tail correction](handoffs/2026-11-29-facebook-reel-tail.md) retains movement across disappearing captions while refusing media resize as scrolling.
 Both review axes, 89 focused tests, 5,753 compatibility tests with six skips per runtime, 341 fixture hashes, repository checks, and both builds pass.
-Bounded native acceptance remains next; all 92 candidate hashes stayed unchanged.
+Bounded native acceptance passed in 172.218 seconds with the exact repaired tail/promotion traversal and a verified Home successor.
+All 53 source hashes, runner hash, 165 pins, cleanup, and Gboard passed without screenshots or mutations; the fresh soak follows.
+All 92 candidate hashes stayed unchanged.
 Exact playback clearance and three-hour completion remain uncredited.
 The following checkpoints retain their historical scope.
 
