@@ -11,6 +11,10 @@ Other callers retain existing typing defaults; malformed, ambiguous, changed, in
 Search entry exits through its unique native Back control after captured Android Back acknowledgement failures despite a visible Home return.
 The checked tap requires Home within eight no-input reads, then account revalidation proceeds; missing controls, uncertain input, or failed return refuses without fallback or retry.
 
+Unavailable native detail captions invalidate browsing without reading credit.
+Recovery can use one freshly verified Close in the captured native detail toolbar, then verifies the parent context and canonical account before starting a new occurrence.
+Authored scrolling containers, unsafe or changed controls, uncertain taps, and a detail that reappears during Home settlement cannot authorize another recovery input.
+
 The extension includes Like, Save, Follow/Unfollow, exact recommendation feedback with Undo verification, native Copy link receipts, and bounded text/profile/comment/media inspection.
 Captions use native accessibility and visible geometry; accessibility text alone does not establish complete visible reading.
 Single native Photo cards in Reels report image media separately from video, while ambiguous galleries and mixed ownership remain unavailable.
@@ -43,6 +47,16 @@ A unique, header-compatible empty native detail also remains Unsupported.
 Public recovery rechecks account/context and starts a new occurrence.
 
 ## Candidate validation
+
+The latest mixed soak on `4b6adc4b` stopped during recovery from an unavailable native detail caption after a 2857.276-second progress checkpoint.
+It verified 44 Reel advances, 31 Home advances, 46 links, five caption checks, and comments/profile/video coverage; Search and three-hour completion were not reached.
+All 53 recorded/current source hashes, runner hash, 2,578 pin checks, cleanup, and Gboard passed; Save, Follow, and Like were restored with no pending mutation.
+One protected capture was unavailable; all 68 saved PNGs remain unopened.
+The native detail Close correction passes both independent review axes and 171 related tests.
+Full compatibility passed 5,824 tests with six skips on each Python runtime; both builds verify 81 wheel and 85 source-distribution files.
+All 345 fixture hashes, native provenance, repository checks, and 442 candidate hashes pass.
+The returned fixture follows uncertain Android Back; the passing Close replay continuation is explicitly synthetic and receives no physical acceptance credit.
+Bounded native Close acceptance and a fresh three-hour mixed soak remain pending.
 
 Latest local validation: the [playback-confirmation correction](../handoffs/2026-11-29-facebook-continue-watching.md) passes both reviews, 82 focused tests, 5,664 tests/six skips on both Python runtimes, 324 fixture hashes, repository checks, and both verified distributions.
 Its preceding mixed soak failed after a 7216.957-second checkpoint; that duration cannot combine with a later attempt.

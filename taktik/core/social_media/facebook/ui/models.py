@@ -29,6 +29,13 @@ class PlaybackPrompt:
 
 
 @dataclass(frozen=True)
+class DetailHeader:
+    title: str
+    bounds: Rect | None
+    close: Control | None = None
+
+
+@dataclass(frozen=True)
 class MenuLabel:
     span_index: int
     control_index: int
@@ -114,6 +121,7 @@ class Screen:
     comments_close_present: bool = False
     menu_bounds: Rect | None = None
     playback_prompt: PlaybackPrompt | None = None
+    detail_header: DetailHeader | None = None
 
     def control(self, label):
         if not label:

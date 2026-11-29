@@ -9,6 +9,7 @@ from taktik.core.social_media.facebook.ui.account import canonical_profile
 from taktik.core.social_media.facebook.ui.constants import PACKAGE
 
 from .clipboard import receipt
+from .detail_header import detail_header
 from .inspection import comments, comments_close_present, profile_actions, profile_name
 from .media import photo_sphere, photo_sphere_heading
 from .menu_labels import menu_labels
@@ -165,6 +166,7 @@ def read_screen(xml, size):
     labels = {s.text.strip() for s in all_spans}
     targets = {c.label.strip() for c in all_controls}
     modules = navigation_modules(window, viewport, overlays)
+    post_header = detail_header(window, viewport, overlays)
     kind, query, tab, name, profile_url = "unsupported", None, None, None, None
     tabs = [
         n for n in window.iter("node") if n.get("class") == "android.app.ActionBar$Tab"
@@ -321,15 +323,19 @@ def read_screen(xml, size):
         kind = "home"
     elif selected == ["Reels"] and "Reels" in labels:
         kind = "reels"
-    elif any(
-        c.label == "Close" and c.bounds[1] < viewport[1] + size[0] * 0.25
-        for c in all_controls
-    ) and any(
-        s.visible
-        and s.text.endswith("’s post")
-        and not s.text.startswith("More options for ")
-        and s.bounds[1] < viewport[1] + size[0] * 0.25
-        for s in all_spans
+    elif (
+        post_header is not None
+        or any(
+            c.label == "Close" and c.bounds[1] < viewport[1] + size[0] * 0.25
+            for c in all_controls
+        )
+        and any(
+            s.visible
+            and s.text.endswith("’s post")
+            and not s.text.startswith("More options for ")
+            and s.bounds[1] < viewport[1] + size[0] * 0.25
+            for s in all_spans
+        )
     ):
         kind = "detail"
     elif {"Back", "More"} <= targets and "Photo" in labels:
@@ -448,4 +454,5 @@ def read_screen(xml, size):
         comments_close_present=kind == "comments"
         and comments_close_present(window, viewport, size),
         menu_bounds=menu_bounds(window, viewport) if kind == "post_menu" else None,
+        detail_header=post_header if kind == "detail" else None,
     )

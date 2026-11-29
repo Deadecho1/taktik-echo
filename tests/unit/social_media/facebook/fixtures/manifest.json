@@ -2130,6 +2130,34 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "detail-close-source.xml": {
+      "sha256": "1babcd1ed4a12aa01008ec7933cbf2ff31b1bd2fa5a057621350b28da0c23ccb",
+      "source_sha256": "b9ec14dee1dff0e4ff452e92e1796c67b7b88db88905aaf02c5e9152e7dff164",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native empty-detail recovery capture; tree, geometry and non-text attributes unchanged. Authored/header/SystemUI text anonymized. Returned frame follows uncertain Android Back, not a captured Close tap."
+    },
+    "detail-close-entry.xml": {
+      "sha256": "1baa511f9585b07c44f2e8450a4ecdb9122cb566142a10529b5676f9877cd340",
+      "source_sha256": "93b01932bb4ea8fc56cef6de86255a4e6ecf3f69557af6b7f61bac0502653984",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native empty-detail recovery capture; tree, geometry and non-text attributes unchanged. Authored/header/SystemUI text anonymized. Returned frame follows uncertain Android Back, not a captured Close tap."
+    },
+    "detail-close-recovery.xml": {
+      "sha256": "dee084a8e6dca6d809cdba1cfe3700a9f853c675de46e5472711e31e9e536dbc",
+      "source_sha256": "f7c3faf0ef866ca6dc639b1ef4b916b03d2a2b15df85cd6955522df120bccd9a",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native empty-detail recovery capture; tree, geometry and non-text attributes unchanged. Authored/header/SystemUI text anonymized. Returned frame follows uncertain Android Back, not a captured Close tap."
+    },
+    "detail-close-returned.xml": {
+      "sha256": "18871debcd36f533d3efbd0a72fa381d33d6ed2b1f4ec2d5039ceb35d2582eac",
+      "source_sha256": "fa8d3ab4a251b9fb72a1d1607beacba1aa24baf9e87660742f2bd49212e08449",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native empty-detail recovery capture; tree, geometry and non-text attributes unchanged. Authored/header/SystemUI text anonymized. Returned frame follows uncertain Android Back, not a captured Close tap."
     }
   }
 }

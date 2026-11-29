@@ -114,7 +114,7 @@ def test_recovery_after_unavailable_caption_creates_a_new_occurrence(selected):
         check_caption(browser, source, coverage=coverage)
     assert error.value.result.status == Status.UNSUPPORTED
     assert replay.taps == ["more"]
-    replay.returns["home-empty-detail"] = "captured-home"
+    replay.transitions["home-empty-detail", "Close"] = "captured-home"
     replay.screens["captured-home"] = startup(xml("home-empty-detail-source"))
     browser.recover()
     recovered = browser.observe()
@@ -136,7 +136,7 @@ def test_failed_recovery_does_not_validate_the_unavailable_caption(selected, fai
     with pytest.raises(InteractionError) as error:
         browser.read_more(source)
     assert error.value.result.status == Status.UNSUPPORTED
-    replay.returns["home-empty-detail"] = "captured-home"
+    replay.transitions["home-empty-detail", "Close"] = "captured-home"
     replay.screens["captured-home"] = startup(xml("home-empty-detail-source"))
     if failure == "account":
         replay.screens["own-settings-link"] = xml("own-settings-link").replace(

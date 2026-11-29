@@ -356,10 +356,28 @@ class Facebook:
         self.phone.command("back").require()
         self.phone.wait(0.3, purpose="readiness")
 
+    def _close_detail(self, screen):
+        header = screen.detail_header
+        if header is None or header.close is None:
+            raise unsupported("Missing or ambiguous native detail Close.")
+        fresh = self._snapshot()
+        if (
+            fresh.kind != "detail"
+            or fresh.detail_header != header
+            or fresh.control("Close") != header.close
+        ):
+            raise FacebookError("Native detail header changed before recovery Close.")
+        self._tap(fresh, "Close")
+        return self._wait(
+            lambda current: current.kind in {"home", "feed", "search_results"},
+            "parent context after detail Close",
+        )
+
     def _home(self, *, from_profile=None):
         screen = self._snapshot()
         previous, settled = None, 0
         search_exit_pending = False
+        detail_closed = False
         for _ in range(ATTEMPTS):
             if from_profile is not None:
                 if screen.kind not in {"own_profile", "home", "feed", "missing_window"}:
@@ -388,6 +406,14 @@ class Facebook:
             if search_exit_pending:
                 raise FacebookError("Facebook Home changed after Search exit.")
             previous, settled = None, 0
+            if screen.kind == "detail":
+                if detail_closed:
+                    raise FacebookError(
+                        "Native detail reappeared after recovery Close."
+                    )
+                screen = self._close_detail(screen)
+                detail_closed = True
+                continue
             if screen.kind == "missing_window":
                 self.phone.wait(0.3, purpose="readiness")
                 screen = self._snapshot()
@@ -428,7 +454,6 @@ class Facebook:
                 "copy_introduction",
                 "search_results",
                 "profile",
-                "detail",
                 "comments",
                 "reels",
                 "media_viewer",

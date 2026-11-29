@@ -1,5 +1,17 @@
 # Facebook implementation checklist
 
+Latest detail-recovery checkpoint, 2026-11-29.
+The latest mixed soak on `4b6adc4b` stopped during recovery from an unavailable native detail caption after a 2857.276-second progress checkpoint.
+It verified 44 Reel advances, 31 Home advances, 46 links, five caption checks, and comments/profile/video coverage; Search and three-hour completion were not reached.
+All 53 recorded/current source hashes, runner hash, 2,578 pin checks, cleanup, and Gboard passed; Save, Follow, and Like were restored with no pending mutation.
+One protected capture was unavailable; all 68 saved PNGs remain unopened.
+The native detail Close correction passes both independent review axes and 171 related tests.
+Full compatibility passed 5,824 tests with six skips on each Python runtime; both builds verify 81 wheel and 85 source-distribution files.
+All 345 fixture hashes, native provenance, repository checks, and 442 candidate hashes pass.
+The returned fixture follows uncertain Android Back; the passing Close replay continuation is explicitly synthetic and receives no physical acceptance credit.
+Bounded native Close acceptance and a fresh three-hour mixed soak remain pending.
+The earlier checkpoints below retain their historical scope.
+
 Latest Home checkpoint, 2026-11-29: bounded acceptance after `041b38e4` reached eight Reel advances, public Home/account return, and one link/source return before a Home advance-limit refusal.
 All 52 source hashes, runner hash, 155 version checks, cleanup, and Gboard passed without screenshots or social mutations.
 The [Home Reel tail correction](handoffs/2026-11-29-facebook-reel-tail.md) retains movement across disappearing captions while refusing media resize as scrolling.

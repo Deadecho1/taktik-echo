@@ -11,6 +11,13 @@ Unicode content and display names are preserved.
 Other devices, interface languages, and builds have no support claim.
 The build pin does not disable updates, install an APK, or downgrade the app.
 
+An unavailable detail caption invalidates browsing and receives no reading or source-return credit.
+Explicit recovery can leave the captured native post detail through its exposed, uniquely owned Close/title/Search toolbar.
+The toolbar must belong to a static viewport layout outside authored scrolling content, and a fresh native read must preserve its title, geometry, and unique Close control.
+Recovery performs one checked Close, verifies the parent context, rechecks the canonical own-profile reference, and starts a new occurrence.
+Missing or unsafe ownership, uncertain input, failed return, and detail recurrence stop without another Close or Android Back fallback.
+Physical Close recovery acceptance remains pending; the passing captured replay uses a labeled synthetic continuation.
+
 Dedicated Reels recognizes the captured single-photo layout separately from video.
 Native Photo geometry, pager ancestry, creator/avatar ownership, caption, one-item counter, and action rail must agree.
 Mixed video/Photo ownership, galleries, and malformed Photo geometry remain unsupported.
