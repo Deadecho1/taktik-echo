@@ -1,6 +1,9 @@
 # Native Facebook browsing
 
 This extension is under development and has not passed its release gates.
+After an interrupted startup or workflow transition, explicit recovery retries the last accepted account and destination request through full native verification.
+Only successful verification updates the public account, workflow, query, and search tab and starts a new occurrence.
+Failed attempts remain invalid, and observations from earlier occurrences remain stale.
 The production guard accepts only `com.facebook.katana` versionName `587.0.0.39.55` and versionCode `707414324`.
 It reads current-user installation and both version fields through the existing Phone backend before launch, at operation boundaries, and before touches.
 A refused build invalidates the browser for the rest of that Phone session.

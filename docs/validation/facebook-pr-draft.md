@@ -45,8 +45,30 @@ Linked inline captions collapse through a verified nonblank leading strip outsid
 A stable expanded source with no safe collapse column remains Unsupported and receives no caption or original-source-return credit.
 A unique, header-compatible empty native detail also remains Unsupported.
 Public recovery rechecks account/context and starts a new occurrence.
+After interrupted startup or transition, successful recovery updates the public account, workflow, query, and tab to match the newly verified destination.
+Failed attempts retain invalid browsing and provide no feature credit.
 
 ## Candidate validation
+
+Latest recovery-context checkpoint, 2026-11-29.
+A public Browser/real Phone replay of foreground loss after Profile Settings Back exposed a separate recovery bookkeeping defect.
+After an interrupted Reels-to-Home transition, recovery verified Home but returned an observation labelled Reels.
+Interrupted initial startup could likewise return a missing workflow; search query/tab and account state could remain stale.
+The candidate records public context from the verified native browser only after successful startup or recovery, then creates a new occurrence.
+Foreground refusal, canonical account checks, invalidation, and stale-observation rejection remain unchanged.
+The original replay failed twice before correction and now passes, along with sixteen new cases and 145 related checks.
+Both independent production reviews pass.
+Full compatibility passes 5,840 tests with six skips on each Python runtime, in 767.90 seconds on Python 3.10 and 636.90 seconds on Python 3.14.
+Both builds verify 81 wheel and 85 source-distribution files; all 345 fixture hashes, repository checks, and 443 frozen candidate hashes pass.
+The bounded recovery-context runner also passes both independent reviews; physical acceptance remains pending.
+The latest mixed soak was intentionally interrupted to fix this defect after 41 Reel advances and a 1838.569-second last progress checkpoint.
+Its Reels-to-Home/account transition completed before cancellation, but no Home advance or three-hour completion is credited.
+All 54 source hashes, runner/commit hashes, 1,777 pin checks, cleanup, and Gboard passed; Save, Follow, and Like were restored with no pending mutation.
+All 56 saved PNGs remain unopened.
+The earlier soak's Home movement refusal remains unresolved: a separate thirty-minute diagnostic returned eight already-settled Home frames on a different post and did not reproduce its mismatch.
+Native Close acceptance, remaining feature coverage, and a fresh three-hour soak remain pending.
+Publication and merge remain separate.
+Earlier checkpoints below retain their historical scope.
 
 The latest mixed soak on `4b6adc4b` stopped during recovery from an unavailable native detail caption after a 2857.276-second progress checkpoint.
 It verified 44 Reel advances, 31 Home advances, 46 links, five caption checks, and comments/profile/video coverage; Search and three-hour completion were not reached.

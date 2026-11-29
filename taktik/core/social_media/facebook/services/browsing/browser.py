@@ -39,18 +39,19 @@ class FacebookBrowser:
         self._occurrence += 1
         self._retained.clear()
 
+    def _record_verified_context(self):
+        self._account = self.browser.verified_account
+        self.workflow = self.browser.workflow
+        self.target = self.browser.query
+        self.search_tab = self.browser.search_tab
+        self._new_occurrence()
+
     def start(self, account, workflow, target="", *, search_tab="posts"):
         if workflow not in self.enabled:
             raise ValueError("Facebook workflow is not enabled.")
         self._retained.clear()
         self.browser.start(account, workflow, query=target, search_tab=search_tab)
-        self._account, self.workflow, self.target, self.search_tab = (
-            account,
-            workflow,
-            target,
-            search_tab,
-        )
-        self._new_occurrence()
+        self._record_verified_context()
 
     def transition(self, workflow, target="", *, search_tab="posts"):
         with self.browser._operation():
@@ -66,7 +67,7 @@ class FacebookBrowser:
     def recover(self):
         self._retained.clear()
         self.browser.recover()
-        self._new_occurrence()
+        self._record_verified_context()
 
     def observe(self, frame_count=1, interval=1.0, previous=None):
         try:
