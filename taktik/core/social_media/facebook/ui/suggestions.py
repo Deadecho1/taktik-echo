@@ -124,20 +124,34 @@ def suggestion_trays(window, viewport, overlays):
     return tuple(result)
 
 
+def card_touch_bounds(node, viewport):
+    ancestors = [n for n in (node, *node.iterancestors()) if n.tag != "hierarchy"]
+    if any(n.get("visible-to-user") == "false" for n in ancestors):
+        return None
+    rectangles = [bounds(n) for n in ancestors]
+    if any(rect is None for rect in rectangles):
+        return viewport
+    clipped = viewport
+    for rect in rectangles:
+        clipped = intersection(clipped, rect)
+        if clipped is None:
+            break
+    return clipped
+
+
 def card_exclusions(window, viewport, modules):
     allowed = {
         (surface.label, intersection(surface.bounds, viewport))
         for module in modules
         for surface in module.surfaces
     }
-    # Missing card labels remove movement credit, never touch exclusions.
+    # A clipped card is ineligible for actions but still intercepts native input.
     return tuple(
-        bounds(node)
+        clipped
         for row in window.xpath(f'.//*[@class="{GRID}"]/node')
         if row.xpath(f'.//*[@class="{GRID}"]')
         for node in row.iter("node")
         if node.get("clickable") == "true"
-        and bounds(node)
-        and exposed(node)
-        and (text_of(node), intersection(bounds(node), viewport)) not in allowed
+        and (clipped := card_touch_bounds(node, viewport)) is not None
+        and (text_of(node), clipped) not in allowed
     )

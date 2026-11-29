@@ -19,6 +19,8 @@ The extension includes Like, Save, Follow/Unfollow, exact recommendation feedbac
 Captions use native accessibility and visible geometry; accessibility text alone does not establish complete visible reading.
 Single native Photo cards in Reels report image media separately from video, while ambiguous galleries and mixed ownership remain unavailable.
 Native text and geometry must independently prove movement; successful input injection alone receives no advancement credit.
+Recommendation controls that extend beyond a parent retain their clipped touch area as a scroll exclusion without gaining action or attribution credit.
+Unknown control or ancestor geometry blocks scrolling rather than exposing the Story or suggestion surface to input.
 The captured Home Reel tail retains movement evidence after caption loss through matched media, playback-control, and footer geometry.
 Media resizing or clipping cannot establish tail movement; the following native promotion provides separate evidence at that boundary.
 Its partially visible native title supplies navigation identity only and remains uncredited as readable text.

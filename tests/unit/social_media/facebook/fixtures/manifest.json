@@ -2172,6 +2172,20 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Native Home frames before and after one verified scroll beside an excluded interactive 360 photo. The following selected Reel leaves a 182-pixel clear corridor. Names, caption, hashtags, clocks, notifications anonymized; tree, geometry, and non-text attributes preserved. No continuation beyond the refused boundary was captured."
+    },
+    "home-clipped-stories-before.xml": {
+      "sha256": "7737f896c10b28bd492bd4268564a85f0c36d62a1209a45d4f74b015aa2e78b4",
+      "source_sha256": "b1dbf6a590118eeeb04c5cc85fceb05dab49a33d541d8e82abfdc7712bfe782b",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native startup Home frames around a downward gesture intersecting a suggested Story whose clickable bounds extend beyond a parent. No feed movement was verified; the Story tray content changed. Names, caption, clocks, notifications anonymized; all geometry, structure, and non-text attributes preserved. No corrected native startup credit."
+    },
+    "home-clipped-stories-after.xml": {
+      "sha256": "57326ab865b5b3c8977692869f6f98e9bc95312d3225ce645c2d48cd26062eff",
+      "source_sha256": "635def90d9c6ef0e61e08e5e5940ea82092601355a768971ef324c6ad838c9a1",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native startup Home frames around a downward gesture intersecting a suggested Story whose clickable bounds extend beyond a parent. No feed movement was verified; the Story tray content changed. Names, caption, clocks, notifications anonymized; all geometry, structure, and non-text attributes preserved. No corrected native startup credit."
     }
   }
 }

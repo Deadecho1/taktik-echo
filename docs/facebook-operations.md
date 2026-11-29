@@ -259,6 +259,8 @@ Native screenshot review is separate from XML/replay checks.
 Suggested Pages, People you may know, and Suggested for you group headers can provide scoped Home movement evidence without becoming posts.
 Group cards and Join/Remove controls remain excluded from gestures; this does not add Group workflows or actions.
 Anonymous recommendation controls remain excluded from scrolling, including after a Page header clips.
+Partly parent-clipped recommendation controls retain their visible touch area as a scroll exclusion without becoming eligible action targets.
+Unknown control or ancestor geometry blocks scrolling; hidden or wholly clipped cards provide no touch surface.
 Large native People-card portraits can provide gesture surfaces only with matching card identity; profile-name and social-action controls remain excluded.
 Some native Reel windows carry Android's `SECURE` flag and produce no screenshot data.
 The strict capture path refuses those results.

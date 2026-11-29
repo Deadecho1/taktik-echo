@@ -1,5 +1,22 @@
 # Facebook implementation checklist
 
+Latest native continuation, 2026-11-29.
+The short-scroll correction is committed as `634363cf`; the bounded native run finished after twelve Home advances with a context refusal caused by Facebook's `You're currently offline.` Toast window.
+All source/commit/runner integrity checks, 199 pin checks, cleanup, and Gboard restoration pass without screenshots or social mutations.
+Public replay reproduces the refusal, and a synthetic single-window removal isolates its cause without changing production or claiming native acceptance.
+The subsequent mixed attempt stopped during startup with `Cannot verify movement toward the Home toolbar.`
+Its three-hour clock never started; all integrity checks, nineteen pin checks, cleanup, and Gboard restoration passed without social mutations or screenshots.
+The native downward gesture crossed a suggested Story button whose bounds extend slightly beyond its parent.
+Public Browser/real Phone replay reproduces the unsafe exclusion gap, and nine regressions fail before correction.
+The correction retains the clipped area of recommendation controls as an exclusion, without making those controls eligible for actions or post attribution.
+Unknown node or ancestor geometry blocks scrolling, while hidden and wholly clipped cards remain outside the input surface.
+All 102 targeted checks and both independent review axes pass.
+Full compatibility passes 5,867 tests with six skips on each runtime, in 699.56 seconds on Python 3.10 and 604.39 seconds on Python 3.14.
+Both distributions verify 81 wheel and 85 source-distribution files; all 349 fixture hashes, 450 frozen candidate hashes, and local checks pass.
+The bounded runner and separate startup evidence audit pass both independent review axes; native acceptance is next.
+Short-scroll acceptance, corrected Story-boundary native acceptance, and a completed three-hour mixed soak remain uncredited.
+See the release-resume handoff for current sessions and results.
+
 Latest short-scroll checkpoint, 2026-11-29.
 The latest mixed soak on `6d64540e` stopped at a Home panorama boundary after a 2999.669-second last progress checkpoint, with 130 Reel and 36 Home advances.
 All 54 source/current/commit hashes, runner hash, 3,016 version checks, cleanup, and Gboard restoration passed; Save, Like, and Follow were restored with no pending mutation.
