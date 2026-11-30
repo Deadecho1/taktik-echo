@@ -1,6 +1,28 @@
 # Facebook implementation checklist
 
-## Milestone 7 loop: historical notification clearance accepted for source observation
+## Milestone 7 loop: Home visual cohort reviewed with one preserved service block
+
+The [Home visual handoff](handoffs/2026-11-30-facebook-home-visual.md) records 24 actual original-image reviews from the prepared 25-image cohort and reconciles the two earlier notification reviews.
+The immutable old worklist, original failed/passed outcomes, pending fields, prior findings, and 97 legacy attestation limits remain preserved.
+Current totals are 324 reviewed and 2243 permitted pending across 114 runs, plus one blocked original inside the 2568-file inventory and three blocked originals outside it.
+The six guard reviews have exact successful image-call metadata and a surviving reviewer attestation, with an explicit lost-detail limit after a different image blocked that reviewer's context.
+
+- [x] Review the seven remaining Home soak checkpoints, eight validation checkpoints, six guard checkpoints, and three permitted modules checkpoints, with per-file source/XML attribution and acceptance limits.
+- [x] Reconcile both notification reviews by exact file/hash identity without repeating prior reviews or granting duplicate credit.
+- [x] Verify 6852 original input hashes and all 206 notification inputs; retain the newly blocked original's prior hash as recorded metadata without reading its bytes again.
+- [ ] Complete the remaining 2243 permitted reviews and resolve the four separately blocked review obligations without retrying or transforming blocked originals.
+
+The newly blocked original is `home-modules-validation-1795530405088207012/000-source-0.png`; its exact attempted image call is preserved, and no alternate representation was attempted.
+Many selected Home cards occupy only the lower part of a checkpoint; the larger neighboring photo or suggestion tray never supplies selected-media credit.
+Visible caption truncation, partial media, bottom-tab clipping, one overlapping Follow/AI-content header, and media-local softness/blockiness remain explicit limits without a demonstrated capture-pipeline defect.
+The modules `003-source-15` checkpoint does show a neighboring Universe 360 panorama and compass, correcting older no-panorama-presence wording while adding no panorama traversal, capture, or repair acceptance.
+All prior visual findings remain open at their documented scope, and the separate missing SECURE capture still has no image or bypass.
+No native feature credit, production change, phone operation, or fixture-device work occurred; production remains `add086ff` and the 10812.594-second soak remains `coverage_incomplete`.
+Full shared text/new clipping observation, long captions, dedicated Reel Photo, Posts, no-results, feedback receipt plus Undo, remaining inspection/disclosure including distinct Sponsored, menu/full-screen notification clearance, protected capture, and release acceptance remain open.
+The next concrete task is the prepared 104-image foundational diagnostic cohort across 18 runs, with a saved pending path before each individual view and saved findings immediately afterward.
+All review processes are terminal and phone/fixture ownership is released.
+
+## Previous step: historical notification clearance accepted for source observation
 
 The [notification handoff](handoffs/2026-11-30-facebook-notifications.md) traces all 28 prepared XML candidates across ten failed native runs.
 Three stationary Reel source refreshes retain their original occurrences while notifications clear without input, before the next source-owned menu or profile tap.
