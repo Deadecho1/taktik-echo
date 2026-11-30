@@ -13,8 +13,22 @@ The subsequent bounded Reels Photo attempt `image-coverage-reels-179602182150892
 Its 54 source/current/commit hashes, runner hash, four version checks, cleanup, and Gboard checks pass without screenshots or social mutations.
 The public native/minimal replay reproduces this titleless settings boundary with two taps and no gesture.
 Adding only the missing title to a diagnostic XML copy restores settings recognition without inventing a canonical URL; no production correction is claimed.
-A bounded native continuation diagnostic is being reviewed before changing account verification.
-The local Home-only long-caption runner passes both review axes; physical execution remains pending.
+The settings diagnostic stopped before input because the next launch exposed the supported title and child-label structure; no titleless recognition change is justified.
+Two subsequent bounded Reels Photo scans each completed 36 advances and then failed because no eligible Photo appeared.
+Their last saved progress was 330.405 and 332.847 seconds; each passes all 54 source/current/commit hashes, runner hash, 484 pins, cleanup, and both Gboard checks without images or social mutations.
+Each scan reached 37 distinct observable Reel sources, with no overlap between scans or the soak's 78 distinct Reel sources: 152 distinct sources supplied no Photo evidence.
+The reviewed Home long-caption check verified one short caption return, then failed its first advance at a stationary Reel recommendation tray with no readable following post.
+Its 37.387-second progress checkpoint precedes the failed advance; all integrity checks, 53 pins, cleanup, and both Gboard checks pass without screenshots or mutations.
+The public Browser/real Phone replay reproduces the nineteen-gesture refusal twice.
+A reviewed native diagnostic reacquired the exact tray and performed one controlled scroll entirely inside its visible tile band.
+Four subsequent native frames showed only one-pixel jitter and no successor; all integrity checks, 67 pins, cleanup, and Gboard passed.
+A first Home re-selection diagnostic stopped in public initial framing before its diagnostic tap; the two-gesture public replay reproduces that refusal, and integrity, twelve pins, cleanup, and Gboard passed.
+The revised diagnostic used four stable recognized Home screens, one selected Home-tab tap, then full public canonical-account startup.
+It restored the original readable post but again reached the same stationary tray without a successor; all integrity checks, 45 pins, cleanup, and Gboard passed.
+These native results do not justify changing gesture selection, account verification, movement proof, or source attribution.
+The local offline audit helper was corrected to report integer caption counts as well as legacy lists; both review axes and old/new-record checks pass without changing any recorded result.
+Home target acquisition is currently blocked by unavailable readable continuation; the release coverage gaps remain explicit.
+No phone operation remains active, and production is unchanged from `362cc811`.
 Publication and merge remain separate.
 Earlier checkpoints below retain their historical scope.
 
