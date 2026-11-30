@@ -1,12 +1,148 @@
 # Facebook implementation checklist
 
+## Milestone 7 loop: shared inspection gated; native profile-return delta reproduced
+
+The [shared-inspection handoff](handoffs/2026-11-30-facebook-shared-inspection.md) records production `800f7591`, both completed review axes, and all final offline gates.
+The implementation separates outer and embedded fields, reports source-bound embedded text, and permits bounded same-occurrence framing with retained outer ownership.
+Both Python 3.10 and 3.14 passed 5,949 tests with six skips; lint, format, repository layout, 361 fixture hashes, and both fresh wheel-from-sdist distributions pass.
+
+- [x] Implement captured shared attribution, visible-text inspection, owned gesture surfaces, and immediate refusal on changed known body or owner-relative reflow.
+- [x] Complete final Standards and Spec reviews, both compatibility suites, distribution checks, and a scoped local implementation commit.
+- [x] Run and audit the bounded native shared-inspection check, preserving its explicit failed outcome.
+- [x] Reproduce the captured profile-return failure through public Browser and real Phone/backend with two seeds on each Python runtime.
+- [ ] Correct the proved evaluator conflation of shared content identity with metadata visibility after profile return, then repeat the required reviews and bounded native check.
+- [ ] Complete native shared text, outer-profile return, and successor acceptance; native embedded expansion remains unavailable.
+
+Native `shared-post-inspection-1796039744265691647` verified fifteen Home advances and one selected outer-profile return, then failed with `Shared content changed during the outer-profile visit.`
+All 55 source/current/recorded-commit hashes, the runner hash, 257 version checks, cleanup, and both Gboard checks pass in 376.652 seconds.
+No shared-post success, screenshot, social mutation, or soak credit was recorded.
+The captured metadata rectangle stays `[165,2155][452,2194]`, while the returned Home tabs reduce the viewport bottom from 2274 to 2186 pixels.
+Only `metadata_complete` changes from true to false; source identity, ownership, attribution, metadata text, and known embedded body remain unchanged.
+The embedded caption still contains native more and remains incomplete, so fixing this evaluator failure alone cannot establish full shared inspection.
+The failed raw result is preserved; no native retry or further source edit occurred, and phone ownership is released.
+
+## Previous loop step: cold restart reopened Home; nested-post boundary captured
+
+The [cold Home restart](handoffs/2026-11-30-facebook-home-restart.md) passed fresh canonical-account startup and one verified successor in 62.658 seconds.
+Both runner review axes passed; all 54 source/current/commit hashes, runner hash, 32 version checks, cleanup, and both Gboard checks pass.
+The new occurrence differs from the old stalled source, with no continuity claim or feature/soak credit.
+The unchanged bounded long-caption run then verified three advances, attempted two captions, and completed one explicit recovery before failing at a newly exposed nested-post boundary.
+Its 54 source/current/commit hashes, runner hash, 105 pins, cleanup, and both Gboard checks pass without images or social mutations.
+One caption was complete within one viewport; no long-caption acceptance is credited.
+
+- [x] Complete one guarded cold Facebook stop/relaunch and verify fresh canonical-account Home plus its first successor.
+- [x] Run the existing bounded long-caption check and preserve its exact failure and lifecycle evidence.
+- [x] Reproduce the captured nested-post context loss through public Browser and real Phone/backend with two seeds.
+- [x] Implement native nested/shared attribution and captured verified continuation without folding embedded fields into outer commentary.
+- [ ] Complete bounded native shared-post and long-caption acceptance after the captured correction and release gates.
+
+Native frames 317 and 321 contain separate outer header/commentary and an inset nested author/metadata/body container.
+At that checkpoint, the reader set `shared_post=None`, then changed outer caption/source identity as the embedded fields entered view; strict Home-context retention consequently refused the advance.
+The saved replay isolates one final gesture after seven native setup gestures, and an independent ownership/hash audit binds the exact raw frames.
+The subsequent shared-layout correction and its remaining native acceptance gap are recorded above.
+That step used `362cc811`; both native sessions are terminal and phone ownership was released.
+
+## Milestone 7 loop: no-results acquisition complete without empty evidence
+
+The [bounded no-results check](handoffs/2026-11-30-facebook-no-results.md) completed all three rare Reels queries in 173.332 seconds.
+Every query returned four observable result cards in its paired native snapshots; exact query, selected Reels category, and unchanged interpreted capture context pass.
+All 54 source/current/commit hashes, runner hash, 94 version checks, cleanup, and both Gboard checks pass without social mutations.
+No empty state was observed, so native no-results acceptance and `Screen.empty` recognition remain uncredited and production is unchanged.
+Image-service review was blocked during the agent's turn; no complete per-file visual report exists for the three new screenshots, which remain pending.
+
+- [x] Complete and audit three bounded rare-query Reels searches without inferring empty results from suggestions.
+- [ ] Capture an actual native empty result before implementing its recognition signature.
+- [x] Try a guarded cold Facebook stop/relaunch and fresh canonical Home startup to reopen long-caption and shared-post acquisition.
+
+The subsequent Home restart reopened acquisition and captured the nested-post continuation gap recorded above.
+Posts remains absent from the inspected native categories, and the remaining milestone 7 feature and visual gates stay open.
+
+## Milestone 7 loop: capture-quality audit complete; native feature gates remain
+
+The [bounded capture-quality diagnostic](handoffs/2026-11-30-facebook-capture-quality.md) saved three public Reel frames, three crops, and three incoming JPEG payloads before failing during original-source link navigation.
+All six images were actually viewed; the decoded payload pixels match the Phone frames, each crop exactly matches its recorded rectangle, and paired XML verifies the same source and native geometry before and after each capture.
+The new images show soft video detail with readable native controls and no obvious localized block breakup or metadata overlap.
+These comparisons establish fidelity from the recorded payload through the saved crop; they do not separate source-video quality, Facebook rendering, and device-side JPEG encoding.
+The recorded run remains `failed` in `original_source_diagnostic`: the first app read after the link identified Android `ResolverActivity`, and the foreground guard stopped before original-source XML or screenshots.
+All 54 source/current/commit hashes, runner hash, 38 version checks, cleanup, and both Gboard checks pass; no feature, soak, or social-mutation credit is added.
+Production remains `362cc811`, and no phone operation is active.
+
+- [x] Complete the bounded public capture diagnostic and audit all three payload/frame/crop paths and six actual image reviews.
+- [x] Classify the twelve historical visual findings against the evidence claims they affect, preserving every original finding.
+- [ ] Obtain native no-results evidence and implement recognized empty-state reading if the captured layout supports it.
+
+The twelve older findings affect link, caption, transition, and source checkpoints, not the three credited media crops or their two matching full frames.
+Their causes remain undetermined and the original source was not recaptured; no capture defect or clean-media contract violation is established by those findings alone.
+The supported media contract is a source-bound visible crop with explicit partial/overlay limits, and does not require uniformly sharp third-party video.
+The next independent step is native no-results acquisition and reader coverage; `ui/screen.py` currently never sets `Screen.empty`.
+Missing protected capture, other historical screenshot reviews, and remaining milestone 7 feature gates stay open.
+
+## Previous loop step: completed-soak visual review
+
+The [completed visual review](handoffs/2026-11-30-facebook-visual-review.md) actually inspected all 189 inventoried images: 186 full screenshots and three media crops.
+The supplemental per-file report records 177 images without an identified issue requiring follow-up and twelve with visible quality findings: ten corrupted media frames, one severely blurred frame, and one overlapping native metadata row.
+The cause of these findings is undetermined; no production correction or overlay-free media extraction is claimed.
+All image identities, file sizes, report hashes, paired XML references, and viewed-artifact references pass the supplemental audit.
+The historical result, audit, and original pending inventory retain their original hashes; this separate review does not grant missing feature coverage.
+
+- [x] Review the completed soak's 189 saved screenshots and crops with the prepared source-bound inventory.
+- [x] Complete the subsequent bounded capture diagnostic and document its localization limits.
+- [x] Preserve the corrupted, blurred, and overlapping-metadata checkpoints as explicit visual evidence limits.
+
+The subsequent diagnostic and claim-impact audit are recorded above and in the capture-quality handoff.
+Preserve original evidence, source identity, exact-version and foreground guards, and Android SECURE protection.
+The missing protected screenshot, other historical screenshot reviews, and remaining milestone 7 feature gates stay open.
+
+## Previous loop step: Reel Photo coverage still missing
+
+The [delegated Reel Photo continuation](handoffs/2026-11-30-facebook-reel-photo-continuation.md) completed one unchanged bounded scan with 36 verified advances and no eligible Photo.
+Its 321.372-second saved progress checkpoint precedes the explicit missing-image failure.
+All 54 recorded/current/commit source hashes, runner hash, 482 version checks, cleanup, and both Gboard checks pass without screenshots or social mutations.
+The 37 observed source occurrences represent 36 distinct new video sources, with no overlap with the prior 152-source cohort.
+The combined cohort now has 188 distinct Reel sources without Photo evidence; native Photo observation, capture, and advancement remain unchecked.
+Production and the historical three-hour `coverage_incomplete` result are unchanged, and no phone operation is active.
+
+- [x] Complete and audit the bounded dedicated-Reels Photo acquisition attempt.
+- [ ] Obtain native dedicated-Reels Photo observation, source-bound capture, and verified advancement.
+
+The user has explicitly authorized screenshot review, superseding older handoff instructions not to open screenshots.
+The resulting supplemental report is `tests/smoke/facebook/soak-home-settlement-diagnostic-1795979933507620512/visual-review/review.json`.
+Visual review remains separate from XML/replay checks and preserves the unavailable SECURE capture and all other missing-feature gates.
+
+## Milestone 7 next step: bounded Posts search validation, blocked
+
+The three-hour duration gate is complete, while the historical soak remains `coverage_incomplete`.
+The selected next step was the independent Posts search gap because the latest Home diagnostics found no readable continuation and two dedicated Reels scans found no Photo.
+
+- [x] Run one owned public Posts search check on the exact pinned build, starting directly in Search after canonical-account verification.
+- [ ] Verify `astronomy`, two Posts successors, replacement with `space science`, and two more Posts successors.
+- [x] Audit recorded/current/commit source hashes, runner hash, version checks, cleanup, and both Gboard restoration checks.
+- [x] Record either scoped native acceptance or the exact blocking evidence, leaving historical soak results unchanged.
+- [x] Inspect the seventh offscreen category to distinguish an offscreen Posts tab from an unavailable native category.
+
+Use the local `tests/smoke/facebook/posts_search_validation.py` runner, with a 480-second operation deadline inside a 600-second owned session.
+An absent or ambiguous Posts control, failed query verification, empty result, or unverified successor stops the check without Posts coverage credit.
+Raw XML remains local; this step takes no screenshots and performs no social mutations.
+Long captions, Reel Photo capture/advancement, direct links, feedback Undo, shared posts, and outstanding screenshot review remain subsequent coverage work.
+
+The [Posts search check](handoffs/2026-11-30-facebook-posts-search.md) reached exact `astronomy` results, then refused the missing or ambiguous Posts control.
+All 54 source hashes, runner hash, thirteen version checks, cleanup, and both Gboard checks pass without screenshots or social mutations.
+Public replay reproduces the refusal twice, and fifty related tests pass on each supported Python runtime.
+The separate one-scroll diagnostic completed in 51.976 seconds and identified all seven native categories: All, Reels, People, Groups, Events, Pages, and Marketplace.
+It passed all 54 source hashes, its runner hash, 31 version checks, cleanup, and both Gboard checks without screenshots or social mutations.
+The availability investigation is complete: Posts is absent from this enrolled account's current native category list, so Posts browsing acceptance remains blocked and uncredited.
+Resume that acceptance only when the native category becomes available; continue independent missing-feature checks without changing the historical soak result.
+Production remains unchanged, and no phone operation is active.
+
+## Earlier validation checkpoints
+
 Latest completed-duration checkpoint, 2026-11-30.
 Mixed run `soak-home-settlement-diagnostic-1795979933507620512` on `362cc811` completed an uninterrupted 10812.594 seconds and remains `coverage_incomplete`.
 It verified 79 Reel, 50 Home, and 236 Search advances, all five workflow transitions, eleven caption expansions, 127 opaque links, Home image, video, comments, and profile inspections.
 Save, Like, and Follow were restored; no mutation remains pending and no runtime, uncertainty, or restoration failure was recorded.
 All 54 source/current/recorded-commit hashes, runner hash, 8130 app-version checks, checked cleanup, and both Gboard checks pass.
 Missing categories are direct links, feedback Undo, long captions, dedicated Reel Photo advancement/capture, Posts search, shared posts, and one unavailable native screenshot.
-All 189 saved PNGs remain unopened.
+All 189 saved PNGs were unopened at this checkpoint; their subsequent visual review and unresolved findings are recorded above.
 The unsupported hashtag-caption collapse recovered explicitly and reached subsequent Home advances without caption credit; the full-width URL target did not occur.
 Duration is complete, but milestone 7 and the full release gate remain incomplete.
 The subsequent bounded Reels Photo attempt `image-coverage-reels-1796021821508926948` stopped in startup with `Cannot verify native Profile Settings.`, before browsing or image capture.
@@ -307,6 +443,8 @@ The ten-minute native Home gate has passed.
 - [x] Native protected-content capture failure diagnosed from zero-byte captures and the Android SECURE window flag; local runner preserves unavailable evidence and forces incomplete coverage, with both reviews and nine checks per Python runtime.
 - [ ] Native screenshot evidence for protected content remains unavailable; no capture bypass or fabricated frame is permitted.
 - [ ] Complete native screenshot review; screenshots are not replaced by XML tests.
+- [x] Complete the current three-hour soak's 189-image visual review, with per-file findings and preserved historical records.
+- [x] Audit the current-soak visual findings against their actual claims: twelve checkpoint evidence limits retained, three new payload/frame/crop paths verified, and no production capture defect established.
 - [ ] Three-hour mixed soak with explicit feature coverage.
 - [x] Home body/module continuation and panoramic-photo rendering/header-loss corrections: 102 focused tests, both reviews, 4,591 compatibility tests with six skips per runtime, both builds, 19 native Home advances over 627 seconds, and an exact-source final check of seven advances over 200 seconds with cleanup and Gboard restoration.
 - [x] Home tab-return readiness with strict panorama geometry rejection: twelve new public regressions, both reviews, 4,603 compatibility tests with six skips per runtime, both distributions, and six native Home advances over 190 seconds after Reels-to-Home return; source hashes, cleanup, and Gboard restoration verified.
