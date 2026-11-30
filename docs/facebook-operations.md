@@ -268,6 +268,9 @@ The device-specific soak runner can record such failures as unavailable only wit
 
 `scripts/eval/facebook_validation.py` separates candidates, eligible opportunities, attempts, verified successes, unavailable cases, uncertainty, and restoration failures.
 Its reusable caption, media, link, profile, and comment checks verify source return before crediting results.
+Shared inspection reports retain the inspected `shared_post` snapshot and record current visibility after the outer-profile return in `restored_shared_post`.
+A boolean `metadata_complete` change alone may reflect restored Home tabs clipping unchanged metadata; every other shared field must remain exactly equal.
+Complete shared credit uses the source-bound inspection snapshot and still requires an independently verified successor.
 Caption and comment reports must stay within the requested scroll bounds and preserve consistent completeness and stopping evidence.
 Caption `reading_viewports` records the minimum number of sampled views needed to read every complete native text span, separately from scroll count.
 Long-caption credit also requires `text_exceeds_viewport`: fully visible text spans aligned by verified movement must consistently exceed one native viewport.

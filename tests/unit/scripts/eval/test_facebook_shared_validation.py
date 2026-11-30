@@ -4,8 +4,74 @@ from copy import deepcopy
 from types import SimpleNamespace
 
 import pytest
+from unit.social_media.facebook.replay import Replay, with_home_chrome, xml
+from unit.social_media.facebook.test_browser import ACCOUNT
 
 from scripts.eval.facebook_validation import Coverage, check_shared_post
+from taktik.core.shared.phone_interaction import InteractionError
+from taktik.core.social_media.facebook.services.browsing import FacebookBrowser
+
+
+class CapturedProfileReturn(Replay):
+    def swipe_points(self, points, duration):
+        if self.screen == "returned":
+            raise RuntimeError("No captured successor after profile return")
+        super().swipe_points(points, duration)
+
+
+@pytest.mark.parametrize("seed", [1, 2])
+def test_public_captured_profile_return_preserves_incomplete_visibility(
+    monkeypatch, seed
+):
+    monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)
+    replay = CapturedProfileReturn(seed=seed)
+    for stage in ["before", "profile", "returned"]:
+        replay.screens[stage] = xml(f"home-shared-profile-{stage}")
+    replay.screens["home"] = with_home_chrome(replay.screens["before"])
+    replay.transitions["before", "Fixture Outer Author"] = "profile"
+    replay.returns["profile"] = "returned"
+    replay.next_scroll = "home"
+    browser = FacebookBrowser(replay.phone, {"home"})
+    coverage = Coverage()
+    try:
+        browser.start(ACCOUNT, "home")
+        browser.advance()
+        source = browser.observe()
+        # Startup chrome is synthetic; inspection uses the captured viewport.
+        replay.screen = "before"
+        source = browser.observe(previous=source)
+        shared = source.post_context["shared_post"]
+        assert shared["metadata_complete"] is True
+        assert shared["caption_complete"] is False
+        visit_profile = browser.visit_profile
+
+        def visit_and_check_return(current):
+            report = visit_profile(current)
+            returned = browser.observe(previous=source)
+            assert returned.identity == source.identity
+            assert returned.source_key == source.source_key
+            assert returned.post_context["shared_post"] == {
+                **shared,
+                "metadata_complete": False,
+            }
+            assert browser.browsing_valid
+            assert not replay.gestures
+            return report
+
+        browser.visit_profile = visit_and_check_return
+        replay.taps.clear()
+        replay.gestures.clear()
+        with pytest.raises(InteractionError, match="No captured successor"):
+            check_shared_post(browser, source, coverage=coverage)
+        assert not coverage.missing({"profile"})
+        assert coverage.missing({"shared_post", "shared_post_browsing"}) == [
+            "shared_post",
+            "shared_post_browsing",
+        ]
+        assert replay.taps == ["Fixture Outer Author"]
+        assert not replay.gestures
+    finally:
+        replay.phone.close().require()
 
 
 @pytest.fixture
@@ -21,6 +87,7 @@ def scenario():
                 "author_display_name": "Embedded",
                 "destination_display_name": "Destination",
                 "metadata": "AI content•5d•Shared with: Public",
+                "metadata_complete": False,
                 "caption": None,
                 "caption_complete": False,
                 "disclosures": ["AI content"],
@@ -148,6 +215,84 @@ def test_complete_visible_shared_text_return_and_advance_receive_credit(scenario
     report = check_shared_post(browser, source, coverage=coverage)
     assert report["embedded_inspection_complete"] is True
     assert not coverage.missing({"shared_post", "shared_post_browsing", "profile"})
+
+
+@pytest.mark.parametrize(
+    "inspected_complete,returned_complete", [(True, False), (False, True)]
+)
+def test_profile_return_reports_current_visibility_separately_from_inspection(
+    scenario, inspected_complete, returned_complete
+):
+    browser, source, _, coverage = scenario
+    embedded = complete_report(browser, source)
+    source.post_context["shared_post"]["metadata_complete"] = inspected_complete
+    returned = deepcopy(source)
+    returned.post_context["shared_post"]["metadata_complete"] = returned_complete
+
+    def visit(*args):
+        browser.observe = lambda **kw: returned
+        return {"author_display_name": "Outer"}
+
+    browser.visit_profile = visit
+    captures = []
+    report = check_shared_post(
+        browser,
+        source,
+        coverage=coverage,
+        capture=lambda current: captures.append(current),
+    )
+    assert captures == [source]
+    assert report["shared_post"]["metadata_complete"] is inspected_complete
+    assert report["restored_shared_post"]["metadata_complete"] is returned_complete
+    assert report["text_inspection"]["shared_post"] == embedded
+    assert report["embedded_inspection_complete"] is inspected_complete
+    assert bool(coverage.missing({"shared_post"})) is not inspected_complete
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("caption", "Changed body"),
+        ("accessibility_caption", "Changed known body"),
+        ("caption_complete", False),
+        ("author_display_name", "Other author"),
+        ("destination_display_name", "Other destination"),
+        ("metadata", "Changed metadata"),
+        ("audience", "Friends"),
+        ("disclosures", []),
+        ("post_url", "https://www.facebook.com/share/other/"),
+        ("native_post_id", "different"),
+        ("author_profile_url", "https://www.facebook.com/other"),
+        ("destination_url", "https://www.facebook.com/other"),
+        ("unknown_future_field", "changed"),
+        ("metadata_complete", None),
+        ("metadata_complete", 0),
+        ("metadata_complete", 1),
+        ("metadata_complete", "false"),
+    ],
+)
+def test_profile_visibility_change_never_masks_content_or_shape_changes(
+    scenario, field, value
+):
+    browser, source, _, coverage = scenario
+    complete_report(browser, source)
+    returned = deepcopy(source)
+    returned.post_context["shared_post"].update(metadata_complete=False)
+    returned.post_context["shared_post"][field] = value
+
+    def visit(*args):
+        browser.observe = lambda **kw: returned
+        return {"author_display_name": "Outer"}
+
+    browser.visit_profile = visit
+    with pytest.raises(
+        RuntimeError, match="Shared content changed during the outer-profile visit"
+    ):
+        check_shared_post(browser, source, coverage=coverage)
+    assert coverage.missing({"shared_post_browsing", "shared_post"}) == [
+        "shared_post",
+        "shared_post_browsing",
+    ]
 
 
 @pytest.mark.parametrize(

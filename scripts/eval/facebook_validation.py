@@ -388,7 +388,14 @@ def check_shared_post(browser, observation, *, coverage, max_scrolls=4, capture=
             raise RuntimeError("Shared content changed during inspection capture.")
     profile = check_profile(browser, source, coverage=coverage)
     restored = _same_source(browser, source)
-    if restored.post_context.get("shared_post") != shared:
+    restored_shared = restored.post_context.get("shared_post")
+    if (
+        not isinstance(restored_shared, dict)
+        or type(shared.get("metadata_complete")) is not bool
+        or type(restored_shared.get("metadata_complete")) is not bool
+        or {**restored_shared, "metadata_complete": shared["metadata_complete"]}
+        != shared
+    ):
         raise RuntimeError("Shared content changed during the outer-profile visit.")
     browser.advance()
     successor = browser.observe()
@@ -403,6 +410,7 @@ def check_shared_post(browser, observation, *, coverage, max_scrolls=4, capture=
         "outer_author": source.author_display_name,
         "outer_caption": source.caption,
         "shared_post": shared,
+        "restored_shared_post": restored_shared,
         "profile": profile,
         "text_inspection": text,
         "successor_identity": successor.identity,

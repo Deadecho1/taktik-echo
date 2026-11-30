@@ -2258,6 +2258,27 @@
       "source_sha256": "1f26db5d74b677f958788937757701f0c2e601fac5744dfe04c5c699eb52657d",
       "synthetic_variant": false,
       "anonymized": true
+    },
+    "home-shared-profile-before.xml": {
+      "sha256": "a68b8293263818290d6760e7e8adae784d79d3d852c77a6439eb513f930c19c1",
+      "source_sha256": "a4645fac5350a6a060b42521d49cf7365faa3ac40f41c6085e8362e57c907fa6",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native shared outer-profile visit and return. Home tabs lower the viewport bottom from 2274 to 2186 while embedded metadata stays at [165,2155][452,2194]. Names, authored text, URLs, clocks and notification labels anonymized; geometry, ancestry and non-text attributes unchanged. Embedded native more remains incomplete. No successor was captured."
+    },
+    "home-shared-profile-profile.xml": {
+      "sha256": "3b3e887e0f6b2cb348dfa7111ec975d435b8446d306ed4f07849c87655f9f0f0",
+      "source_sha256": "df6a0656d98c06f4e20ec40a165460f5912329538975c5b1d5cf5e900ff95baf",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native shared outer-profile visit and return. Home tabs lower the viewport bottom from 2274 to 2186 while embedded metadata stays at [165,2155][452,2194]. Names, authored text, URLs, clocks and notification labels anonymized; geometry, ancestry and non-text attributes unchanged. Embedded native more remains incomplete. No successor was captured."
+    },
+    "home-shared-profile-returned.xml": {
+      "sha256": "340f8b443ed8877539b2782da1ac33d8376a547f552912fa5c150811a68194ae",
+      "source_sha256": "af347db94ed97e05b51e6a34b5e809fbcdbac91e0c8a1aaf4eeae68ee3aea3b8",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native shared outer-profile visit and return. Home tabs lower the viewport bottom from 2274 to 2186 while embedded metadata stays at [165,2155][452,2194]. Names, authored text, URLs, clocks and notification labels anonymized; geometry, ancestry and non-text attributes unchanged. Embedded native more remains incomplete. No successor was captured."
     }
   }
 }
