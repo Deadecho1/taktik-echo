@@ -305,3 +305,48 @@ def check_profile(browser, observation, *, coverage):
         raise RuntimeError("Profile coverage does not identify the selected author.")
     coverage.record("profile", "verified", identity=source.identity, report=report)
     return report
+
+
+def check_shared_post(browser, observation, *, coverage):
+    """Record scoped shared browsing without claiming embedded inspection coverage."""
+    source = _same_source(browser, observation)
+    shared = source.post_context.get("shared_post")
+    if (
+        not isinstance(shared, dict)
+        or not source.author_display_name
+        or not shared.get("author_display_name")
+        or not shared.get("destination_display_name")
+        or not shared.get("metadata")
+        or type(shared.get("caption_complete")) is not bool
+        or (shared["caption_complete"] and not shared.get("caption"))
+    ):
+        raise RuntimeError("Shared-post coverage requires separate native attribution.")
+    coverage.record(
+        "shared_post_browsing", "attempted", identity=source.identity, shared=shared
+    )
+    profile = check_profile(browser, source, coverage=coverage)
+    restored = _same_source(browser, source)
+    if restored.post_context.get("shared_post") != shared:
+        raise RuntimeError("Shared content changed during the outer-profile visit.")
+    browser.advance()
+    successor = browser.observe()
+    if (
+        not browser.browsing_valid
+        or successor.identity == source.identity
+        or successor.workflow != source.workflow
+    ):
+        raise RuntimeError("Shared-post traversal did not verify a successor.")
+    report = {
+        "source_key": source.source_key,
+        "outer_author": source.author_display_name,
+        "outer_caption": source.caption,
+        "shared_post": shared,
+        "profile": profile,
+        "successor_identity": successor.identity,
+        "successor_source_key": successor.source_key,
+        "embedded_inspection_complete": False,
+    }
+    coverage.record(
+        "shared_post_browsing", "verified", identity=source.identity, report=report
+    )
+    return report

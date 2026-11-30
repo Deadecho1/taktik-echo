@@ -14,6 +14,7 @@ from taktik.core.social_media.facebook.services.browsing.version import (
 )
 from taktik.core.social_media.facebook.ui.account import FacebookAccount
 from taktik.core.social_media.facebook.ui.screen import read_screen
+from taktik.core.social_media.facebook.ui.shared_posts import compatible_shared
 
 ATTEMPTS = 8
 MAX_GESTURES = 32
@@ -91,6 +92,18 @@ def moving_reel_tails(before, after):
 
 
 def motion(before, after):
+    for previous in before.posts:
+        matches = [
+            post
+            for post in after.posts
+            if post.navigation_key == previous.navigation_key
+        ]
+        if (
+            previous.shared_identity
+            and len(matches) == 1
+            and not compatible_shared(previous, matches[0], scrolling=True)
+        ):
+            return None
     reel_tails = moving_reel_tails(before, after)
     module_owners = {}
     for screen in (before, after):
@@ -672,6 +685,7 @@ class Facebook:
                     if self._post is not None
                     and p.content_key == self._post.content_key
                     and p.bounds == self._post.bounds
+                    and compatible_shared(self._post, p)
                 ]
                 if len(candidates) != 1:
                     raise FacebookError(

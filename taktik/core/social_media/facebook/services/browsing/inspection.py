@@ -85,6 +85,10 @@ def read_more(app, *, max_scrolls=4):
                 "reading_viewports": 1,
                 "text_exceeds_viewport": False,
             }
+        if source.shared_identity:
+            raise unsupported(
+                "Shared-post caption expansion has no captured return layout."
+            )
         if source.kind == "reel":
             target = source_control(
                 source, lambda label: label == source.context.get("caption_target")

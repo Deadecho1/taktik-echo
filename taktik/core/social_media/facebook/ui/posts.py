@@ -17,6 +17,7 @@ from .nodes import controls, exposed, spans, uncovered_part, visible
 from .reel_authors import read_reel_author
 from .reel_layouts import reel_layouts
 from .reel_readiness import clipped_reel_author, occluded_reel_author
+from .shared_posts import attribution, shared_evidence, shared_layout
 
 LIKE_OFF = frozenset(
     {
@@ -198,6 +199,8 @@ def feed_posts(window, viewport, overlays):
         if match is None or options.get("clickable") != "true":
             continue
         header = options.getparent()
+        if nested_options(options, header):
+            continue
         card = header.getparent()
         detail_parts = [
             n
@@ -223,14 +226,33 @@ def feed_posts(window, viewport, overlays):
         children = list(card)
         if not children or (not detail_parts and children[0] is not header):
             continue
+        try:
+            embedded = shared_layout(card, header, viewport, overlays)
+        except ValueError:
+            continue
         evidence = spans(card, viewport, overlays)
         targets = controls(card, viewport, overlays)
+        if embedded is not None:
+            evidence = tuple(
+                span
+                for span in evidence
+                if not intersection(span.bounds, bounds(embedded.scope))
+            )
+            targets = tuple(
+                control
+                for control in targets
+                if not intersection(control.bounds, bounds(embedded.scope))
+            )
         body = []
         media = []
         media_anchors = []
         shared = []
         for part in detail_parts or children[1:]:
             for node in part.iter("node"):
+                if embedded is not None and (
+                    node is embedded.scope or embedded.scope in node.iterancestors()
+                ):
+                    continue
                 label = text_of(node)
                 if photo_sphere(node):
                     media.append(Media("image", bounds(node), description="360 photo"))
@@ -358,11 +380,21 @@ def feed_posts(window, viewport, overlays):
             )
             + tuple(media_anchors)
         )
+        metadata_key = tuple(
+            s.text for s in header_evidence if "Shared with: " in s.text
+        )
+        shared_identity = ()
+        if embedded is not None:
+            _, destination, metadata = attribution(header)
+            shared_identity = (text_of(destination), *embedded.identity)
+            metadata_key += (("shared", *shared_identity),)
         navigation_key = (
             match[1],
-            tuple(s.text for s in header_evidence if "Shared with: " in s.text),
+            metadata_key,
             tuple(text_of(n) for n in body),
         )
+        if embedded is not None:
+            navigation_spans += shared_evidence(embedded)
         labels = [s.text for s in evidence]
         expansion = (
             inline_expansion_target(window, body[0], viewport, overlays)
@@ -387,9 +419,19 @@ def feed_posts(window, viewport, overlays):
                 for value in labels
                 if value == "Sponsored" or value.startswith("Paid partnership")
             ],
-            "shared_post": {"headers": shared} if shared else None,
+            "shared_post": embedded.context
+            if embedded is not None
+            else {"headers": shared}
+            if shared
+            else None,
             "reaction": reaction_state(targets),
         }
+        if embedded is not None:
+            context.update(
+                destination_display_name=text_of(destination),
+                destination_url=None,
+                metadata=text_of(metadata),
+            )
         observable = (
             author is not None
             and not shared
@@ -410,9 +452,26 @@ def feed_posts(window, viewport, overlays):
                 context=context,
                 navigation_key=navigation_key,
                 navigation_spans=navigation_spans,
+                shared_identity=shared_identity,
+                embedded_bounds=bounds(embedded.scope)
+                if embedded is not None
+                else None,
             )
         )
     return tuple(posts)
+
+
+def nested_options(options, header):
+    for ancestor in header.iterancestors():
+        if ancestor.get("class") == "androidx.recyclerview.widget.RecyclerView":
+            break
+        for child in ancestor:
+            if any(
+                node is not options and text_of(node).startswith("More options for ")
+                for node in child
+            ):
+                return True
+    return False
 
 
 def reel_posts(window, viewport, overlays):

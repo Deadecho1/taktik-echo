@@ -77,6 +77,8 @@ class Post:
     navigation_key: tuple = ()
     navigation_spans: tuple[Span, ...] = ()
     scroll_surface: Control | None = None
+    shared_identity: tuple = ()
+    embedded_bounds: Rect | None = None
 
     @property
     def content_key(self):
@@ -87,7 +89,7 @@ class Post:
             ("album", self.context["album_count"])
             if self.context.get("album_count")
             else [(m.kind, m.description) for m in self.media],
-            self.context.get("shared_post"),
+            self.shared_identity or self.context.get("shared_post"),
         ]
         return hashlib.sha256(
             json.dumps(value, ensure_ascii=False, sort_keys=True).encode()

@@ -2186,6 +2186,66 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Native startup Home frames around a downward gesture intersecting a suggested Story whose clickable bounds extend beyond a parent. No feed movement was verified; the Story tray content changed. Names, caption, clocks, notifications anonymized; all geometry, structure, and non-text attributes preserved. No corrected native startup credit."
+    },
+    "home-shared-249.xml": {
+      "sha256": "1b023714108f29d1449fd6c57ae7dbc86a1ca9c3cc7bd38edccaaebddb939154",
+      "source_sha256": "474f20bff9999b27563003c79430c0a6dc0c69497992437705fe274ce6dc8dc6",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-shared-277.xml": {
+      "sha256": "2be573df644b665bf0a28fbcd54cba57bc7671054df8640414aa83c36b41e040",
+      "source_sha256": "0352933cd0525200467a54fdacc5784b39c35af4030a0a0307c90f7a98b85f99",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-shared-281.xml": {
+      "sha256": "1974890ea5b0abd63f6b51dcf7ec2c60475aa98ed69839642614b89b61aa8464",
+      "source_sha256": "9f348cb2ce35aed61c660e350d946c26cfe09feb8bc2fe2b00777f186a8a2d83",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-shared-285.xml": {
+      "sha256": "8b44d27db29d1b037d56ca2794062a14068a2e3c6e899deee8537719ac5230a4",
+      "source_sha256": "2c6a48276dd53b298e0746ecbba3dfcd318669b2c0569973663babb0d43a36ad",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-shared-289.xml": {
+      "sha256": "79d4a4ef44b283663900abe7b795db450139f0616ff486efeb54799bf9e17da4",
+      "source_sha256": "4ffa514459af885970871b3fe3a6d8c08f39a43b02adc11c45ffbc1033480b7b",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-shared-293.xml": {
+      "sha256": "c3879a58269d56ee2afbe4233c5392e49b64b4ba05c30ebda3f165bb3b223fc8",
+      "source_sha256": "29cec58f8e9e101ad26bd16b5e39e2a66014e42b578ef4bff5836a7d0c2f84c8",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-shared-297.xml": {
+      "sha256": "9b9b5518128bdfdf975668566972c172baed3f1ae2f50e9e1e5e3b060367629d",
+      "source_sha256": "e01b342fe3e1254a50873ce6d32fa78f644421f6b962196bb161f2b599b69165",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-shared-301.xml": {
+      "sha256": "9045a8ff4888223e35c78b63f6345453fb24c34d84750751ad13ba8bf070b3ec",
+      "source_sha256": "f29421ccec1c830a936a4055fb21e47f6337d19803d9fe93c25590aaafbcf054",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-shared-317.xml": {
+      "sha256": "9045a8ff4888223e35c78b63f6345453fb24c34d84750751ad13ba8bf070b3ec",
+      "source_sha256": "f29421ccec1c830a936a4055fb21e47f6337d19803d9fe93c25590aaafbcf054",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-shared-321.xml": {
+      "sha256": "23585d8376a430320a517287fa71d906d1f299389899289168bbe97786783757",
+      "source_sha256": "88116bda44d4197f7f479259eb55283d6d6ae6575daba48fe83427b5cc12f4a5",
+      "synthetic_variant": false,
+      "anonymized": true
     }
   }
 }
