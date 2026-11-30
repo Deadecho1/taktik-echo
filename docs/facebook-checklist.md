@@ -1,6 +1,28 @@
 # Facebook implementation checklist
 
-## Milestone 7 loop: shared visibility corrected; partial native browsing verified
+## Milestone 7 loop: shared clipping corrected; native scarcity preserved
+
+The [shared-clipping handoff](handoffs/2026-11-30-facebook-shared-clipping.md) records correction `add086ff`, both completed review axes, offline gates, and the single terminal native recheck.
+The exception derives first-contact clipping from the shared card's owned native scroll container and requires unchanged environment plus exact unclipped-edge translation with independently verified motion.
+Stationary-owner reflow, changed known body, malformed ownership, no progress, and missing successor evidence still refuse.
+Both runtimes passed 2,114 affected checks with four skips, and all 366 fixture hashes, static/layout checks, and fresh wheel-from-sdist distributions pass.
+
+- [x] Reproduce the captured clipping refusal through public Browser and real Phone/backend before implementation, with maintained anonymized fixtures.
+- [x] Implement and independently review the narrow native-boundary correction while retaining inspection and advancement reflow refusals.
+- [x] Verify the captured boundary on both runtimes without inventing its missing successor.
+- [x] Complete one bounded native recheck and audit provenance, cleanup, and Gboard restoration.
+- [ ] Obtain new native acceptance of the corrected clipping path; the recheck captured no such transition.
+- [ ] Complete native shared text, outer-profile return, and successor acceptance; embedded native More remains unsupported.
+
+Native `shared-post-inspection-1796042792062441220` reached 24 verified Home advances in 496.682 seconds, then ended with the explicit missing-complete-shared-inspection failure.
+It recorded no selected shared source, shared report, coverage event, screenshot, or mutation.
+One initial pre-enrollment frame retained the old incomplete shared card; no later shared frame appeared, and no old-source continuity is claimed.
+All 55 current/recorded-commit source hashes, unchanged runner hash, 333 version checks, checked cleanup, and both Gboard checks pass.
+Shared/clipping-specific native acceptance, full shared coverage, and soak credit remain unclaimed.
+Historical failure artifacts are unchanged, no second scan occurred, and phone/fixture ownership is released.
+The next parent-selected fresh gate can use its prepared historical direct-link evidence inventory; all other milestone gaps remain open.
+
+## Previous step: shared visibility corrected; partial native browsing verified
 
 The [shared-visibility handoff](handoffs/2026-11-30-facebook-shared-visibility.md) records evaluator correction `566741ad`, both completed review axes, and the terminal native recheck.
 Only boolean metadata completeness may differ after the outer-profile return; every other shared field still requires exact equality.
