@@ -80,6 +80,7 @@ class Post:
     shared_identity: tuple = ()
     embedded_bounds: Rect | None = None
     embedded_exclusions: tuple[Rect, ...] = ()
+    shared_scroll_bounds: Rect | None = None
 
     @property
     def content_key(self):

@@ -2279,6 +2279,20 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Native shared outer-profile visit and return. Home tabs lower the viewport bottom from 2274 to 2186 while embedded metadata stays at [165,2155][452,2194]. Names, authored text, URLs, clocks and notification labels anonymized; geometry, ancestry and non-text attributes unchanged. Embedded native more remains incomplete. No successor was captured."
+    },
+    "home-shared-clipping-before.xml": {
+      "sha256": "e46286649132601f8d6cc9b6dfb9878a92f4f521df6b4dece5c7ecd590152ac7",
+      "source_sha256": "41812c1a0197e8ec9b2bd9a9667c1060e73f37e255910d58b6724ee8a574c2e1",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home advance boundary. Shared owner and card tops clip at their unchanged native scroll container top; author bottom, inset and next author move upward 121 pixels. Names, authored text, URLs, clocks and notifications anonymized; ancestry, geometry and non-text attributes unchanged. Embedded native more remains incomplete. No post-boundary successor captured."
+    },
+    "home-shared-clipping-after.xml": {
+      "sha256": "6c11aca21d32daee644e3dacf9d5d0c27d9869171d459538029bb877c71409cb",
+      "source_sha256": "a3bdf010fe6873e9e857bdb1b66c3d57310afc70a6ecfe09432b8c0a6420b826",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home advance boundary. Shared owner and card tops clip at their unchanged native scroll container top; author bottom, inset and next author move upward 121 pixels. Names, authored text, URLs, clocks and notifications anonymized; ancestry, geometry and non-text attributes unchanged. Embedded native more remains incomplete. No post-boundary successor captured."
     }
   }
 }

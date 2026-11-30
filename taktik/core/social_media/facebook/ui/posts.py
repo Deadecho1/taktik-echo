@@ -476,6 +476,9 @@ def feed_posts(window, viewport, overlays):
                 embedded_bounds=bounds(embedded.scope)
                 if embedded is not None
                 else None,
+                shared_scroll_bounds=embedded.scroll_bounds
+                if embedded is not None
+                else None,
             )
         )
     return tuple(posts)

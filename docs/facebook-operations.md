@@ -314,6 +314,9 @@ Native clipped or collapsed text remains incomplete; an accessible description d
 `read_more` returns outer commentary in its existing fields and shared text in a separate `shared_post` inspection report bound to the same `source_key`.
 For an already complete outer caption, it can reframe the shared body within the current feed up to the requested scroll bound.
 Every step requires independently verified movement, unchanged outer and embedded attribution, preservation of any already-known embedded body, and a visible outer author.
+On first contact with the shared card's verified native scroll-container top, clipped author and card top edges may stop at that boundary.
+The container, viewport, overlays, and scroll regions must remain unchanged, while the author bottom, card bottom, and both inset edges must translate exactly with independently established movement.
+This captured exception supplies no movement or successor evidence itself and does not permit owner-relative reflow or continued motion of an already-clipped owner.
 The browser retains the same occurrence through its own verified framing and rechecks that occurrence before returning the report.
 It stops incomplete at the scroll bound or the outer-header retention limit.
 An embedded native more marker stops with `expansion_unavailable`; uncaptured embedded expansion, external Shared Link visits, and nested-page return layouts remain unavailable.

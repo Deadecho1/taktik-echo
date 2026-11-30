@@ -121,9 +121,45 @@ def shared_headers_moved(before, after, shift):
             old[0::2] != new[0::2]
             or any(abs(new[edge] - old[edge] - shift) > 2 for edge in (1, 3))
             or abs(current.bounds[1] - previous.bounds[1] - shift) > 2
-        ):
+        ) and not shared_header_clipped(before, after, previous, current, shift):
             return False
     return True
+
+
+def shared_header_clipped(before, after, previous, current, shift):
+    container = previous.shared_scroll_bounds
+    if (
+        shift >= -2
+        or container is None
+        or container != current.shared_scroll_bounds
+        or before.viewport is None
+        or before.viewport != after.viewport
+        or before.overlays != after.overlays
+        or before.size != after.size
+        or before.scroll_regions != after.scroll_regions
+        or feed_top(before) != container[1]
+        or feed_top(after) != container[1]
+    ):
+        return False
+    edge = container[1]
+    old, new = previous.author.bounds, current.author.bounds
+    inset, moved_inset = previous.embedded_bounds, current.embedded_bounds
+    # Only first contact with the owned native boundary has captured evidence.
+    return (
+        old[1] > edge
+        and previous.bounds[1] > edge
+        and old[1] + shift < edge
+        and new[1] == current.bounds[1] == edge
+        and new[3] > edge
+        and new[0::2] == old[0::2]
+        and new[3] - old[3] == shift
+        and current.bounds[0::2] == previous.bounds[0::2]
+        and current.bounds[3] - previous.bounds[3] == shift
+        and inset is not None
+        and moved_inset is not None
+        and moved_inset[0::2] == inset[0::2]
+        and all(moved_inset[index] - inset[index] == shift for index in (1, 3))
+    )
 
 
 def motion(before, after):

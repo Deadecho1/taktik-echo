@@ -29,6 +29,17 @@ class SharedPost:
         return tuple(text_of(node) for node in self.caption_nodes)
 
     @property
+    def scroll_bounds(self):
+        for owner in self.scope.iterancestors():
+            if owner.get("class") == "androidx.recyclerview.widget.RecyclerView":
+                return (
+                    bounds(owner)
+                    if owner.get("scrollable") == "true" and native(owner)
+                    else None
+                )
+        return None
+
+    @property
     def gesture_exclusions(self):
         surfaces = image_pair_surfaces(self.scope)
         excluded = []
