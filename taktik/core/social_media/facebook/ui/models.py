@@ -79,6 +79,7 @@ class Post:
     scroll_surface: Control | None = None
     shared_identity: tuple = ()
     embedded_bounds: Rect | None = None
+    embedded_exclusions: tuple[Rect, ...] = ()
 
     @property
     def content_key(self):

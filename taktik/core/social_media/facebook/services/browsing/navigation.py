@@ -91,19 +91,51 @@ def moving_reel_tails(before, after):
     return verified
 
 
-def motion(before, after):
+def retained_shared_posts(before, after):
+    owners = Counter(post.navigation_key for post in before.posts)
     for previous in before.posts:
+        if not previous.shared_identity or owners[previous.navigation_key] != 1:
+            continue
         matches = [
             post
             for post in after.posts
             if post.navigation_key == previous.navigation_key
         ]
+        if len(matches) == 1:
+            yield previous, matches[0]
+
+
+def shared_content_changed(before, after):
+    return any(
+        not compatible_shared(previous, current, scrolling=True)
+        for previous, current in retained_shared_posts(before, after)
+    )
+
+
+def shared_headers_moved(before, after, shift):
+    for previous, current in retained_shared_posts(before, after):
+        if previous.author is None or current.author is None:
+            continue
+        old, new = previous.author.bounds, current.author.bounds
         if (
-            previous.shared_identity
-            and len(matches) == 1
-            and not compatible_shared(previous, matches[0], scrolling=True)
+            old[0::2] != new[0::2]
+            or any(abs(new[edge] - old[edge] - shift) > 2 for edge in (1, 3))
+            or abs(current.bounds[1] - previous.bounds[1] - shift) > 2
         ):
-            return None
+            return False
+    return True
+
+
+def motion(before, after):
+    if shared_content_changed(before, after):
+        return None
+    shift = landmark_motion(before, after)
+    if shift is not None and shared_headers_moved(before, after, shift):
+        return shift
+    return None
+
+
+def landmark_motion(before, after):
     reel_tails = moving_reel_tails(before, after)
     module_owners = {}
     for screen in (before, after):
@@ -593,6 +625,22 @@ class Facebook:
             raise FacebookError("Start Facebook and verify its account first.")
         expected = "search_results" if self.workflow == "search" else self.workflow
         reference = reference or self._screen
+        if (
+            scrolling
+            and reference is not None
+            and shared_content_changed(reference, screen)
+        ):
+            raise FacebookError("Known shared content changed during navigation.")
+        if (
+            scrolling
+            and reference is not None
+            and any(post.shared_identity for post in reference.posts)
+        ):
+            shift = landmark_motion(reference, screen)
+            if shift is not None and not shared_headers_moved(reference, screen, shift):
+                raise FacebookError(
+                    "Shared content moved relative to its outer header."
+                )
         if (
             screen.kind == "feed"
             and expected == "home"

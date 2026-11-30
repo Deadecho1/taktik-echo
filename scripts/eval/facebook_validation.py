@@ -307,8 +307,8 @@ def check_profile(browser, observation, *, coverage):
     return report
 
 
-def check_shared_post(browser, observation, *, coverage):
-    """Record scoped shared browsing without claiming embedded inspection coverage."""
+def check_shared_post(browser, observation, *, coverage, max_scrolls=4, capture=None):
+    """Separate verified shared browsing from complete visible-text inspection."""
     source = _same_source(browser, observation)
     shared = source.post_context.get("shared_post")
     if (
@@ -324,6 +324,68 @@ def check_shared_post(browser, observation, *, coverage):
     coverage.record(
         "shared_post_browsing", "attempted", identity=source.identity, shared=shared
     )
+    text = browser.read_more(source, max_scrolls=max_scrolls)
+    if text.get("text") != source.caption or text.get("text_complete") is not True:
+        raise RuntimeError("Shared inspection did not retain the outer commentary.")
+    inspected = _same_source(browser, source)
+    current_shared = inspected.post_context.get("shared_post")
+    if (
+        current_shared is None
+        or any(
+            shared.get(key) != current_shared.get(key)
+            for key in (
+                "author_display_name",
+                "destination_display_name",
+                "metadata",
+                "audience",
+                "disclosures",
+                "post_url",
+                "native_post_id",
+                "author_profile_url",
+                "destination_url",
+            )
+        )
+        or (
+            shared.get("accessibility_caption") is not None
+            and shared.get("accessibility_caption")
+            != current_shared.get("accessibility_caption")
+        )
+    ):
+        raise RuntimeError("Shared content changed during text inspection.")
+    original_complete = shared["caption_complete"]
+    shared = current_shared
+    embedded = text.get("shared_post")
+    if not isinstance(embedded, dict):
+        raise TypeError("Shared text inspection is unavailable.")
+    scrolls = _bounded_scrolls(embedded, max_scrolls)
+    if (
+        embedded.get("source_key") != source.source_key
+        or embedded.get("text") != shared.get("caption")
+        or embedded.get("text_complete") != shared["caption_complete"]
+        or embedded.get("accessibility_text") != shared.get("accessibility_caption")
+        or embedded.get("author_display_name") != shared["author_display_name"]
+        or embedded.get("destination_display_name")
+        != shared["destination_display_name"]
+        or embedded.get("metadata") != shared["metadata"]
+        or embedded.get("disclosures") != shared.get("disclosures")
+        or embedded.get("view") != "visible_source"
+        or embedded.get("original_text_complete") != original_complete
+        or (original_complete and scrolls != 0)
+        or embedded.get("stop_reason")
+        not in {
+            "complete",
+            "scroll_limit",
+            "source_header_limit",
+            "expansion_unavailable",
+        }
+        or (embedded.get("stop_reason") == "complete") != shared["caption_complete"]
+        or (embedded.get("stop_reason") == "scroll_limit" and scrolls != max_scrolls)
+    ):
+        raise RuntimeError("Shared text inspection lacks matching source evidence.")
+    if capture is not None and embedded["text_complete"]:
+        capture(inspected)
+        if _same_source(browser, source).post_context.get("shared_post") != shared:
+            raise RuntimeError("Shared content changed during inspection capture.")
     profile = check_profile(browser, source, coverage=coverage)
     restored = _same_source(browser, source)
     if restored.post_context.get("shared_post") != shared:
@@ -342,11 +404,18 @@ def check_shared_post(browser, observation, *, coverage):
         "outer_caption": source.caption,
         "shared_post": shared,
         "profile": profile,
+        "text_inspection": text,
         "successor_identity": successor.identity,
         "successor_source_key": successor.source_key,
-        "embedded_inspection_complete": False,
+        "embedded_inspection_complete": embedded is not None
+        and embedded.get("text_complete") is True
+        and shared.get("metadata_complete") is True,
     }
     coverage.record(
         "shared_post_browsing", "verified", identity=source.identity, report=report
     )
+    if report["embedded_inspection_complete"]:
+        coverage.record(
+            "shared_post", "verified", identity=source.identity, report=report
+        )
     return report

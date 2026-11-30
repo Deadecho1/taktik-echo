@@ -442,7 +442,7 @@ def read_screen(xml, size):
         else (),
         navigation_modules=modules,
         scroll_exclusions=card_exclusions(window, viewport, modules)
-        + tuple(post.embedded_bounds for post in posts if post.embedded_bounds)
+        + tuple(rect for post in posts for rect in post.embedded_exclusions)
         if kind in {"home", "feed"}
         else (),
         menu_labels=owned_menu_labels,

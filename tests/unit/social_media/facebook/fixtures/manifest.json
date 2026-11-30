@@ -2246,6 +2246,18 @@
       "source_sha256": "88116bda44d4197f7f479259eb55283d6d6ae6575daba48fe83427b5cc12f4a5",
       "synthetic_variant": false,
       "anonymized": true
+    },
+    "home-shared-preview-before.xml": {
+      "sha256": "3800dd903369f66e143a2f5dfdd244e8ad1cc2cea040ac40910c5d001610e1b3",
+      "source_sha256": "88bfcb6d8da613c938082f37b33e6141d196a897a65d4c9f7e15fa66f75e5ba9",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-shared-preview-after.xml": {
+      "sha256": "d69603a8d6bbc9ea87f4685b6b6df6d8704932ec111012d62692df8328694155",
+      "source_sha256": "1f26db5d74b677f958788937757701f0c2e601fac5744dfe04c5c699eb52657d",
+      "synthetic_variant": false,
+      "anonymized": true
     }
   }
 }

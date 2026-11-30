@@ -3,8 +3,9 @@
 import re
 from dataclasses import dataclass
 
-from taktik.core.shared.ui.geometry import bounds, text_of
+from taktik.core.shared.ui.geometry import bounds, intersection, text_of
 
+from .constants import PACKAGE
 from .models import Span
 from .nodes import native, visible
 
@@ -26,6 +27,32 @@ class SharedPost:
     @property
     def body(self):
         return tuple(text_of(node) for node in self.caption_nodes)
+
+    @property
+    def gesture_exclusions(self):
+        surfaces = image_pair_surfaces(self.scope)
+        excluded = []
+        for node in self.scope.iter("node"):
+            if node.get("clickable") != "true" or node in surfaces:
+                continue
+            owners = (node, *node.iterancestors())
+            if any(owner.get("visible-to-user") == "false" for owner in owners):
+                continue
+            rect = bounds(node)
+            for owner in owners:
+                if owner.tag == "hierarchy":
+                    continue
+                if bounds(owner) is None or owner.get("package") != PACKAGE:
+                    return (self.viewport,)
+                if rect is None:
+                    break
+                rect = intersection(rect, bounds(owner))
+            if bounds(node) is None:
+                return (self.viewport,)
+            clipped = intersection(rect, self.viewport) if rect else None
+            if clipped:
+                excluded.append(clipped)
+        return tuple(excluded)
 
     @property
     def context(self):
@@ -61,6 +88,7 @@ class SharedPost:
             else [],
             "accessibility_caption": "\n".join(self.body) or None,
             "caption": "\n".join(text_of(node) for node in readable) or None,
+            "caption_truncated": truncated,
             "caption_complete": bool(self.caption_nodes)
             and len(readable) == len(self.caption_nodes)
             and not truncated
@@ -112,6 +140,67 @@ def attribution(header):
     ):
         raise ValueError("unverified shared-post attribution geometry")
     return author, destination, meta
+
+
+def unavailable_shared_exclusions(card, viewport):
+    for node in card.iter("node"):
+        if any(
+            owner.get("visible-to-user") == "false"
+            for owner in (node, *node.iterancestors())
+        ):
+            continue
+        if bounds(node) is None or node.get("package") != PACKAGE:
+            return (viewport,)
+    rect = intersection(bounds(card), viewport)
+    return (rect,) if rect else ()
+
+
+def image_pair_surfaces(scope):
+    """Only the captured two-leaf image preview offers an embedded drag surface."""
+    result = []
+    for row in scope.iter("node"):
+        if (
+            len(row) != 2
+            or row.get("class") != "android.view.ViewGroup"
+            or row.get("clickable") != "false"
+            or text_of(row)
+            or not native(row)
+        ):
+            continue
+        images = []
+        for cell in row:
+            if (
+                len(cell) != 1
+                or cell.get("class") != "android.view.ViewGroup"
+                or cell.get("clickable") != "false"
+                or text_of(cell)
+                or cell[0].get("class") != "android.widget.ImageView"
+                or cell[0].get("clickable") != "true"
+                or len(cell[0])
+                or text_of(cell[0])
+                or not native(cell[0])
+            ):
+                break
+            images.append(cell[0])
+        if len(images) != 2:
+            continue
+        left, right = map(bounds, images)
+        outer = bounds(row)
+        if (
+            left[1::2] == right[1::2]
+            and left[1] == outer[1]
+            and left[0] == outer[0]
+            and right[2] == outer[2]
+            and left[2] < right[0]
+            and all(
+                (outer[2] - outer[0]) / 4
+                <= rect[2] - rect[0]
+                <= (outer[2] - outer[0]) * 3 / 4
+                for rect in (left, right)
+            )
+        ):
+            result.extend(images)
+    return tuple(result)
 
 
 def shared_layout(card, header, viewport, overlays):

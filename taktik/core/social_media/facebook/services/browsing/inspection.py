@@ -4,13 +4,14 @@ import io
 import re
 from dataclasses import replace
 
+from taktik.core.shared.behavior.gesture_primitives import _minimum_controlled_travel
 from taktik.core.shared.behavior.tap import free_tap_zone
 from taktik.core.shared.ui.geometry import free_regions, intersection
 from taktik.core.social_media.facebook.services.browsing.version import FacebookError
 
 from .engagement import source_control, tap_source
 from .inline_text import expanded_post, read_inline
-from .navigation import motion, unsupported
+from .navigation import feed_top, motion, unsupported
 from .text_reading import CaptionReading
 
 
@@ -66,6 +67,53 @@ def revealed_caption_date(source, expanded):
     )
 
 
+def read_shared_text(app, source, max_scrolls):
+    current, scrolls = source, 0
+    stop_reason = "scroll_limit"
+    while not current.context["shared_post"]["caption_complete"]:
+        if current.context["shared_post"]["caption_truncated"]:
+            stop_reason = "expansion_unavailable"
+            break
+        if scrolls == max_scrolls:
+            break
+        screen = app._screen
+        margin = current.author.bounds[1] - feed_top(screen) - 48
+        if margin < _minimum_controlled_travel(screen.size[1]):
+            stop_reason = "source_header_limit"
+            break
+        app._gesture(screen, distance_limit=margin)
+        after = app._context(app._snapshot(), reference=screen, scrolling=True)
+        matches = [
+            (index, post)
+            for index, post in enumerate(after.posts)
+            if post.navigation_key == source.navigation_key
+            and post.content_key == source.content_key
+            and post.observable
+            and post.author is not None
+        ]
+        if len(matches) != 1 or motion(screen, after) is None:
+            raise FacebookError("Shared text framing lost its outer source evidence.")
+        app._select(after, matches[0][0])
+        current = app.observe()
+        scrolls += 1
+    _verify_return(app, source)
+    shared = current.context["shared_post"]
+    return {
+        "source_key": source.content_key,
+        "text": shared["caption"],
+        "text_complete": shared["caption_complete"],
+        "original_text_complete": source.context["shared_post"]["caption_complete"],
+        "accessibility_text": shared["accessibility_caption"],
+        "author_display_name": shared["author_display_name"],
+        "destination_display_name": shared["destination_display_name"],
+        "metadata": shared["metadata"],
+        "disclosures": list(shared["disclosures"]),
+        "view": "visible_source",
+        "scrolls": scrolls,
+        "stop_reason": "complete" if shared["caption_complete"] else stop_reason,
+    }
+
+
 def read_more(app, *, max_scrolls=4):
     if (
         not isinstance(max_scrolls, int)
@@ -78,13 +126,16 @@ def read_more(app, *, max_scrolls=4):
         if source is None:
             raise unsupported("Caption inspection requires a post.")
         if source.caption_complete is True:
-            return {
+            report = {
                 "text": source.caption,
                 "text_complete": True,
                 "original_text_complete": True,
                 "reading_viewports": 1,
                 "text_exceeds_viewport": False,
             }
+            if source.shared_identity:
+                report["shared_post"] = read_shared_text(app, source, max_scrolls)
+            return report
         if source.shared_identity:
             raise unsupported(
                 "Shared-post caption expansion has no captured return layout."

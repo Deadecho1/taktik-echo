@@ -303,3 +303,25 @@ Stories, standalone Groups/Feeds workflows, Marketplace, publishing, commenting,
 
 Home parent-caption expansion requires a safe native region and taps only inside it.
 A sole direct native more control may share the expansion intent; other competing descendants retain strict geometry checks, and final collapse checks remain unchanged.
+
+Captured inset shared posts keep outer author, destination, commentary, and metadata separate from `post_context.shared_post` attribution, destination, authored text, and disclosures.
+Unknown embedded URLs, profile references, and post IDs remain unknown.
+Native clipped or collapsed text remains incomplete; an accessible description does not establish complete visible reading.
+
+`read_more` returns outer commentary in its existing fields and shared text in a separate `shared_post` inspection report bound to the same `source_key`.
+For an already complete outer caption, it can reframe the shared body within the current feed up to the requested scroll bound.
+Every step requires independently verified movement, unchanged outer and embedded attribution, preservation of any already-known embedded body, and a visible outer author.
+The browser retains the same occurrence through its own verified framing and rechecks that occurrence before returning the report.
+It stops incomplete at the scroll bound or the outer-header retention limit.
+An embedded native more marker stops with `expansion_unavailable`; uncaptured embedded expansion, external Shared Link visits, and nested-page return layouts remain unavailable.
+
+Embedded author, destination, disclosure, link, Buy, and other clickable controls stay excluded from gestures and outer-post actions.
+Only the captured owned pair of unnamed leaf ImageViews provides an embedded drag surface, with native ancestry, role, visibility, containment, and paired geometry checks.
+Unknown or foreign control geometry blocks scrolling, and ambiguous nested attribution cannot create an observable embedded or flattened outer post.
+These preview surfaces do not add embedded media-opening or purchase actions.
+
+The shared-post evaluator checks inspection against the final verified source while preserving initial attribution and any already-known body.
+It records `shared_post_browsing` only after the outer-author profile visit returns to that occurrence and public advancement verifies a successor.
+The required `shared_post` category additionally requires complete source-bound embedded text and metadata.
+A capture callback can save the complete inspected source before the profile visit; its source is rechecked afterward, and screenshot review remains separate.
+Targeted evidence cannot rewrite the historical three-hour `coverage_incomplete` result.

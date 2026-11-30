@@ -17,7 +17,12 @@ from .nodes import controls, exposed, spans, uncovered_part, visible
 from .reel_authors import read_reel_author
 from .reel_layouts import reel_layouts
 from .reel_readiness import clipped_reel_author, occluded_reel_author
-from .shared_posts import attribution, shared_evidence, shared_layout
+from .shared_posts import (
+    attribution,
+    shared_evidence,
+    shared_layout,
+    unavailable_shared_exclusions,
+)
 
 LIKE_OFF = frozenset(
     {
@@ -228,7 +233,19 @@ def feed_posts(window, viewport, overlays):
             continue
         try:
             embedded = shared_layout(card, header, viewport, overlays)
-        except ValueError:
+        except ValueError as error:
+            posts.append(
+                Post(
+                    None,
+                    None,
+                    bounds(card),
+                    context={
+                        "shared_post": None,
+                        "shared_post_unavailable": str(error),
+                    },
+                    embedded_exclusions=unavailable_shared_exclusions(card, viewport),
+                )
+            )
             continue
         evidence = spans(card, viewport, overlays)
         targets = controls(card, viewport, overlays)
@@ -453,6 +470,9 @@ def feed_posts(window, viewport, overlays):
                 navigation_key=navigation_key,
                 navigation_spans=navigation_spans,
                 shared_identity=shared_identity,
+                embedded_exclusions=embedded.gesture_exclusions
+                if embedded is not None
+                else (),
                 embedded_bounds=bounds(embedded.scope)
                 if embedded is not None
                 else None,
