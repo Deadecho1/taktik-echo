@@ -1,6 +1,26 @@
 # Facebook implementation checklist
 
-## Milestone 7 loop: historical physical direct links accepted separately
+## Milestone 7 loop: historical visual scope reconciled
+
+The [visual-scope handoff](handoffs/2026-11-30-facebook-visual-scope.md) reconciles all 2,568 prepared PNGs against completed reports and records one new three-image disclosure review.
+There are 298 completed per-file reviews, 2,270 permitted files still pending across 119 runs, and three separately blocked no-results images outside the inventory.
+The 97 older attestations lack contemporaneous image hashes; current hashes bind their surviving files without proving historical byte preservation.
+The exact worklist retains 2,188 pending native checkpoints, 81 source-bound crops, and one launcher diagnostic, with no pending file receiving duplicate-of-review credit.
+Derived review sheets, decoder-test artifacts, and offline placeholders are accounted for separately without native review credit.
+
+- [x] Reconcile original pending fields with actual per-file reports, including the earlier 31-of-38 partial soak review.
+- [x] Actually review three original Reel checkpoints around the captured paid-partnership row, with paired XML and original-resolution detail follow-up.
+- [x] Audit exact coverage and preserve all 6,853 original input hashes, historical findings, failed outcomes, and the completed soak's incomplete coverage.
+- [ ] Complete the remaining 2,270 permitted historical image reviews and resolve the separate blocked/missing evidence without bypassing image-service or native capture protection.
+
+The partnership label is visibly distinct from authored text, but paid-partnership feature acceptance remains pending a scoped provenance, attribution, gesture, and current public replay audit.
+One checkpoint retains a faint overlapping comment preview; its neighbor retains localized video block artifacts and hand blur.
+These findings do not establish a production defect or invalidate the readable partnership row, and no clean-media claim is added.
+Full shared text, exact new clipping observation, long captions, dedicated Reel Photo, Posts search, no-results, feedback Undo, remaining inspection/disclosure/notification, protected capture, and full release acceptance stay open.
+The next bounded task can audit the 21 indexed paid-partnership native frames using the new visual evidence.
+No phone operation occurred; all tasks are terminal and phone/fixture ownership is released.
+
+## Previous step: historical physical direct links accepted separately
 
 The [direct-link handoff](handoffs/2026-11-30-facebook-direct-links.md) accepts one historical direct post link and two direct Reel links as a separate scoped physical gate.
 The audit verifies fresh System UI receipts after source-owned Copy link taps, canonical native IDs, clipboard clearance, and the original source occurrence before each run's later unrelated failure.
@@ -20,7 +40,7 @@ This acceptance does not claim a new physical execution of current production `a
 The disproven short-caption candidate remains excluded from long-caption credit.
 Full shared text, exact new clipping observation, long captions, dedicated Reel Photo, Posts search, no-results, feedback Undo, remaining inspection/disclosure/notification, protected capture, and other visual review remain open.
 All sessions are terminal and phone/fixture ownership is released.
-The next independent task can reconcile the prepared historical visual inventories against completed reports to select an unreviewed permitted cohort, excluding already reviewed files and the blocked no-results run.
+That historical visual reconciliation and its next bounded task are recorded above.
 
 ## Milestone 7 loop: shared clipping corrected; native scarcity preserved
 
@@ -471,7 +491,7 @@ The ten-minute native Home gate has passed.
 - [ ] Complete public visit/return physical checks for every inspection family.
 - [x] Physical in-place Home caption expansion and collapse with complete reading and original source retention.
 - [ ] Verified long-caption coverage beyond one detail viewport.
-- [ ] Shared posts, albums, captionless/repeated-creator transitions, paid partnerships, and native advertising disclosures need additional layouts.
+- [ ] Shared posts, albums, captionless/repeated-creator transitions, and native advertising disclosures need additional layouts; the visually confirmed paid-partnership candidate still needs its scoped acceptance audit.
 - [ ] Reading a collapsed Reel's full accessibility caption does not establish visible-text completeness.
 
 ## Engagement and release
