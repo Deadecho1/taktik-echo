@@ -1,6 +1,28 @@
 # Facebook implementation checklist
 
-## Milestone 7 loop: historical visual scope reconciled
+## Milestone 7 loop: one historical paid-partnership layout accepted
+
+The [paid-partnership handoff](handoffs/2026-11-30-facebook-paid-partnership.md) accepts one captured dedicated-Reel disclosure layout with separate creator, authored text, partner display text and comment-preview ownership.
+All 21 indexed frames bind the same historical source, its fresh opaque-link receipt, original occurrence after clearance, and an independently observed native successor.
+All 45 recorded source hashes, the runner hash, 2142 version checks, checked cleanup, both Gboard IMEs and recorded social restoration pass.
+Current public Browser and real Phone/backend replays pass with two seeds on both supported runtimes, separately from the historical physical evidence.
+Both runtimes pass 195 focused maintained checks; all 367 fixture hashes, lint, format, repository layout and the new files' screen-fixture checks pass.
+The optional repository-wide screen-fixture audit retains preexisting failures in older tests and ignored smoke captures; its log is preserved and no global pass is claimed.
+
+- [x] Audit the native paid-partnership row, source-owned copy/return, occurrence retention and control exclusions using the existing actual screenshot reviews.
+- [x] Add one anonymized native fixture and public regressions for separate attribution, unknown identity/completeness, absent-label uncertainty and gesture exclusions.
+- [x] Preserve all 1709 bound pre-audit inputs, the original failed result and pending visual field, with the authorized checklist edit retained in a separate pre-edit snapshot.
+- [ ] Capture and audit the distinct Sponsored/ad layout and remaining advertising cases; this one partnership row does not close general advertising coverage.
+
+No production defect was reproduced, production remains `add086ff`, and no new physical phone operation occurred.
+The faint overlapping comment preview and neighboring video's block artifacts/hand blur remain explicit visual findings, without clean-media or complete-caption credit.
+Partner/native account identity stays unknown, and absence of an advertising label never establishes organic status.
+Historical visual scope remains 298 reviewed and 2270 permitted pending across 119 runs, plus three separately blocked no-results images.
+The completed three-hour soak remains `coverage_incomplete`; full shared text/new clipping observation, long captions, dedicated Reel Photo, Posts, no-results, feedback Undo, remaining inspection/disclosure/notification and protected capture remain open.
+The next independent task can audit the prepared specific-System-UI notification candidate inventory without presuming visibility, clearance or source return.
+All processes are terminal and phone/fixture ownership is released.
+
+## Previous step: historical visual scope reconciled
 
 The [visual-scope handoff](handoffs/2026-11-30-facebook-visual-scope.md) reconciles all 2,568 prepared PNGs against completed reports and records one new three-image disclosure review.
 There are 298 completed per-file reviews, 2,270 permitted files still pending across 119 runs, and three separately blocked no-results images outside the inventory.
@@ -13,11 +35,11 @@ Derived review sheets, decoder-test artifacts, and offline placeholders are acco
 - [x] Audit exact coverage and preserve all 6,853 original input hashes, historical findings, failed outcomes, and the completed soak's incomplete coverage.
 - [ ] Complete the remaining 2,270 permitted historical image reviews and resolve the separate blocked/missing evidence without bypassing image-service or native capture protection.
 
-The partnership label is visibly distinct from authored text, but paid-partnership feature acceptance remains pending a scoped provenance, attribution, gesture, and current public replay audit.
+The partnership label is visibly distinct from authored text; its subsequent scoped provenance, attribution, gesture and current public replay audit is recorded above.
 One checkpoint retains a faint overlapping comment preview; its neighbor retains localized video block artifacts and hand blur.
 These findings do not establish a production defect or invalidate the readable partnership row, and no clean-media claim is added.
 Full shared text, exact new clipping observation, long captions, dedicated Reel Photo, Posts search, no-results, feedback Undo, remaining inspection/disclosure/notification, protected capture, and full release acceptance stay open.
-The next bounded task can audit the 21 indexed paid-partnership native frames using the new visual evidence.
+That subsequent task audited the 21 indexed paid-partnership native frames using the new visual evidence.
 No phone operation occurred; all tasks are terminal and phone/fixture ownership is released.
 
 ## Previous step: historical physical direct links accepted separately
@@ -491,7 +513,8 @@ The ten-minute native Home gate has passed.
 - [ ] Complete public visit/return physical checks for every inspection family.
 - [x] Physical in-place Home caption expansion and collapse with complete reading and original source retention.
 - [ ] Verified long-caption coverage beyond one detail viewport.
-- [ ] Shared posts, albums, captionless/repeated-creator transitions, and native advertising disclosures need additional layouts; the visually confirmed paid-partnership candidate still needs its scoped acceptance audit.
+- [x] One historical dedicated-Reel paid-partnership layout accepted with separate disclosure attribution, opaque-link return, native successor and current public replay compatibility.
+- [ ] Shared posts, albums, captionless/repeated-creator transitions, and remaining native advertising disclosures need additional layouts; distinct Sponsored/ad coverage remains open.
 - [ ] Reading a collapsed Reel's full accessibility caption does not establish visible-text completeness.
 
 ## Engagement and release

@@ -115,3 +115,9 @@ Creator, caption, and notification text are anonymized; native tree, geometry, a
 The original trace retained the prompt through eight gestures and did not establish a successor.
 Offline positive continuations remove that captured layer synthetically and require unchanged-source clearance before observation or advancement credit.
 A later diagnostic found a different Reel without the prompt and supplies no native dismissal evidence.
+
+The paid-partnership fixture captures a native disclosure row below the authored caption, with creator and overlapping comment-preview metadata kept separate.
+Creator, partner display text, caption, preview authors, audio metadata, and notification content are anonymized; native hierarchy and non-text attributes remain unchanged.
+The partner is retained only in the disclosure string and does not establish an account identity or profile link.
+The public pager regression uses a separate captured Reel as a synthetic successor and provides no physical transition or screenshot-quality claim.
+Removing the row is an explicitly synthetic absence check and never establishes organic content.

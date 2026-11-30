@@ -2293,6 +2293,12 @@
       "synthetic_variant": false,
       "anonymized": true,
       "evidence": "Native Home advance boundary. Shared owner and card tops clip at their unchanged native scroll container top; author bottom, inset and next author move upward 121 pixels. Names, authored text, URLs, clocks and notifications anonymized; ancestry, geometry and non-text attributes unchanged. Embedded native more remains incomplete. No post-boundary successor captured."
+    },
+    "reel-paid-partnership.xml": {
+      "sha256": "4a648a52732d7cb78772ddd4d333f1e6d5cb0c78605c5a6b97f023325e626c4b",
+      "source_sha256": "7efda2cc5a851b39387bbc11a546c9a036a7b3f9d11d95a85791bf4d0410ec50",
+      "synthetic_variant": false,
+      "anonymized": true
     }
   }
 }
