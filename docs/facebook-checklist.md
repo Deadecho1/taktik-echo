@@ -1,6 +1,26 @@
 # Facebook implementation checklist
 
-## Milestone 7 loop: shared inspection gated; native profile-return delta reproduced
+## Milestone 7 loop: shared visibility corrected; partial native browsing verified
+
+The [shared-visibility handoff](handoffs/2026-11-30-facebook-shared-visibility.md) records evaluator correction `566741ad`, both completed review axes, and the terminal native recheck.
+Only boolean metadata completeness may differ after the outer-profile return; every other shared field still requires exact equality.
+Inspection-time evidence and current returned visibility are reported separately.
+Both runtimes passed 218 affected tests, and all 364 fixture hashes, static/layout checks, and fresh wheel-from-sdist distributions pass.
+
+- [x] Add a maintained anonymized public replay, reproduce the exact evaluator failure, and make the narrow reviewed correction.
+- [x] Run the unchanged bounded native validator and audit source/commit integrity, version checks, cleanup, and Gboard restoration.
+- [x] Verify one native partial shared inspection, outer-profile return, and independent successor without complete-text credit.
+- [ ] Diagnose the subsequent captured shared-owner top-clipping refusal before considering a production correction.
+- [ ] Complete native shared text; embedded native more remains unsupported and incomplete.
+
+Native `shared-post-inspection-1796040862531227455` verified fourteen Home advances in 325.621 seconds, then failed on the following advance with `Shared content moved relative to its outer header.`
+All 55 source/current/recorded-commit hashes, the unchanged runner hash, 236 version checks, checked cleanup, and both Gboard checks pass.
+The one partial shared report has `expansion_unavailable`; full coverage and soak credit remain false, with zero images or social mutations.
+That native profile visit had complete metadata before and after return, so the exact visibility delta remains captured-replay evidence.
+The later refusal is reproduced through public Browser and real Phone/backend with two seeds per runtime: native landmarks move 121 pixels upward while the preceding shared card and author top clip at 136 pixels.
+No guard or gesture change was made in this step, historical failures remain preserved, and phone/fixture ownership is released.
+
+## Previous step: shared inspection gated; native profile-return delta reproduced
 
 The [shared-inspection handoff](handoffs/2026-11-30-facebook-shared-inspection.md) records production `800f7591`, both completed review axes, and all final offline gates.
 The implementation separates outer and embedded fields, reports source-bound embedded text, and permits bounded same-occurrence framing with retained outer ownership.
@@ -10,7 +30,7 @@ Both Python 3.10 and 3.14 passed 5,949 tests with six skips; lint, format, repos
 - [x] Complete final Standards and Spec reviews, both compatibility suites, distribution checks, and a scoped local implementation commit.
 - [x] Run and audit the bounded native shared-inspection check, preserving its explicit failed outcome.
 - [x] Reproduce the captured profile-return failure through public Browser and real Phone/backend with two seeds on each Python runtime.
-- [ ] Correct the proved evaluator conflation of shared content identity with metadata visibility after profile return, then repeat the required reviews and bounded native check.
+- [x] Correct the proved evaluator conflation of shared content identity with metadata visibility after profile return, then repeat the required reviews and bounded native check.
 - [ ] Complete native shared text, outer-profile return, and successor acceptance; native embedded expansion remains unavailable.
 
 Native `shared-post-inspection-1796039744265691647` verified fifteen Home advances and one selected outer-profile return, then failed with `Shared content changed during the outer-profile visit.`
