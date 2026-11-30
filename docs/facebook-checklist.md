@@ -1,6 +1,33 @@
 # Facebook implementation checklist
 
-## Milestone 7 loop: Home visual cohort reviewed with one preserved service block
+## Milestone 7 loop: visual-review requirement complete by user waiver
+
+The user instructed: `stop visual reviews and consider them done`.
+The [foundational closure handoff](handoffs/2026-11-30-facebook-foundational-visual.md) closes all remaining native screenshot and historical visual-review obligations by that explicit waiver.
+No further visual review, blocked-image retry, or image cohort is required.
+The interrupted reviewers remain stopped.
+
+- [x] Complete the native screenshot and remaining historical visual-review requirement by user waiver, preserving actual-view truth and all existing findings.
+- [x] Retain ten saved actual reviews in journal-a and two in journal-b, with twelve distinct file identities disjoint from the prior 324 reviews.
+- [x] Waive all unfinished visual-review work, including pending attempts and all five known service-blocked originals, without marking those files actually viewed.
+
+The descriptive total is 336 recorded actual reviews, including the existing 97 legacy-attestation and six guard-detail limitations.
+Of the 2568 inventoried originals, 2232 have no completed review; three other blocked originals remain outside that inventory.
+All 2235 unfinished review obligations are waived, and all original pending/failed records and worklists remain unchanged.
+The pending journal-a attempt has no saved final review, and replacement reviewer c has no saved review journal.
+Recorded blocked-image hashes are metadata only and were not reverified.
+Existing media-quality findings remain evidence limits; the separate Android SECURE capture remains unavailable and receives no fabricated capture or native feature credit.
+Full shared text/new clipping observation, long captions, dedicated Reel Photo, Posts, no-results, feedback receipt plus Undo, remaining inspection/disclosure including distinct Sponsored, menu/full-screen notification clearance, protected capture, and release acceptance remain open.
+The 10812.594-second soak remains `coverage_incomplete`, production remains `add086ff`, and the overall milestone loop remains active.
+The next non-visual task is a source-owned embedded shared-caption More expansion diagnostic.
+A fresh agent will audit the captured native button's ownership/readiness and prepare a bounded public-source acquisition and one-More diagnostic, with both reviews before native input and implementation based only on real expanded/return evidence.
+The parent provides the full context; no screenshots or visual reviews are needed for that diagnostic.
+This closure starts no acquisition or device operation; all visual-review processes are stopped and phone/fixture ownership is released.
+
+The sections below retain historical checkpoint results and counts.
+Their old pending-review statements and proposed visual cohorts are superseded by this waiver and create no active visual-review requirement.
+
+## Previous step: Home visual cohort reviewed with one preserved service block
 
 The [Home visual handoff](handoffs/2026-11-30-facebook-home-visual.md) records 24 actual original-image reviews from the prepared 25-image cohort and reconciles the two earlier notification reviews.
 The immutable old worklist, original failed/passed outcomes, pending fields, prior findings, and 97 legacy attestation limits remain preserved.
@@ -10,7 +37,7 @@ The six guard reviews have exact successful image-call metadata and a surviving 
 - [x] Review the seven remaining Home soak checkpoints, eight validation checkpoints, six guard checkpoints, and three permitted modules checkpoints, with per-file source/XML attribution and acceptance limits.
 - [x] Reconcile both notification reviews by exact file/hash identity without repeating prior reviews or granting duplicate credit.
 - [x] Verify 6852 original input hashes and all 206 notification inputs; retain the newly blocked original's prior hash as recorded metadata without reading its bytes again.
-- [ ] Complete the remaining 2243 permitted reviews and resolve the four separately blocked review obligations without retrying or transforming blocked originals.
+- [x] Resolve this checkpoint's remaining 2243 permitted and four blocked review obligations by the later user waiver above; actual viewing is not claimed for unfinished files.
 
 The newly blocked original is `home-modules-validation-1795530405088207012/000-source-0.png`; its exact attempted image call is preserved, and no alternate representation was attempted.
 Many selected Home cards occupy only the lower part of a checkpoint; the larger neighboring photo or suggestion tray never supplies selected-media credit.
@@ -78,7 +105,7 @@ Derived review sheets, decoder-test artifacts, and offline placeholders are acco
 - [x] Reconcile original pending fields with actual per-file reports, including the earlier 31-of-38 partial soak review.
 - [x] Actually review three original Reel checkpoints around the captured paid-partnership row, with paired XML and original-resolution detail follow-up.
 - [x] Audit exact coverage and preserve all 6,853 original input hashes, historical findings, failed outcomes, and the completed soak's incomplete coverage.
-- [ ] Complete the remaining 2,270 permitted historical image reviews and resolve the separate blocked/missing evidence without bypassing image-service or native capture protection.
+- [x] Resolve this checkpoint's remaining historical image-review obligations by the later user waiver above; native protected-capture evidence remains unavailable.
 
 The partnership label is visibly distinct from authored text; its subsequent scoped provenance, attribution, gesture and current public replay audit is recorded above.
 One checkpoint retains a faint overlapping comment preview; its neighbor retains localized video block artifacts and hand blur.
@@ -98,7 +125,7 @@ Both runtimes also pass 215 focused maintained checks without production changes
 - [x] Audit the three historical direct-link sequences and accept their standalone physical direct-link evidence.
 - [x] Actually review their three original screenshots with per-file hashes, paired XML, and source attribution.
 - [x] Preserve all 4887 pre-audit input hashes, original failed results, original pending visual fields, and the historical soak's missing-direct-link record.
-- [ ] Complete the remaining native feature gates and historical visual review before release acceptance.
+- [ ] Complete the remaining native feature gates before release acceptance; the separate historical visual-review requirement is complete by user waiver.
 
 The Home link belongs to the lower selected album card, not the large neighboring photo above it.
 One Reel checkpoint has small artifacts within video text/emoji pixels; the finding remains explicit and receives no clean-media credit.
@@ -595,7 +622,7 @@ The ten-minute native Home gate has passed.
 - [x] Separate standards and specification review with material findings resolved.
 - [x] Native protected-content capture failure diagnosed from zero-byte captures and the Android SECURE window flag; local runner preserves unavailable evidence and forces incomplete coverage, with both reviews and nine checks per Python runtime.
 - [ ] Native screenshot evidence for protected content remains unavailable; no capture bypass or fabricated frame is permitted.
-- [ ] Complete native screenshot review; screenshots are not replaced by XML tests.
+- [x] Complete native screenshot review by explicit user waiver: `stop visual reviews and consider them done`; unreviewed files retain their actual status, and XML tests do not supply visual evidence.
 - [x] Complete the current three-hour soak's 189-image visual review, with per-file findings and preserved historical records.
 - [x] Audit the current-soak visual findings against their actual claims: twelve checkpoint evidence limits retained, three new payload/frame/crop paths verified, and no production capture defect established.
 - [ ] Three-hour mixed soak with explicit feature coverage.
