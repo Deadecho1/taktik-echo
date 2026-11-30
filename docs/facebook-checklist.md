@@ -1,5 +1,27 @@
 # Facebook implementation checklist
 
+## Milestone 7 loop: historical physical direct links accepted separately
+
+The [direct-link handoff](handoffs/2026-11-30-facebook-direct-links.md) accepts one historical direct post link and two direct Reel links as a separate scoped physical gate.
+The audit verifies fresh System UI receipts after source-owned Copy link taps, canonical native IDs, clipboard clearance, and the original source occurrence before each run's later unrelated failure.
+All 53/54/54 recorded source hashes match their respective commits, runner hashes match, and 2578/2234/3016 exact-version checks, checked cleanup, both Gboard IMEs, and social restoration pass.
+Relevant current differences are classified separately; unchanged native operation frames pass public Browser and real Phone/backend replay with two seeds per candidate on both runtimes.
+Both runtimes also pass 215 focused maintained checks without production changes or physical phone work.
+
+- [x] Audit the three historical direct-link sequences and accept their standalone physical direct-link evidence.
+- [x] Actually review their three original screenshots with per-file hashes, paired XML, and source attribution.
+- [x] Preserve all 4887 pre-audit input hashes, original failed results, original pending visual fields, and the historical soak's missing-direct-link record.
+- [ ] Complete the remaining native feature gates and historical visual review before release acceptance.
+
+The Home link belongs to the lower selected album card, not the large neighboring photo above it.
+One Reel checkpoint has small artifacts within video text/emoji pixels; the finding remains explicit and receives no clean-media credit.
+The screenshots show source return after clipboard clearance; earlier native receipt XML proves the copied URLs.
+This acceptance does not claim a new physical execution of current production `add086ff`, combine durations, or change the three-hour soak's `coverage_incomplete` result.
+The disproven short-caption candidate remains excluded from long-caption credit.
+Full shared text, exact new clipping observation, long captions, dedicated Reel Photo, Posts search, no-results, feedback Undo, remaining inspection/disclosure/notification, protected capture, and other visual review remain open.
+All sessions are terminal and phone/fixture ownership is released.
+The next independent task can reconcile the prepared historical visual inventories against completed reports to select an unreviewed permitted cohort, excluding already reviewed files and the blocked no-results run.
+
 ## Milestone 7 loop: shared clipping corrected; native scarcity preserved
 
 The [shared-clipping handoff](handoffs/2026-11-30-facebook-shared-clipping.md) records correction `add086ff`, both completed review axes, offline gates, and the single terminal native recheck.
@@ -32,7 +54,7 @@ Both runtimes passed 218 affected tests, and all 364 fixture hashes, static/layo
 - [x] Add a maintained anonymized public replay, reproduce the exact evaluator failure, and make the narrow reviewed correction.
 - [x] Run the unchanged bounded native validator and audit source/commit integrity, version checks, cleanup, and Gboard restoration.
 - [x] Verify one native partial shared inspection, outer-profile return, and independent successor without complete-text credit.
-- [ ] Diagnose the subsequent captured shared-owner top-clipping refusal before considering a production correction.
+- [x] Diagnose the subsequent captured shared-owner top-clipping refusal before considering a production correction.
 - [ ] Complete native shared text; embedded native more remains unsupported and incomplete.
 
 Native `shared-post-inspection-1796040862531227455` verified fourteen Home advances in 325.621 seconds, then failed on the following advance with `Shared content moved relative to its outer header.`
@@ -460,6 +482,7 @@ The ten-minute native Home gate has passed.
 - [x] Physical known-off Like and Save restoration round trips, including Home Save/Unsave with native menu evidence.
 - [x] Physical public Follow restoration round trip after bounded profile-refresh fix, with the initial unfollowed state restored.
 - [x] Physical opaque native link, profile visit/return, and explicit Reel frame capture.
+- [x] Physical direct post/Reel links accepted through the separate historical receipt/source/visual audit, with current public replay checks and original failed run outcomes preserved.
 - [x] Physical Reel comment inspection and caption expansion, with source return, explicit incomplete/unknown reading reports, cleanup, and screenshot review.
 - [ ] Exact feedback receipt and evidenced Undo round trip.
 - [x] Maintained coverage evaluator that requires evidence and records missing categories.
