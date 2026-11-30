@@ -1,6 +1,29 @@
 # Facebook implementation checklist
 
-## Milestone 7 loop: one historical paid-partnership layout accepted
+## Milestone 7 loop: historical notification clearance accepted for source observation
+
+The [notification handoff](handoffs/2026-11-30-facebook-notifications.md) traces all 28 prepared XML candidates across ten failed native runs.
+Three stationary Reel source refreshes retain their original occurrences while notifications clear without input, before the next source-owned menu or profile tap.
+One separate Copy link sequence verifies notification and clipboard clearance, the original source return and an independent successor.
+The two menu candidates end without a captured clearing menu; disappearance of notification resource IDs into a full-screen System UI cover also earns no clearance credit.
+All 464 recorded source hashes, ten saved runner hashes, 19490 exact-version checks, checked cleanup, both Gboard IMEs and recorded restoration checks pass.
+
+- [x] Accept historical physical heads-up notification clearance during stationary source observation, with exact covered/clear reads, zero-input event spans and retained occurrences.
+- [x] Accept one separate historical notification/clipboard clearance after source-owned Copy link, without post-menu readiness credit.
+- [x] Verify current compatibility with 14 unchanged-frame public Browser/real Phone replays, two initial Home menu refusal replays and 129 focused maintained checks per supported runtime.
+- [x] Actually review the two permitted clear-return screenshots, preserving their original XML, hashes, failed results and pending fields in a supplemental report.
+- [ ] Capture successful native notification clearance during post-menu readiness, including the initial expanded Home menu case.
+- [ ] Capture successful native clearance of the distinct full-screen System UI cover; heads-up clearance does not establish it.
+
+The screenshots show the returned sources without notification or clipboard banners; there is no screenshot while these notifications were visible.
+XML visibility and native operation ordering establish the functional clearance evidence, without visual notification-animation credit.
+Actual historical visual totals are now 300 reviewed and 2268 permitted pending, plus three separately blocked no-results images; the prior worklist remains unchanged for supplemental reconciliation.
+No production defect or missing maintained behavior was found, production remains `add086ff`, and no new physical phone operation or production change occurred.
+The completed three-hour soak stays `coverage_incomplete`; full shared text/new clipping observation, long captions, dedicated Reel Photo, Posts, no-results, feedback Undo, remaining inspection/disclosure/notification, protected capture and historical visual review remain open.
+The next concrete task is the prepared 25-image Home visual cohort and reconciliation of this two-image supplement, without blocked-image access.
+All sessions are terminal and phone/fixture ownership is released.
+
+## Previous step: one historical paid-partnership layout accepted
 
 The [paid-partnership handoff](handoffs/2026-11-30-facebook-paid-partnership.md) accepts one captured dedicated-Reel disclosure layout with separate creator, authored text, partner display text and comment-preview ownership.
 All 21 indexed frames bind the same historical source, its fresh opaque-link receipt, original occurrence after clearance, and an independently observed native successor.
@@ -19,7 +42,7 @@ The faint overlapping comment preview and neighboring video's block artifacts/ha
 Partner/native account identity stays unknown, and absence of an advertising label never establishes organic status.
 Historical visual scope remains 298 reviewed and 2270 permitted pending across 119 runs, plus three separately blocked no-results images.
 The completed three-hour soak remains `coverage_incomplete`; full shared text/new clipping observation, long captions, dedicated Reel Photo, Posts, no-results, feedback Undo, remaining inspection/disclosure/notification and protected capture remain open.
-The next independent task can audit the prepared specific-System-UI notification candidate inventory without presuming visibility, clearance or source return.
+The subsequent operation-specific notification audit is recorded above.
 All processes are terminal and phone/fixture ownership is released.
 
 ## Previous step: historical visual scope reconciled
@@ -546,7 +569,7 @@ The ten-minute native Home gate has passed.
 - [x] Controlled diagnostic completed 18 read-only profile returns across three Reels and both Back modes; independent native reads confirmed stale Facebook relationship UI, followed by successful known-off restoration and source continuity.
 - [x] Short Reel caption expansion verified through newly revealed scoped publication metadata; 23 public regressions, both reviews, 4,501 broader tests with six skips per runtime, both final distribution builds, and a bounded native check with same-source and collapsed-state restoration pass.
 - [x] Bounded read-only waiting for an externally obscured stationary source, with immediate clipboard refusal; 18 public regressions, both reviews, 4,519 broader tests with six skips per runtime, both distributions, and a bounded native check of two Copy links plus 58 observations over 242 seconds pass.
-- [ ] Physical notification clearance during source observation; the bounded run encountered no notification.
+- [x] Physical heads-up notification clearance during source observation accepted through three separately audited historical stationary Reel refreshes; original failed runs remain failed, and full-screen-cover clearance remains open.
 - [x] Separate standards and specification review with material findings resolved.
 - [x] Native protected-content capture failure diagnosed from zero-byte captures and the Android SECURE window flag; local runner preserves unavailable evidence and forces incomplete coverage, with both reviews and nine checks per Python runtime.
 - [ ] Native screenshot evidence for protected content remains unavailable; no capture bypass or fabricated frame is permitted.
@@ -602,7 +625,7 @@ Cleanup and Gboard restoration succeeded with no pending mutation; the menu-read
 
 - [x] Notification-menu readiness retains the last uncovered reference and refuses observed contradictions under an overlay: 35 overlay regressions, 149 focused checks, both final reviews, 5,038 compatibility tests with six skips per runtime, all 213 fixture hashes, and both verified distributions.
 - [x] Bounded native Reels Copy link/source returns on `5cd44cb3`: nine links and nine advances over 261.084 seconds, with all source hashes, 276 version checks, cleanup, and Gboard restoration verified.
-- [ ] Physical notification clearance during post-menu readiness; no notification occurred in the bounded check.
+- [ ] Physical notification clearance during post-menu readiness; the historical audit finds two failed covered-menu cases and no captured clearing menu.
 
 - [x] Linked-caption column repair: both production reviews cleared, 68 related checks and independent 92-test Spec selection pass, and all 274 fixture hashes match.
   The alternate-source diagnostic recorded native collapse return, but interruption prevented a final passing record; separate cleanup recovery passed.
