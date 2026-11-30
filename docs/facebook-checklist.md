@@ -1,5 +1,23 @@
 # Facebook implementation checklist
 
+Latest completed-duration checkpoint, 2026-11-30.
+Mixed run `soak-home-settlement-diagnostic-1795979933507620512` on `362cc811` completed an uninterrupted 10812.594 seconds and remains `coverage_incomplete`.
+It verified 79 Reel, 50 Home, and 236 Search advances, all five workflow transitions, eleven caption expansions, 127 opaque links, Home image, video, comments, and profile inspections.
+Save, Like, and Follow were restored; no mutation remains pending and no runtime, uncertainty, or restoration failure was recorded.
+All 54 source/current/recorded-commit hashes, runner hash, 8130 app-version checks, checked cleanup, and both Gboard checks pass.
+Missing categories are direct links, feedback Undo, long captions, dedicated Reel Photo advancement/capture, Posts search, shared posts, and one unavailable native screenshot.
+All 189 saved PNGs remain unopened.
+The unsupported hashtag-caption collapse recovered explicitly and reached subsequent Home advances without caption credit; the full-width URL target did not occur.
+Duration is complete, but milestone 7 and the full release gate remain incomplete.
+The subsequent bounded Reels Photo attempt `image-coverage-reels-1796021821508926948` stopped in startup with `Cannot verify native Profile Settings.`, before browsing or image capture.
+Its 54 source/current/commit hashes, runner hash, four version checks, cleanup, and Gboard checks pass without screenshots or social mutations.
+The public native/minimal replay reproduces this titleless settings boundary with two taps and no gesture.
+Adding only the missing title to a diagnostic XML copy restores settings recognition without inventing a canonical URL; no production correction is claimed.
+A bounded native continuation diagnostic is being reviewed before changing account verification.
+The local Home-only long-caption runner passes both review axes; physical execution remains pending.
+Publication and merge remain separate.
+Earlier checkpoints below retain their historical scope.
+
 Latest native continuation, 2026-11-29.
 The short-scroll correction is committed as `634363cf`; the bounded native run finished after twelve Home advances with a context refusal caused by Facebook's `You're currently offline.` Toast window.
 All source/commit/runner integrity checks, 199 pin checks, cleanup, and Gboard restoration pass without screenshots or social mutations.
