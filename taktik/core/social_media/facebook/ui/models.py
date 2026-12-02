@@ -99,6 +99,26 @@ class Post:
 
 
 @dataclass(frozen=True)
+class CoveredSource:
+    content_key: str
+    bounds: Rect
+    author_bounds: Rect | None
+    media_bounds: tuple[Rect, ...]
+
+
+@dataclass(frozen=True)
+class CoveredContext:
+    """Native continuity beneath a shade; never visibility or input evidence."""
+
+    kind: str
+    viewport: Rect | None
+    query: str | None
+    search_tab: str | None
+    sources: tuple[CoveredSource, ...]
+    empty: bool
+
+
+@dataclass(frozen=True)
 class Screen:
     kind: str
     size: tuple[int, int]
@@ -126,6 +146,7 @@ class Screen:
     menu_bounds: Rect | None = None
     playback_prompt: PlaybackPrompt | None = None
     detail_header: DetailHeader | None = None
+    covered_context: CoveredContext | None = None
 
     def control(self, label):
         if not label:

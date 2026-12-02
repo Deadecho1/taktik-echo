@@ -1,6 +1,16 @@
 # Native Facebook browsing
 
-This extension is under development and has not passed its release gates.
+Native milestone 7 evidence is reconciled under explicit user waivers; final offline release checks pass on Python 3.10 and 3.14.
+The [current acceptance ledger](validation/facebook-current-gates.md) and [final handoff](handoffs/2026-12-02-facebook-milestone7-closure.md) supersede historical pending/next-step summaries in this guide.
+Complete long-caption reading, gallery-viewer traversal/return, actual Posts search, genuine no-results handling and native Sponsored disclosure are waived and remain unvalidated.
+Feedback restoration/receipt/Undo and screenshot availability/visual review are also waived.
+Step 29/30 records remain `restoration_unresolved`; no restored preference or missing screenshot is claimed.
+The exact 10812.593646003981-second historical soak remains `coverage_incomplete` under its original strict policy.
+Final acceptance reconciles historical coverage, separately accepted checks and waivers without changing native targeting, attribution, lifecycle or restoration guards.
+Discovery is stopped, cleanup is verified and the phone is released.
+Public comments and one-scroll entry framing, current filter defaults, indexed partial album captures, controlled menu/source-cover clearance, shared inspection and dedicated-Reels Photo retain their separately accepted scopes.
+Step 41 supplies actual prefix/refocus followed by exact astronomy readback, superseding older one-character-only diagnostic summaries below.
+
 After an interrupted startup or workflow transition, explicit recovery retries the last accepted account and destination request through full native verification.
 Only successful verification updates the public account, workflow, query, and search tab and starts a new occurrence.
 Failed attempts remain invalid, and observations from earlier occurrences remain stale.
@@ -22,10 +32,11 @@ Missing or unsafe ownership, uncertain input, failed return, and detail recurren
 Physical Close recovery acceptance remains pending; the passing captured replay uses a labeled synthetic continuation.
 
 Dedicated Reels recognizes the captured single-photo layout separately from video.
-Native Photo geometry, pager ancestry, creator/avatar ownership, caption, one-item counter, and action rail must agree.
+Native Photo geometry, pager ancestry, creator/avatar ownership, caption and action rail must agree with a supported captured layout, including the captured counterless variants.
 Mixed video/Photo ownership, galleries, and malformed Photo geometry remain unsupported.
 The observation exposes image media with a distinct content identity; caption completeness stays unknown and Photo caption expansion is unavailable.
-Captured public replays pass, but neither bounded phone check encountered a Photo, so native Photo observation and image capture remain unverified.
+Session 19 accepts native Photo selection, source-owned image identification, availability accounting, source-bound link/return and independent advancement.
+Screenshot availability/review is waived; this acceptance supplies no successful capture or complete caption reading.
 
 Inline Home inspection permits one adjacent forward hour-label refresh while preserving author, audience, source text, geometry, and return checks.
 Backward refresh and other header changes refuse.
@@ -39,6 +50,21 @@ Offline and compatibility gates pass; exact native clearance remains uncredited 
 Native Reel creators can expose a privacy-setting profile label or a verified profile label.
 The verified role requires a matching avatar owner and native control geometry; verification does not reveal audience, username, or stable account identity.
 Verified creators with clipped author geometry remain unavailable, while previously supported privacy-label clipping behavior remains unchanged.
+
+## Diagnostic Comment candidate selection
+
+The local [candidate diagnostic](handoffs/2026-12-01-facebook-comment-candidate.md) records a unique enabled source-owned native Comment unavailable when its parsed Control is exactly the bottom-only viewport crop and the exposed portion is uncovered.
+It grants no tap authority to that crop.
+The existing single-photo framing predicate runs next; unsupported media-empty sources are skipped through at most four public advances.
+Malformed, ambiguous, disabled, foreign, otherwise clipped or visibly covered ownership refuses.
+Fully exposed Comment eligibility, production framing and comments Close remain unchanged.
+The runner preserves the first selection or inspection exception and permits at most two read-only inventories only with a completed strict foreground/PID sample, fresh lifecycle guards and unchanged dimensions.
+An incomplete sample cannot supply that anchor; no further input follows failure before checked cleanup/Gboard.
+The reviewed native sequence permits one inspection, zero comment scrolls, at most eight entry scrolls and 300/330-second operation/session bounds.
+Preparation continuations remain explicitly simulated.
+The sole actual 42.405-second native run accepts public Home inspection through an already-exposed Comment, five visible comments, native Close at viewport top 136 and exact original-occurrence return, with successful cleanup/Gboard.
+Its 26-XML terminal replay invents no responses or return; native entry framing, bottom-clipped preselection and the historical inset Close remain unexercised.
+Step 51 subsequently accepted one source-preserving entry scroll and exact source return; no further candidate-seeking run is required.
 
 ## Ownership and enrollment
 
@@ -86,7 +112,7 @@ At most eight reads may wait for the captured transient refocus window to clear.
 Changed text/context, unresolved focus or ambiguity, uncertain typing, version drift, and lifecycle interruptions refuse without submission.
 Exact full-query readback and a fresh native Search/version check are required before Enter.
 The final native snapshot must also expose a focused, usable scoped field under the same window, geometry, and overlay rules used for typing.
-The captured native diagnostic proves one-character continuation; full-query recovery acceptance remains pending.
+Step 41 native reentry verifies prefix/refocus recovery and exact full astronomy query readback.
 Captured Reel result surfaces permit scrolling across the grid while nested action controls remain excluded.
 Leaving Search entry uses its unique visible native Back control and requires an observed Home return before account revalidation continues.
 Missing or ambiguous Back controls refuse without an Android-key fallback.
@@ -176,6 +202,29 @@ Only explicitly numbered, visible members are capturable; missing members and co
 Those validated photo tiles can supply feed drag surfaces while nested controls remain excluded.
 Album controls and count overlays do not enter authored text or change source identity as more tiles appear.
 This supports visible source crops; full gallery traversal remains unverified.
+`inspect(observation, index=0, max_scrolls=1)` optionally makes at most one controlled upward scroll to frame a bottom-clipped Home album member.
+The default `max_scrolls=0` preserves capture at the existing visible geometry.
+Framing uses the native feed's safe surfaces and exclusions, retains the author header, and requires independently measured motion with the same source and numbered media ownership.
+The original public occurrence remains selected, while its crop geometry may change.
+Reports record the requested bound, performed framing scrolls and measured movement separately from the resulting visible crop and `partial` flag.
+Insufficient exposure, unavailable framing and gallery actionability remain separate outcomes; framing never establishes gallery entry, traversal or return.
+`inspect_thread(observation, max_scrolls=0, max_entry_scrolls=4)` optionally frames a bottom-clipped single-photo Home source before opening its own Comment control.
+`max_entry_scrolls` accepts integers from zero through eight and defaults to zero, preserving inspection at the current geometry.
+Its budget is separate from `max_scrolls`, which continues to limit scrolling inside comments.
+Entry framing retains the original occurrence and complete author, publication metadata and caption through independently verified ordinary scrolls.
+Albums, shared posts, incomplete headers, changed ownership, source covers and insufficient header clearance refuse framing.
+A uniquely identified Comment clipped only at the viewport bottom can consume another entry scroll while budget and header clearance remain.
+Ambiguous geometry and other clipping refuse, and an eligible target changing during the final fresh sample does not restart framing.
+The fresh Comment must be fully exposed, enabled through its native ancestry and free of overlapping independent actions.
+Opt-in framing clears previously retained reports and media frames; a successful report adds `entry_scrolls`, `entry_movements` and `entry_requested` alongside the existing comment `scrolls` and incomplete-result fields.
+Captured public replays support four source-retaining movements, while their comments response and return are simulated.
+Native source-preserving entry framing is accepted at Step51's captured single-photo one-scroll scope, after Step50 accepted exposed-Comment inspection with zero entry scrolls.
+The diagnostic supports `--require-framing` to skip already-exposed Comments through at most four public advances and select only existing supported photo-framing sources.
+That explicit acceptance mode requires one through eight entry scrolls and exact original-occurrence return from its sole public inspection; default diagnostic behavior still accepts exposed Comments.
+Step51's native operation independently measured minus336.0 pixels, read four comments with zero comment scrolls and returned to the exact original occurrence.
+Its complete terminal replay preserves all 27 actual XML bytes; bottom-clipped Comment recurrence and the historical inset Close147 remain physically unexercised.
+Preparation replays and simulated continuations retain their separate nonphysical scopes.
+The existing comments Close geometry is unchanged.
 Profile, detail, and comment visits must return to the original occurrence.
 Comments retain separate attribution and bounded, incomplete-result reporting.
 Captured Home captions can expand in place.
@@ -214,6 +263,7 @@ An unsettled or disappeared target refuses before mutation.
 Other reactions, ambiguous authors, friendship controls, Page Like, and uncertain transport never authorize a blind retry.
 The feedback implementation accepts only the exact Not interested action and a native receipt.
 Live feedback validation requires an evidenced Undo path before it can receive round-trip credit.
+Step 54 waives that release acceptance gate, not these implementation guards or the evidence needed to claim an actual round trip.
 `ActionResult.advanced` requires a separately observed successor.
 Unknown outcomes after mutation raise `Status.UNCERTAIN` and invalidate browsing.
 Cancellation and deadline exceptions retain their original types.
@@ -256,6 +306,8 @@ Capture records contain the Git revision, source file hashes, operation sequence
 Versioned XML fixtures are anonymized and carry SHA-256 integrity manifests.
 Synthetic fixture changes in tests are explicitly constructed as variants and do not establish physical support.
 Native screenshot review is separate from XML/replay checks.
+Under Step 54, screenshot availability and review are optional acceptance evidence, including protected checkpoints and Photo image artifacts.
+Remaining functional predicates still require native behavior evidence, and an unobserved capture cannot receive image-success credit.
 Suggested Pages, People you may know, and Suggested for you group headers can provide scoped Home movement evidence without becoming posts.
 Group cards and Join/Remove controls remain excluded from gestures; this does not add Group workflows or actions.
 Anonymous recommendation controls remain excluded from scrolling, including after a Page header clips.
@@ -265,6 +317,7 @@ Large native People-card portraits can provide gesture surfaces only with matchi
 Some native Reel windows carry Android's `SECURE` flag and produce no screenshot data.
 The strict capture path refuses those results.
 The device-specific soak runner can record such failures as unavailable only with explicit current native policy evidence; it preserves XML without substituting it for visual evidence and keeps the final coverage result incomplete.
+That unchanged strict runner behavior and all historical results remain intact; the release report applies the screenshot waiver separately so unavailable capture no longer blocks milestone 7.
 
 `scripts/eval/facebook_validation.py` separates candidates, eligible opportunities, attempts, verified successes, unavailable cases, uncertainty, and restoration failures.
 Its reusable caption, media, link, profile, and comment checks verify source return before crediting results.
@@ -281,12 +334,16 @@ Its soak evaluation requires feature evidence as well as three elapsed hours.
 The current device-specific mixed runner additionally requires verified advancement from a Photo in dedicated Reels and a source-bound image capture there.
 Home image coverage cannot satisfy either Photo requirement.
 Targeted checks cannot rewrite an earlier failed soak result.
+Those are the existing evaluator/runner requirements, not the revised release scope.
+The final scope waives `long_caption`, `search_posts`, gallery, no-results and Sponsored checks, in addition to the earlier feedback and screenshot waivers.
+Dedicated-Reels Photo and complete shared inspection are separately accepted in sessions 19 and 32.
+The final reconciliation preserves strict evaluator outcomes and historical unavailable evidence, with no missing unwaived native categories.
 
 ```bash
 python -m pytest -o addopts='' -q \
   tests/unit/shared tests/unit/social_media/facebook tests/unit/social_media/x \
   tests/unit/social_media/instagram/services tests/unit/social_media/tiktok/services \
-  tests/unit/scripts/build tests/unit/scripts/eval tests/unit/scripts/lab/test_facebook_capture.py \
+  tests/unit/scripts/build tests/unit/scripts/eval tests/unit/scripts/lab/test_facebook*.py \
   tests/unit/test_package_metadata.py tests/unit/test_package_requirements.py
 python scripts/audits/audit_tree_layout.py
 python -m build --no-isolation
@@ -314,8 +371,9 @@ Native clipped or collapsed text remains incomplete; an accessible description d
 `read_more` returns outer commentary in its existing fields and shared text in a separate `shared_post` inspection report bound to the same `source_key`.
 For an already complete outer caption, it can reframe the shared body within the current feed up to the requested scroll bound.
 Every step requires independently verified movement, unchanged outer and embedded attribution, preservation of any already-known embedded body, and a visible outer author.
-On first contact with the shared card's verified native scroll-container top, clipped author and card top edges may stop at that boundary.
-The container, viewport, overlays, and scroll regions must remain unchanged, while the author bottom, card bottom, and both inset edges must translate exactly with independently established movement.
+On first contact with the shared card's verified native scroll-container top, the card top may stop at that boundary either together with the author top or while the author remains fully below it.
+An unclipped author top must translate exactly with the independently established movement.
+The container, viewport, overlays, and scroll regions must remain unchanged, while the author bottom, card bottom, and both inset edges must translate exactly with that movement.
 This captured exception supplies no movement or successor evidence itself and does not permit owner-relative reflow or continued motion of an already-clipped owner.
 The browser retains the same occurrence through its own verified framing and rechecks that occurrence before returning the report.
 It stops incomplete at the scroll bound or the outer-header retention limit.

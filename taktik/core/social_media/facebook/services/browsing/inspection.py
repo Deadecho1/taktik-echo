@@ -6,8 +6,11 @@ from dataclasses import replace
 
 from taktik.core.shared.behavior.gesture_primitives import _minimum_controlled_travel
 from taktik.core.shared.behavior.tap import free_tap_zone
-from taktik.core.shared.ui.geometry import free_regions, intersection
+from taktik.core.shared.ui.geometry import bounds, free_regions, intersection, text_of
 from taktik.core.social_media.facebook.services.browsing.version import FacebookError
+from taktik.core.social_media.facebook.ui.constants import PACKAGE
+from taktik.core.social_media.facebook.ui.nodes import native, parse, visible
+from taktik.core.social_media.facebook.ui.screen import read_screen
 
 from .engagement import source_control, tap_source
 from .inline_text import expanded_post, read_inline
@@ -114,7 +117,9 @@ def read_shared_text(app, source, max_scrolls):
     }
 
 
-def read_more(app, *, max_scrolls=4):
+def read_more(app, *, max_scrolls=4, pause_at_inline_limit=False):
+    if type(pause_at_inline_limit) is not bool:
+        raise ValueError("Inline diagnostic checkpoint flag must be a bool.")
     if (
         not isinstance(max_scrolls, int)
         or isinstance(max_scrolls, bool)
@@ -203,7 +208,13 @@ def read_more(app, *, max_scrolls=4):
             "native post text",
         )
         if detail.kind != "detail":
-            return read_inline(app, source, detail, max_scrolls)
+            return read_inline(
+                app,
+                source,
+                detail,
+                max_scrolls,
+                pause_at_inline_limit=pause_at_inline_limit,
+            )
         if len(detail.posts) == 1:
             candidate = detail.posts[0]
             if (
@@ -315,7 +326,104 @@ def open_profile(app, source):
     return profile
 
 
-def inspect_media(app, *, index=0, frame_count=1, interval=1.0):
+def frame_album(app, source, media):
+    screen = app._screen
+    if app.workflow != "home" or not source.context.get("album_count"):
+        raise unsupported("Media framing requires a native Home album.")
+    if source.author is None:
+        raise unsupported("Media framing requires the retained source author.")
+    crop = intersection(media.bounds, screen.viewport)
+    if crop == media.bounds:
+        return source, 0, None
+    if crop is None or not media.visible or crop[:3] != media.bounds[:3]:
+        raise unsupported("Media framing requires a bottom-clipped native index.")
+    margin = source.author.bounds[1] - feed_top(screen) - 48
+    if margin < _minimum_controlled_travel(screen.size[1]):
+        raise unsupported("Media framing cannot retain the source header.")
+    app._gesture(screen, distance_limit=margin)
+    after = app._context(app._snapshot(), reference=screen, scrolling=True)
+    movement = motion(screen, after)
+    matches = [
+        (index, post)
+        for index, post in enumerate(after.posts)
+        if post.content_key == source.content_key
+        and post.navigation_key == source.navigation_key
+        and post.observable
+        and post.author is not None
+        and post.author_display_name == source.author_display_name
+    ]
+    if len(matches) != 1 or movement is None or movement >= -2:
+        raise FacebookError("Media framing lost its source or native movement.")
+    index, current = matches[0]
+    indices = [item for item in current.media if item.index == media.index]
+    displacement = current.author.bounds[1] - source.author.bounds[1]
+    # The landmark mean must identify one integral source translation uniquely.
+    if (
+        abs(displacement - movement) >= 0.5
+        or current.author.bounds
+        != (
+            source.author.bounds[0],
+            source.author.bounds[1] + displacement,
+            source.author.bounds[2],
+            source.author.bounds[3] + displacement,
+        )
+        or current.author.bounds[1] < feed_top(after) + 48
+        or len(indices) != 1
+        or (indices[0].total, indices[0].kind) != (media.total, media.kind)
+        or current.context.get("album_count") != source.context.get("album_count")
+        or not indices[0].visible
+        or indices[0].bounds[:3]
+        != (media.bounds[0], media.bounds[1] + displacement, media.bounds[2])
+    ):
+        raise FacebookError("Media framing changed its author or native indices.")
+    app._select(after, index)
+    return app.observe(), 1, movement
+
+
+def indexed_media(source, index):
+    matches = (
+        [
+            m
+            for i, m in enumerate(source.media)
+            if (m.index if m.index is not None else i) == index
+        ]
+        if source is not None
+        else []
+    )
+    if len(matches) != 1:
+        raise unsupported("The requested native media index is unavailable.")
+    if any(
+        a.bounds == b.bounds
+        for i, a in enumerate(source.media)
+        for b in source.media[i + 1 :]
+    ):
+        raise unsupported("Album media geometry is ambiguous.")
+    return matches[0]
+
+
+def frame_media(app, *, index=0):
+    if not isinstance(index, int) or isinstance(index, bool) or index < 0:
+        raise ValueError("Media framing requires a nonnegative integer index.")
+    with app._operation():
+        source = app.observe()
+        media = indexed_media(source, index)
+        source, scrolls, movement = frame_album(app, source, media)
+        media = indexed_media(source, index)
+        crop = intersection(media.bounds, app._screen.viewport)
+        if not media.visible or crop is None:
+            raise unsupported("The framed native media is not visible.")
+        return {
+            "source_key": source.content_key,
+            "index": index,
+            "crop": crop,
+            "partial": crop != media.bounds,
+            "total": media.total,
+            "framing_scrolls": scrolls,
+            "framing_movement": movement,
+        }
+
+
+def inspect_media(app, *, index=0, frame_count=1, interval=1.0, max_scrolls=0):
     if (
         not isinstance(index, int)
         or isinstance(index, bool)
@@ -324,30 +432,21 @@ def inspect_media(app, *, index=0, frame_count=1, interval=1.0):
         or isinstance(frame_count, bool)
         or not 1 <= frame_count <= 8
         or not 0 <= interval <= 30
+        or not isinstance(max_scrolls, int)
+        or isinstance(max_scrolls, bool)
+        or not 0 <= max_scrolls <= 1
     ):
         raise ValueError(
-            "Media inspection requires an index, 1-8 frames and a 0-30 second interval."
+            "Media inspection requires an index, 1-8 frames, a 0-30 second interval "
+            "and 0-1 framing scrolls."
         )
     with app._operation():
         source = app.observe()
-        matches = (
-            [
-                m
-                for i, m in enumerate(source.media)
-                if (m.index if m.index is not None else i) == index
-            ]
-            if source is not None
-            else []
-        )
-        if len(matches) != 1:
-            raise unsupported("The requested native media index is unavailable.")
-        media = matches[0]
-        if len(source.media) > 1 and any(
-            a.bounds == b.bounds
-            for i, a in enumerate(source.media)
-            for b in source.media[i + 1 :]
-        ):
-            raise unsupported("Album media geometry is ambiguous.")
+        media = indexed_media(source, index)
+        scrolls, movement = 0, None
+        if max_scrolls:
+            source, scrolls, movement = frame_album(app, source, media)
+            media = indexed_media(source, index)
         crop = intersection(media.bounds, app._screen.viewport)
         if not media.visible or crop is None:
             raise unsupported("The media is not visibly capturable.")
@@ -382,10 +481,206 @@ def inspect_media(app, *, index=0, frame_count=1, interval=1.0):
             "partial": crop != media.bounds,
             "total": media.total,
             "view": "visible_source",
+            "framing_scrolls": scrolls,
+            "framing_movement": movement,
+            "framing_requested": max_scrolls,
         }
 
 
-def inspect_thread(app, *, max_posts=10, max_scrolls=4):
+def _comment_control(source):
+    return source_control(
+        source,
+        lambda label: (
+            label.startswith("Comment, ")
+            or (source.kind == "reel" and re.fullmatch(r"[\d.,KMB]+ comments", label))
+        ),
+    )
+
+
+def _entry_header(source, screen):
+    if (
+        source.author is None
+        or not source.observable
+        or not source.navigation_key
+        or source.shared_identity
+        or source.context.get("shared_post")
+        or source.kind != "post"
+        or len(source.media) != 1
+        or source.media[0].kind != "image"
+        or source.context.get("album_count")
+        or any(intersection(source.bounds, cover) for cover in screen.overlays)
+        or screen.clipboard_text is not None
+        or source.author.bounds[1] < feed_top(screen) + 48
+    ):
+        raise unsupported(
+            "Comment entry framing requires an uncovered Home photo header."
+        )
+    labels = (
+        source.navigation_key[0],
+        *source.navigation_key[1],
+        *source.navigation_key[2],
+    )
+    spans = [s for s in source.navigation_spans if s.text in labels]
+    if (
+        not source.navigation_key[1]
+        or len(source.navigation_key[2]) != 1
+        or len(spans) != len(labels)
+        or len({s.text for s in spans}) != len(labels)
+        or any(
+            not s.visible or intersection(s.bounds, screen.viewport) != s.bounds
+            for s in spans
+        )
+    ):
+        raise unsupported(
+            "Comment entry framing requires complete source header evidence."
+        )
+    return tuple(spans)
+
+
+def _frame_comment_entry(app, source):
+    screen = app._screen
+    if app.workflow != "home" or source.bounds[3] <= screen.viewport[3]:
+        raise unsupported(
+            "Comment entry framing requires a bottom-clipped Home source."
+        )
+    header = _entry_header(source, screen)
+    margin = source.author.bounds[1] - feed_top(screen) - 48
+    if margin < _minimum_controlled_travel(screen.size[1]):
+        raise unsupported("Comment entry framing cannot retain the source header.")
+    app._gesture(screen, distance_limit=margin)
+    after = app._context(app._snapshot(), reference=screen, scrolling=True)
+    movement = motion(screen, after)
+    matches = [
+        (index, post)
+        for index, post in enumerate(after.posts)
+        if post.content_key == source.content_key
+    ]
+    if len(matches) != 1 or movement is None or movement >= -2:
+        raise FacebookError("Comment entry framing lost its source or native movement.")
+    index, current = matches[0]
+    current_header = _entry_header(current, after)
+    displacement = current.author.bounds[1] - source.author.bounds[1]
+    if (
+        current.navigation_key != source.navigation_key
+        or abs(displacement - movement) >= 0.5
+        or current.bounds[:3]
+        != (source.bounds[0], source.bounds[1] + displacement, source.bounds[2])
+        or len(header) != len(current_header)
+        or any(
+            old.text != new.text
+            or new.bounds
+            != (
+                old.bounds[0],
+                old.bounds[1] + displacement,
+                old.bounds[2],
+                old.bounds[3] + displacement,
+            )
+            for old, new in zip(header, current_header)
+        )
+    ):
+        raise FacebookError("Comment entry framing changed its source header geometry.")
+    app._select(after, index)
+    return current, movement
+
+
+def _fresh_comment_entry(app, source):
+    app.guard.check()
+    if app.phone.read("app").get("package") != PACKAGE:
+        raise FacebookError("Facebook is not foreground before comments entry.")
+    raw = app.phone.read("hierarchy")
+    screen = read_screen(raw, app.phone.read("size"))
+    if app.phone.read("app").get("package") != PACKAGE:
+        raise FacebookError("Facebook lost foreground before comments entry.")
+    screen = app._context(screen)
+    matches = [
+        (i, p)
+        for i, p in enumerate(screen.posts)
+        if p.content_key == source.content_key
+    ]
+    if (
+        len(matches) != 1
+        or any(intersection(source.bounds, cover) for cover in screen.overlays)
+        or screen.clipboard_text is not None
+    ):
+        raise unsupported("Comments entry source is obscured or ambiguous.")
+    index, current = matches[0]
+    if (
+        not current.observable
+        or current.bounds != source.bounds
+        or current.navigation_key != source.navigation_key
+        or current.author != source.author
+        or current.navigation_spans != source.navigation_spans
+    ):
+        raise FacebookError("Comments entry source changed before input.")
+    target = _comment_control(current)
+    if target != _comment_control(source):
+        raise FacebookError("Comments entry control changed before input.")
+    root = parse(raw)
+    nodes = (
+        [
+            node
+            for node in root.iter("node")
+            if text_of(node) == target.label
+            and bounds(node) == target.bounds
+            and node.get("clickable") == "true"
+            and native(node)
+            and visible(node, screen.viewport, screen.overlays)
+        ]
+        if root is not None
+        else []
+    )
+    if len(nodes) != 1:
+        raise unsupported(
+            "Comments entry requires one fully exposed native source control."
+        )
+    owner_path = {nodes[0], *nodes[0].iterancestors("node")}
+    if any(
+        node not in owner_path
+        and any(
+            node.get(role) == "true"
+            for role in ("clickable", "checkable", "long-clickable")
+        )
+        and native(node)
+        and intersection(bounds(node), target.bounds)
+        for node in root.iter("node")
+    ):
+        raise unsupported("Comments entry is covered by a competing native action.")
+    app._select(screen, index)
+    return current, target
+
+
+def _comment_entry_ready(source, screen):
+    if not any(c.label.startswith("Comment, ") for c in source.controls):
+        return False
+    target = _comment_control(source)
+    spans = [span for span in source.spans if span.text == target.label]
+    if len(spans) != 1:
+        raise unsupported("Comment entry requires unambiguous native control geometry.")
+    span = spans[0]
+    if span.visible and span.bounds == target.bounds:
+        return True
+    if (
+        not span.visible
+        and span.bounds[3] > screen.viewport[3]
+        and span.bounds[:3] == target.bounds[:3]
+        and intersection(span.bounds, screen.viewport) == target.bounds
+    ):
+        return False
+    raise unsupported("Comment entry control is covered or has unsupported clipping.")
+
+
+def _comments_entry(app, source, max_scrolls):
+    movements = []
+    while not _comment_entry_ready(source, app._screen):
+        if len(movements) == max_scrolls:
+            raise unsupported("No source Comment within the entry framing limit.")
+        source, movement = _frame_comment_entry(app, source)
+        movements.append(movement)
+    source, target = _fresh_comment_entry(app, source)
+    return source, target, movements
+
+
+def inspect_thread(app, *, max_posts=10, max_scrolls=4, max_entry_scrolls=0):
     if (
         not isinstance(max_posts, int)
         or isinstance(max_posts, bool)
@@ -393,22 +688,22 @@ def inspect_thread(app, *, max_posts=10, max_scrolls=4):
         or not isinstance(max_scrolls, int)
         or isinstance(max_scrolls, bool)
         or not 0 <= max_scrolls <= 8
+        or not isinstance(max_entry_scrolls, int)
+        or isinstance(max_entry_scrolls, bool)
+        or not 0 <= max_entry_scrolls <= 8
     ):
-        raise ValueError("Comment inspection requires 1-100 posts and 0-8 scrolls.")
+        raise ValueError(
+            "Comment inspection requires 1-100 posts, 0-8 comment scrolls and 0-8 entry scrolls."
+        )
     with app._operation():
         source = app.observe()
         if source is None:
             raise unsupported("No selected post to inspect.")
-        target = source_control(
-            source,
-            lambda label: (
-                label.startswith("Comment, ")
-                or (
-                    source.kind == "reel"
-                    and re.fullmatch(r"[\d.,KMB]+ comments", label)
-                )
-            ),
-        )
+        movements = []
+        if max_entry_scrolls:
+            source, target, movements = _comments_entry(app, source, max_entry_scrolls)
+        else:
+            target = _comment_control(source)
         tap_source(app, target)
         screen = app._wait(lambda s: s.kind == "comments", "selected post comments")
         close_expected = screen.comments_close_present
@@ -450,4 +745,13 @@ def inspect_thread(app, *, max_posts=10, max_scrolls=4):
             "complete": False,
             "stop_reason": stop_reason,
             "main_author": source.author_display_name,
+            **(
+                {
+                    "entry_scrolls": len(movements),
+                    "entry_movements": movements,
+                    "entry_requested": max_entry_scrolls,
+                }
+                if max_entry_scrolls
+                else {}
+            ),
         }

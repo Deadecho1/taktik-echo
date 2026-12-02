@@ -8,7 +8,7 @@ from .models import NavigationModule, Span
 from .nodes import native, visible
 
 
-def reel_footer_signature(footer):
+def reel_footer_signature(footer, *, compact_reactions=False):
     if len(footer) != 5:
         return None
     labels = tuple(text_of(button) for button in footer)
@@ -38,11 +38,14 @@ def reel_footer_signature(footer):
         ):
             return None
     counts = []
-    for button in list(footer)[:3]:
+    for index, button in enumerate(list(footer)[:3]):
+        count_pattern = (
+            r"\d+(?:\.\d+)?K|\d+" if compact_reactions and index == 0 else r"\d+"
+        )
         if (
             len(button) != 1
             or len(button[0])
-            or not re.fullmatch(r"\d+", text_of(button[0]))
+            or not re.fullmatch(count_pattern, text_of(button[0]))
         ):
             return None
         counts.append(text_of(button[0]))

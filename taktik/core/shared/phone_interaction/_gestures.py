@@ -89,10 +89,16 @@ class Gestures:
             "bounds": zone,
             "velocity_scale": motor["velocity_scale"],
         }
-        if intent in {"page", "flick"}:
-            ok = host._strong_flick(**options, dist_cap_h=FULL_REACH_H)
-        else:
-            ok = host._human_swipe(**options, controlled=True)
+        for _ in range(3):
+            phone._check()
+            path_error = None
+            if intent in {"page", "flick"}:
+                ok = host._strong_flick(**options, dist_cap_h=FULL_REACH_H)
+            else:
+                ok = host._human_swipe(**options, controlled=True)
+            # A rejected construction has not reached input; transport failure must not retry.
+            if ok or path_error is None or intent != "scroll":
+                break
         if not ok:
             raise path_error or InteractionError(
                 "Taktik could not execute the requested gesture."

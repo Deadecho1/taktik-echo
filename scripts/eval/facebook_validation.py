@@ -3,6 +3,7 @@
 from collections import Counter
 from dataclasses import dataclass, field
 from io import BytesIO
+from math import isfinite
 
 from PIL import Image
 
@@ -134,6 +135,57 @@ def _same_source(browser, observation):
     return current
 
 
+def feedback_round_trip(browser, observation, *, coverage):
+    """Restore one public feedback action before doing any other inspection."""
+    source = _same_source(browser, observation)
+    coverage.record("feedback_undo", "attempted", identity=source.identity)
+    try:
+        changed = browser.not_interested(source)
+        successor = browser.observe()
+        if (
+            changed.advanced is not True
+            or successor.workflow != source.workflow
+            or successor.identity == source.identity
+            or successor.source_key == source.source_key
+        ):
+            raise RuntimeError("Feedback did not establish an independent successor.")
+        undone = browser.undo_feedback(successor)
+        restored = browser.observe()
+        if (
+            undone.advanced is not False
+            or restored.workflow != source.workflow
+            or restored.source_key != source.source_key
+            or restored.identity in {source.identity, successor.identity}
+        ):
+            raise RuntimeError(
+                "Feedback did not restore its source as a new occurrence."
+            )
+    except BaseException as error:
+        coverage.record(
+            "feedback_undo",
+            "uncertain"
+            if isinstance(error, InteractionError)
+            and error.result.status == Status.UNCERTAIN
+            else "restoration_failed",
+            identity=source.identity,
+            reason=f"{type(error).__name__}: {error}",
+        )
+        raise
+    report = {
+        "source": {"identity": source.identity, "source_key": source.source_key},
+        "successor": {
+            "identity": successor.identity,
+            "source_key": successor.source_key,
+        },
+        "restored": {
+            "identity": restored.identity,
+            "source_key": restored.source_key,
+        },
+    }
+    coverage.record("feedback_undo", "verified", **report)
+    return report
+
+
 def _bounded_scrolls(report, maximum):
     scrolls = report.get("scrolls", 0)
     if type(scrolls) is not int or not 0 <= scrolls <= maximum:
@@ -141,10 +193,15 @@ def _bounded_scrolls(report, maximum):
     return scrolls
 
 
-def check_caption(browser, observation, *, coverage, max_scrolls=4):
+def check_caption(
+    browser, observation, *, coverage, max_scrolls=4, pause_at_inline_limit=False
+):
+    if type(pause_at_inline_limit) is not bool:
+        raise ValueError("Inline diagnostic checkpoint flag must be a bool.")
     source = _same_source(browser, observation)
     coverage.record("read_more", "attempted", identity=source.identity)
-    report = browser.read_more(source, max_scrolls=max_scrolls)
+    options = {"pause_at_inline_limit": True} if pause_at_inline_limit else {}
+    report = browser.read_more(source, max_scrolls=max_scrolls, **options)
     _same_source(browser, source)
     scrolls = _bounded_scrolls(report, max_scrolls)
     viewports = report.get("reading_viewports")
@@ -191,7 +248,11 @@ def check_caption(browser, observation, *, coverage, max_scrolls=4):
     return report
 
 
-def check_media(browser, observation, *, coverage, index=0, frame_count=1, interval=1):
+def check_media(
+    browser, observation, *, coverage, index=0, frame_count=1, interval=1, max_scrolls=0
+):
+    if type(max_scrolls) is not int or not 0 <= max_scrolls <= 1:
+        raise ValueError("Media coverage requires 0-1 framing scrolls.")
     source = _same_source(browser, observation)
     matches = [m for m in source.post_context["media"] if m["index"] == index]
     if len(matches) != 1:
@@ -200,9 +261,41 @@ def check_media(browser, observation, *, coverage, index=0, frame_count=1, inter
     feature = "image" if media["kind"] == "image" else "video"
     coverage.record(feature, "attempted", identity=source.identity, index=index)
     report = browser.inspect(
-        source, index=index, frame_count=frame_count, interval=interval
+        source,
+        index=index,
+        frame_count=frame_count,
+        interval=interval,
+        **({"max_scrolls": max_scrolls} if max_scrolls else {}),
     )
-    _same_source(browser, source)
+    current = _same_source(browser, source)
+    if max_scrolls or any(
+        key in report
+        for key in ("framing_requested", "framing_scrolls", "framing_movement")
+    ):
+        scrolls = report.get("framing_scrolls")
+        movement = report.get("framing_movement")
+        if (
+            type(report.get("framing_requested")) is not int
+            or report["framing_requested"] != max_scrolls
+            or type(scrolls) is not int
+            or not 0 <= scrolls <= max_scrolls
+            or (scrolls == 0 and movement is not None)
+            or (
+                scrolls == 1
+                and (
+                    type(movement) not in (int, float)
+                    or not isfinite(movement)
+                    or movement >= -2
+                )
+            )
+        ):
+            raise RuntimeError("Media coverage lacks bounded native framing evidence.")
+        matches = [m for m in current.post_context["media"] if m["index"] == index]
+        if len(matches) != 1 or any(
+            matches[0].get(key) != media.get(key) for key in ("kind", "total")
+        ):
+            raise RuntimeError("Framing changed the native media index ownership.")
+        media = matches[0]
     crop = tuple(report["crop"])
     outer = tuple(media["bounds"])
     if (

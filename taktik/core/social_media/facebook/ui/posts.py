@@ -13,7 +13,7 @@ from .captions import (
 from .constants import PACKAGE
 from .media import photo_sphere
 from .models import Control, Media, Post, Span
-from .nodes import controls, exposed, spans, uncovered_part, visible
+from .nodes import controls, exposed, native, spans, uncovered_part, visible
 from .reel_authors import read_reel_author
 from .reel_layouts import reel_layouts
 from .reel_readiness import clipped_reel_author, occluded_reel_author
@@ -33,13 +33,85 @@ LIKE_OFF = frozenset(
 LIKE_ON = "Like button, pressed. Double tap and hold to change reaction."
 
 
+def indexed_photo_node(node):
+    if node.get("class") == "android.widget.Button":
+        return True
+    return (
+        node.get("class") == "android.widget.ImageView"
+        and node.get("clickable") == "true"
+        and not len(node)
+        and not any(
+            parent.get("class") in {"android.widget.Button", "android.widget.ImageView"}
+            for parent in node.iterancestors()
+        )
+        and native(node)
+    )
+
+
 def album_counter(node):
     match = re.fullmatch(r"\+(\d+)", text_of(node))
-    return match is not None and any(
-        text_of(sibling) == f"{match[1]} more photos"
-        and sibling.get("class") == "android.widget.ImageView"
-        and bounds(sibling) == bounds(node)
-        for sibling in node.getparent()
+    return match is not None and (
+        any(
+            text_of(sibling) == f"{match[1]} more photos"
+            and sibling.get("class") == "android.widget.ImageView"
+            and bounds(sibling) == bounds(node)
+            for sibling in node.getparent()
+        )
+        or unlabeled_collage_counter(node)
+    )
+
+
+def unlabeled_collage_counter(node):
+    tile = node.getparent()
+    collage = tile.getparent()
+    if (
+        collage is None
+        or tile.get("class") != "android.view.ViewGroup"
+        or tile.get("clickable") != "true"
+        or text_of(tile)
+        or len(tile) != 2
+        or tile[1] is not node
+        or node.get("class") != "android.view.ViewGroup"
+        or node.get("clickable") != "false"
+        or len(node)
+        or node.get("text") != node.get("content-desc")
+    ):
+        return False
+    image = tile[0]
+    if (
+        image.get("class") != "android.widget.ImageView"
+        or image.get("clickable") != "false"
+        or text_of(image)
+        or len(image)
+        or not bounds(node)
+        or bounds(node) != bounds(image)
+        or bounds(node) != bounds(tile)
+        or collage.get("class") != "android.view.ViewGroup"
+        or collage.get("clickable") != "false"
+        or text_of(collage)
+        or len(collage) < 3
+    ):
+        return False
+    for member in collage:
+        if member is tile:
+            continue
+        if (
+            member.get("class") != "android.widget.ImageView"
+            or member.get("clickable") != "true"
+            or text_of(member)
+            or len(member)
+        ):
+            return False
+    if any(
+        not native(member) or member.get("scrollable") != "false"
+        for member in (collage, node, image, *collage)
+    ):
+        return False
+    rectangles = [bounds(member) for member in collage]
+    return not any(
+        intersection(rectangle, other)
+        for index, rectangle in enumerate(rectangles)
+        for other in rectangles[index + 1 :]
     )
 
 
@@ -303,7 +375,7 @@ def feed_posts(window, viewport, overlays):
                 if (
                     member
                     and 1 <= int(member[1]) <= int(member[2])
-                    and node.get("class") == "android.widget.Button"
+                    and indexed_photo_node(node)
                     and bounds(node)
                     and exposed(node)
                 ):

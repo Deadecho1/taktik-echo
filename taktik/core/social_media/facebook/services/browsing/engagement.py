@@ -7,7 +7,10 @@ from taktik.core.shared.browsing import ActionResult
 from taktik.core.shared.phone_interaction import InteractionError, Result, Status
 from taktik.core.shared.ui.geometry import free_regions, intersection
 from taktik.core.social_media.facebook.services.browsing.version import FacebookError
-from taktik.core.social_media.facebook.ui.menu_tail import tail_at_edge, translated_tail
+from taktik.core.social_media.facebook.ui.menus.tail import (
+    tail_at_edge,
+    translated_tail,
+)
 from taktik.core.social_media.facebook.ui.posts import LIKE_OFF, LIKE_ON
 
 from .navigation import ATTEMPTS, unsupported

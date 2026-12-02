@@ -7,6 +7,7 @@ from taktik.core.shared.ui.geometry import bounds, text_of
 from .models import NavigationModule, Span
 from .nodes import native, uncovered_part, visible
 from .reel_tail import reel_tail
+from .survey_tail import survey_tail
 
 
 def named(row, label, class_name):
@@ -315,6 +316,7 @@ def feed_modules(window, viewport, overlays):
         for module in (
             body,
             reel_tail(row, body, viewport, overlays),
+            survey_tail(row, body, viewport, overlays),
             recommendation(row, viewport, overlays),
         ):
             if module is not None:

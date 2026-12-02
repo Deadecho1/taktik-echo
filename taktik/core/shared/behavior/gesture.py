@@ -13,13 +13,14 @@ import math
 import os
 import random
 from functools import lru_cache
-from typing import Dict, List, Optional, Tuple
 
 from loguru import logger
 
 from taktik.core.shared.behavior.sampling import sample_within
 
-_CALIBRATION_FILE = os.path.join(os.path.dirname(__file__), "human_scroll_calibration.json")
+_CALIBRATION_FILE = os.path.join(
+    os.path.dirname(__file__), "human_scroll_calibration.json"
+)
 
 # Screen envelope of a vertical swipe, as fractions of the screen height. The start stays clear of
 # the status bar and of the bottom tab bars; the end stays on the glass.
@@ -36,7 +37,7 @@ SWIPE_FLOOR_H = 0.09
 
 
 @lru_cache(maxsize=1)
-def load_calibration() -> Dict:
+def load_calibration() -> dict:
     """Load (and cache) the human-scroll calibration. Returns a minimal safe default if
     the file is missing/corrupt so the caller never crashes a workflow over telemetry."""
     try:
@@ -76,7 +77,7 @@ def _ease(t: float) -> float:
 
 def _bezier_path(
     sx: float, sy: float, ex: float, ey: float, *, points: int, curve_px: float
-) -> List[List[int]]:
+) -> list[list[int]]:
     """Quadratic-bezier path from start to end with a perpendicular mid control offset,
     sampled at eased parameter values so the velocity is non-uniform (human)."""
     mx, my = (sx + ex) / 2.0, (sy + ey) / 2.0
@@ -86,18 +87,19 @@ def _bezier_path(
     perp_x, perp_y = -dy / length, dx / length
     cx, cy = mx + perp_x * curve_px, my + perp_y * curve_px
 
-    path: List[List[int]] = []
+    path: list[list[int]] = []
     for i in range(points + 1):
         t = _ease(i / points)
         omt = 1.0 - t
         x = omt * omt * sx + 2 * omt * t * cx + t * t * ex
         y = omt * omt * sy + 2 * omt * t * cy + t * t * ey
-        path.append([int(round(x)), int(round(y))])
+        path.append([round(x), round(y)])
     return path
 
 
-def travel_room(screen_h: int, direction: str,
-                start_band: Optional[Tuple[float, float]] = None) -> float:
+def travel_room(
+    screen_h: int, direction: str, start_band: tuple[float, float] | None = None
+) -> float:
     """Longest vertical travel the envelope allows from the starts a gesture may use, in pixels.
 
     Up: from the highest allowed start down to the top edge. Down: from the lowest allowed start
@@ -108,8 +110,9 @@ def travel_room(screen_h: int, direction: str,
     return _END_MAX_H * screen_h - start_lo
 
 
-def _start_interval(screen_h: int,
-                    start_band: Optional[Tuple[float, float]]) -> Tuple[float, float]:
+def _start_interval(
+    screen_h: int, start_band: tuple[float, float] | None
+) -> tuple[float, float]:
     lo, hi = _START_MIN_H * screen_h, _START_MAX_H * screen_h
     if start_band is None:
         return lo, hi
@@ -124,11 +127,16 @@ def _start_interval(screen_h: int,
 def _sampled_start_x(base, screen_w: int, rng) -> float:
     return sample_within(
         lambda: base["nx"] * screen_w + rng.uniform(-0.015, 0.015) * screen_w,
-        0.06 * screen_w, 0.94 * screen_w, rng=rng, edge_band=0.03 * screen_w,
+        0.06 * screen_w,
+        0.94 * screen_w,
+        rng=rng,
+        edge_band=0.03 * screen_w,
     )
 
 
-def _sampled_travel_geometry(screen_w, screen_h, direction, start_band, dist_floor_h, rng):
+def _sampled_travel_geometry(
+    screen_w, screen_h, direction, start_band, dist_floor_h, rng
+):
     """Start, end and travel of a swipe that replays the travel of a real one."""
     floor_px = dist_floor_h * screen_h
     # Only swipes long enough to move the feed qualify, rather than lifting the short ones to
@@ -142,27 +150,44 @@ def _sampled_travel_geometry(screen_w, screen_h, direction, start_band, dist_flo
     start_lo, start_hi = _START_MIN_H * screen_h, _START_MAX_H * screen_h
     if start_band is not None:
         lo, hi = min(start_band), max(start_band)
-        sy = sample_within(lambda: rng.uniform(lo, hi), start_lo, start_hi,
-                           rng=rng, edge_band=max(hi - lo, 0.01 * screen_h))
+        sy = sample_within(
+            lambda: rng.uniform(lo, hi),
+            start_lo,
+            start_hi,
+            rng=rng,
+            edge_band=max(hi - lo, 0.01 * screen_h),
+        )
     else:
         sy = sample_within(
             lambda: base["ny"] * screen_h + rng.uniform(-0.02, 0.02) * screen_h,
-            start_lo, start_hi, rng=rng, edge_band=0.04 * screen_h,
+            start_lo,
+            start_hi,
+            rng=rng,
+            edge_band=0.04 * screen_h,
         )
     sampled_dy = abs(base["ndy"]) * screen_h
     # The floor guarantees the gesture always moves the feed and is never read as a tap.
-    dy_mag = sampled_dy if sampled_dy >= floor_px else floor_px + rng.uniform(0.0, 0.03) * screen_h
+    dy_mag = (
+        sampled_dy
+        if sampled_dy >= floor_px
+        else floor_px + rng.uniform(0.0, 0.03) * screen_h
+    )
     # The end stays on the glass. When the travel asks for more room than there is, the finger
     # lifts somewhere within a finger-width of the edge, not on one fixed row.
     ey = sy + sign * dy_mag
     if not _END_MIN_H * screen_h <= ey <= _END_MAX_H * screen_h:
-        edge = _END_MIN_H * screen_h if ey < _END_MIN_H * screen_h else _END_MAX_H * screen_h
+        edge = (
+            _END_MIN_H * screen_h
+            if ey < _END_MIN_H * screen_h
+            else _END_MAX_H * screen_h
+        )
         ey = edge + math.copysign(rng.uniform(0.0, 0.02) * screen_h, sy - edge)
     return sx, sy, ey, dy_mag, base, pool
 
 
-def _requested_travel_geometry(screen_w, screen_h, direction, distance, start_band,
-                               dist_floor_h, dist_cap_h, rng):
+def _requested_travel_geometry(
+    screen_w, screen_h, direction, distance, start_band, dist_floor_h, dist_cap_h, rng
+):
     """Start, end and travel of a swipe asked to cover `distance` pixels.
 
     The start is drawn among the REAL starts from which that travel fits on the glass: a start
@@ -173,8 +198,10 @@ def _requested_travel_geometry(screen_w, screen_h, direction, distance, start_ba
     requested = max(distance, dist_floor_h * screen_h)
     room = travel_room(screen_h, direction, start_band)
     if requested > room:
-        logger.debug(f"swipe travel bounded to the room: requested {round(requested)} px, "
-                     f"room {round(room)} px ({direction})")
+        logger.debug(
+            f"swipe travel bounded to the room: requested {round(requested)} px, "
+            f"room {round(room)} px ({direction})"
+        )
     target = min(requested, dist_cap_h * screen_h, room)
     # The finger may lift within a finger-width of the edge, never short of this share.
     need = _FULL_TRAVEL_SHARE * target
@@ -191,23 +218,39 @@ def _requested_travel_geometry(screen_w, screen_h, direction, distance, start_ba
     strip = min(0.04 * screen_h, start_hi - start_lo)
     if start_band is not None:
         lo, hi = min(start_band), max(start_band)
-        sy = sample_within(lambda: rng.uniform(lo, hi), start_lo, start_hi,
-                           rng=rng, edge_band=strip)
+        sy = sample_within(
+            lambda: rng.uniform(lo, hi), start_lo, start_hi, rng=rng, edge_band=strip
+        )
     else:
         sy = sample_within(
             lambda: base["ny"] * screen_h + rng.uniform(-0.02, 0.02) * screen_h,
-            start_lo, start_hi, rng=rng, edge_band=strip,
+            start_lo,
+            start_hi,
+            rng=rng,
+            edge_band=strip,
         )
 
     sign = -1.0 if direction == "up" else 1.0
     ey = sy + sign * target
     if not _END_MIN_H * screen_h <= ey <= _END_MAX_H * screen_h:
-        edge = _END_MIN_H * screen_h if ey < _END_MIN_H * screen_h else _END_MAX_H * screen_h
+        edge = (
+            _END_MIN_H * screen_h
+            if ey < _END_MIN_H * screen_h
+            else _END_MAX_H * screen_h
+        )
         # The lift stays within a finger-width of the edge and never costs the travel its share.
         slack = abs(sy - edge) - need
-        offset = (sample_within(lambda: rng.uniform(0.0, 0.02 * screen_h), 0.0, slack,
-                                rng=rng, edge_band=slack)
-                  if slack > 0 else 0.0)
+        offset = (
+            sample_within(
+                lambda: rng.uniform(0.0, 0.02 * screen_h),
+                0.0,
+                slack,
+                rng=rng,
+                edge_band=slack,
+            )
+            if slack > 0
+            else 0.0
+        )
         ey = edge + math.copysign(offset, sy - edge)
     return sx, sy, ey, target, base, pool
 
@@ -217,12 +260,12 @@ def sample_swipe(
     screen_h: int,
     *,
     direction: str = "up",
-    distance_px: Optional[float] = None,
-    start_band: Optional[Tuple[float, float]] = None,
+    distance_px: float | None = None,
+    start_band: tuple[float, float] | None = None,
     dist_floor_h: float = SWIPE_FLOOR_H,
     dist_cap_h: float = 0.34,
-    rng: Optional[random.Random] = None,
-) -> Tuple[List[List[int]], float]:
+    rng: random.Random | None = None,
+) -> tuple[list[list[int]], float]:
     """Build a human swipe for the target screen.
 
     Args:
@@ -254,12 +297,23 @@ def sample_swipe(
     rng = rng or random
     if distance_px is not None:
         sx, sy, ey, dy_mag, base, pool = _requested_travel_geometry(
-            screen_w, screen_h, direction, abs(distance_px), start_band,
-            dist_floor_h, dist_cap_h, rng,
+            screen_w,
+            screen_h,
+            direction,
+            abs(distance_px),
+            start_band,
+            dist_floor_h,
+            dist_cap_h,
+            rng,
         )
     else:
         sx, sy, ey, dy_mag, base, pool = _sampled_travel_geometry(
-            screen_w, screen_h, direction, start_band, dist_floor_h, rng,
+            screen_w,
+            screen_h,
+            direction,
+            start_band,
+            dist_floor_h,
+            rng,
         )
     actual_dy = abs(ey - sy)
 
@@ -274,9 +328,13 @@ def sample_swipe(
         return item["ndx"] / (abs(item["ndy"]) or 0.17)
 
     dx = sample_within(
-        lambda: drift_of(rng.choice(pool)) * actual_dy + rng.uniform(-0.01, 0.01) * screen_w,
-        max(-max_dx, 0.04 * screen_w - sx), min(max_dx, 0.96 * screen_w - sx),
-        rng=rng, first=drift_of(base) * actual_dy + rng.uniform(-0.01, 0.01) * screen_w,
+        lambda: (
+            drift_of(rng.choice(pool)) * actual_dy + rng.uniform(-0.01, 0.01) * screen_w
+        ),
+        max(-max_dx, 0.04 * screen_w - sx),
+        min(max_dx, 0.96 * screen_w - sx),
+        rng=rng,
+        first=drift_of(base) * actual_dy + rng.uniform(-0.01, 0.01) * screen_w,
     )
     ex = sx + dx
 
@@ -290,8 +348,12 @@ def sample_swipe(
         return item["dur"] * min(max(scale, 0.7), 1.4)
 
     duration_ms = sample_within(
-        lambda: stretched_ms(rng.choice(pool)) * rng.uniform(0.9, 1.12), 90.0, 850.0,
-        rng=rng, first=stretched_ms(base) * rng.uniform(0.9, 1.12), edge_band=(20.0, 150.0),
+        lambda: stretched_ms(rng.choice(pool)) * rng.uniform(0.9, 1.12),
+        90.0,
+        850.0,
+        rng=rng,
+        first=stretched_ms(base) * rng.uniform(0.9, 1.12),
+        edge_band=(20.0, 150.0),
     )
 
     # Very slight sideways bow on top of the end-point drift (random side). Kept small —
@@ -308,7 +370,7 @@ def sample_swipe(
     return path, duration_ms / 1000.0
 
 
-def sample_reading_pause(rng: Optional[random.Random] = None) -> float:
+def sample_reading_pause(rng: random.Random | None = None) -> float:
     """Reading pause between scroll bursts, in seconds.
 
     Bootstrapped from the calibrated inter-scroll gaps, falling back to the dwell figures and
@@ -320,7 +382,7 @@ def sample_reading_pause(rng: Optional[random.Random] = None) -> float:
     return rng.choice(pool) / 1000.0 * rng.uniform(0.9, 1.12)
 
 
-def sample_burst_gap(rng: Optional[random.Random] = None) -> float:
+def sample_burst_gap(rng: random.Random | None = None) -> float:
     """The pause between two flicks of the SAME burst, in seconds (real inter-flick gaps,
     median ~1.18s, range ~0.6-2.4s). This length is essential for smoothness: it lets the
     previous fling's coast die before the next finger-down, so the next flick does not CATCH

@@ -254,3 +254,67 @@ def test_comments_cannot_claim_completeness_at_a_traversal_limit(inspection):
     with pytest.raises(RuntimeError, match="incomplete"):
         check_comments(browser, source, coverage=coverage)
     assert coverage.missing({"comments"}) == ["comments"]
+
+
+@pytest.mark.parametrize("limit", [False, True, None, 0.0, 1.0, -1, 2])
+def test_media_framing_rejects_invalid_limits_before_inspection(inspection, limit):
+    browser, source, coverage = inspection
+    with pytest.raises(ValueError, match="framing scrolls"):
+        check_media(browser, source, coverage=coverage, max_scrolls=limit)
+    assert not coverage.events
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("framing_requested", None),
+        ("framing_requested", True),
+        ("framing_requested", 0),
+        ("framing_scrolls", None),
+        ("framing_scrolls", True),
+        ("framing_scrolls", -1),
+        ("framing_scrolls", 2),
+        ("framing_movement", None),
+        ("framing_movement", True),
+        ("framing_movement", 0),
+        ("framing_movement", -1),
+        ("framing_movement", float("nan")),
+        ("framing_movement", -float("inf")),
+    ],
+)
+def test_media_framing_requires_bounded_report_before_credit(inspection, field, value):
+    browser, source, coverage = inspection
+    report = {
+        "framing_requested": 1,
+        "framing_scrolls": 1,
+        "framing_movement": -330,
+    }
+    report[field] = value
+    browser.inspect = lambda *a, **kw: report
+    with pytest.raises(RuntimeError, match="framing evidence"):
+        check_media(browser, source, coverage=coverage, max_scrolls=1)
+    assert coverage.missing({"image"}) == ["image"]
+
+
+def test_unperformed_framing_cannot_report_movement(inspection):
+    browser, source, coverage = inspection
+    browser.inspect = lambda *a, **kw: {
+        "framing_requested": 1,
+        "framing_scrolls": 0,
+        "framing_movement": -330,
+    }
+    with pytest.raises(RuntimeError, match="framing evidence"):
+        check_media(browser, source, coverage=coverage, max_scrolls=1)
+    assert coverage.missing({"image"}) == ["image"]
+
+
+def test_default_media_inspection_cannot_credit_an_unrequested_scroll(inspection):
+    browser, source, coverage = inspection
+    browser.inspect = lambda *a, **kw: {
+        "framing_requested": 1,
+        "framing_scrolls": 1,
+        "framing_movement": -330,
+    }
+    with pytest.raises(RuntimeError, match="framing evidence"):
+        check_media(browser, source, coverage=coverage)
+    assert coverage.missing({"image"}) == ["image"]

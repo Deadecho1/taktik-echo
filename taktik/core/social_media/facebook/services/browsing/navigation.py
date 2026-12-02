@@ -13,8 +13,14 @@ from taktik.core.social_media.facebook.services.browsing.version import (
     VersionGuard,
 )
 from taktik.core.social_media.facebook.ui.account import FacebookAccount
+from taktik.core.social_media.facebook.ui.overlays.system_cover import (
+    context_evidence,
+    source_evidence,
+)
 from taktik.core.social_media.facebook.ui.screen import read_screen
 from taktik.core.social_media.facebook.ui.shared_posts import compatible_shared
+from taktik.core.social_media.facebook.ui.startup import blank_startup
+from taktik.core.social_media.facebook.ui.survey_tail import moving_survey_tails
 
 ATTEMPTS = 8
 MAX_GESTURES = 32
@@ -144,12 +150,16 @@ def shared_header_clipped(before, after, previous, current, shift):
     edge = container[1]
     old, new = previous.author.bounds, current.author.bounds
     inset, moved_inset = previous.embedded_bounds, current.embedded_bounds
+    author_top = old[1] + shift
+    author_clipped = author_top < edge and new[1] == edge
+    author_unclipped = author_top > edge and new[1] == author_top
     # Only first contact with the owned native boundary has captured evidence.
     return (
         old[1] > edge
         and previous.bounds[1] > edge
-        and old[1] + shift < edge
-        and new[1] == current.bounds[1] == edge
+        and previous.bounds[1] + shift < edge
+        and current.bounds[1] == edge
+        and (author_clipped or author_unclipped)
         and new[3] > edge
         and new[0::2] == old[0::2]
         and new[3] - old[3] == shift
@@ -173,6 +183,8 @@ def motion(before, after):
 
 def landmark_motion(before, after):
     reel_tails = moving_reel_tails(before, after)
+    if before.viewport is not None:
+        reel_tails |= moving_survey_tails(before, after, feed_top(before))
     module_owners = {}
     for screen in (before, after):
         for module in screen.navigation_modules:
@@ -189,7 +201,10 @@ def landmark_motion(before, after):
         result = []
         modules = Counter(module.key for module in screen.navigation_modules)
         for module in screen.navigation_modules:
-            if module.key[0] == "reel_tail" and module.key not in reel_tails:
+            if (
+                module.key[0] in {"reel_tail", "survey_tail"}
+                and module.key not in reel_tails
+            ):
                 continue
             known = module_owners.get(module.key, ())
             if (
@@ -366,6 +381,18 @@ def scroll_region(screen, *, settings=False):
     return max(candidates, key=lambda r: (r[3] - r[1], r[2] - r[0])), tuple(exclusions)
 
 
+def can_retry_scroll(before, after):
+    region, _ = scroll_region(before)
+    _, exclusions = scroll_region(after)
+    return (
+        intersection(region, after.viewport) == region
+        and any(
+            intersection(region, native) == region for native in after.scroll_regions
+        )
+        and not any(intersection(region, control) for control in exclusions)
+    )
+
+
 def feed_top(screen):
     top = min(
         [screen.viewport[1]]
@@ -383,6 +410,76 @@ def feed_top(screen):
         ):
             top = bottom
     return top
+
+
+def text_geometry(spans):
+    return tuple((span.text, span.bounds) for span in spans)
+
+
+def module_layout_evidence(modules):
+    return tuple(
+        (
+            module.key,
+            text_geometry(module.spans),
+            module.surfaces,
+            module.text_anchors,
+            module.owner,
+        )
+        for module in modules
+    )
+
+
+def post_layout_evidence(post):
+    media = tuple(
+        (item.kind, item.bounds, item.description, item.index, item.total)
+        for item in post.media
+    )
+    return (
+        post.kind,
+        post.navigation_key,
+        post.shared_identity,
+        post.caption_complete,
+        text_geometry(post.spans),
+        media,
+    )
+
+
+def overlay_only_card_change(previous, current, changed_overlays):
+    if previous.bounds != current.bounds:
+        return False
+    if previous.content_key == current.content_key:
+        return True
+    exposed = previous if previous.observable else current
+    return (
+        previous.observable != current.observable
+        and exposed.author is not None
+        and any(intersection(exposed.author.bounds, rect) for rect in changed_overlays)
+        and bool(previous.navigation_key)
+        and post_layout_evidence(previous) == post_layout_evidence(current)
+    )
+
+
+def stationary_unselected_overlay(before, after, selected):
+    """Keep Home continuity when only another card loses or regains visibility."""
+    changed_overlays = set(before.overlays) ^ set(after.overlays)
+    if (
+        selected is None
+        or not selected.observable
+        or before.posts.count(selected) != 1
+        or after.posts.count(selected) != 1
+        or (before.size, before.viewport, before.scroll_regions)
+        != (after.size, after.viewport, after.scroll_regions)
+        or module_layout_evidence(before.navigation_modules)
+        != module_layout_evidence(after.navigation_modules)
+        or len(before.posts) != len(after.posts)
+        or not changed_overlays
+        or any(intersection(selected.bounds, rect) for rect in changed_overlays)
+    ):
+        return False
+    return all(
+        overlay_only_card_change(previous, current, changed_overlays)
+        for previous, current in zip(before.posts, after.posts)
+    )
 
 
 class Facebook:
@@ -413,10 +510,18 @@ class Facebook:
             self.verified_account = None
             raise
 
-    def _snapshot(self):
+    def _snapshot(self, *, startup=False):
         if self.phone.read("app").get("package") != PACKAGE:
             raise FacebookError("Facebook is not foreground.")
-        screen = read_screen(self.phone.read("hierarchy"), self.phone.read("size"))
+        xml, size = self.phone.read("hierarchy"), self.phone.read("size")
+        screen = read_screen(xml, size)
+        if (
+            startup
+            and screen.kind == "unsupported"
+            and screen.reason == "unrecognized native layout"
+            and blank_startup(xml, size)
+        ):
+            screen = replace(screen, kind="startup_pending")
         if self.phone.read("app").get("package") != PACKAGE:
             raise FacebookError("Facebook lost foreground while reading.")
         return screen
@@ -460,12 +565,13 @@ class Facebook:
             "parent context after detail Close",
         )
 
-    def _home(self, *, from_profile=None):
-        screen = self._snapshot()
+    def _home(self, *, from_profile=None, startup=False):
+        screen = self._snapshot(startup=startup)
         previous, settled = None, 0
         search_exit_pending = False
         detail_closed = False
         for _ in range(ATTEMPTS):
+            startup = startup and screen.kind in {"missing_window", "startup_pending"}
             if from_profile is not None:
                 if screen.kind not in {"own_profile", "home", "feed", "missing_window"}:
                     raise FacebookError(
@@ -501,9 +607,9 @@ class Facebook:
                 screen = self._close_detail(screen)
                 detail_closed = True
                 continue
-            if screen.kind == "missing_window":
+            if screen.kind in {"missing_window", "startup_pending"}:
                 self.phone.wait(0.3, purpose="readiness")
-                screen = self._snapshot()
+                screen = self._snapshot(startup=startup)
                 continue
             if screen.kind == "feed":
                 before = screen
@@ -549,6 +655,8 @@ class Facebook:
             else:
                 raise unsupported("Cannot return to Home from " + screen.kind)
             screen = self._snapshot()
+        if screen.kind == "startup_pending":
+            raise unsupported("Cannot return to Home from unsupported")
         raise FacebookError("Facebook Home return limit reached.")
 
     def _check_profile_name(self, profile, expected):
@@ -559,7 +667,7 @@ class Facebook:
             raise FacebookError("Facebook own-profile display name does not match.")
 
     def _verify_account(self, expected):
-        home = self._home()
+        home = self._home(startup=True)
         profiles = [
             c.label for c in home.controls if c.label.startswith("Profile, tab ")
         ]
@@ -686,7 +794,12 @@ class Facebook:
             stationary = [(p.content_key, p.bounds) for p in screen.posts] == [
                 (p.content_key, p.bounds) for p in reference.posts
             ]
-            if (scrolling and motion(reference, screen) is not None) or stationary:
+            if (
+                (scrolling and motion(reference, screen) is not None)
+                or stationary
+                or not scrolling
+                and stationary_unselected_overlay(reference, screen, self._post)
+            ):
                 screen = replace(screen, kind="home")
         if screen.kind != expected or (
             self.workflow == "search"
@@ -757,10 +870,60 @@ class Facebook:
                 screen = self._snapshot()
         raise FacebookError("The Reel author layout did not settle.")
 
+    def _covered_source(self, screen):
+        if not self.browsing_valid or self._screen is None:
+            raise FacebookError("Start Facebook and verify its account first.")
+        if screen.size != self._screen.size:
+            raise FacebookError("Facebook display geometry changed under a cover.")
+        evidence = screen.covered_context
+        if evidence is None:
+            return
+        expected = "search_results" if self.workflow == "search" else self.workflow
+        home_feed = (
+            expected == "home"
+            and evidence.kind == "feed"
+            and self._screen.kind == "home"
+            and evidence.sources == context_evidence(self._screen).sources
+        )
+        if (evidence.kind != expected and not home_feed) or (
+            self.workflow == "search"
+            and (evidence.query != self.query or evidence.search_tab != self.search_tab)
+        ):
+            raise FacebookError("Facebook browsing context changed under a cover.")
+        if evidence.viewport != self._screen.viewport or (
+            self._post is not None
+            and evidence.sources.count(source_evidence(self._post)) != 1
+        ):
+            raise FacebookError(
+                "The selected Facebook occurrence changed under a cover."
+            )
+        if self._post is None and not evidence.empty:
+            raise FacebookError("The empty Facebook context changed under a cover.")
+
+    def _source_after_cover(self, screen, post):
+        if (
+            screen.size != self._screen.size
+            or screen.viewport != self._screen.viewport
+            or source_evidence(post) != source_evidence(self._post)
+        ):
+            raise FacebookError(
+                "The selected Facebook source geometry changed after a cover."
+            )
+
     def observe(self):
         with self._operation():
+            covered = False
             for attempt in range(ATTEMPTS):
-                screen = self._context(self._snapshot())
+                if attempt:
+                    self.guard.check()
+                screen = self._snapshot()
+                if screen.kind == "system_cover":
+                    self._covered_source(screen)
+                    covered = True
+                    if attempt + 1 < ATTEMPTS:
+                        self.phone.wait(0.3, purpose="readiness")
+                    continue
+                screen = self._context(screen)
                 if self._post is None and screen.empty:
                     return self._select(screen, None)
                 candidates = [
@@ -782,6 +945,8 @@ class Facebook:
                     screen = self._settle_reel_author(screen)
                     index, post = 0, screen.posts[0]
                 if post.observable:
+                    if covered:
+                        self._source_after_cover(screen, post)
                     return self._select(screen, index)
                 if screen.clipboard_text is not None:
                     raise FacebookError("A clipboard receipt obscures the source.")
@@ -799,6 +964,10 @@ class Facebook:
         distance = (region[3] - region[1]) * (0.75 if page else SCROLL_TRAVEL_RATIO)
         if not page and not settings:
             distance = min(distance, screen.size[1] * 0.16)
+            if direction == "up" and any(
+                module.key[0] == "survey_tail" for module in screen.navigation_modules
+            ):
+                distance = min(distance, _minimum_controlled_travel(screen.size[1]))
             if direction == "up" and self._post is not None:
                 retained = [
                     p
@@ -910,6 +1079,11 @@ class Facebook:
                             index = max(index, retained[0])
                         screen, pending = after, 0
                         continue
+                if not can_retry_scroll(screen, after):
+                    raise FacebookError(
+                        "Cannot verify a successor within the Facebook advance limit. "
+                        "Refusing stale scroll geometry."
+                    )
                 pending += 1
                 if pending >= ATTEMPTS:
                     break
@@ -964,16 +1138,27 @@ class Facebook:
 
         return copy_link(self)
 
-    def read_more(self, *, max_scrolls=4):
+    def read_more(self, *, max_scrolls=4, pause_at_inline_limit=False):
         from .inspection import read_more
 
-        return read_more(self, max_scrolls=max_scrolls)
+        return read_more(
+            self, max_scrolls=max_scrolls, pause_at_inline_limit=pause_at_inline_limit
+        )
 
-    def inspect_media(self, *, index=0, frame_count=1, interval=1.0):
+    def frame_media(self, *, index=0):
+        from .inspection import frame_media
+
+        return frame_media(self, index=index)
+
+    def inspect_media(self, *, index=0, frame_count=1, interval=1.0, max_scrolls=0):
         from .inspection import inspect_media
 
         return inspect_media(
-            self, index=index, frame_count=frame_count, interval=interval
+            self,
+            index=index,
+            frame_count=frame_count,
+            interval=interval,
+            max_scrolls=max_scrolls,
         )
 
     def visit_profile(self):
@@ -981,7 +1166,12 @@ class Facebook:
 
         return visit_profile(self)
 
-    def inspect_thread(self, *, max_posts=10, max_scrolls=4):
+    def inspect_thread(self, *, max_posts=10, max_scrolls=4, max_entry_scrolls=0):
         from .inspection import inspect_thread
 
-        return inspect_thread(self, max_posts=max_posts, max_scrolls=max_scrolls)
+        return inspect_thread(
+            self,
+            max_posts=max_posts,
+            max_scrolls=max_scrolls,
+            max_entry_scrolls=max_entry_scrolls,
+        )

@@ -2,9 +2,9 @@
 
 from taktik.core.shared.ui.geometry import bounds, intersection, text_of
 
-from .constants import PACKAGE
-from .models import MenuLabel
-from .nodes import covering_frames, visible
+from ..constants import PACKAGE
+from ..models import MenuLabel
+from ..nodes import covering_frames, visible
 
 
 def inert_label(node):

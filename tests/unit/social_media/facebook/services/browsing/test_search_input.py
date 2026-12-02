@@ -232,10 +232,10 @@ def test_final_native_snapshot_refuses_late_field_loss(prefix, monkeypatch, defe
     replay, browser = prefix
     original = browser.browser._snapshot
 
-    def snapshot():
+    def snapshot(*args, **kwargs):
         if replay.phase == "completed":
             replay.final_defect = defect
-        return original()
+        return original(*args, **kwargs)
 
     monkeypatch.setattr(browser.browser, "_snapshot", snapshot)
     with pytest.raises(InteractionError):

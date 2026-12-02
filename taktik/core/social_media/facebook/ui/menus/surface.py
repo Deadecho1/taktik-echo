@@ -2,8 +2,8 @@
 
 from taktik.core.shared.ui.geometry import bounds, intersection, text_of
 
-from .constants import PACKAGE
-from .nodes import visible
+from ..constants import PACKAGE
+from ..nodes import visible
 
 
 def menu_bounds(window, viewport):

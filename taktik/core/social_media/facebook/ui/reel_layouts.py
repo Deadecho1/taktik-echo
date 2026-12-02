@@ -77,6 +77,50 @@ def _photo_card(photo, viewport, overlays):
     return card
 
 
+def _photo_metadata_role(node, viewport, overlays):
+    if not _native(node) or not visible(node, viewport, overlays):
+        return False
+    if node.get("class") == "android.widget.Button":
+        return bool(text_of(node))
+    while (
+        node.get("class") == "android.view.ViewGroup"
+        and not text_of(node)
+        and len(node) == 1
+    ):
+        node = node[0]
+        if not _native(node) or not visible(node, viewport, overlays):
+            return False
+    return node.get("class") == "android.widget.Button" and text_of(node).startswith(
+        "New for you"
+    )
+
+
+def _photo_caption_order(metadata, caption_group, viewport, overlays):
+    roles = [node for node in metadata if node is not caption_group]
+    if not roles or not all(
+        _photo_metadata_role(node, viewport, overlays) for node in roles
+    ):
+        return False
+    counters = [
+        child
+        for node in roles
+        for child in node.iter("node")
+        if text_of(child).startswith("New for you")
+        or re.search(r"\b\d+ of \d+\b", text_of(child))
+    ]
+    if counters and (
+        sum(node.get("class") == "android.widget.Button" for node in counters) != 1
+        or any(
+            text_of(node) != "New for you • 1 of 1"
+            or not _native(node)
+            or not visible(node, viewport, overlays)
+            for node in counters
+        )
+    ):
+        return False
+    return bounds(caption_group)[1] >= max(bounds(node)[3] for node in roles)
+
+
 def _photo_caption(card, viewport, overlays):
     authors = [
         node
@@ -100,20 +144,18 @@ def _photo_caption(card, viewport, overlays):
         or metadata.get("clickable") != "false"
     ):
         return None
-    roles = []
-    for label in (f"View {name}'s reels", "New for you • 1 of 1"):
-        matches = [
-            node
-            for node in metadata.iter("node")
-            if node.get("class") == "android.widget.Button" and text_of(node) == label
-        ]
-        if (
-            len(matches) != 1
-            or not _native(matches[0])
-            or not visible(matches[0], viewport, overlays)
-        ):
-            return None
-        roles.append(matches[0])
+    avatars = [
+        node
+        for node in metadata
+        if node.get("class") == "android.widget.Button"
+        and text_of(node) == f"View {name}'s reels"
+    ]
+    if (
+        len(avatars) != 1
+        or not _native(avatars[0])
+        or not visible(avatars[0], viewport, overlays)
+    ):
+        return None
     candidates = []
     for group in metadata:
         if (
@@ -129,7 +171,7 @@ def _photo_caption(card, viewport, overlays):
             and text_of(caption)
             and _native(caption)
             and visible(caption, viewport, overlays)
-            and bounds(caption)[1] >= bounds(roles[1])[3]
+            and _photo_caption_order(metadata, group, viewport, overlays)
         ):
             candidates.append(caption)
     if len(candidates) != 1:
@@ -139,7 +181,9 @@ def _photo_caption(card, viewport, overlays):
         for c in controls(card, viewport, overlays)
         if c.bounds[0] >= bounds(metadata)[2]
     ]
-    for pattern in (r"[\d.,KMB]+ comments", r"Share(?:, .+)?", r"More options"):
+    if sum(re.fullmatch(r"[\d.,KMB]+ comments", c.label) is not None for c in rail) > 1:
+        return None
+    for pattern in (r"Share(?:, .+)?", r"More options"):
         if sum(re.fullmatch(pattern, c.label) is not None for c in rail) != 1:
             return None
     return text_of(candidates[0])

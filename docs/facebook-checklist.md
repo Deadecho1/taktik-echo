@@ -1,6 +1,795 @@
 # Facebook implementation checklist
 
-## Milestone 7 loop: visual-review requirement complete by user waiver
+## Current milestone 7 status: complete
+
+Native discovery is finished at the user's request on 2026-12-02.
+The five remaining native checks are waived: complete long-caption reading, gallery entry/traversal/return, actual Posts search, genuine no-results handling and native Sponsored disclosure.
+They remain unvalidated capabilities, with their original registry states preserved.
+Earlier feedback restoration/receipt/Undo and screenshot/visual-review waivers remain effective.
+The [final acceptance handoff](handoffs/2026-12-02-facebook-milestone7-closure.md) and [current ledger](validation/facebook-current-gates.md) supersede all historical pending boxes and continuation directions below.
+
+- [x] Finish discovery and audit terminal session 56, cleanup, Gboard restoration and released phone ownership.
+- [x] Retain the completed 10812.593646003981-second mixed soak as duration evidence without changing its original `coverage_incomplete` result.
+- [x] Reconcile separately accepted direct links, session 19 Reels Photo and session 32 shared inspection with historical coverage and explicit user waivers.
+- [x] Close the five remaining native acceptance checks by user waiver, without claiming native validation.
+- [x] Retain earlier feedback and screenshot/visual-review waivers and original evidence limits.
+- [x] Complete final current-source Python 3.10/3.14 compatibility, quality and distribution checks.
+- [x] Complete independent Standards and Spec reviews; no material finding remains.
+- [x] Finalize milestone 7 acceptance and the PR description.
+
+The final matrix passed 7082 checks with 6 documented environment skips on both Python 3.10.20 and Python 3.14.4, against 4134 unchanged source, test and fixture bindings.
+Ruff, format and repository layout gates pass over the 162-file Facebook and shared gesture scope, and all 443 fixture hashes verify.
+Wheel and sdist built on both runtimes verify 89 and 93 browsing files.
+Independent Standards and Spec reviews returned no blocking finding.
+The one low-priority Standards finding, oversized `_read_window` and `read_more`, is deferred to a separate maintenance change.
+The later menu-module regrouping, shared gesture lint cleanup and one lifecycle test correction are mechanical and are covered by the final matrix.
+
+The strict evaluator remains unchanged and its historical evaluation still fails its original policy.
+Final acceptance applies the revised scope separately, with no new native success events or combined run durations.
+The STOP marker remains present; no further discovery or visual review is scheduled.
+Consumer adoption in Persona Engine is a separate action.
+
+## Historical step log
+
+All current-sounding directions below describe their recorded step and are superseded by the current ledger and the 2026-12-02 final acceptance handoff where later evidence or scope decisions exist.
+
+## Milestone 7 loop: native acceptance requiring Comment framing
+
+The [framing acceptance handoff](handoffs/2026-12-01-facebook-comments-framing-acceptance.md) adds diagnostic `--require-framing` while preserving the default exposed-Comment path.
+The explicit mode skips exposed sources through ordinary public advances and selects only an existing supported single-photo source needing entry framing.
+Acceptance requires positive entry_scrolls<=8, zero comment scrolls and exact original-occurrence return after one public inspection.
+Production and supported media remain unchanged.
+
+- [x] Preserve all 1,894 Step50 terminal bindings and supplemental parent audit before edits.
+- [x] Implement the explicit mode with existing four-advance/one-inspection and first-error inventory guards.
+- [x] Check default actual Step50 replay, captured exposed-source skip, simulated selection/report boundaries and existing candidate/lifecycle behavior.
+- [x] Complete direct parent reviews, once-built freeze and independent audit.
+- [x] Run the sole bounded native sequence and record exactly which framing/clipping/Close paths occurred.
+- [x] Audit native evidence, exact host termination, cleanup/Gboard and two-seed terminal replay on both runtimes.
+
+Visual review is complete by user waiver and no image operation belongs to this step.
+The sole 43.159-second run accepts one source-preserving entry scroll of minus336.0 pixels, four-comment bounded reading, native Close and exact original-occurrence return.
+All 27 actual XML reads replay on both seeds/runtimes, all 57 sources and 33 pins verify, both cleanups/Gboard succeed and exact host PID2294604 is absent.
+Exposed-candidate skipping, bottom-clipped Comment classification and historical inset Close147 do not recur and remain outside this native acceptance.
+Milestone 7 remains incomplete; feedback restoration_unresolved, current filters resolved and historical 10812.593646-second soak coverage_incomplete remain unchanged.
+
+
+## Previous step: diagnostic Comment candidate clipping
+
+The [candidate handoff](handoffs/2026-12-01-facebook-comment-candidate.md) distinguishes an exactly bottom-clipped native Comment from malformed or ambiguous ownership before bounded public seeking.
+The actual media-empty Yanna source remains unsupported for photo framing and must be skipped without Comment input or private adoption.
+Production framing and comments Close remain unchanged.
+
+- [x] Preserve all 1,818 Step49 terminal bindings and both prior review-scope mapping chains before edits.
+- [x] Reproduce the exact public terminal failure and minimal same-source red signal, then probe ranked hypotheses.
+- [x] Record a unique valid source-owned exact bottom crop unavailable while refusing unsafe native geometry and visible-region covers.
+- [x] Extend first-error inventory handling to selection, requiring a completed strict foreground sample and at most two read-only inventories.
+- [x] Retain all 17 captured XML bytes and explicitly label every uncaptured continuation simulated.
+- [x] Pass 52 focused checks per supported runtime, scoped lint/format, native imports and preserved binding audits.
+- [x] Complete both direct parent reviews and independently verify the once-built 1,845-binding execution freeze.
+- [x] Accept one 42.405-second public exposed-Comment Home inspection, five visible comments, native Close and exact original-occurrence return; cleanup/Gboard and exact host termination pass.
+- [x] Audit 57 sources, 26 actual XML reads and 32 pins; pass two byte-exact terminal replay seeds per supported runtime.
+- [x] Establish physical source-preserving entry framing with the separately reviewed Step51 one-scroll native diagnostic.
+
+The sole native operation succeeds with zero seeking advances and one inspection; its already-exposed Comment needs zero entry scrolls.
+Native Close starts at viewport top 136 and does not reproduce the historical inset top 147.
+The new bottom-clipped diagnostic classification and optional entry framing remain physically unexercised.
+The next fresh diagnostic should skip already-exposed sources and seek only an eligible source needing framing within the existing bound.
+The exact sequence retains at most four seeking advances, one inspection with zero comment scrolls and at most eight entry scrolls, and 300/330-second operation/session bounds.
+No image operation, gallery input, social/settings mutation, guessed Close or Back follows failure.
+Step49 remains failed before any inspection; its production framing and public Close compatibility are physically unexercised.
+Milestone 7 stays incomplete, feedback outcomes stay restoration_unresolved, current filters stay resolved and the historical 10812.593646-second soak stays coverage_incomplete.
+
+## Previous step: source-preserving comments entry
+
+The [comments-entry handoff](handoffs/2026-12-01-facebook-comments-entry.md) adds optional bounded Home photo framing to public inspect_thread while retaining the exact original occurrence.
+The default entry budget remains zero and max_scrolls still counts only scrolling inside comments.
+The actual Swiss Nature capture needs four ordinary movements before its own Comment becomes exposed.
+No prior card is privately adopted and production comments Close geometry stays unchanged.
+
+- [x] Preserve all 1,658 predecessor bindings and saved source/manifest/document mappings.
+- [x] Reproduce the exact missing-action boundary through actual public startup, then minimize it to one unchanged source frame.
+- [x] Present four ranked hypotheses before probes and verify captured independent movement and exact source-header geometry.
+- [x] Add five anonymized native fixtures and 50 maintained public regressions, including competing native action exclusion.
+- [x] Reproduce the partial-footer premature stop; continue only unambiguous bottom-clipped Comment framing while preserving the requested budget and strict final refresh.
+- [x] Complete the v2 affected checks and sequential builds after the partial-footer correction, retaining all earlier scope/evidence bytes.
+- [x] Pass 152 final focused checks per runtime, 383 fixture hashes, scoped lint/format, layout, native imports and both verified distributions.
+- [x] Pass 1,951 compatibility checks per runtime at the pre-competitor scope, separately from the final 152-check affected suite.
+- [x] Complete both direct parent reviews and independently verify all 1,775 immutable execution bindings.
+- [x] Execute and audit one 29.881-second native preselection refusal: zero seeking advances or inspection calls, cleanup/Gboard and exact host termination.
+- [x] Preserve all 17 actual XML reads and the exact refusal through two terminal replay seeds per runtime.
+- [ ] Establish actual public comments entry/Close/return or preserve its next exact refusal without fallback.
+
+Preparation comments responses and successful return continuations remain explicitly simulated.
+The sole native run encounters an exactly bottom-clipped Comment on a media-empty source and refuses in diagnostic preselection before production framing is called.
+The next fresh step must distinguish that supported clipping evidence in the diagnostic and seek past the unsupported source within its existing bound.
+Native framing and public comments Close compatibility remain unexercised.
+The native successor performs zero comment scrolls, preserves the first public exception and permits only two strict read-only inventories before checked cleanup/Gboard restoration.
+No image operation, gallery input, social/settings mutation, guessed Close or Back follows failure.
+Milestone 7 stays incomplete, feedback outcomes stay restoration_unresolved, current filters stay resolved and the historical 10812.593646-second soak stays coverage_incomplete.
+
+
+## Previous step: fresh public comments inspection
+
+The [public-comments handoff](handoffs/2026-12-01-facebook-public-comments.md) exercises the public inspection API on a newly selected canonical Home occurrence with an exposed source-owned Comment control.
+At most four public seeking advances precede exactly one `inspect_thread(source, max_scrolls=0)`.
+A public exception preserves its exact error and false return outcome, followed only by two strictly guarded read-only XML inventories and cleanup.
+
+- [x] Preserve all 1,552 predecessor terminal bindings and saved mutable document mappings.
+- [x] Implement public startup/source refresh, exposed Comment eligibility, single public inspection and exact original occurrence verification.
+- [x] Pass 79 focused checks per runtime, scoped lint/format and native Python 3.12.3 imports.
+- [x] Complete both direct parent reviews and independently verify all 1,572 immutable execution bindings.
+- [x] Execute one 165.127-second bounded seeking refusal: five selected sources, four public advances, zero inspection calls, cleanup/Gboard and exact host termination.
+- [x] Audit 57 sources, 67 XML reads and 88 pins; preserve all actual XML and exact refusal through two terminal replay seeds per runtime.
+- [ ] Reproduce public comments entry/Close/return after separately reviewed source-preserving Comment framing.
+- [ ] Establish separately accepted gallery entry, traversal and source return.
+
+Preparation retains all 16 actual Step47 public startup XML reads; every uncaptured inspection response and return is explicitly simulated.
+The sole native run exhausts four public seeking advances because each newly selected card lacks an exposed Comment.
+Two prior cards do expose Comment after advancement, but are separate from the newly selected occurrence and supply framing evidence only.
+The terminal result stays failed without any public inspection or Close compatibility reproduction.
+Owner and parent native audits pass; terminal replay preserves all 67 actual XML reads, and all owned handles are terminal.
+No production Close compatibility change, private adoption, direct header/link input, gallery scan or image operation belongs to this step.
+Milestone7 remains incomplete, both feedback outcomes stay restoration_unresolved, current filters stay resolved and the historical soak stays coverage_incomplete.
+
+## Previous step: source-bound comments Close return
+
+The [comments-return handoff](handoffs/2026-12-01-facebook-comments-return.md) retains comments classification and independently binds the exact raw album to the native post toolbar Close.
+Complete captured toolbar roles, source/Close ancestry, containment and 32 competing-control exclusions gate at most one refreshed Close.
+The reviewed public startup, exact album link and source-header route remain unchanged.
+
+- [x] Preserve all 1474 predecessor bindings and reproduce the original 28-XML public refusal with two seeds per supported runtime.
+- [x] Establish separate exact album/comment ownership and native Close eligibility across all five actual response frames.
+- [x] Implement bounded fresh Close and exact pre-header-tap Home return, with no Back fallback or production change.
+- [x] Pass 44 focused checks per supported runtime through the full suite and specific toolbar-containment delta, plus scoped lint/format and native imports.
+- [x] Complete both direct parent reviews and independently verify all 1501 immutable execution bindings.
+- [x] Complete one 68.906-second native sequence with one header tap, one exact Close, two exact target-return samples, both cleanups/Gboard and exact host termination.
+- [x] Audit 57 sources, 29 XML reads and 51 pins; replay all native XML bytes and the exact successful Close/return with two seeds per runtime.
+- [ ] Reproduce public comments inspection using a fresh canonical source with a visible Comment control before any production Close compatibility change.
+- [ ] Establish separately accepted gallery entry, traversal and source return.
+
+Preparation continuations after Close were explicitly simulated; the sole terminal native run now supplies actual Close and exact target-return XML.
+Source-bound comments and newly acquired pre-tap Home return are verified at diagnostic scope.
+Owner and independent parent audits pass; all owned handles are terminal and phone/fixture ownership is released after the stable terminal audit.
+Cold-start source return, historical occurrence return, public target adoption, recognized detail entry, gallery acceptance and feature/soak credit remain false.
+Both feedback outcomes stay restoration_unresolved, current filters stay resolved and the historical soak stays coverage_incomplete.
+
+## Previous step: source-owned album header region
+
+The [header handoff](handoffs/2026-12-01-facebook-album-header.md) evaluates the actual clickable source parent and its uncovered timestamp-sized region from Step45.
+Exact source/card/header ownership, complete native roles/ancestry and all visible sibling/actionable-control exclusions are required before one refreshed parent-region tap.
+The numbered-photo gate and production Browser remain unchanged.
+
+- [x] Reproduce the original 23-XML public acquisition/refusal and establish separate parent-region eligibility across all five native target samples.
+- [x] Preserve all 1397 predecessor bindings through saved document mappings and implement the bounded one-tap/response/target-return diagnostic.
+- [x] Pass 106 distinct affected checks per runtime through the full suite and final specific-refusal delta, scoped lint/format and native imports.
+- [x] Complete both direct parent reviews and independently verify all 1421 immutable execution bindings.
+- [x] Execute one 59.557-second native attempt and audit one header tap, five comments-context frames, exact refusal, 57 sources, 28 XML reads, 45 pins and cleanup/Gboard.
+- [x] Replay all 28 native XML bytes and the exact comments-return refusal with two seeds per supported runtime; verify exact host termination.
+- [x] Establish source-bound comments ownership and separately reviewed exact native header Close return in Step47, without public inspection or gallery credit.
+- [ ] Establish separately accepted gallery entry, traversal and source return.
+
+No-effect Home grants no detail-entry credit; unfamiliar response/return contexts fail without guessed input.
+Any return is to the exact newly acquired pre-tap album on Home, not the original cold-start source or historical occurrence.
+Public target adoption, gallery acceptance and feature/soak credit remain false.
+The sole native header tap opens a raw source-owned Jourdanne post/comments surface, while the screen reader classifies comments and lists a comment item.
+The strict return guard correctly refuses before Back, so the result remains failed without recognized detail entry or target return.
+Raw toolbar Close and exact album source/media ownership are preserved for a separate review; no guessed control or second attempt occurs.
+Owner and independent parent terminal audits pass, and phone/fixture ownership is released after all handles are terminal.
+Both feedback outcomes remain unresolved, current filters remain resolved and the historical mixed soak remains coverage_incomplete.
+
+## Previous step: bounded album-link loading observation
+
+The [loading handoff](handoffs/2026-12-01-facebook-gallery-loading.md) preserves the exact Step44 refusal and adds a local read-only readiness policy grounded in both actual loading components.
+Fresh package enabled-component evidence supports observation only; loading/activity/PID transitions remain unattributed and the existing action guards remain strict.
+Four target samples require two final equal stable nonloading surfaces for inventory, with historical correspondence, public adoption, fresh launch-context return and gallery acceptance kept separate.
+
+- [x] Preserve all 1328 predecessor bindings through explicit saved mappings and retain the original public native refusal replay.
+- [x] Implement bounded read-only readiness with explicit simulated continuation and adverse process/foreign/disabled/loading cases.
+- [x] Pass 65 focused checks per supported runtime, scoped lint/format and native imports.
+- [x] Complete both direct parent reviews and independent verification of all 1351 immutable execution bindings.
+- [x] Execute one 43.410-second attempt, capture the exact historical album, and audit its guarded Home-return refusal, 57 sources, 23 XML reads, 34 pins and cleanup/Gboard.
+- [x] Replay all 23 native XML bytes with two seeds per supported runtime, preserving the exact refusal and zero Back.
+- [ ] Review a distinct source-owned detail-entry route before any gallery action; numbered tiles and ancestors remain nonclickable.
+
+The sole run captures four stable exact historical-album samples and a matching pre-return sample.
+Its result remains failed because the Home destination differs from the original launch source and cannot authorize the reviewed detail/viewer Back.
+All four tile indices are inventoried, without public target adoption, launch-context return or gallery acceptance.
+Exact terminal host absence and both cleanups/Gboard pass; the independent parent native audit confirms the same evidence and phone/fixture ownership is released.
+No production activity allowlist expansion, gallery action, settings change, social mutation or image review belongs to Step 45.
+Milestone7 remains incomplete; both feedback outcomes, current filter defaults and historical soak status retain their prior scope.
+
+## Previous step: source-owned alternative gallery route
+
+The [gallery-route handoff](handoffs/2026-12-01-facebook-gallery-route.md) identifies an actual historical four-photo album permalink through its native source menu, Copy link receipt and source return.
+A captured registered posts filter supports one fresh exact-URL handler check and bounded read-only target inventory without another broad Home album scan.
+
+- [x] Preserve Step43 tile/action limitations and establish the exact historical album source/link binding from raw native evidence.
+- [x] Prepare a separate exact-album handler parser and guarded one-launch/read-only inventory/launch-context return sequence.
+- [x] Pass 39 focused checks per supported runtime, scoped lint/format and native interpreter imports.
+- [x] Complete both direct parent review scopes and independently verify all 1286 immutable execution bindings.
+- [x] Complete one 35.408-second native attempt and audit 57 sources, 20 XML reads, 25 pin checks, both cleanups/Gboard and exact terminal host absence.
+- [x] Replay every native public XML byte with two seeds per supported runtime, preserving the exact first-foreground refusal.
+- [x] Establish separately reviewed read-only readiness and native target inventory in Step 45; gallery acceptance remains open.
+
+Fresh exact-album metadata verifies the selected native posts handler and the sole explicit launch succeeds.
+Android reports StoryDeepLinkLoadingActivity, then the first independent app read reports NotificationsLandToFeedDeepLinkLoadingActivity.
+The reviewed allowlist refuses before any target hierarchy, so the original result remains failed with no target inventory, Back or return credit.
+Historical album identity remains distinct from the fresh canonical-startup occurrence.
+Generic media_viewer classification does not grant gallery entry, indexed traversal or original-source return.
+The sole execution is terminal and phone/fixture ownership is released after audit.
+No production extension, tile-actionability relaxation, social mutation or image review belongs to this step.
+Both unresolved feedback outcomes, resolved current filter defaults and the historical incomplete soak remain unchanged.
+Milestone7 remains incomplete.
+
+## Previous step: source-owned album framing precision
+
+The [framing-motion handoff](handoffs/2026-12-01-facebook-album-framing-motion.md) records the captured minus 346.75 landmark mean against rigid minus 347 source geometry and its narrow framing-specific correction.
+Exact author/media translation now uses source-owned integral displacement supported by a unique independent estimate within less than half a pixel.
+Generic motion and the native helper/runner remain unchanged, and the reported framing movement remains the independent estimate.
+
+- [x] Reproduce the exact raw public failure and anonymized maintained regression before fixing it.
+- [x] Preserve every native non-text fixture attribute and pass 155 affected checks on each supported runtime, including meaningful ownership and precision adverses.
+- [x] Verify all 378 fixture hashes, scoped lint/format/layout and both current distributions with 84 wheel/88 source files.
+- [x] Preserve all 959 predecessor bindings and unchanged corrected helper/toolchain assets.
+- [x] Complete final direct parent Standards/Spec reviews and independently verify all 1011 immutable execution bindings.
+- [x] Complete one 78.742-second native framing/inventory attempt with original occurrence retention, strict action pairing and verified native/keyboard restoration.
+
+One Max Collins album frames by integer minus 338 and saves one 536-by-473 partial index-zero crop, so fractional-motion recurrence remains unobserved.
+The corrected native inventory pairs two exact nonclickable tiles without ACTION_CLICK, after native-state and original-occurrence restoration.
+All 57 Capture sources, 40 ordinary XML reads, 89 pin checks, 14 metadata records and both cleanups/Gboard verify.
+The sole execution is terminal with exact host-PID absence, and phone/fixture ownership is released.
+Gallery acceptance and remaining milestone7 feature/release gaps stay open.
+The Step42 failure, both unresolved feedback outcomes and historical incomplete soak remain unchanged, with current filter defaults resolved and visual review complete by waiver.
+
+## Previous step: album framing refusal before corrected action inventory
+
+The [acceptance handoff](handoffs/2026-12-01-facebook-album-actions-acceptance.md) records one failed 94.131-second physical attempt of the unchanged corrected Step35 inventory.
+After two public Home advances, the selected two-image Ichilov album reaches a framing equality refusal before any capture or native-reader cycle.
+Its exact native author and tile tops move minus 347 pixels, while the general motion estimate is minus 346.75 pixels.
+Raw source/author/index correspondence does not establish successful public framing or retained occurrence.
+
+- [x] Verify all 783 predecessor bindings and unchanged corrected helper/build/toolchain assets.
+- [x] Pass all 33 existing corrected checks on each supported runtime against current sources.
+- [x] Complete both direct parent Standards and Spec review scopes with no unresolved finding.
+- [x] Independently verify all 883 immutable final freeze bindings before the sole native attempt.
+- [x] Audit 57 unchanged Capture sources, 49 XML reads, 64 version checks, fresh canonical identity and both cleanups with matching Gboard.
+- [x] Poll session27593 terminal exit one and prove exact host PID1941572 absent.
+- [x] Reproduce the exact framing refusal through public Browser and real Phone with two seeds per runtime, preserving unchanged native operation XML.
+- [ ] Resolve the separately reproduced framing boundary, then prepare corrected native-action physical acceptance through a fresh reviewed step.
+
+Gallery entry, traversal and return remain open regardless of observed native actions.
+No native helper was invoked, so corrected native serialization, reader restoration and action/source pairing remain physically unaccepted.
+No retry, screenshot, image review, gallery input or social mutation occurred, and phone/fixture ownership is released after the terminal audit.
+Current filter defaults remain resolved, both feedback outcomes remain restoration_unresolved, visual review is complete by waiver and the historical soak remains coverage_incomplete.
+Milestone7 remains incomplete.
+
+## Previous step: current filter defaults resolved through public reentry
+
+The [reentry handoff](handoffs/2026-12-01-facebook-filter-reentry.md) records one 73.869-second native public canonical-account astronomy search reentry.
+Fresh plain Filter All and five complete off/default sheets resolve the current effective Recent posts setting without any toggle or Show results apply.
+One filter open and one Back verify the exact new search context.
+Historical Step39/40 failures remain unchanged, and no original-occurrence return or historical off-toggle is inferred.
+
+- [x] Reproduce the exact Step40 Home refusal, then pass 45 focused reentry checks per runtime and both direct parent review scopes.
+- [x] Independently verify all 736 immutable frozen bindings before the sole native attempt.
+- [x] Audit fresh canonical settings, 57 unchanged Capture sources, 30 XML reads, 54 version checks, complete defaults, exact new-context return and both cleanups/Gboard.
+- [x] Poll the sole owner execution terminal and prove exact host-PID absence.
+- [x] Resolve current pending filter state from actual native default evidence, preserving historical pending/failure records separately.
+- [x] Replay all 30 unchanged public native XML reads with two seeds per runtime and explicitly simulated transport/private typing.
+
+All owned commands are terminal and phone/fixture ownership is released after the terminal audit.
+No further filter restoration attempt belongs to this completed step.
+The Posts two-query/two-successor contract and native no-results gate remain open, and this run supplies no feature or soak credit.
+Both historical feedback outcomes remain restoration_unresolved, visual review remains complete by waiver and the historical soak remains coverage_incomplete.
+Milestone7 remains incomplete.
+
+## Previous step: retained task resumed Home, filter restoration unresolved
+
+The [restoration-only handoff](handoffs/2026-12-01-facebook-filter-restoration.md) records one 7.275-second continuation that preserved the exact Android task/activity/process across one public Phone launch but observed native Home.
+The fresh screen has no astronomy query, Filter All opener or search-category rail, so the exact-context guard refuses before any filter input.
+Step39's owned Recent posts change remains pending with its last observed on_applied_restoration_pending state; no fresh filter state or restoration is inferred.
+
+- [x] Reproduce the original active-label refusal and parent active-header/off-draft finding through real Phone paths, then pass both direct review scopes and 105 final checks per runtime.
+- [x] Independently verify all 687 frozen bindings before the single continuation.
+- [x] Audit 57 unchanged Capture sources, six native metadata files, one unchanged XML, 18 version checks, zero filter inputs, both cleanups/Gboard and exact terminal host absence.
+- [x] Replay the exact native Home refusal and metadata with two seeds per runtime, preserving historical failure and pending state.
+- [ ] Restore only the owned Recent posts change through separately reviewed public canonical-account search reentry and actual default/active filter evidence.
+
+Same Android task identity does not establish retained search context.
+The next fresh step must distinguish new public search reentry from the historical context, and must not infer restoration from Home or cleanup.
+No retry, extra launch, filter toggle, apply, image operation or feature experiment occurred in Step40.
+Both historical feedback outcomes remain unresolved, visual review remains complete by waiver and the historical soak remains coverage_incomplete.
+All commands are terminal and phone/fixture ownership is released after the terminal audit.
+Milestone7 remains incomplete.
+
+## Previous step: Recent posts applied to All, restoration pending
+
+The [Recent posts handoff](handoffs/2026-12-01-facebook-recent-posts-filter.md) records one 67.648-second native apply diagnostic with exact public Posts refusal, one known-off to on Recent posts tap and one Show results apply.
+Two native samples verify astronomy/All with no explicit native Posts category candidate.
+The query-header opener becomes `Filter All, 1 filter applied, 1 new`, so the reviewed exact old-label restoration route refuses before any restoration input.
+The original result remains failed and the owned local filter change remains on_applied_restoration_pending.
+
+- [x] Complete both direct parent review scopes and 124 distinct focused checks per runtime through documented full and final-delta gates.
+- [x] Independently verify all 617 immutable frozen bindings and 57 unchanged Capture sources before the sole native command.
+- [x] Audit all 32 XML reads, 42 successful version checks, native default/on owner-child pairs, actual All category, active opener ancestry, both cleanups/Gboard and exact terminal host absence.
+- [x] Replay all 32 unchanged public native XML reads with two seeds per runtime and explicitly simulated transport/private typing snapshots.
+- [ ] Restore only this owned Recent posts change through a fresh separately reviewed continuation using the newly captured active opener, then verify applied off/default state, persisted defaults and original context return.
+
+Restoration-only work is the next priority before further feature experiments.
+Cleanup success does not establish filter restoration, and no off toggle or restoration apply occurred in this run.
+The All Photo-grid context supplies no gallery or dedicated-Reel Photo credit.
+The Posts two-query/two-successor contract and native no-results gate remain open, coverage/soak credit are false and maintained production is unchanged.
+Phone/fixture ownership is released after terminal audit, while both historical feedback outcomes remain restoration_unresolved, visual review remains complete by waiver and the historical soak remains coverage_incomplete.
+Milestone 7 remains incomplete.
+
+## Previous step: native Search Filter All inventory complete
+
+The [Filter All handoff](handoffs/2026-12-01-facebook-posts-filter.md) records one 55.680-second native diagnostic with exact public Posts refusal, one Filter All tap and one guarded Android Back.
+Actual Filter results controls include unchecked Recent posts and Posts you've seen, default Date posted/Posts from/Tagged location, disabled Reset and Show results.
+No filter option was selected and no explicit Posts result category is inferred.
+Two native samples verify exact astronomy/All/query-header/category-rail return.
+
+- [x] Pass 86 focused checks per runtime, the corrected notification test, lint/format/native imports and both direct parent review scopes.
+- [x] Independently verify all 546 frozen bindings and 57 unchanged Capture sources before the sole native inspection.
+- [x] Audit all 25 XML reads, 29 successful version checks, actual Button/Switch inventory, exact native context return, both cleanups/Gboard and terminal host absence.
+- [x] Replay all 25 unchanged public native XML reads with two seeds on each runtime and explicitly simulated private typing snapshots.
+
+Phone/fixture ownership is released after terminal audit.
+The captured unchecked Recent posts switch and Show results Button supply a possible later reviewed apply/restore diagnostic; their result category remains unknown.
+Posts browsing and no-results acceptance remain open and separate from this diagnostic, whose coverage and soak credit are false.
+Both feedback outcomes remain restoration_unresolved, visual review remains complete by waiver, and the historical soak remains coverage_incomplete.
+Milestone 7 remains incomplete.
+
+## Previous step: stationary source-cover readiness accepted
+
+The [source-cover handoff](handoffs/2026-12-01-facebook-source-cover-readiness.md) records the production correction and one passing 33.511-second native source-only recheck.
+Two actual full-screen System UI-only samples are delivered to public observation, followed by a fresh clear sample retaining Rini Rider's original Home occurrence one and source geometry.
+The covered-Home transitional169-style frame did not recur physically; its unchanged captured continuation passes through the public Browser and real Phone on both supported runtimes.
+The original Step36 failed result remains unchanged and its menu-specific acceptance is retained below.
+
+- [x] Reproduce both original public failures and fail the full continuation regression before changing production.
+- [x] Pass 207 final focused checks, 2,026 affected tests with four skips, 92 shared checks, nine runner checks, four exact-XML continuation checks and 27 fixture-helper checks per runtime.
+- [x] Complete both parent review scopes, all 376 fixture hashes, final lint/format/layout and fresh distributions with 84 wheel/88 source files per runtime.
+- [x] Independently audit all 511 frozen bindings and 57 Capture sources, then execute exactly one source-only recheck without seeking, menu, social, gallery or image operations.
+- [x] Verify 21 XML reads, 24 guarded version checks, three receipts, original public source/geometry, hook removal, both cleanups, matching Gboard and terminal host absence.
+- [x] Replay every new native XML read and receipt with two seeds on each runtime, explicitly separating simulated scheduling from physical acceptance.
+
+Phone/fixture ownership is released after terminal audit.
+Milestone 7 remains incomplete; both feedback outcomes and the historical 10812.594-second coverage_incomplete soak remain unchanged.
+
+## Previous step: native Home menu cover clearance accepted
+
+The [controlled-cover handoff](handoffs/2026-12-01-facebook-native-cover-clearance.md) records one 66.513-second run with accepted Home expanded-menu System UI shade clearance, a fresh Copy link and the original public source return.
+The subsequent stationary source observation refuses the second actual shade because its hierarchy contains no Facebook window, so the whole result remains failed.
+
+- [x] Prepare one owned, reviewed and frozen menu-first fixture with two maximum shade cycles, 27 focused checks per runtime and no maintained production change.
+- [x] Verify two real covered menu reads, fresh clear menu settlement, the native link receipt and Marco Miglionico's original Home occurrence one.
+- [x] Reproduce all 47 unchanged native XML reads through public Browser and real Phone with two seeds per runtime, preserving exact source refusal and positive-window cleanup checks.
+- [x] Audit all 88 freeze bindings, 55 Capture sources, 41 guarded version checks, five command receipts, exact host absence and owned/outer cleanup with matching Gboard.
+- [x] Close the current stationary source gate separately in Step37 with native missing-window clearance and captured covered-Home continuation, preserving Step36's failed result.
+
+The native shade contains a full-screen System UI window with six children and differs from the historical empty cover and heads-up variants.
+Those historical failed outcomes remain unchanged; the current accepted scope is native Home expanded-menu cover clearance and Copy link/source return.
+No second run, social mutation, gallery input, settings change or image access occurred.
+Both feedback outcomes remain unresolved, visual review remains complete by waiver and the historical soak stays coverage_incomplete.
+Milestone 7 remains incomplete.
+
+## Previous step: native action inventory refused invalid Unicode XML
+
+The [native-action handoff](handoffs/2026-12-01-facebook-album-native-actions.md) preserves one failed 207.560-second attempt after six Home seeking advances and one reader cycle.
+Chaa Official's two-image album retained occurrence seven after one public framing capture, before the native cycle.
+The helper returned zero but emitted invalid surrogate XML references, so post-cycle ordinary/state/public pairing was not reached.
+
+- [x] Preserve the original runner/build/freeze/result and verify all 108 executed bindings, 55 unchanged sources, 103 XML reads, 169 version checks and cleanup/Gboard.
+- [x] Reproduce the exact failed native output through public Browser and real Phone; correct only local Unicode serialization and deferred decoding, with 33 focused checks passing per runtime.
+- [x] Pass both supplemental parent review scopes and complete the corrected-source/terminal audit.
+- [ ] Establish accepted native source/action pairing, then separately owned gallery entry, traversal and source return.
+
+Two raw unaccepted tile fragments list IDs 1, 4, 8, 64, 256, 512, 131072 and 16908342 with null labels; ID 16 is absent from those fragments only.
+Those unpaired fragments authorize no input or universal gallery claim, and the corrected helper remains physically unaccepted.
+The exact host process is absent and phone/fixture ownership is released; no second cycle, gallery input, social mutation or production change occurred.
+Both feedback outcomes remain unresolved, the historical soak remains coverage_incomplete and visual review remains complete by waiver without image viewing.
+Milestone 7 remains incomplete.
+
+## Previous step: native reader pairing preserves nonclickable album metadata
+
+The [album-actionability handoff](handoffs/2026-12-01-facebook-album-actionability.md) records one successful 117.147-second diagnostic after two public Home seeking advances.
+Tian's four-image album retains public occurrence three and identical source, author, indices, geometry and native tile ancestry across ordinary, screen-reader and restored ordinary samples.
+Both exposed numbered tiles remain `clickable=false`; only 36 pixels of each tile falls within the content viewport, so this result is limited to the sampled layout.
+
+- [x] Pass 17 focused public Browser/real Phone checks per runtime, lint/format, native imports and the parent's final Standards and Spec reviews after reviewer service rate limits.
+- [x] Verify all 80 frozen files, 55 unchanged Capture sources, 56 XML reads, 96 exact-version checks, twelve metadata records, reader restoration, original occurrence and owned cleanup/Gboard.
+- [x] Preserve all three raw samples and the native process/configuration/accessibility evidence without a second cycle, gallery input, screenshot, social mutation or production change.
+- [ ] Establish gallery entry, traversal and source return from actual safe native action evidence; the current dumper does not expose action IDs and ACTION_CLICK presence remains unknown.
+
+The exact host process is absent and phone/fixture ownership is released.
+No universal gallery-unavailability claim, complete-album, feature or soak credit follows.
+Both feedback outcomes remain unresolved, the historical soak remains `coverage_incomplete`, and image review remains complete by waiver without image viewing.
+Milestone 7 remains incomplete.
+
+## Previous step: indexed native album captures accepted
+
+The [album-framing handoff](handoffs/2026-11-30-facebook-album-framing.md) records a passing 161.086-second native run with one controlled source-owned framing scroll, two meaningful indexed crops and a distinct public successor.
+The Azawan album retains its original public occurrence after each 536-by-368 partial capture; all three album members and full-gallery traversal are not claimed.
+
+- [x] Add opt-in `inspect(max_scrolls=0|1)` with unchanged default crop semantics, native safe surfaces, author retention, independent movement and refreshed ambiguity refusal.
+- [x] Pass both independent review scopes, final evaluator review, 2,200 affected tests with four skips per runtime, final focused delta checks, both verified distributions and all 372 fixture hashes.
+- [x] Verify all 78 frozen files, 55 Capture sources, 137 exact-version checks, 88 XML reads, original-occurrence retention, ten native successor movements and owned cleanup/Gboard.
+- [ ] Establish separately owned gallery entry, traversal and source return; all 104 numbered-tile appearances remain `clickable=false` and no entry tap occurred.
+
+The exact host process is terminal and phone/fixture ownership is released.
+Raw image review remains pending while the user waiver is complete; no image was viewed or reviewed.
+Both feedback outcomes remain unresolved and the historical soak remains `coverage_incomplete`.
+The next concrete gallery investigation is paired ordinary/native-reader metadata under fresh ownership, not an assumption that further framing makes tiles actionable.
+Milestone 7 remains incomplete.
+
+## Previous step: album sources captured, inspection boundary remains
+
+The [album-inspection handoff](handoffs/2026-11-30-facebook-album-inspection.md) records one bounded native attempt with eight public Home advances in 224.607512 seconds.
+The original result stays failed, with no screenshots, media reports, gallery entry or social mutation.
+Its no-album error was false scarcity: the local runner discarded four public-selected albums because a distant System UI status strip was present.
+
+- [x] Preserve the exact failed runner/result, reproduce its acquisition refusal through public Browser and real Phone, and correct only the local selected-post overlay gate.
+- [x] Pass both final review scopes and 25 focused corrected-runner checks per runtime, preserving source/media/unknown-cover refusals.
+- [x] Audit 63 original frozen files, 55 Capture sources, 109 XML reads, 163 successful version checks, terminal process, owned cleanup and matching Gboard.
+- [ ] Establish meaningful indexed album captures, retained original occurrence and an independent successor, then actual gallery entry/return where supported.
+
+The four selected album crops are only 52-207 pixels high, below the runner's meaningful-crop threshold.
+All 178 numbered tile appearances are native `clickable=false`; the existing actionable-entry requirement remains unchanged and no diagnostic tap occurred.
+The corrected runner has not been rerun physically, and these actual source/geometry records supply no album/gallery acceptance.
+Phone and fixture ownership is released; all processes are terminal and visual review remains complete by waiver.
+The next concrete step should resolve source framing or the captured actionability boundary before another attempt, using the new exact native contexts.
+Milestone 7 remains incomplete, both feedback outcomes remain unresolved, and the historical soak remains `coverage_incomplete`.
+
+
+## Previous step: scoped native transition layouts accepted
+
+The [transition-layout handoff](handoffs/2026-11-30-facebook-transition-layouts.md) accepts one adjacent repeated native creator-label transition in Search Reels and two dedicated-Reel page transitions into and out of a captionless aricryztal source.
+Fourteen selected native XML frames bind distinct source keys/original occurrences, three independently verified Search grid shifts and two successful Reel pages.
+The captionless source has no native authored-caption owner text or leaf; audio, creator and action metadata remain separate.
+The Search pair retains `space science` / Reels context and different captions under the same native `Space Science` display label; stable creator account identity remains unknown.
+
+- [x] Audit the exact three historical transitions, original runner, 54 recorded and 55 current source hashes, 8130 original version checks and successful cleanup/Gboard.
+- [x] Pass six current public Browser/real Phone captured-transition replays on each supported runtime, with retained successor and stale-occurrence refusal.
+- [x] Preserve the original historical `coverage_incomplete` result and both unrelated `restoration_unresolved` feedback outcomes without new input or images.
+- [ ] Complete remaining album/inspection, shared/disclosure and other release gates; no full-gallery or dedicated same-label transition scope is added by this evidence.
+
+No production or maintained fixture change occurred, and no fresh physical run was needed.
+Phone and fixture ownership is released; visual review remains complete by waiver.
+The next concrete independent candidate is bounded album inspection/return using exact native album contexts, preserving prior insufficient-crop refusals.
+Milestone 7 remains incomplete and the historical 10812.594-second soak remains `coverage_incomplete`.
+
+## Previous step: sheet dismissed, restoration still unresolved
+
+The [retained-sheet continuation](handoffs/2026-11-30-facebook-feedback-sheet-restore.md) completed one verified header Close after one public launch of the same retained Android task and process.
+Session `80518`, host PID `1489290`, ended with exit one after 10.659368950 seconds at `feedback-sheet-restore-1796072353086039511`.
+Four immediate follow-up frames show the same different Reel with no receipt or Undo; the original source is absent.
+No Undo, repeated feedback, reason selection or Submit occurred, and both results preserve `restoration_unresolved` without coverage credit.
+
+- [x] Complete bounded retained-task continuation after both final reviews and 23 focused tests on each runtime.
+- [x] Audit 61 frozen files, 55 Capture sources, six XML frames, six metadata files, 21 version checks, exact one Close, owned cleanup and matching Gboard.
+- [ ] Establish actual preference restoration and the missing native feedback/Undo round trip; the dismissed sheet supplies no further restoration route.
+
+Phone and fixture ownership is released, all owned processes are terminal, and no image access occurred.
+No production or maintained fixture change was made.
+Continue an independent non-social milestone gate without retrying feedback; the parent's next candidate is repeated-creator/captionless transition acceptance from the completed soak's verified movements.
+Milestone 7 remains incomplete and the historical 10812.594-second soak remains `coverage_incomplete`.
+
+## Previous step: feedback reasons sheet, restoration unresolved
+
+The [feedback/Undo handoff](handoffs/2026-11-30-facebook-feedback-undo.md) records one reviewed public attempt after the parent confirmed the exact scope under existing milestone authorization.
+Session `61037`, host PID `1448874`, ended with exit one after 50.104393139 seconds at `feedback-undo-1796071142836673049`.
+The exact Not interested tap opened a native `Why aren't you interested?` reasons sheet; eight response frames contain no accepted receipt, Undo, source or successor.
+Public feedback correctly raised uncertainty, public Undo was never reached, and `pending_mutation.state=restoration_unresolved` remains explicit.
+Unchecked reasons and untouched Submit do not prove that the initial feedback left the preference unchanged.
+
+- [x] Prepare the minimal source-bound runner and immediate public feedback/Undo evaluator, with both independent reviews and 90 focused tests passing on each runtime.
+- [x] Complete exactly one native attempt and audit all 58 frozen files, 55 Capture sources, 35 XML files, 27 version checks, owned cleanup and identical Gboard.
+- [x] Preserve the failed result, original evaluator/document bytes and pending source-bound outcome without retry, reason selection, Submit, sheet dismissal or fabricated restoration.
+- [ ] Establish the missing exact native receipt and evidenced Undo round trip; no feature or soak credit is claimed.
+- [x] Complete the subsequent bounded exact-sheet continuation; one header Close exposed no receipt or Undo, so restoration remains unresolved.
+
+The runner made seven native taps including one feedback tap and three account-startup scrolls, with zero Undo or additional social input.
+The new maintained evaluator is an additional uncommitted source delta alongside inherited navigation; Facebook and Phone production code was not changed in this step.
+All owned processes are terminal and phone/fixture ownership is released; session cleanup succeeded but feedback restoration remains unresolved.
+Phone authorization persists, visual review remains complete by waiver, and no image was captured or reviewed.
+All other release gaps remain open; the historical 10812.594-second soak stays `coverage_incomplete` and milestone 7 remains incomplete.
+
+## Previous step: five Home captions fit one viewport
+
+The [Home long-caption handoff](handoffs/2026-11-30-facebook-home-long-caption.md) records one bounded public acceptance attempt through the unchanged runner after both current independent reviews.
+Session `85030`, host PID `1411349`, ended with exit one after 23 verified Home seeking advances and five successful caption expansions with original-source returns.
+Every report is complete in one viewport with `text_exceeds_viewport=false`, so the explicit long-caption requirement failed.
+The last saved progress is 590.350950886 seconds, and the event span including setup and cleanup is 592.149924297 seconds.
+
+- [x] Verify runner/current API compatibility, both independent reviews, eleven focused offline review scenarios and all 55 unchanged production hashes without repeating production gates.
+- [x] Complete one bounded native attempt and audit 274 XML files, 441 successful version checks, source hashes, terminal process, checked cleanup and Gboard restoration.
+- [x] Record five complete one-viewport expansion/source returns without promoting framing scrolls into long-caption evidence.
+- [ ] Establish complete visible text spanning multiple viewports, the original public occurrence, source-bound link and verified successor.
+- [ ] Continue with the parent-selected independent exact feedback receipt/Undo gate, beginning with concrete runner, authorization and ownership review.
+
+No recovery, browsing failure, link, accepted-target successor, social mutation or screenshot occurred.
+The original failed result and its five scoped `read_more` events are preserved, with no long-caption, whole-run feature or soak credit.
+All owned processes are terminal and phone/fixture ownership is released.
+Phone authorization persists and visual review remains complete by waiver.
+All shared/More/clipping, Photo/Posts/no-results/Undo/inspection/disclosure/notification/protected-capture and release gaps remain open; the historical 10812.594-second soak stays `coverage_incomplete` and milestone 7 remains incomplete.
+
+## Previous step: refreshed Home contains no eligible shared source
+
+The [shared-refresh handoff](handoffs/2026-11-30-facebook-shared-refresh.md) records one unchanged reviewed acceptance attempt after distinct recent Home startups established changed acquisition context.
+Session `1086`, host PID `1379373`, ended with exit one after 522.452828944 seconds at `shared-post-inspection-1796069186535389201`.
+It completed 24 verified Home advances, then failed its explicit complete-shared requirement.
+All 220 hierarchy reads contain zero recognized shared contexts and zero guarded clipping transitions.
+
+- [x] Verify the reviewed runner, 55 production sources, saved reviews/gates, native imports/reservations and 95 preceding artifact bindings without repeating unchanged gates.
+- [x] Complete one bounded refreshed-Home attempt and audit 335 version checks, source hashes, terminal process, cleanup and Gboard restoration.
+- [ ] Establish complete source-bound shared text, outer-profile return and independent successor; this attempt selected no shared source.
+- [ ] Observe embedded More expansion/return and the corrected clipping path natively.
+- [x] Complete the parent-selected public Home long-caption attempt after reviewing current compatibility; Step 28 records only one-viewport captions and no long-caption acceptance.
+
+No shared report, coverage event, screenshot, social mutation, repeated scan or new production change occurred.
+The original failed outcome is preserved; no complete shared, clipping, More, long-caption, feature or soak credit follows.
+All owned processes are terminal and phone/fixture ownership is released.
+Phone authorization persists and visual review remains complete by waiver.
+All other Photo/Posts/no-results/Undo/inspection/disclosure/notification/protected-capture and release gaps remain open; the historical 10812.594-second soak stays `coverage_incomplete` and milestone 7 remains incomplete.
+
+## Previous step: direct toggle observed native collapse
+
+The [caption-toggle handoff](handoffs/2026-11-30-facebook-caption-toggle.md) records one source-owned expansion and one direct same-caption toggle without scrolling.
+All four return samples remove the ScrollView/date and contract the caption from 321 to 54 pixels while retaining the historical creator/caption/key.
+A new comment-preview row changes the collapsed geometry, so the frozen original-layout return remains false and production still rejects this standalone viewer.
+
+- [x] Reproduce all four preview refusals through real Phone/Capture, recognize only captured preview roles/topologies/geometry, and retain hostile ownership refusals.
+- [x] Pass both final independent reviews, 213 focused checks per runtime plus 67 affected checks after the final index tightening, and lint/format.
+- [x] Complete one expansion and direct toggle with zero scrolls, audit 13 samples/53 version checks/55 sources/108 preserved bindings, and verify cleanup/Gboard.
+- [ ] Establish complete visible reading beyond one viewport and a fresh public target occurrence with verified return.
+- [x] Complete the parent-selected refreshed-Home attempt through the existing reviewed diagnostic; Step 27 records shared-source scarcity without acceptance credit.
+
+Session `74589`, host PID `1365623`, is terminal with exit zero after 59.214291907 seconds at `caption-toggle-1796068678180760460`.
+The returned caption is `[33,1935][904,1989]`, with the preview Button `[33,1998][915,2077]` nine pixels below it.
+Native collapse and retained source correspondence are observed; strict original-layout return, complete reading, public occurrence, long-caption, feature and soak credit remain unclaimed.
+No screenshot, social mutation, repeat toggle, inner scroll or viewer Back occurred.
+All processes are terminal, phone/fixture ownership is released, phone authorization persists and visual review stays complete by waiver.
+All other shared/Photo/Posts/no-results/Undo/inspection/disclosure/notification/protected-capture and release gaps remain open; the historical 10812.594-second soak stays `coverage_incomplete` and milestone 7 remains incomplete.
+
+## Previous step: inner-scroll captured reflow; toggle withheld
+
+The [caption-scroll-return handoff](handoffs/2026-11-30-facebook-caption-scroll-return.md) records one reviewed acquisition, expansion and 120-pixel inner-caption scroll.
+The post-scroll layout gained a rotating comment-preview branch and moved the caption/creator/audio/Follow/date up 96 pixels, while card/player, rail and composer stayed fixed.
+The caption did not move relative to its ScrollView, and no visible text spans or scroll offsets appeared.
+
+- [x] Freeze explicit movement/toggle hypotheses, pass both final independent reviews, 193 focused checks plus ten final auditor regressions per runtime, and lint/format.
+- [x] Complete one checked inner scroll, save four post-scroll native samples, stop before toggle when strict expanded ownership changes, and verify checked cleanup/Gboard.
+- [x] Audit all 55 source hashes, 100 preceding artifact bindings, 13 native samples, 53 version checks and exact one-tap/one-scroll trace.
+- [ ] Review a direct same-caption toggle immediately after expansion, admitting only the captured asynchronous metadata/comment-preview variants while retaining fresh ownership and competing-control checks.
+- [ ] Establish a fresh public target occurrence and complete visible long-caption reading beyond one viewport with verified return.
+
+Session `68647`, host PID `1334329`, is terminal with exit zero after 60.978911 seconds at `caption-scroll-return-1796067830093671143`.
+The gesture traveled `[270,1927]` to `[258,1807]` inside `[33,1686][904,2007]`.
+The new caption/ScrollView is `[33,1590][904,1911]`; the clickable comment-preview Button `[33,1998][915,2077]` is 87 pixels below it.
+All four post-scroll frames retain the historical creator, both full 3918-character descriptions and diagnostic key, but their changed metadata ancestry/geometry correctly prevents toggle input.
+Preview appearance after the gesture does not prove causation; its asynchronous appearance must be considered before a later direct toggle.
+No inner-text movement, collapse/return, public occurrence, complete reading, long-caption, feature or soak credit is claimed.
+No repeat scroll, viewer Back, social input or screenshot occurred, and all processes are terminal with phone/fixture ownership released.
+Phone authorization and the visual-review waiver persist.
+All shared/Photo/Posts/no-results/Undo/inspection/disclosure/notification/protected-capture and release gaps remain open; the 10812.594-second soak remains `coverage_incomplete` and milestone 7 remains incomplete.
+
+## Previous step: native caption expansion and scroll host captured
+
+The [caption-layers handoff](handoffs/2026-11-30-facebook-caption-layers.md) records the reviewed relational layer correction and one successful bounded native caption acquisition.
+The source retains its historical creator/caption/key; expansion adds a nested native ScrollView, with four identical Facebook subtrees after the single checked tap.
+
+- [x] Reproduce all eight native layer variants through real Phone/Capture, then recognize reviewed layer relations while retaining hostile source/control/geometry/overlay refusals.
+- [x] Pass both final independent reviews with zero findings, 133 focused checks per runtime, lint/format and frozen native preflight.
+- [x] Complete one native caption expansion and audit all 55 sources, 78 prior bindings, 40 version checks, checked cleanup and Gboard restoration.
+- [ ] Review source-owned caption scrolling and independent visible-text/movement evidence, then establish an evidenced collapse/return path.
+- [ ] Establish a fresh public target occurrence and complete visible long-caption reading beyond one viewport with verified return.
+
+Session `99824` is terminal with exit zero after 46.311258 seconds at `caption-layers-1796066417252553194`.
+The expanded ScrollView is `[33,1686][904,2007]`; metadata moves up 353 pixels and an `October 12` label appears.
+The single caption leaf still exposes all 3918 accessibility characters without visible text spans or scroll offsets.
+No scroll, collapse, viewer Back or further navigation was attempted, and the unchanged Back remains viewer exit evidence only.
+Production still rejects this standalone viewer, so no public occurrence, complete reading, long-caption, feature or soak credit is claimed.
+The original Step 23 failure and superseded helper/runner/document bytes remain preserved.
+No screenshot or social change occurred; all processes are terminal and phone/fixture ownership is released.
+Phone authorization and the visual-review waiver persist.
+All shared/Photo/Posts/no-results/Undo/inspection/disclosure/notification/protected-capture and release gaps remain open; the 10812.594-second soak stays `coverage_incomplete` and milestone 7 remains incomplete.
+
+## Previous step: caption acquisition refused changed native layer structure
+
+The [immersive-caption handoff](handoffs/2026-11-30-facebook-immersive-caption.md) records a reviewed source-owned diagnostic and its single bounded native attempt.
+The explicit launch succeeded, but all eight source-readiness samples refused literal captured-structure equality before any caption tap.
+The original result remains failed, with no expanded-text, scroll, collapse, source-return or public-occurrence evidence.
+
+- [x] Prepare and independently review fresh native source, geometry, competing-control, lifecycle and one-attempt checks; both final reviews and 91 focused checks per runtime pass.
+- [x] Complete one bounded acquisition and audit eight native XML samples, all 55 sources, 118 preceding artifact bindings, 37 version checks, checked cleanup and Gboard restoration.
+- [x] Reproduce every captured refusal and preserve the exact optional decorative layer, painted-View geometry and relative player/metadata ordering evidence.
+- [ ] Replace literal whole-window equality with reviewed source-owned relational layer checks, then acquire one actual caption expansion.
+- [ ] Establish a fresh public target occurrence and complete visible long-caption reading beyond one viewport with verified return.
+
+Session `71157` is terminal with exit one after 47.712448 seconds at `immersive-caption-1796065667381761041`.
+The first frame adds an empty noninteractive native layer; the remaining seven remove it while retaining player order 3 and metadata order 4, preserving the player-below-metadata relation.
+Creator, historical description/key, caption ancestry and target bounds remain unchanged in every sample, without retroactive input authorization or coverage credit.
+The next implementation must retain hostile player-above-metadata and unknown/actionable-layer refusals while distinguishing these captured variants.
+No screenshot, post-open input or social change occurred; all processes are terminal and phone/fixture ownership is released.
+Phone authorization and the visual-review waiver persist.
+All shared/Photo/Posts/no-results/Undo/inspection/disclosure/notification/protected-capture and release gaps remain open; the 10812.594-second soak stays `coverage_incomplete` and milestone 7 remains incomplete.
+
+## Previous step: actual immersive target XML captured
+
+The [immersive-observation handoff](handoffs/2026-11-30-facebook-immersive-observation.md) records the reviewed local read-only boundary correction and one bounded native reacquisition.
+Four identical XML samples identify Facebook's ImmersiveActivity, Rhama Dashuri's creator controls and two descriptions exactly equal to the historical 3918-character accessibility caption.
+Production `read_screen` and the lower-level `reel_posts` reader still reject this standalone viewer, so the diagnostic establishes native text/creator correspondence without a public target occurrence or complete visible reading.
+
+- [x] Reproduce the captured activity refusal, preserve the original failed result and prior runner, and separate diagnostic XML acquisition from production UI classification.
+- [x] Pass both final independent reviews with zero findings and 56 focused checks per supported runtime, plus lint/format and native preflight.
+- [x] Complete one explicit launch, four guarded native XML samples, source/hash/metadata audit, checked cleanup and Gboard restoration.
+- [x] Compare actual native text/creator with the historical source and reproduce unsupported shell/payload interpretation and correct public refusal without private state adoption.
+- [ ] Review a source-owned single-caption expansion diagnostic using the captured unique card/player/caption ancestry and fresh target/exclusion checks, then obtain actual expanded text and return-control evidence.
+- [ ] Establish a fresh public target occurrence and complete visible long-caption reading beyond one viewport with verified return.
+
+Exec session `55774` is terminal with exit zero after 37.470054 seconds at `immersive-observation-1796064735620948143`.
+All four shell commands returned zero; all four post-open XML files have raw SHA256 `8a7ecbe1610040a5976a63912ca05028aecad9d2026f14a03270c23bd130a4f7`.
+All 55 source hashes, the sole inherited navigation delta, 61 preceding artifact bindings, 30 version checks, checked cleanup and Gboard restoration pass.
+The actual caption Button is `[33,2031][904,2077]` in a `Reel by Rhama Dashuri` card; the existing `Reels tab details` parser does not recognize that payload.
+The native Back header is a viewer exit candidate, not proven caption collapse or source return.
+No screenshot, post-open input, social change, parsed source/public adoption, caption expansion, long-caption acceptance, feature credit or soak credit is claimed.
+A generic production link API is unnecessary to gather the next source-owned diagnostic evidence.
+The original Step 21 failure remains unchanged, and prior runner/checklist/PR draft bytes are preserved with explicit hash substitutions.
+Phone authorization persists, all visual reviews remain complete by waiver, and all Step 22 processes are terminal with phone/fixture ownership released.
+Milestone 7 remains open and the historical three-hour soak remains `coverage_incomplete`.
+
+## Previous step: explicit launch succeeds; new activity needs native XML
+
+The [explicit-share-handler handoff](handoffs/2026-11-30-facebook-explicit-share-handler.md) records one reviewed launch through the exported native `/share` handler.
+Android returned exit zero and `Status: ok`; both command output and an independent app read identify Facebook's `.immersiveactivity.ImmersiveActivity`.
+The diagnostic refused that previously unreviewed activity before post-open XML, so its original result remains failed despite successful handler launch.
+This is a diagnostic allowlist boundary, not a demonstrated production foreground-loss defect or target-acquisition success.
+
+- [x] Independently justify, freeze and review the bounded explicit handler experiment; both final review axes pass with zero findings.
+- [x] Pass 44 captured-metadata and simulated checks on both supported runtimes, with lifecycle, readiness and refusal coverage.
+- [x] Verify canonical-account startup, fresh current-user/export/filter/effective-enable metadata, one exact launch, native output/app evidence, cleanup and Gboard restoration.
+- [ ] Review read-only diagnostic observation of the now-captured Facebook ImmersiveActivity, then make one bounded reacquisition to obtain actual target XML.
+- [ ] Establish a fresh public target occurrence and complete visible long-caption reading beyond one viewport with verified return.
+
+Exec session `2878` is terminal with exit one after 33.281086 seconds at `explicit-share-handler-1796064038266175621`.
+All four native command tuples returned zero; the first post-open app sample triggered the reviewed allowlist refusal.
+The 16 captured XML files are all pre-open startup evidence, and no target content was observed.
+The fresh package dump independently lists this activity's internal permalink filter and enabled-component override.
+All 55 capture source hashes remain unchanged and 60 earlier evidence bindings are preserved, including snapshots of the superseded checklist and PR draft.
+The 22 version checks, checked cleanup, and Gboard restoration pass.
+No screenshot, post-open diagnostic input, social change, fresh target/source credit, long-caption acceptance, or feature/soak credit is claimed.
+Phone authorization persists, visual reviews remain complete by waiver, and all Step 21 sessions are terminal with ownership released.
+The historical three-hour soak stays `coverage_incomplete`, and milestone 7 remains open.
+
+## Previous step: native intent handlers identified; implicit route remains ambiguous
+
+The [intent-handler handoff](handoffs/2026-11-30-facebook-intent-handlers.md) records actual exported component/filter metadata for the exact historical Facebook URL.
+Both the captured VIEW intent and its BROWSABLE variant match `com.facebook.katana.IntentUriHandler` and `com.facebook.deeplinking.aliasactivity.CatchAllUriAliasActivity`, and both resolve to Android ResolverActivity.
+The first handler explicitly matches `/share`; the catch-all alias targets `com.facebook.silentapp.SilentAppActivity`.
+Both ActivityInfo records print `enabled=false`, while the package dump explicitly lists both in User 0's enabled-component overrides.
+No component, chooser row, or default was changed or selected.
+
+- [x] Identify both native handlers using reviewed, guarded PackageManager queries, preserving exact default-filter semantics and native outputs.
+- [x] Preserve the first help-only failure and independently review a continuation of only the five previously unattempted queries.
+- [x] Verify sources, both final review axes, 23 simulated checks per supported runtime, strict exit handling, checked cleanup, and Gboard restoration.
+- [x] Independently justify and review one bounded explicit `IntentUriHandler` experiment using its actual `/share` filter and effective enable evidence; Step 21 records the bounded outcome.
+- [ ] Obtain a freshly verified target source and complete visible long-caption reading beyond one viewport with verified return.
+
+The first batch remains failed after complete help text returned native exit 255; no handler query ran in that attempt.
+The separate continuation completed five queries in 4.956900 seconds, all exit zero, without repeating help or weakening failure handling.
+BROWSABLE does not disambiguate the URL, and query ordering does not identify a chooser row.
+The parent's next explicit-component experiment is a new reviewed candidate, not a claim that implicit routing is unique or that the target has been reacquired.
+All 55 source hashes and the sole uncommitted navigation correction remain unchanged; eleven continuation version checks, cleanup, and Gboard restoration pass.
+No screenshot, social change, source reacquisition, long-caption acceptance, feature coverage, or soak credit is claimed.
+Phone authorization remains in force, visual reviews remain complete by waiver, and all Step 20 sessions are terminal with ownership released.
+The completed three-hour soak stays `coverage_incomplete`, and milestone 7 remains open.
+
+## Previous step: targeted link reaches an ambiguous native resolver
+
+The [targeted-link handoff](handoffs/2026-11-30-facebook-targeted-link-resolver.md) audits one historical selected Reel, its fresh copied-link receipt, verified return, and independent successor, then records one reviewed native routing diagnostic.
+The candidate's 3918 accessibility characters remain acquisition metadata and do not establish complete visible reading.
+Both final independent reviews pass, and each supported runtime passes 16 simulated diagnostic checks plus the historical binding audit.
+
+- [x] Audit the historical source/link binding, preserving its failed result and all original inputs.
+- [x] Prepare and review a bounded one-open diagnostic with ordinary ownership, canonical-account startup, exact pin, cancellation, deadline, checked cleanup, and Gboard restoration.
+- [x] Capture actual Android resolver XML and unchanged command output without selecting an unknown row or changing production guards.
+- [ ] Identify the duplicate native resolver choices through reviewed read-only intent-resolution metadata before any targeted navigation action.
+- [ ] Obtain a freshly verified target source and complete visible long-caption reading beyond one viewport with verified return.
+
+Native `targeted-link-resolver-1796062370391830930` completed in 34.449 seconds with one open and four stable Android ResolverActivity samples.
+The command explicitly contains `pkg=com.facebook.katana`; the chooser shows two unselected rows labeled Facebook, with Just once and Always disabled.
+The XML exposes no distinguishing handler component identity, so no row was selected and no target appeared.
+All 55 reviewed source hashes, the runner, 21 native XML files, 23 version checks, checked cleanup, and Gboard restoration pass.
+No screenshot, social change, source reacquisition, long-caption acceptance, feature coverage, or soak credit is claimed.
+The inherited card-only correction remains uncommitted and unchanged at navigation SHA256 `9e60d600fce46ba402f64595182595e6a6c3fef47e80a49c69f66a9b4d92658e`.
+The next fresh task is a reviewed read-only PackageManager query for the exact captured intent and registered Facebook handlers, without guessed chooser selection or default changes.
+Phone authorization remains in force, visual reviews remain complete by waiver, and all sessions from this step are terminal with ownership released.
+The completed three-hour soak stays `coverage_incomplete`, and milestone 7 remains open.
+
+## Previous step: card-only clipping corrected; native shared scarcity retained
+
+The [card-only clipping handoff](handoffs/2026-11-30-facebook-card-only-clipping.md) records the uncommitted reviewed correction over production base `add086ff`, with navigation SHA256 `9e60d600fce46ba402f64595182595e6a6c3fef47e80a49c69f66a9b4d92658e`.
+The correction accepts first card-top contact while the author remains exposed and every unclipped edge translates exactly, retaining native ownership, unchanged content/environment, independent movement, and all prior reflow refusals.
+Both independent reviews pass, all 40 focused clipping cases pass, and each supported runtime passes 2,143 affected tests with four skips, all 370 fixture hashes, static checks, and fresh verified distributions.
+
+- [x] Reproduce the captured card-only refusal, add three anonymized native fixtures and a failing maintained public regression, and implement the narrow correction.
+- [x] Complete both final independent reviews and affected test, fixture, static, and distribution gates on Python 3.10 and 3.14.
+- [x] Run one bounded native recheck and verify frozen sources, runner, version checks, cleanup, and Gboard restoration.
+- [ ] Obtain a new native observation of the corrected clipping path; no shared source or clipping transition appeared in the recheck.
+- [ ] Complete native shared text, outer-profile return, and independent successor acceptance; embedded More expansion and return evidence also remain absent.
+
+Native `shared-post-inspection-1796061195378998228` reached 24 verified Home advances in 518.298 seconds, then failed its explicit missing-complete-shared requirement.
+All 55 source hashes match the reviewed worktree, with the single uncommitted navigation delta recorded separately from HEAD; the runner, 331 version checks, cleanup, and both Gboard checks pass.
+There are no shared reports, coverage events, screenshots, or social changes, and none of 217 native hierarchy reads contains a recognized shared context.
+No new shared/clipping-specific physical acceptance or soak credit is claimed.
+The parent-selected next independent task is a reviewed targeted historical long-caption link/resolver diagnostic using the existing acquisition inventory; no unchanged shared scan is repeated.
+Phone work is authorized, all visual reviews remain complete by waiver, and all sessions from this step are terminal with ownership released.
+The completed three-hour soak remains `coverage_incomplete`, and milestone 7 remains open.
+
+## Previous step: native More attempt captured a card-only clipping refusal
+
+The user now authorizes connected-phone work: `you may now use the phone, it is connected`.
+This supersedes the prior offline-only restriction; visual reviews remain complete by waiver.
+The [native shared-More handoff](handoffs/2026-11-30-facebook-shared-more-native.md) records one terminal attempt and the captured navigation boundary.
+The unchanged reviewed diagnostic selected one untruncated shared source, then its first advance failed after four gestures because only the outer card top clipped at the native scroll-container edge.
+All author and embedded edges, the card bottom, and independent landmarks translate exactly minus 37 pixels; source content and environment remain unchanged.
+The existing first-contact exception requires both card and author top to clip, so this distinct card-only case remains unsupported.
+
+- [x] Execute one bounded native diagnostic and audit all 55 source hashes, runner identity, 19 version checks, checked cleanup, and Gboard restoration.
+- [x] Reproduce the exact refusal through full and minimized public Browser/shared Phone replays with two seeds on Python 3.10 and 3.14.
+- [ ] Add a maintained native regression, implement and review the narrow card-only clipping correction, and complete its release checks and bounded native acceptance.
+- [ ] Obtain complete shared inspection, outer-profile return, and independent successor; the selected untruncated source is a candidate, not accepted coverage.
+- [ ] Obtain actual embedded More expansion and return evidence before implementing expansion support.
+
+The native attempt lasted 42.931 seconds and records zero verified advances, zero More taps, no screenshots, and no social changes.
+No expanded/returned layout, successor, full shared inspection, coverage, or soak credit is claimed.
+The next fresh agent should implement the captured card-only clipping correction; the existing reviewed shared-inspection runner can then test complete source text and return/successor acceptance if an eligible source is reacquired.
+Its source-bound capture may be saved under the existing authorization, with visual review waived separately and no image loading.
+Production remains `add086ff`, all sessions are terminal, and phone/fixture ownership is released.
+The completed three-hour soak remains `coverage_incomplete` and milestone 7 remains open.
+Earlier phone-hold directions below are historical and superseded by this authorization.
+
+## Previous step: offline preparation complete; native evidence held
+
+The [local PR draft](validation/facebook-pr-draft.md) now records current production `add086ffda5aeec3121f0f5f2fc73899e3a7e43b`, validation scopes, separately accepted historical direct links/disclosure/notification evidence, and the completed visual-review waiver.
+The [release reconciliation handoff](handoffs/2026-11-30-facebook-release-offline.md) preserves the entire previous draft byte-for-byte and records text-only checks.
+No production code, native evidence, or historical result changed during this documentation step.
+
+- [x] Reconcile the local release description with current production, accepted evidence, visual-review closure, and remaining feature gates.
+- [x] Preserve the previous draft and its historical failed results without combining durations or changing actual review status.
+- [ ] Obtain actual native shared-caption More expansion and return evidence before implementing production expansion; connected-phone work remains excluded by the user's current instruction.
+
+The prepared diagnostic and both final offline reviews are complete.
+The next implementation step requires the connected phone and is held; this reconciliation establishes no additional offline production correction.
+Full shared text/new clipping observation, long captions, dedicated Reel Photo, Posts, no-results, feedback receipt plus Undo, remaining inspection/disclosure including distinct Sponsored, menu/full-screen notification clearance, protected capture, and release acceptance remain open.
+The completed 10812.594-second soak remains `coverage_incomplete`, and milestone 7 is not closed.
+All visual-review obligations remain complete by user waiver.
+Earlier next-task and active-run directions below are historical and do not authorize phone work or renewed visual review.
+
+## Previous step: shared More diagnostic prepared offline
+
+The user permits continued work only while it does not need the connected phone.
+The [offline shared-More handoff](handoffs/2026-11-30-facebook-shared-more-offline.md) completes the diagnostic's preparation and both final independent reviews.
+No connected-phone access, device discovery, native run, screenshot, or visual review occurred.
+The existing visual-review waiver remains complete.
+
+- [x] Reproduce current public shared-caption `expansion_unavailable` and prepare a source-owned single-More diagnostic without changing production support.
+- [x] Resolve the review finding before detail Close by requiring the complete fresh detail screen to match the verified source snapshot.
+- [x] Pass both final independent reviews, lint/format, and the diagnostic's offline target, return, and public replay checks on Python 3.10 and 3.14.
+- [ ] Obtain actual native shared-caption expansion and return evidence before implementing production expansion; this step is held while connected-phone work is excluded.
+
+Each runtime passes 16 target-ownership cases, seven detail-return cases, two public reproduction seeds and two diagnostic replay seeds.
+The saved 187-test focused result on each runtime is hash-verified and was not unnecessarily rerun.
+Synthetic More leaves the captured XML unchanged and earns no native expansion, complete-text, coverage, or soak credit.
+The diagnostic is ready for a later bounded native acquisition only when phone work is permitted again; it was not launched.
+Production remains `add086ff`, and the completed 10812.594-second soak remains `coverage_incomplete`.
+Full shared text/new clipping observation, long captions, dedicated Reel Photo, Posts, no-results, feedback receipt plus Undo, remaining inspection/disclosure including distinct Sponsored, menu/full-screen notification clearance, protected capture, and release acceptance remain open.
+The subsequent release-documentation reconciliation is recorded above; native one-More acquisition remains held.
+The earlier next-task directions below are historical and do not authorize phone work under the current constraint.
+
+## Previous step: visual-review requirement complete by user waiver
 
 The user instructed: `stop visual reviews and consider them done`.
 The [foundational closure handoff](handoffs/2026-11-30-facebook-foundational-visual.md) closes all remaining native screenshot and historical visual-review obligations by that explicit waiver.
@@ -586,7 +1375,9 @@ The ten-minute native Home gate has passed.
 - [x] Physical in-place Home caption expansion and collapse with complete reading and original source retention.
 - [ ] Verified long-caption coverage beyond one detail viewport.
 - [x] One historical dedicated-Reel paid-partnership layout accepted with separate disclosure attribution, opaque-link return, native successor and current public replay compatibility.
-- [ ] Shared posts, albums, captionless/repeated-creator transitions, and remaining native advertising disclosures need additional layouts; distinct Sponsored/ad coverage remains open.
+- [x] Historical dedicated-Reel captionless entry and exit accepted from native caption-owner absence, distinct attributed sources and current public replays.
+- [x] Historical adjacent repeated native creator-label transition accepted in Search Reels with distinct captions/content, verified grid motion and current public replays; stable creator account identity remains unknown.
+- [ ] Shared posts, gallery traversal and remaining native advertising disclosures need additional layouts; distinct Sponsored/ad coverage remains open.
 - [ ] Reading a collapsed Reel's full accessibility caption does not establish visible-text completeness.
 
 ## Engagement and release
@@ -618,7 +1409,7 @@ The ten-minute native Home gate has passed.
 - [x] Controlled diagnostic completed 18 read-only profile returns across three Reels and both Back modes; independent native reads confirmed stale Facebook relationship UI, followed by successful known-off restoration and source continuity.
 - [x] Short Reel caption expansion verified through newly revealed scoped publication metadata; 23 public regressions, both reviews, 4,501 broader tests with six skips per runtime, both final distribution builds, and a bounded native check with same-source and collapsed-state restoration pass.
 - [x] Bounded read-only waiting for an externally obscured stationary source, with immediate clipboard refusal; 18 public regressions, both reviews, 4,519 broader tests with six skips per runtime, both distributions, and a bounded native check of two Copy links plus 58 observations over 242 seconds pass.
-- [x] Physical heads-up notification clearance during source observation accepted through three separately audited historical stationary Reel refreshes; original failed runs remain failed, and full-screen-cover clearance remains open.
+- [x] Physical heads-up notification clearance during source observation accepted through three separately audited historical stationary Reel refreshes; original failed runs remain failed, and Step37 separately accepts controlled full-screen source-cover clearance.
 - [x] Separate standards and specification review with material findings resolved.
 - [x] Native protected-content capture failure diagnosed from zero-byte captures and the Android SECURE window flag; local runner preserves unavailable evidence and forces incomplete coverage, with both reviews and nine checks per Python runtime.
 - [ ] Native screenshot evidence for protected content remains unavailable; no capture bypass or fabricated frame is permitted.
@@ -674,7 +1465,9 @@ Cleanup and Gboard restoration succeeded with no pending mutation; the menu-read
 
 - [x] Notification-menu readiness retains the last uncovered reference and refuses observed contradictions under an overlay: 35 overlay regressions, 149 focused checks, both final reviews, 5,038 compatibility tests with six skips per runtime, all 213 fixture hashes, and both verified distributions.
 - [x] Bounded native Reels Copy link/source returns on `5cd44cb3`: nine links and nine advances over 261.084 seconds, with all source hashes, 276 version checks, cleanup, and Gboard restoration verified.
-- [ ] Physical notification clearance during post-menu readiness; the historical audit finds two failed covered-menu cases and no captured clearing menu.
+- [x] Native Home expanded-menu readiness clears a controlled full-screen Android System UI shade, followed by a fresh Copy link and original public source return in Step 36.
+  The two historical covered-menu failures remain unchanged.
+- [x] Step37 accepts native stationary Home source observation through the full-screen System UI-only shade and fresh clear original return, with covered-Home transitional continuation supported by captured replay.
 
 - [x] Linked-caption column repair: both production reviews cleared, 68 related checks and independent 92-test Spec selection pass, and all 274 fixture hashes match.
   The alternate-source diagnostic recorded native collapse return, but interruption prevented a final passing record; separate cleanup recovery passed.

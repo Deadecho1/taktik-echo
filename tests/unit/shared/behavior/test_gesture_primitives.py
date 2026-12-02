@@ -2,9 +2,10 @@
 
 import math
 import random
+from itertools import pairwise
+from typing import ClassVar
 
 import taktik.core.shared.behavior.gesture_primitives as gp
-
 
 _PATH = [[270, 1900], [285, 1680], [305, 1180], [320, 420]]
 
@@ -121,7 +122,9 @@ class _Host(gp.GestureMixin):
 
 
 def _patch_path(monkeypatch):
-    monkeypatch.setattr(gp, "sample_swipe", lambda *_args, **_kwargs: ([p[:] for p in _PATH], 0.6))
+    monkeypatch.setattr(
+        gp, "sample_swipe", lambda *_args, **_kwargs: ([p[:] for p in _PATH], 0.6)
+    )
     monkeypatch.setattr(gp.time, "sleep", lambda _seconds: None)
 
 
@@ -135,7 +138,9 @@ def test_long_drag_moves_immediately_before_any_sleep(monkeypatch):
     events = raw.touch.events
     assert events[0][0] == "down"
     assert events[1][0] == "move"  # no dwell between DOWN and the first MOVE
-    first_distance = math.hypot(events[1][1] - events[0][1], events[1][2] - events[0][2])
+    first_distance = math.hypot(
+        events[1][1] - events[0][1], events[1][2] - events[0][2]
+    )
     assert first_distance >= 0.03 * host.screen_height
     assert events[-1] == ("up", _PATH[-1][0], _PATH[-1][1])
     assert raw.drag_calls == []
@@ -162,9 +167,10 @@ def test_controlled_human_swipe_allows_long_one_to_one_travel(monkeypatch):
     monkeypatch.setattr(gp, "sample_swipe", fake_sample)
     monkeypatch.setattr(gp.time, "sleep", lambda _seconds: None)
 
-    assert _Host(_RawTouch())._human_swipe(
-        "up", distance_px=0.68 * 2280, controlled=True
-    ) is True
+    assert (
+        _Host(_RawTouch())._human_swipe("up", distance_px=0.68 * 2280, controlled=True)
+        is True
+    )
 
     assert captured["dist_cap_h"] == gp.FULL_REACH_H
 
@@ -172,7 +178,9 @@ def test_controlled_human_swipe_allows_long_one_to_one_travel(monkeypatch):
 def test_the_scroll_step_carries_the_travel_asked_and_the_travel_covered(monkeypatch):
     steps = []
     monkeypatch.setattr(gp, "emit_step", lambda *args, **kwargs: steps.append(kwargs))
-    monkeypatch.setattr(gp, "sample_swipe", lambda *_a, **_k: ([p[:] for p in _PATH], 0.6))
+    monkeypatch.setattr(
+        gp, "sample_swipe", lambda *_a, **_k: ([p[:] for p in _PATH], 0.6)
+    )
     monkeypatch.setattr(gp.time, "sleep", lambda _seconds: None)
 
     _Host(_RawTouch())._human_swipe("up", distance_px=0.68 * 2280, controlled=True)
@@ -185,8 +193,10 @@ def test_slop_exit_distance_varies_above_the_floor():
     moves_a = gp._touch_move_path(_PATH, 2280, rng=random.Random(1))
     moves_b = gp._touch_move_path(_PATH, 2280, rng=random.Random(2))
 
-    distances = [math.hypot(move[0] - _PATH[0][0], move[1] - _PATH[0][1])
-                 for move in (moves_a[0], moves_b[0])]
+    distances = [
+        math.hypot(move[0] - _PATH[0][0], move[1] - _PATH[0][1])
+        for move in (moves_a[0], moves_b[0])
+    ]
     assert all(distance >= 0.03 * 2280 for distance in distances)
     assert round(distances[0]) != round(distances[1])
 
@@ -222,8 +232,8 @@ def test_long_drag_hands_the_path_to_the_device_without_using_raw_drag(monkeypat
     # duration / measured cost per step, so it follows the phone (22 events on a Pixel 3a at 18 ms,
     # ~80 on a device that really honours 5 ms).
     assert len(points) >= 5 * len(_PATH)
-    assert points[0] == _PATH[0]                  # the guarded start must stay exact
-    assert points[-1] == _PATH[-1]                # and so must the landing point
+    assert points[0] == _PATH[0]  # the guarded start must stay exact
+    assert points[-1] == _PATH[-1]  # and so must the landing point
 
 
 def test_device_path_never_asks_for_a_single_step(monkeypatch):
@@ -253,7 +263,7 @@ def test_device_path_keeps_a_stationary_release_within_the_point_budget():
 
             assert host._execute_device_path(raw, _PATH, duration)
 
-            (flat, steps), = raw.point_calls
+            ((flat, steps),) = raw.point_calls
             points = list(zip(flat[::2], flat[1::2]))
             assert len(points) <= 400
             assert points[0] == tuple(_PATH[0])
@@ -375,7 +385,10 @@ def test_a_start_moved_up_shortens_the_curve_instead_of_flattening_its_end():
     the 1944 px of room, drifting 235 px, then asked to start at (663, 1419). Clamped point by
     point, the last third of the curve ran along the top margin, sideways only, and the drift
     rose above the 0.15 cap of the vertical travel. Moved as a whole, it keeps its own angle."""
-    sampled = [[562 + round(235 * step / 10), 2028 - round(1944 * step / 10)] for step in range(11)]
+    sampled = [
+        [562 + round(235 * step / 10), 2028 - round(1944 * step / 10)]
+        for step in range(11)
+    ]
     host = _Host(_RawBare())
     host.screen_width, host.screen_height = 1080, 2400
 
@@ -383,7 +396,7 @@ def test_a_start_moved_up_shortens_the_curve_instead_of_flattening_its_end():
 
     assert moved[0] == [663, 1419]
     rows = [y for _x, y in moved]
-    assert all(later < earlier for earlier, later in zip(rows, rows[1:]))
+    assert all(later < earlier for earlier, later in pairwise(rows))
     assert all(96 <= y <= 2304 and 43 <= x <= 1036 for x, y in moved)
     drift = abs(moved[-1][0] - moved[0][0]) / abs(moved[-1][1] - moved[0][1])
     assert abs(drift - 235 / 1944) < 0.01
@@ -407,9 +420,12 @@ def test_horizontal_swipe_stays_inside_requested_media_bounds(monkeypatch):
     host = _Host(raw)
     bounds = (120, 360, 960, 1760)
 
-    assert host._human_horizontal_swipe(
-        "left", bounds=bounds, distance_scale=1.04, velocity_scale=0.90
-    ) is True
+    assert (
+        host._human_horizontal_swipe(
+            "left", bounds=bounds, distance_scale=1.04, velocity_scale=0.90
+        )
+        is True
+    )
 
     x1, y1, x2, y2, _duration = raw.calls[0]
     assert bounds[0] <= x1 <= bounds[2]
@@ -441,7 +457,7 @@ class _Lines(_Log):
 class _RawJsonRpcScreen(_RawJsonRpc):
     """The whole-path device, on a screen of 1080x2160."""
 
-    info = {"displayWidth": 1080, "displayHeight": 2160}
+    info: ClassVar[dict[str, int]] = {"displayWidth": 1080, "displayHeight": 2160}
 
     def window_size(self):
         return 1080, 2160
@@ -456,9 +472,15 @@ def test_a_drag_between_two_points_without_a_duration_has_a_dragging_hands_speed
     for distance in (700, 1956):
         for _ in range(30):
             log = _Lines()
-            assert gp.human_drag_between_raw(_RawJsonRpcScreen(), (540, 96), (540, 96 + distance),
-                                             logger=log) is True
-            (line,) = [entry for entry in log.lines if entry.startswith("Gesture drag down:")]
+            assert (
+                gp.human_drag_between_raw(
+                    _RawJsonRpcScreen(), (540, 96), (540, 96 + distance), logger=log
+                )
+                is True
+            )
+            (line,) = [
+                entry for entry in log.lines if entry.startswith("Gesture drag down:")
+            ]
             ms = int(line.rsplit(" in ", 1)[1].split()[0])
             assert 400 <= ms <= 850, line
             assert low <= distance / (ms / 1000) <= high, line

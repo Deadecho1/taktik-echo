@@ -4,9 +4,9 @@ from dataclasses import replace
 
 from taktik.core.shared.ui.geometry import bounds, text_of
 
-from .constants import PACKAGE
-from .menu_labels import inert_label
-from .nodes import visible
+from ..constants import PACKAGE
+from ..nodes import visible
+from .labels import inert_label
 
 
 def tail_at_edge(screen):

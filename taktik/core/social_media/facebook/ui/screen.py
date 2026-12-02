@@ -12,12 +12,13 @@ from .clipboard import receipt
 from .detail_header import detail_header
 from .inspection import comments, comments_close_present, profile_actions, profile_name
 from .media import photo_sphere, photo_sphere_heading
-from .menu_labels import menu_labels
-from .menu_surface import menu_bounds
-from .menu_tail import tail_clipped
+from .menus.labels import menu_labels
+from .menus.surface import menu_bounds
+from .menus.tail import tail_clipped
 from .models import Control, Screen
 from .modules import navigation_modules
 from .nodes import controls, parse, spans, status_bar_bounds, visible
+from .overlays.system_cover import context_evidence, system_shade
 from .playback_prompt import playback_prompt
 from .posts import feed_posts, reel_posts, search_reels
 from .suggestions import card_exclusions
@@ -36,6 +37,29 @@ def read_screen(xml, size):
     root = parse(xml)
     if root is None:
         return Screen("unsupported", size, reason="malformed hierarchy")
+    cover = system_shade(root, size)
+    if cover is not None:
+        # Excluding this proven shade recovers hidden native fields only for refusal.
+        # The resulting posts and controls must never become observable or actionable.
+        root.remove(cover)
+        native = _read_window(root, size, xml)
+        if native.kind not in {"missing_window", "unsupported"}:
+            evidence = context_evidence(native)
+        elif native.kind == "missing_window":
+            evidence = None
+        else:
+            return native
+        return Screen(
+            "system_cover",
+            size,
+            overlays=((0, 0, *size),),
+            covered_context=evidence,
+            reason="native full-screen System UI shade",
+        )
+    return _read_window(root, size, xml)
+
+
+def _read_window(root, size, xml):
     windows = [n for n in root if n.get("package") == PACKAGE]
     if not windows:
         return Screen("missing_window", size, reason="missing Facebook window")
