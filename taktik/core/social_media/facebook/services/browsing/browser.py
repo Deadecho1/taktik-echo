@@ -60,11 +60,11 @@ class FacebookBrowser:
 
     def _invalidate_source(self):
         if self._source_binding is not None:
-            self.browser.verified_account = None
+            self.browser.invalidate()
         self._forget_source()
 
     def _refuse_source(self, reason):
-        self.browser.verified_account = None
+        self.browser.invalidate()
         self._forget_source()
         raise FacebookError(reason)
 
@@ -143,6 +143,15 @@ class FacebookBrowser:
     def recover(self):
         self._invalidate_source()
         self._invoke(self.browser.recover)
+        self._record_verified_context()
+
+    def resume(self):
+        """Continue as a new occurrence after a refusal left the post in place."""
+        bound = self._source_binding is not None
+        self._forget_source()
+        if bound:
+            self.browser.invalidate()
+        self._invoke(self.browser.resume)
         self._record_verified_context()
 
     def observe(self, frame_count=1, interval=1.0, previous=None):

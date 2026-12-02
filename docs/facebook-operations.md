@@ -102,6 +102,11 @@ browser.transition("search", target="astronomy", search_tab="reels")
 `FacebookBrowser.connect(serial, workflows)` validates the workflows before it opens the Phone, matching the other platform adapters.
 `start` also accepts the canonical profile URL in place of a `FacebookAccount`; display names and share tokens still refuse before launch.
 
+`resume()` continues after a refusal without repeating account verification.
+It is available only when the failed operation reported a known outcome, and it succeeds only by observing the same selected post, unmoved, in the expected context.
+That observation proves the screen is where verified browsing left it, so the account stays verified and a new occurrence begins.
+An unknown outcome, a moved or missing post, or any other context refuses, and `recover()` remains the only way forward.
+
 Posts is the default search category in the interface.
 The inspected account currently exposes All, Reels, People, Groups, Events, Pages, and Marketplace, without Posts.
 Requesting Posts therefore fails as unsupported and receives no success credit.

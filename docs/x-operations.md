@@ -115,3 +115,10 @@ It rejects missing files, outdated archives, and native assets that disagree wit
 Before consumer adoption, publish the tested complete fork revision and pin that revision in the consumer's own plan.
 The open native-ad and human-review requirements remain explicit merge/release considerations even when automated checks pass.
 Preparing or publishing the extension branch does not update consumer pins or establish those missing evidence claims.
+
+## Resuming after a refusal
+
+`resume()` continues after a refusal without repeating account verification.
+It is available only when the failed operation reported a known outcome, and it succeeds only by observing the same selected post, unmoved, on the verified timeline.
+That observation proves the screen is where verified browsing left it, so the account stays verified and a new occurrence begins.
+An unknown outcome, a moved or missing post, or any other context refuses, and `recover()` remains the only way forward.

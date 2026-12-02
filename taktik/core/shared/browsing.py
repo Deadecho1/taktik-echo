@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 
-from taktik.core.shared.phone_interaction import InteractionError
+from taktik.core.shared.phone_interaction import InteractionError, Status
 
 WORKFLOWS = ["home", "reels", "explore", "search", "profile"]
 PLATFORM_WORKFLOWS = {
@@ -67,6 +67,13 @@ class ActionResult:
 
 
 PlatformError = InteractionError
+
+
+def outcome_known(error):
+    """Whether a failure is a refusal, not an input whose outcome is unknown."""
+    return (
+        isinstance(error, InteractionError) and error.result.status != Status.UNCERTAIN
+    )
 
 
 class FeedEmpty(RuntimeError):
