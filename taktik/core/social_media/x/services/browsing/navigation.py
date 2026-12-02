@@ -10,7 +10,8 @@ from dataclasses import replace
 from itertools import pairwise
 from unicodedata import category
 
-from taktik.core.shared.phone_interaction import InteractionError, Phone
+from taktik.core.shared.browsing import outcome_known
+from taktik.core.shared.phone_interaction import InteractionError, Phone, Result, Status
 from taktik.core.shared.ui.geometry import free_regions as _free_regions
 from taktik.core.shared.ui.geometry import intersection as _intersection
 from taktik.core.social_media.x.ui.screen import (
@@ -2270,8 +2271,15 @@ class X:
         self.last_scroll_evidence = None
         self._motion_shift = None
         self.navigation_gaps = []
+        self._resumable = None
 
-    def _invalidate(self):
+    def _invalidate(self, error=None):
+        # Nested operations see one failure several times; the first holds the
+        # selection and the outermost decides whether its outcome is known.
+        if self.verified_account is not None:
+            self._resumable = self.verified_account, self._screen, self._index
+        if not outcome_known(error):
+            self._resumable = None
         self.verified_account = None
         self._screen = None
         self._index = None
@@ -2280,9 +2288,26 @@ class X:
     def _operation(self):
         try:
             yield
-        except BaseException:
-            self._invalidate()
+        except BaseException as error:
+            self._invalidate(error)
             raise
+
+    def resume(self):
+        """Keep the verified account when a refusal left the selected post in place.
+
+        Observing that same post, unmoved, on the verified timeline proves the
+        screen is where verified browsing left it; anything else needs recover().
+        """
+        retained, self._resumable = self._resumable, None
+        if retained is None or None in retained:
+            message = "No X refusal left its post in place; recover."
+            raise XError(message, result=Result(Status.UNSUPPORTED, detail=message))
+        try:
+            with self._operation():
+                self.verified_account, self._screen, self._index = retained
+                return self.observe()
+        finally:
+            self._resumable = None
 
     def _snapshot(self):
         if self.phone.read("app").get("package") != PACKAGE:

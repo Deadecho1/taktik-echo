@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from dataclasses import replace
 
 from taktik.core.shared.behavior.gesture_primitives import _minimum_controlled_travel
+from taktik.core.shared.browsing import outcome_known
 from taktik.core.shared.phone_interaction import Result, Status
 from taktik.core.shared.ui.geometry import free_regions, intersection
 from taktik.core.social_media.facebook.services.browsing.version import (
@@ -495,10 +496,15 @@ class Facebook:
         self._post = None
         self._index = None
         self._feedback = None
+        self._resumable = False
 
     @property
     def browsing_valid(self):
         return self.verified_account is not None and not self.guard.refused
+
+    def invalidate(self):
+        self.verified_account = None
+        self._resumable = False
 
     @contextmanager
     def _operation(self):
@@ -506,9 +512,28 @@ class Facebook:
             self.guard.check()
             yield
             self.guard.check()
-        except BaseException:
+        except BaseException as error:
+            # Nested operations see one failure several times; the outermost decides.
+            self._resumable = (
+                self.browsing_valid or self._resumable
+            ) and outcome_known(error)
             self.verified_account = None
             raise
+
+    def resume(self):
+        """Keep the verified account when a refusal left the selected post in place.
+
+        Observing that same post, unmoved, in the expected context proves the
+        screen is where verified browsing left it; anything else needs recover().
+        """
+        if not self._resumable or self._post is None:
+            raise unsupported("No Facebook refusal left its post in place; recover.")
+        try:
+            with self._operation():
+                self.verified_account = self._expected
+                return self.observe()
+        finally:
+            self._resumable = False
 
     def _snapshot(self, *, startup=False):
         if self.phone.read("app").get("package") != PACKAGE:
@@ -719,7 +744,7 @@ class Facebook:
                 "Expected Home, Reels, or an explicit Posts/Reels search query."
             )
         with self._operation():
-            self.verified_account = None
+            self.invalidate()
             self._feedback = None
             self._expected = account
             self.workflow, self.query, self.search_tab = workflow, query, search_tab

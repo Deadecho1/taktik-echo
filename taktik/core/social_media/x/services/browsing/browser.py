@@ -227,6 +227,12 @@ class XBrowser:
         self._occurrence += 1
         self._valid = True
 
+    def resume(self):
+        """Continue as a new occurrence after a refusal left the post in place."""
+        self._clear_observation_state()
+        self.browser.resume()
+        self._occurrence += 1
+
     def observe(self, frame_count=1, interval=1.0, previous=None):
         if not self.browsing_valid:
             raise XError("Start X and verify its account before browsing.")
