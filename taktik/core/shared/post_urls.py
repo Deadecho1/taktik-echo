@@ -37,6 +37,8 @@ def canonicalize(platform, value):
     parsed = urlsplit(value)
     if platform == "x":
         return _x_url(parsed)
+    if platform == "facebook":
+        return _facebook_url(parsed)
     host = (parsed.hostname or "").lower().removeprefix("www.").removeprefix("m.")
     if (
         parsed.scheme != "https"
@@ -89,3 +91,45 @@ def _x_url(parsed):
     if author.lower() == "i":
         raise ValueError("An authorless X status URL cannot identify a post author.")
     return f"https://x.com/{author}/status/{post_id}", post_id
+
+
+def _facebook_url(parsed):
+    if (
+        parsed.scheme != "https"
+        or parsed.hostname not in {"facebook.com", "www.facebook.com", "m.facebook.com"}
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.port is not None
+    ):
+        raise ValueError("Post URL is outside Facebook.")
+    path = parsed.path.rstrip("/")
+    query = parse_qsl(parsed.query, keep_blank_values=True)
+    identity = {}
+    for key, value in query:
+        if key in {"id", "story_fbid", "fbid", "v", "set"}:
+            if key in identity or not value:
+                raise ValueError("Ambiguous Facebook link identity.")
+            identity[key] = value
+    native_id = None
+    token = r"(?:[1-9][0-9]*|pfbid[A-Za-z0-9]+)"
+    direct = re.fullmatch(r"/(?:reel|[A-Za-z0-9.]+/(?:posts|videos))/(" + token + r")", path)
+    if direct:
+        native_id = direct[1]
+    elif re.fullmatch(r"/share/(?:[prv]/)?[A-Za-z0-9]+", path):
+        pass
+    elif path in {"/story.php", "/permalink.php"}:
+        native_id = identity.get("story_fbid")
+        if not re.fullmatch(r"[1-9][0-9]*", identity.get("id", "")):
+            raise ValueError("Facebook story links require their owner ID.")
+    elif path in {"/photo", "/photo.php"}:
+        native_id = identity.get("fbid")
+    elif path == "/watch":
+        native_id = identity.get("v")
+    else:
+        raise ValueError("Unsupported Facebook post URL.")
+    if not path.startswith("/share/") and (
+        native_id is None or not re.fullmatch(token, native_id)
+    ):
+        raise ValueError("Facebook link has no valid native post identity.")
+    query = [(k, v) for k, v in query if k not in TRACKING and not k.startswith("utm_")]
+    return urlunsplit(("https", "www.facebook.com", path + ("/" if path.startswith("/share/") else ""), urlencode(query), "")), native_id

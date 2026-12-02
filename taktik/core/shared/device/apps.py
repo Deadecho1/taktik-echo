@@ -35,6 +35,12 @@ APPS = {
         "launch_wait": 4,
         "stop_wait": 1,
     },
+    "facebook": {
+        "package": "com.facebook.katana",
+        "activity": "com.facebook.katana.LoginActivity",
+        "launch_wait": 4,
+        "stop_wait": 1,
+    },
 }
 
 

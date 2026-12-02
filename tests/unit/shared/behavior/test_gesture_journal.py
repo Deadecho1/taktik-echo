@@ -68,7 +68,9 @@ class _Host(gp.GestureMixin):
 
 @pytest.fixture(autouse=True)
 def _sampled_path_and_no_pause(monkeypatch):
-    monkeypatch.setattr(gp, "sample_swipe", lambda *_a, **_k: ([p[:] for p in _PATH], 0.6))
+    monkeypatch.setattr(
+        gp, "sample_swipe", lambda *_a, **_k: ([p[:] for p in _PATH], 0.6)
+    )
     monkeypatch.setattr(gp.time, "sleep", lambda _seconds: None)
 
 
@@ -110,7 +112,9 @@ def test_the_line_says_where_the_finger_went_down_and_lifted():
 @pytest.fixture
 def journal():
     lines = []
-    sink = logger.add(lambda message: lines.append(message.record["message"]), level="DEBUG")
+    sink = logger.add(
+        lambda message: lines.append(message.record["message"]), level="DEBUG"
+    )
     yield lines
     logger.remove(sink)
 

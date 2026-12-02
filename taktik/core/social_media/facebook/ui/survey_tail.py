@@ -1,0 +1,253 @@
+"""Captured interest survey and independent Reel landmarks supply only motion."""
+
+from itertools import pairwise
+
+from taktik.core.shared.ui.geometry import bounds, intersection, text_of
+
+from .models import NavigationModule, Span
+from .nodes import native, visible
+from .reel_tail import reel_footer_signature
+
+TITLE = "How much does the post above match your interests?"
+DETAIL = "This helps us personalize your experience."
+ANSWERS = ("A great deal", "A lot", "A moderate amount", "A little", "Not at all")
+
+
+def passive(node):
+    return (
+        node.get("class") == "android.view.ViewGroup"
+        and node.get("clickable") == "false"
+        and node.get("long-clickable") == "false"
+        and node.get("enabled") == "true"
+        and native(node)
+    )
+
+
+def wrapped_label(node, label):
+    return (
+        passive(node)
+        and text_of(node) == label
+        and len(node) == 1
+        and passive(node[0])
+        and not len(node[0])
+        and text_of(node[0]) == label
+        and bounds(node) == bounds(node[0])
+    )
+
+
+def survey_scope(row, viewport, overlays):
+    titles = [n for n in row.iter("node") if text_of(n) == TITLE and len(n) == 1]
+    if len(titles) != 1:
+        return None
+    title = titles[0]
+    scope = title.getparent()
+    if not passive(scope) or not 5 <= len(scope) <= 7 or scope[0] is not title:
+        return None
+    description, *buttons = list(scope)[1:]
+    if not wrapped_label(title, TITLE) or not wrapped_label(description, DETAIL):
+        return None
+    if not all(visible(n, viewport, overlays) for n in (title, description)):
+        return None
+    rectangles = list(map(bounds, (title, description, *buttons)))
+    if any(rect is None for rect in rectangles):
+        return None
+    if any(a[3] > b[1] for a, b in pairwise(rectangles)):
+        return None
+    window = next(
+        parent
+        for parent in row.iterancestors()
+        if parent.getparent() is not None and parent.getparent().tag == "hierarchy"
+    )
+    edge = bounds(window)[3]
+    height = bounds(buttons[0])[3] - bounds(buttons[0])[1]
+    for index, button in enumerate(buttons):
+        rect = bounds(button)
+        if (
+            button.get("class") != "android.widget.Button"
+            or button.get("clickable") != "true"
+            or button.get("long-clickable") != "false"
+            or button.get("enabled") != "true"
+            or not native(button)
+            or text_of(button) != ANSWERS[index]
+            or rect[0::2] != bounds(title)[0::2]
+        ):
+            return None
+        clipped = (
+            index == len(buttons) - 1 and rect[3] == edge and rect[3] - rect[1] < height
+        )
+        if not clipped and rect[3] - rect[1] != height:
+            return None
+        if len(button) == 0 and clipped:
+            continue
+        if (
+            len(button) != 1
+            or len(button[0])
+            or not passive(button[0])
+            or text_of(button[0]) != ANSWERS[index]
+        ):
+            return None
+    gap = bounds(buttons[1])[1] - bounds(buttons[0])[3]
+    if gap <= 0 or any(
+        bounds(b)[1] - bounds(a)[3] != gap for a, b in pairwise(buttons)
+    ):
+        return None
+    if len(buttons) < len(ANSWERS) and (
+        bounds(scope)[3] != edge or bounds(buttons[-1])[3] + gap < edge
+    ):
+        return None
+    return scope, title
+
+
+def owned_blocks(scope, row):
+    wrapper = scope
+    for _ in range(2):
+        wrapper = wrapper.getparent()
+        if (
+            wrapper is None
+            or not passive(wrapper)
+            or len(wrapper) != 1
+            or bounds(wrapper) != bounds(scope)
+        ):
+            return None
+    card = wrapper.getparent()
+    if card is None or not passive(card) or len(card) != 2 or card[1] is not wrapper:
+        return None
+    body = card[0]
+    if not passive(body) or bounds(body)[3] != bounds(scope)[1]:
+        return None
+    current = card
+    while current is not row:
+        current = current.getparent()
+        if current is None or not passive(current) or len(current) != 1:
+            return None
+    return body
+
+
+def playback_landmark(body, media, viewport, overlays):
+    labels = [n for n in body.iter("node") if text_of(n) == "Watch again"]
+    if len(labels) != 1:
+        return None
+    button = labels[0].getparent()
+    group = button.getparent()
+    if (
+        group.get("class") != "android.view.ViewGroup"
+        or group.get("clickable") != "true"
+        or not native(group)
+        or bounds(group) != bounds(media)
+        or len(group) != 3
+        or group[1] is not button
+    ):
+        return None
+    for item, label in zip(group, ("Go to Reels", "Watch again", "Share")):
+        if (
+            item.get("class") != "android.widget.Button"
+            or item.get("clickable") != "true"
+            or item.get("long-clickable") != "false"
+            or not native(item)
+            or len(item) != 2
+            or not all(passive(child) and not len(child) for child in item)
+            or text_of(item[0])
+            or text_of(item[1]) != label
+            or not visible(item, viewport, overlays)
+        ):
+            return None
+    if any(bounds(a)[2] > bounds(b)[0] for a, b in zip(group, list(group)[1:])):
+        return None
+    if len({bounds(item)[1::2] for item in group}) != 1:
+        return None
+    if intersection(bounds(button), bounds(media)) != bounds(button):
+        return None
+    return button
+
+
+def survey_tail(row, body_module, viewport, overlays):
+    found = survey_scope(row, viewport, overlays)
+    if found is None:
+        return None
+    scope, title = found
+    body = owned_blocks(scope, row)
+    if body is None:
+        return None
+    media = [n for n in body.iter("node") if text_of(n) == "Reel"]
+    shares = [
+        n
+        for n in body.iter("node")
+        if text_of(n) == "Share button. Double tap to share the post."
+    ]
+    if len(media) != 1 or len(shares) != 1:
+        return None
+    media = media[0]
+    footer = shares[0].getparent()
+    signature = reel_footer_signature(footer, compact_reactions=True)
+    if signature is None:
+        return None
+    if (
+        media.get("class") != "android.widget.Button"
+        or media.get("clickable") != "true"
+        or not native(media)
+        or not visible(media, viewport, overlays)
+        or not visible(footer, viewport, overlays)
+        or bounds(footer)[3] != bounds(scope)[1]
+        or not 0 <= bounds(footer)[1] - bounds(media)[3] <= 2
+    ):
+        return None
+    playback = playback_landmark(body, media, viewport, overlays)
+    if playback is None:
+        return None
+    owner = None
+    if body_module is not None:
+        owner = (
+            body_module.key[1],
+            (body_module.owner[0], *body_module.owner[1]) if body_module.owner else (),
+        )
+    return NavigationModule(
+        ("survey_tail", signature),
+        tuple(
+            Span(label, bounds(node), True)
+            for label, node in (
+                ("Reel", media),
+                ("Reel playback", playback),
+                ("Reel footer", footer),
+                (TITLE, title),
+            )
+        ),
+        owner=owner,
+    )
+
+
+def moving_survey_tails(before, after, edge):
+    if (
+        before.viewport is None
+        or before.viewport != after.viewport
+        or before.overlays != after.overlays
+        or before.size != after.size
+    ):
+        return set()
+    verified = set()
+    for previous in before.navigation_modules:
+        if previous.key[0] != "survey_tail":
+            continue
+        matches = [m for m in after.navigation_modules if m.key == previous.key]
+        if len(matches) != 1 or len(previous.spans) != 4 or len(matches[0].spans) != 4:
+            continue
+        pairs = list(zip(previous.spans, matches[0].spans))
+        if any(
+            not old.visible or not new.visible or old.bounds[0::2] != new.bounds[0::2]
+            for old, new in pairs
+        ):
+            continue
+        shift = pairs[2][1].bounds[1] - pairs[2][0].bounds[1]
+        if shift >= -2 or any(
+            abs(new.bounds[coordinate] - old.bounds[coordinate] - shift) > 2
+            for old, new in pairs[1:]
+            for coordinate in (1, 3)
+        ):
+            continue
+        old, new = pairs[0]
+        if (
+            abs(new.bounds[3] - old.bounds[3] - shift) > 2
+            or abs(new.bounds[1] - max(edge, old.bounds[1] + shift)) > 2
+        ):
+            continue
+        verified.add(previous.key)
+    return verified

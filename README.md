@@ -31,6 +31,7 @@ On `main` and the maintained extension branches:
 - `taktik.core.shared.browsing` defines `PostObservation`, action results, and supported capabilities.
 - Each platform's `ui/` modules interpret captured screen hierarchies; its `services/browsing/` modules navigate and verify outcomes.
 - Instagram exposes `Instagram`; TikTok exposes `TikTok`; the X feature branch exposes `XBrowser` from the respective platform's `services.browsing` package.
+- The Facebook development branch exposes `FacebookBrowser` and `FacebookAccount`; its exact build guard and open validation gates are documented in [Facebook operations](docs/facebook-operations.md).
 
 Use the same Phone object throughout a session. Preserve device reservations, persona and device locks, deadlines, uncertainty handling, and cleanup.
 The workspace's `phone_interaction.Phone` import is a compatibility reexport of this implementation.

@@ -2,6 +2,8 @@
 
 from types import SimpleNamespace
 
+import uiautomator2 as u2
+
 from taktik.core.shared.behavior.tap import (
     free_tap_zone,
     sample_tap_point,
@@ -69,6 +71,10 @@ class TaktikDevice:
 
             return read_hierarchy(self)
         if what == "screenshot":
+            if isinstance(self._raw, u2.Device):
+                from ._screenshots import screenshot
+
+                return screenshot(self._raw, self.phone)
             return self._call("screenshot")
         if what == "app":
             return self._call("app_current")
@@ -103,6 +109,11 @@ class TaktikDevice:
                 ]
             )
         raise NotImplementedError(f"Unknown Android command: {name}")
+
+    def app_info(self, package):
+        from ._apps import app_info
+
+        return app_info(self, package)
 
     def shell(self, args):
         reply = self._call("shell", args, timeout=10)
@@ -208,12 +219,12 @@ class TaktikDevice:
     def drag(self, start, end, region):
         return self._gestures.drag(start, end, self.zone(region))
 
-    def enter_text(self, field, text, submit):
+    def enter_text(self, field, text, submit, **options):
         from ._keyboard import Keyboard
 
         if self._keyboard is None:
             self._keyboard = Keyboard(self)
-        return self._keyboard.enter(field, text, submit)
+        return self._keyboard.enter(field, text, submit, **options)
 
     def field(self, resource_id):
         from ._fields import TextField, resolve_field

@@ -62,7 +62,7 @@ setup(
     },
     author="Taktik",
     author_email="contact@taktik-bot.com",
-    description="Instagram, TikTok, X, YouTube, Threads and Gmail automation on real Android devices "
+    description="Instagram, TikTok, X, Facebook, YouTube, Threads and Gmail automation on real Android devices "
     "(uiautomator2, ADB), from the command line or the TAKTIK desktop app",
     long_description=Path("README.md").read_text(encoding="utf-8"),
     long_description_content_type="text/markdown",

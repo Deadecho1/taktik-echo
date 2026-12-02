@@ -56,3 +56,6 @@
 
 # Leak guard hook (extensionless shell script)
 scripts/hooks/pre-commit text eol=lf
+
+# Captured native fixtures are bound by SHA256 in their manifest; keep their bytes exact
+tests/unit/social_media/facebook/fixtures/*.xml -text

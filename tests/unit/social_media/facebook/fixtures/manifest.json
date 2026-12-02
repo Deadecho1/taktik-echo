@@ -1,0 +1,2848 @@
+{
+  "package": "com.facebook.katana",
+  "version_name": "587.0.0.39.55",
+  "version_code": 707414324,
+  "size": [
+    1080,
+    2340
+  ],
+  "evidence": "anonymized native XML; screenshots remain local; synthetic text replacements",
+  "files": {
+    "home.xml": {
+      "sha256": "54cf8d45b8adf5b9e5f184d9ffd3f4d0a2c5f0671ef7a503c400ce74305de298",
+      "source_sha256": "830bf95893d6d921fe7e0dd2a6c922281276b16922867084fad1ec8eea0c8667",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "menu.xml": {
+      "sha256": "edfb58c0d9b63b9f92c459c9c42d78a4bafe2eaca2cdaf89aeb5d02e34201dfb",
+      "source_sha256": "ba0635ac8f9ba56400ef6890ffa5310c5c743026c65c01b8c211fc5b4d9842a8",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "own-profile.xml": {
+      "sha256": "899316a5ccc923259193e83b217c876e89ee299dd9e244b054367c6c86321fb0",
+      "source_sha256": "597485fced42357455e0695ebcb3c57e495a27e3a2492740eb61bcd3d7a9d3e2",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "own-settings.xml": {
+      "sha256": "783604741f2f410112f30784076c2f2caf13d76ac1edbe098d8471efd47ffea3",
+      "source_sha256": "5f13291d64d3772ecf996d3e2aacce22ed3ea248ccab406c088346a57a8b9cec",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "own-settings-link.xml": {
+      "sha256": "203c5ea4809667dddfbb78cc672c209de22f2e201813df76fedafd8055175b38",
+      "source_sha256": "623de35c79cfeb29860fc9d01700bb35f3845d2bb8a2eecc314c216a3c4d0b2a",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reels.xml": {
+      "sha256": "21cbebba53584c5e03dc5798e667f5ff886b5398e7f04a73fe5536a012389e8a",
+      "source_sha256": "5ce42a4a7172d6d8e5013e7be7951d04e76774563746e94a6aa849962a5a0c18",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-menu.xml": {
+      "sha256": "60effa96073c8b2defaad88c0df95451e8549b49096e723694d91f8e1d698426",
+      "source_sha256": "e656a597b1b046796285fdb80adb3d8d2e2ff3befe90cc259a549abcd9db8e28",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-details.xml": {
+      "sha256": "f025217ea9a271a3b02d49aef40153c1c0bf71e8330a9b26a887d86b24ba8f1a",
+      "source_sha256": "def111b0f9a714c41284584cb79411f14b4e4b90667290ddb7036dc4bfe07dad",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "search-entry.xml": {
+      "sha256": "0e163ce587178f94a58d4ba41ec0b230a2f661bbee3dd81376143c58e7a24284",
+      "source_sha256": "bb14489a448340bb2138e0ae7cee0ba717a3ec43347fba838215a09cf49be1cf",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "search-all.xml": {
+      "sha256": "57c7f33acbc8e175da21b94c5f136d855390a4a1cb65747b95ef56d95c1d3b3a",
+      "source_sha256": "3345c6a027767d881bf3c1be6c84c07b9d314b040b1095322853a960cc1e3955",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "search-reels.xml": {
+      "sha256": "aee7d4795774f6e8cb20b004534e14137d1cffb87f24d59f0a0730dff43839b3",
+      "source_sha256": "af7f95a8bdbd66c32c8597a81698e29909de03dd910c5c121015df41b475d28a",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "advance-home.xml": {
+      "sha256": "1c53d04bbc813de96322afd5dd85d52562d3862e2daa686024228e76c97d539a",
+      "source_sha256": "869b6a53eb0481c91e01eff706ae525f33ed2ee9a3893b480bc4be47d5427f1f",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-expanded.xml": {
+      "sha256": "51cd056b5e141b088678d2a542da69bc1b984baa6b8b7903a115dbc1610f2aa1",
+      "source_sha256": "cdada8dd6bd2628b57bcb483f9ce75dacc523edbb0ff709c41e2423525eb15c2",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "author-profile.xml": {
+      "sha256": "8bb5a6a13fd109f480fffd5b4c36f64baf86741a5e959874771adbe1304fd135",
+      "source_sha256": "7eec653b0af148f7485a83f7368c2ccf7d25a7772dd259b499f9d0d28241c5b3",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "comments.xml": {
+      "sha256": "92c67ad7c86ddff79f17ca6880c8803c6c486b6d8ba6ccbe2e5d239a0dfa6743",
+      "source_sha256": "76a8a7320c6152f5621cd138f05c614546e24bfcfae318398af759f7e68e0031",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-image.xml": {
+      "sha256": "e8da6149730242025c2c5bebc549f3f1466cabee9aa43a94aeee14c16cc93a21",
+      "source_sha256": "27eb11e044fcd10aeae2ef4dd902291117dfd45a38c7822717ef04c6a400fa58",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-image-advanced.xml": {
+      "sha256": "2fe39700b80d35096c7fe8b56307fb481049315cf0b0ce93d736ddea6b1fa1a8",
+      "source_sha256": "32d8555457d04382cb808f6004fe647087c7bba630d733fc686d1d4cb73e2619",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-liked.xml": {
+      "sha256": "39245fddfba811a24d314ec972155548c108fefbd72c0b3a484a77f51f0fed0a",
+      "source_sha256": "d074f094ae97f42fdd2d4c8752c7b0c76691b885fc74b792fca6f7a63cd464a7",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-unliked.xml": {
+      "sha256": "efac08642ef2eeacee57844a04a4528a9d2dba531f913140fd310b832c39a62e",
+      "source_sha256": "e2b779982fd4e9202641a468ad62afc01b7a5a11a5399d02816da488694fe20f",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "saved-sheet.xml": {
+      "sha256": "2515e5013b9f5001fb3bb5c0db409f649ec0499da296b9724e6a4a5f7a626bcf",
+      "source_sha256": "37b0547f4427393df886d0264dd7c5b4a9cfa8a6b1394504e9e23ca497d7f78a",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "saved-menu.xml": {
+      "sha256": "21494e53209f925f68e3f467b2a2384d4f9be16102d2fd506c7d44a4a671afd3",
+      "source_sha256": "fbe2fc6520f5c57aaf7eb36ec6ba8652894b4a1659af3f3dc16c17086a8159a9",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "copy-introduction.xml": {
+      "sha256": "72edb6fffdd77cd02ca05f3fcd9fde8968614bbeb7c41a2ebe47a56a00804dfb",
+      "source_sha256": "b95cc1b4b2087adbac0c809de16b98e98cb2d72b7d406fc295c1444e7cb3b67f",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "copy-receipt.xml": {
+      "sha256": "97a63ae189beab12b5a0cccdbd341ae27d6e0fd507bab1d8929f47b9e4ed5d55",
+      "source_sha256": "1b136228ae3816985db0b251d2f2bc39da426fd41f4f1eceb07464ef59edad40",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "creator-profile.xml": {
+      "sha256": "5bc21a0b6bf428319dd533d300a19f70a947b60e173aa18e9b4061079ba13a3b",
+      "source_sha256": "3499d19b63bfae7244289f8e734afa50901a214efcf57aea08fe7ae6602eba5e",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "creator-following.xml": {
+      "sha256": "4a419665a15309b680a38d8ce371678b3172b4909fd92c0adb65a2bfbb9a1f81",
+      "source_sha256": "d6a1a1285f3a2fb407972865c86015f6cbab41301db826fc00dda21bc6227981",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "follow-settings.xml": {
+      "sha256": "69fb1ec3be770f9a37f71a0867b4b965288909daa6a198d4b6002a1f3ed9fe80",
+      "source_sha256": "002900a916f4f494451de10d4f21fa021fed11a7380f09c70b0392d0a7748d3f",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "search-reels-loading.xml": {
+      "sha256": "5c5e2eccba3017455027ab6aa8c78ec37a58281f71c8212c58a49cba44132cfb",
+      "source_sha256": "86e45bbf71b100319ece50dfc829e568d4dbc8e38ead6795990dcd4f4516048c",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "search-reels-verified.xml": {
+      "sha256": "db4662d81a0f641f5b149da412c5fa41a7be20dc181af58749f824cb76b8278d",
+      "source_sha256": "263df06962c949c730bef613d1e30b19defc4667f9e88f99ac9c0296fdfc82a7",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "page-follow-settings.xml": {
+      "sha256": "1c541b9aa8b7a8d861da1ffb619cfe3e14cf4714d083a99c176eb3a876cb6a8b",
+      "source_sha256": "1fbeb46fceefab8e4fe3929d7c3e748cdd87fd82f251f0971d52a621bc7e8686",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-comments.xml": {
+      "sha256": "276b0e2d29b6d9bc537858756a8ef5e2ed99cf2f0b644f700dbd72e98b3ef9a0",
+      "source_sha256": "5ba3ce90f1ec5b98fa3ae72260a251f2a2c28169956815bd1fb3423e5bbe4019",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-quick-menu.xml": {
+      "sha256": "614fcf367516c1830389c229f84fb5254c3418ce9f7ee8fb0db1c8e34883a9ae",
+      "source_sha256": "013f7b2e6539493f9382b3482a7c22c1fb8319aa8bb48d077baf33ba0b840260",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-expanded-menu.xml": {
+      "sha256": "d2f05d4cde654a628ec05139cea5fc334e9d5ff921f807482abb89acae12cc87",
+      "source_sha256": "b469752a65d145196a02178b7a6ccf7a8e3b63fb5cba56daecabfaf825560de7",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-album.xml": {
+      "sha256": "fd6f205d529abe3d7b05f9202584a31a994901b127f63090380eb9ea9e13ce37",
+      "source_sha256": "1d05397ec65f433e5e42541eac1f2b8c4f254ffc968574bfa2043d80993f7905",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-album-scrolled.xml": {
+      "sha256": "b6d13496b059564248987e2e2111e26ee3e08683882e346301f84d2df303a61c",
+      "source_sha256": "3184ca1142e89e28758fc949e50fe870fd6a6561c23ca97ead2aa4b311c96636",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-inline-reel.xml": {
+      "sha256": "adb449a8a4176ffbbecfff47a7492ebfcba282fccf297bf84741bd8cb7ffc9fa",
+      "source_sha256": "5dc51c893018102fbd15b49b7446647b7fc58fd6cfdab7398640fcc2e64b16f3",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-inline-reel-ended.xml": {
+      "sha256": "1a62410fc602a028450b0679db41b39c766e03388438c4d62eda38d60ae2c564",
+      "source_sha256": "eff2482e49c44b179a2babbb298adcac44101684612e0e4e3272108f6955a986",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-startup-loading.xml": {
+      "sha256": "27a252340c8ab8eb93c1a21927dacf94009768e6457a1f5a44621192fc5346ed",
+      "source_sha256": "a99f6b04f8c93893d4ff6a7fc1747da732301cb6079302b764a02e24eec36f30",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "photo-viewer.xml": {
+      "sha256": "2851df029862eeacf3f6035b4155b8a84ddae4397df1a59629b63425807bfa0f",
+      "source_sha256": "452b2d00e925612208dc1b770a4ca4a98a43308b28cd0c7ec1a753864617e8a5",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-saved-quick-menu.xml": {
+      "sha256": "c1e8605b11d4af55df480456ed2907d2c66e47a5a3080f726a67a80747a40f0d",
+      "source_sha256": "7f5594d9d0dc0e84c012e1d72b52c054cf78f70bd91a7846037753a1bea9848d",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-before-reel-tray.xml": {
+      "sha256": "ee533689e34792f008c19948f2681ae74a6b8b2900ae580dba90c573035d9f8c",
+      "source_sha256": "e940dcdd94803478cb170295ae9187b4d7cf1e23d54e6c7737582f75a6f16e3f",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-reel-tray.xml": {
+      "sha256": "83169728d8065f300255678205c2505b72b7235779f3297d05d66e0c1b37e971",
+      "source_sha256": "00872b4cccd507b8dd9b211217dcc9ad4f8c0b78b6dda9bec89d833478b99cd6",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "inline-caption-collapsed.xml": {
+      "sha256": "34683d168850b0a142733c2211ccefbcbbece239c3aea1966bfd513708d4ced3",
+      "source_sha256": "d98912dddff9a485456a792496d4c5ba042a9b8d72445e42bc1843ccd0fa8a47",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "inline-caption-expanded.xml": {
+      "sha256": "3bfb8ed694ddc36aba595da95d49260e925e03252cde629a4fcb0d57ce11fd92",
+      "source_sha256": "1edf38dfa725aa9b7cf0599b658afb37df0cb085fbd786ad53ca6da4815e1318",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "inline-caption-readable.xml": {
+      "sha256": "1d2952bfd2a25896d09356b075ca2285e9d83aab7f0403b0a66d1171fab07744",
+      "source_sha256": "ce1a48254ae655bc243248f783ceda7b9e47f194a2cc1cefb89e876e62514a10",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "inline-caption-collapsed-scrolled.xml": {
+      "sha256": "ea9afff9156a50769913b0398ebe82b02d2742b6efd4e6f18dde2ef7b60d2543",
+      "source_sha256": "af24c79679914649deb7c55c497c3bc101584fe38f5344895e372f236e70c712",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-album-traversal.xml": {
+      "sha256": "44c00bf01daafdd8870d97d9f8f9a44e33bda3ca2d1c5d5ba4efeea0348e2e95",
+      "source_sha256": "e391246b81f7e7cea1e64f7c79d14d1062ba92286255ab95dc334bc5a0c32243",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-before-interest-prompt.xml": {
+      "sha256": "55f4b4ce67d54f409ef9c6ffd2881d9a3fa4309b47ce232260af4df9fda6b450",
+      "source_sha256": "bf919714f935869ade519b92fa56e6cba9a1806db8823baadbc843de564c825f",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-interest-prompt.xml": {
+      "sha256": "06b1ffc3578d5da57f297ff4d4409b9c0cdde9dcbb875ff2bffcd41999af0680",
+      "source_sha256": "1156dc0f7e604a9c4b45c9fe3f1a0b8147c8c2cb7fa3d1b965dd761f773d95cb",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "page-follow-settings-opening.xml": {
+      "sha256": "a8ec53fc5312e9f620f8057ef52759994e47910bfe5e84ebad66f78ffb4f95b7",
+      "source_sha256": "078cf8a8b70fbc6495da217a894977eb74c7b68b3f1abab9d840300766933875",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "page-follow-settings-settled.xml": {
+      "sha256": "b01840fdf9b84da36f85b22d1bf7cbfd21e0634b6c1be1d3fc443c773bd11bc2",
+      "source_sha256": "9f5b6bf58c87b8992480ecc69547bc1126393d07750d10abee00c5ab5a93b780",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-author-overlap.xml": {
+      "sha256": "d99d3e7cb86af26f7ef4caa3d3a5c2bbf16817739f1ee3f00983b10a1c1bace8",
+      "source_sha256": "48b366c6d19033adb02277753b5962334e74328f68aee2eafa2969cfe716ee77",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-metadata-sheet.xml": {
+      "sha256": "81d479401fad94761f1b3debf7f197673f52d7611923cd50c4ab75addd4059d0",
+      "source_sha256": "75a8f73b1de8aa852c29692764646ee116c0aab3dc481f3592e6f1235cb0429d",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-before-clipped-interest-prompt.xml": {
+      "sha256": "7ce6a99a55f4be9e0b286f1be3dc69b3ac7cb08ac422f3498ff90047ee45d340",
+      "source_sha256": "8fbc69feef9ee94770f62a17163683170a1995d003b4f1ff946aa3e26d16e068",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-clipped-interest-prompt.xml": {
+      "sha256": "b92e63d228223584f6d99a73971e0384b33aa99cb1333fa0d68d2f6dce73dbf7",
+      "source_sha256": "523e5d7740444ed1295fe2ffd1942fb7bc7eb3e963f86eff98dfc19d6fce4ae2",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-before-anchor-loss.xml": {
+      "sha256": "d96ac45eeaa4ccf7dff376d41362b302878725675362043e36042e52a7cad5df",
+      "source_sha256": "c7f99a4fd8f6806bc6f296b981bafe70ebdc70083521c524554a066b3a23c58f",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-after-anchor-loss.xml": {
+      "sha256": "79be04f9efda7c83d8368835c2c61410c0764c1b940b307e428e3a19984ad13b",
+      "source_sha256": "64180c8d434ac9b4b9fb2e71de32f454c18b5819a93caad6cf3bc59eeb8584f6",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-before-photo-sphere.xml": {
+      "sha256": "8bae024d4f192300f72d3c38a948b3f4d5e666da1c039940d5631bcb3eafe896",
+      "source_sha256": "845a9ae4e6581366511ddda8171a4d5a52d9def1ba6182f3c942c0c82b8e1e56",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-photo-sphere.xml": {
+      "sha256": "01479f1f7dac7c05ba44e8cb8cf6b091d3e7ba7fbc2f86e1eadaf72250b963e8",
+      "source_sha256": "052daf57ccb760ff168b0ed84d33475a9e97dd872c0d759c5612c1d34802e07b",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-short-caption-collapsed.xml": {
+      "sha256": "321abbe4b966bd3a865e1bcc09b6ea360aef1d9466992aa53e30e2f19ec4ada1",
+      "source_sha256": "1598c23680450c30bba5e4029c3e38c832a0cabdca3f0ab33c067996df23f627",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-short-caption-expanded.xml": {
+      "sha256": "2baeafd0fe89bae495674206db770d3d0df6bd02883635ff206db59766c959ec",
+      "source_sha256": "ef295ab0e2fe37d2504a3cbdde45836ef5255dbd9dff3f4c3caa5f736dc8cfd2",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-caption-relative-date.xml": {
+      "sha256": "d301e4f84b65638d92041ea71d4ab8b29425ab14fabaf2ed6e97e8ab30186bcc",
+      "source_sha256": "6cd75caaa0ae7c3322e847cc713e93c43203676a4d03b800294935c0ea1955f0",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-before-notification.xml": {
+      "sha256": "a6f2b4f31d428473f60c8942f4fe738431fe13050338f54c7d3f826a5a639684",
+      "source_sha256": "e8e78d61f85c945e360e129c9687ff1d19d9621a267ad96de29248c0cdbe5ce4",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-link-notification-receipt.xml": {
+      "sha256": "a8fac143408d282e6d4a3cd5e27e53d1396def5e9cfec02555f80c78face0692",
+      "source_sha256": "059ada8737db05d954e73deee200f0feef9b62224bbe19ec7ba9e616a496e923",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-with-notification.xml": {
+      "sha256": "11c0c9f8b34d391e27199bbb01552c249f8eaf370dceb98cfd95d605af3dd74c",
+      "source_sha256": "fd0bbbf7713554ec50a121b175da327a0a65b5308fcc24726371d7affa2751ed",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-ai-00.xml": {
+      "sha256": "73ecb2c41d6981e36b081986cae06e8a309cb88561617c6652a0eaeaeb832da0",
+      "source_sha256": "5a4a1b15e016d82b21baa8508040479de5764ba9f4916728ae6bf460c3448010",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-ai-01.xml": {
+      "sha256": "0341acb8237e5ec356903af00836eb060f7762755e86d83d69bdb488730c11f1",
+      "source_sha256": "f2727fac850501d5d8cf776d44ad9dde68d17ad9aa7e47eef130eea0957f5723",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-ai-02.xml": {
+      "sha256": "8b2994372f241ad9615a6432b7395f54fbd9da7b1a584b0a618cda7302c5489d",
+      "source_sha256": "12fb0c815b9cb031f01c6c74826e08201962035188e26d909b1b2568447708e1",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-ai-03.xml": {
+      "sha256": "c5710facc54a725cd07525bfe4c0991104b5f5a39ece79b44affc5a6211a7882",
+      "source_sha256": "682e8c437e3f6419b6122653a311ebffc7085cef5b82275c15d76443ad3259a7",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-ai-04.xml": {
+      "sha256": "4be17f48bc5b64ebd1fa7df6d73d3141e02860347651f1ff11611b60d365e885",
+      "source_sha256": "26b004acb51d6e2e4554eec8242cb1e006b4cd71b2ea116cd62490a59e0a2e2a",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-ai-05.xml": {
+      "sha256": "8bc8b81cc52d055d1d80fc3783973b79ef8b01b98b974d05bfe939c93c6a345b",
+      "source_sha256": "4b935a6249f6ebc199fbf9465947ef3ee932bae369ff0367fb08b67055b6180d",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-ai-06.xml": {
+      "sha256": "66d6204ccd9b40b43832f3cdd3fecb6df27aaff436948bcacd7e74b634278761",
+      "source_sha256": "dfe0110bdcbb821665b83ef69cff1578fcd314cc770ccc56c24756c417f547ee",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-ai-07.xml": {
+      "sha256": "c8feb6d39358d8dae0f2d5f60654d9340d2f0019151a3b1d68dc9c7a709ef196",
+      "source_sha256": "d088c627ab5dd895b922ee08d7dadc5f9bee06ec863f80336a6c3f7646d77e39",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-ai-08.xml": {
+      "sha256": "727f95b11418c37a82e808771b2a43ff6556ea28ff1e1ae6187b65fb2a0de9ac",
+      "source_sha256": "70bd8a4e6f3eebe7962756859d304116117da38a551be204e419ad8ce3dd180e",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-ai-09.xml": {
+      "sha256": "da5213341a34c980e7d2ce2690114ba5d20509fc8f94300f575298a7f4a235ed",
+      "source_sha256": "b0b6b535c5acd34b07f8ac3006dd2c0f3c3f7b0db85766bc127dcf6d2bd55e36",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-ai-10.xml": {
+      "sha256": "b119a17c9e4263a3a03e7a872a16ce780da6333e5c582d2b7838e2af371e1700",
+      "source_sha256": "6137d2cf0275b6232bc180704fc8f7abb12581310821c781e805a9d284796449",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-ai-11.xml": {
+      "sha256": "4dec70ca22bc466558eff6239aeccef28bb32825a7db9dfdf52cba43378a2247",
+      "source_sha256": "6efc8b570b2fbb14d44778e77602500cc628a2e757fc39e8425688d7655a648d",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-ai-12.xml": {
+      "sha256": "7cad4df66d2e18b92d647040d18af4ca54c06f228405c817bc3386e69a00283f",
+      "source_sha256": "366145789674057c7351bae5d49d5b6169ea14632e6fa8264919976abc182e65",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-ai-13.xml": {
+      "sha256": "d28f281b7b6a7a686ed1007e4cd951374da771343329e9a3606e38ecdc8efa70",
+      "source_sha256": "a26d64ab246192ef798eb84cb1f4ec4a47f006c73d8383a3b98077439dacad82",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-ai-14.xml": {
+      "sha256": "38c1519b78cf7207008343cc91c754a7ce1e006c20d2bcc387caeb715d228a23",
+      "source_sha256": "a2912d3c5823b7a7cbadfe59eccfd48215ed92fa6cb2dad26e93f4967c17389e",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-ai-15.xml": {
+      "sha256": "09ac60b614583e07e692407148f0f45b5136cad35b8f56d0a6eded1f7e243642",
+      "source_sha256": "d2d501dcbdb0ff0723d9fc024d6f78387bda1449cc8be1e43d6b2fd1b358eae4",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-ai-16.xml": {
+      "sha256": "864677e2440cdfd0de855e0750bd50c502f204d59e1ea22436ff92921ea2ea87",
+      "source_sha256": "6f7132ff2a0e7c18c3a5a12cf382ef6920f14c6c0f2dddb74933fda7479da99e",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-ai-17.xml": {
+      "sha256": "2dc34bfafbc59d8ff8536172be236f5818e2cb909932aeabfaab2fb7a6e4e53f",
+      "source_sha256": "6fcb1ba9a5225f033213978275a79dd25794a272e31904b2e41125c83c28b035",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-ai-18.xml": {
+      "sha256": "4a6630863bff113952d91d1abe6f4116241a69677803d1cc932bc64e50330836",
+      "source_sha256": "68d9ec0660161ad489b932f8ecaca0f8afc237d44c07dcfbb93a79c895e1b7ff",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-body-retention-0.xml": {
+      "sha256": "7efeeb82b069954c13cd7698dfc4991361aea80b0e35a8140e22d8f2509b77d4",
+      "source_sha256": "e6330ecbf5432e96b88e53027d58134694a425253427d608310188affced89e7",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-body-retention-1.xml": {
+      "sha256": "ab75920aa952d08b94f27b346396d262865fe4b9ae9be514b3471311f0bd3818",
+      "source_sha256": "2c8d9481acffcc5aa45d30d8058c08bc43b3ef9898732e4c54103cc50417af16",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-body-retention-2.xml": {
+      "sha256": "d0e4ebeaf253c877263892ff2f323884a170e7595345efbea74b9beff1ac888e",
+      "source_sha256": "eeb1241d27043d12e8e9faa19e6ba54ef6aa9cadf9b819e373083445fb088c37",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-body-retention-3.xml": {
+      "sha256": "f43ef67b7975102a9202634bfafb1595e665871bba79758d353a10735c54481f",
+      "source_sha256": "c3510a08bad3b5699ebaceb0085546f28b97643ed673b76adb846ec2c74705ed",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-body-retention-4.xml": {
+      "sha256": "756b1e64594a965ee951bc89498c8808c6535c4321264f7c5be09dc99ccea9d2",
+      "source_sha256": "c6e7ee0bf17e2ffc94496263b87e7c30d7ca14490837ec75266ec2039e355940",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-video-retention-0.xml": {
+      "sha256": "f27fb4b2ee614f72f6ef70a57ca2d98175c72892f75895baf51fe420708f002b",
+      "source_sha256": "e95f08da65214cc96b7b2dc37b0cc5c75a8df6fd1653f20b131fa058101b2355",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-video-retention-1.xml": {
+      "sha256": "7a1526408da5221f909983a5b86c6eb7152698bed8559aa6d93d97580693e1e1",
+      "source_sha256": "d1e6a8af765f7aa95594348aa23cfb8ce03ecf48e795d3cc6e9bb02e19ea8f30",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-video-retention-2.xml": {
+      "sha256": "b93eff41ea56ec574738aa91b17ea3861ad33fa1194c14692c322f11301d59a9",
+      "source_sha256": "99274691ce496833be562f1b10e70d7cc324d0ecca0d699c7951e4a197ce0b92",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-video-retention-3.xml": {
+      "sha256": "0ed4e0206bcdd018fbc7a1ae182b39d0b45c032dfd27edd25291f866ef6d7e25",
+      "source_sha256": "ac66301ea59d0405699938326bf9d9e1df7ced320ecef29eada3b698ec84d0ab",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-video-retention-4.xml": {
+      "sha256": "55d5acde39bbb27bb160a839945b018b6cd03d00d0cae3306f51fe05334df626",
+      "source_sha256": "5ba845cf78d33c97e99403991851eb6affa73e17d2c348c1e97a15a7ac5709ab",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-video-retention-5.xml": {
+      "sha256": "05b085f4684426bc5cddbb9c56b291f0ea2f3d03b87269bc1d8f8a2b7cef4db1",
+      "source_sha256": "1c8e73d3fcf3db071812457f5ce8a6cbf436616df79f5a96be2f2489543a49a9",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-video-retention-6.xml": {
+      "sha256": "f7197799cb0b612534bd48fa1653b069010fbbaedec172b622c2238e74216a31",
+      "source_sha256": "574d85e3ed0d7b21482a6781eaca1c6799ca2e2348f5958add0ef0a30f8ecceb",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-plus-01.xml": {
+      "sha256": "30960af86488960f97b873f5ca29f346dd3869c2523a41c394a1a31bc7337bf3",
+      "source_sha256": "1193d65e6c968f7715d91a901e0a6b2e43ababbfd288aa07ddf9f1802365bd2e",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-plus-02.xml": {
+      "sha256": "f1f1c48377cd7370ede43c627febd5b91e08cc80064b19a5fed38b44f3daaf52",
+      "source_sha256": "3ea2eac3fc01d9b6c6ee7715d5bd5e41f5aa4461ef2ccb1dded88be9db728ed6",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-plus-03.xml": {
+      "sha256": "a033c74afc3a59b50103a09573e66dde7df132b1df3e6ce870051ddaddd75c69",
+      "source_sha256": "c5670c71b349e4d5c1844d003c1e955f0ecd7fae023475ce9d9d616dd3d43b2a",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-plus-04.xml": {
+      "sha256": "5299b75a3256e3421dcedbf41b45d0754f61068dd66d69dea720e04e927a87d8",
+      "source_sha256": "5746ca9782f6d3aadca4d5ae28dc414071765de5ee5946d4908a814d8f184d89",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-plus-05.xml": {
+      "sha256": "75aa0866e4b62404f8df0a06487f325fb61ecce9017176662be20b64f42ebf92",
+      "source_sha256": "f8edbfa9a6c52c2d1e6af75f2dc7f59b2498f6abb4f150b05c52e73f34abc2fc",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-plus-06.xml": {
+      "sha256": "d7a0e05c62f544845ce399580dce9b3127c8de3817663e5e032e1b8a6d8a8a63",
+      "source_sha256": "46ad0fc5366f6032262e7491ddc2d112b538af383371408cd2ce18c709cbff1f",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-plus-07.xml": {
+      "sha256": "7d767e1779f1be66be309dadeeffc8485866b40bcd74f19451d172814db365fd",
+      "source_sha256": "9e2e449720bf5b04bf0698ed1e8c59bcc4554d7839dc92e21fcd5dbba3917960",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-compass-0.xml": {
+      "sha256": "3087ddb13d64f28b724c74b4e682f262714e842b0fc2af36aeea4b8b776693cf",
+      "source_sha256": "903422c05d3d7b835f163261f2b3d938dc6f253746ebb1080fbf61b29d206e2b",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-compass-1.xml": {
+      "sha256": "c86dcf02befeff0dd5988f877ae443b4692404a05c9b01db4ef42c3d43875b64",
+      "source_sha256": "25de525076dc5476a3fe4333323b3afd0c102c13adca019f5832e14258ea0999",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-photo-sphere-inset.xml": {
+      "sha256": "4cd08622b55550643a1fad52011480e0466dd633207152682bce7147cec4cd60",
+      "source_sha256": "f8bf86042d9ccfbffe64551d554db48a598f0042da9951b723c0abb0ce2140d2",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-panorama-render-0.xml": {
+      "sha256": "ec637bc37db03d2ea743370dec638f7bb7d83f2eef073730a97bfe5b6770761b",
+      "source_sha256": "409f249fa9b989afac122cdf5ac675cbad6e23fa139f335f71bed359a3fd5eed",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-panorama-render-1.xml": {
+      "sha256": "1860389d80817372a452d98b0f09aeae8aed8cfa567dfa8c29950e8b3e7d744b",
+      "source_sha256": "586c78928c9863947b7e968dea27908f9541ba82aa6746d6b7410ee457858353",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-panorama-headerless-0.xml": {
+      "sha256": "1d802f1dbe1649a27aa551d3ddb1d92c1cbdc685952b875aade69187e967a8c7",
+      "source_sha256": "60ea75823d646fdcc14b982146ae3243d4f3e7b39f2ff4a7726dec444950b79c",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-panorama-headerless-1.xml": {
+      "sha256": "ec68d107e2c0d2e9507de2a67a76863a85f2fbcb91c69fe76477b457c50eb86a",
+      "source_sha256": "3603bfff30dea8e65ef33cc25a98d5582217402931b58c8c8fb43fe0f721a369",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-panorama-headerless-2.xml": {
+      "sha256": "e10427c4d85ee372abcf5c5bff7804172cede909ef3bf1cf9da88ffc15a4024b",
+      "source_sha256": "2eb97e2870f8c3788fce77e07404bb15847e7f76b8e6acf37978f0e583a47006",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-panorama-headerless-3.xml": {
+      "sha256": "f0e670853b2a6741893fcf27c847998d546eae49e9fc364a6eec0aa0c62ca0e4",
+      "source_sha256": "19de13034bb7275a5cf4d5f9c076e445ec90aada45713cdca36a3934829627f5",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-panorama-headerless-4.xml": {
+      "sha256": "2c287bb53e974f126e6658b615fab6b08c34372800a19f3b604bc80f65a2b5c4",
+      "source_sha256": "94d5a3b9680f5680aa456661bbffd025bfd31916f4e1925b72ead8ef8ad252da",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-panorama-headerless-5.xml": {
+      "sha256": "f9b53b8397e0336098d22970f63b537c6129424c1f71096e6f6498923f2ee3a0",
+      "source_sha256": "63e9d116cdd284685c6c91a75d974e265a5e2b00ec3d33fb03e9a4bc5fc5ef3e",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-panorama-headerless-6.xml": {
+      "sha256": "9a7dd6335f7fcaed76385083bb98a40d881a01b43f80c80784e92591f90fd9ed",
+      "source_sha256": "568a7b300e9fe0277edbb4d3677b67b7d49cc28e9f2a303a0a86cd1a110a6e23",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-panorama-headerless-7.xml": {
+      "sha256": "6116159f95a98fb526205c073954fc09ffb3fcd4517bf47d4a85c81bb1fc26c8",
+      "source_sha256": "df7968d9be3f431e0c1d6a8f4cda6ced95cd3343bbc44eb5faa8f8bc4c18739f",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-panorama-headerless-8.xml": {
+      "sha256": "4ad2cf28639a74ea85c21467da6ba1a7f660465b0290ee2fa28ffc793d17315d",
+      "source_sha256": "bf6a815dc2f8b3f3f00d4dc163d967bb6c672fbd0c97cf372b80f052df086235",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-panorama-headerless-9.xml": {
+      "sha256": "a41feb5caa741d3d9708c059c882e7771fac18893fe852ea97ac2ae0823f121f",
+      "source_sha256": "fba51f6d22372dd75517b2d8618c69f93ea75beed71740ece83f62f73306ee94",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-panorama-unsettled.xml": {
+      "sha256": "5f0ec7068afc3f46edeea1ca9bf23dc51b73284ac51040afdcc496371b87c1c2",
+      "source_sha256": "111f6e380f16674db648bfe46beb1205b49b900b497c732e805735ef4214b5b9",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-panorama-settled.xml": {
+      "sha256": "1200123a7ffa17f595f349fd735cc9f9c2a5db1b3f1e20dea879df0fb7c0ac43",
+      "source_sha256": "2b0b171c238af71883bcbc6d6643d32a8284ecd0c080d69bbe75364fe3d12f37",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-inline-reel-menu-source.xml": {
+      "sha256": "b40722294f125bd2b6a32a02e89451450ce379b93c8d5175f16a17cf47328317",
+      "source_sha256": "81f62f299756a2c32de27fb151e986def5a363dc89d6ff31e764dd25cea58b67",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-inline-reel-quick-menu.xml": {
+      "sha256": "86517bfdf3c778f901185a4df59c8fa3e7adee73f8ad6403a04d9fd584e16897",
+      "source_sha256": "7ce194dd3f9020c9a18ef11be9e8d1c9bafb3b4276f475922cc9a2934f5f62dd",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-inline-reel-expanded-menu.xml": {
+      "sha256": "0c28ed4861a6d2629f0179e65db301d546bd562f852d44375757355545dbdece",
+      "source_sha256": "37faf446dfb28b407aef29411fb164f8c3e0ee5a6c90f22f0125b3ac0a2bebdd",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-short-body-0.xml": {
+      "sha256": "41e698cb23dac3738731070c9584fda84ad4cd14b1be34a23f40ebd6c0fa0c63",
+      "source_sha256": "5622bfb7d0271658cbb768f2764cfc24051718172c5c8ff7413d6080ffa30e70",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-short-body-1.xml": {
+      "sha256": "0b87cc12f1700abce0c3de9964f187767cc20524e42e04d01cf0a34645864593",
+      "source_sha256": "f650f9e0f461b0d7c2df8440ad1273616da68a5b4e6eeebcebf7f0b751220862",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-module-startup.xml": {
+      "sha256": "9535f7ab8933945e8240fa4e78c8221d0ddc700235ca031ee0abe3202b4eb58a",
+      "source_sha256": "1f7a0aac5ce891d5709b6e9fd79eea9903f76eb9be090f52f7b3489f5c9a3b6d",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-startup-status-bar.xml": {
+      "sha256": "8e9233f33fea8efe445d404edaff2fa7a4dc536b591f2cae89d361ef02436902",
+      "source_sha256": "84e670c78742edcea02fd6a3e898e0b3147b973adab38403deae154737c2d2b1",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-00.xml": {
+      "sha256": "3a1cc74a14c0a136b1dcc8437bbeb42bb4f3e98996bc013de53e380de56a924d",
+      "source_sha256": "ab1e8e39b0a2837ab249a1d0a29fdd8f5f275d40fba1b35445c11320f77ff319",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-01.xml": {
+      "sha256": "1a200ee81a34b54ee6c397624f2af5d9b85a68f2ceceffbcb572d199134d1a99",
+      "source_sha256": "5feb80d97915bbcb216182cd46cb58b3b529901bcd539550ef3ba615c327a8dc",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-02.xml": {
+      "sha256": "6ec1dd432a9eb860784cafdaeabe9fdb78caebda01f71a27c198817867326fd4",
+      "source_sha256": "51bd303d46d8c9b4fc8c5c5542baa200cbec1c773a2c98ab24ffe048637f1916",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-03.xml": {
+      "sha256": "8223bf6ec7f20c3c66062d0d9aba106dffdc71898d257566dff31643148892d9",
+      "source_sha256": "824601e27e4ca0c8d8aa7f3192b193b3852d95728e1e48877b3d33ef86296410",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-04.xml": {
+      "sha256": "d36ab78e57eeda2701e51ec569b6245a7b3d3042b5a1db8a424ced8bc0ca6686",
+      "source_sha256": "4d3807a9144ac47e602a7324eef45f9df810453ff8e4e807b3d7d9f7ba077eb2",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-05.xml": {
+      "sha256": "73d21598435caf4003fa2a5be23378507c72aec9d7f002b1a6d4268c80124d21",
+      "source_sha256": "63dfd279b644b7e3dbc09bd2b0429faff9fc5a6c98794fcc1de52aa871ecb417",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-06.xml": {
+      "sha256": "9d9a540635fe5897ecaca180ee9994ac2eacd5069395582c85d3fdbf85bbc8c7",
+      "source_sha256": "cad7809765d24451967ac9ad533aa62dc5d4dd5c829e7c090350c64d32a30312",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-07.xml": {
+      "sha256": "9d9a540635fe5897ecaca180ee9994ac2eacd5069395582c85d3fdbf85bbc8c7",
+      "source_sha256": "cad7809765d24451967ac9ad533aa62dc5d4dd5c829e7c090350c64d32a30312",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-08.xml": {
+      "sha256": "9d9a540635fe5897ecaca180ee9994ac2eacd5069395582c85d3fdbf85bbc8c7",
+      "source_sha256": "cad7809765d24451967ac9ad533aa62dc5d4dd5c829e7c090350c64d32a30312",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-09.xml": {
+      "sha256": "bf04cb714715ddc121269dfd494b1cf1272e69e61e9c5771b00568dd3e50acaa",
+      "source_sha256": "c6d72a07a1a4de27b34fc857c594704e6e672e6069ab635b8ceb7cc1ba7c6843",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-10.xml": {
+      "sha256": "9db6efeaa8b08be7a4db2da0ba0c504de6b382228fb98c59752147a80c2a2327",
+      "source_sha256": "a74fc21716aa0878c85eace43943769e663cf72bc244a972cf9c3d82ac69b560",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-11.xml": {
+      "sha256": "25aac7a4c9a5ed01818eb27e48e5f9a621a66daae197b120b0407ee8e40733fb",
+      "source_sha256": "0c2fb17fdcc457f4e57ad9bd81648e099fc6ec3c878976e57d16e78f952973b6",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-12.xml": {
+      "sha256": "d5562f7c064d5a21193e5ea31b6677e10da999e1afc895a52f1ad88c8c785463",
+      "source_sha256": "a7ac057059efea05ab45d89323df235cda6707330d6e7cc0371534e1719bec8c",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-13.xml": {
+      "sha256": "11cae2e84b491294327b0387adf6a169cdfd7871cbe45c1ebe3584753e702c55",
+      "source_sha256": "5fd1cd502ff9acfc11f366819e5ae4704f25b6fdff42d88ad081cf127fe6f859",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-14.xml": {
+      "sha256": "86751ecdbe0eadd4dada0f18322b0cb534a81bbb72189c57696129cfa10e554b",
+      "source_sha256": "636c137eb596b0b9a99f5eb73494f1c6df578421ffc3265691be85b4cea1d18c",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-15.xml": {
+      "sha256": "e251fa95ec3dcaa7d58332ed975f56ccd544ea2a117a345da6b8c585346bff36",
+      "source_sha256": "f30834500afec5a7f6461d9c342eb77b0e782ddfc26b1d6fb20904350c2bb13a",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-16.xml": {
+      "sha256": "87b917828c0eff55bbda866502a1f73ba90c0b3c4c8afa34610874661c855bf0",
+      "source_sha256": "fe1aa6c2b907fce72609d2d4579d4406d2caa2c7a84061c6ba317718961db5ba",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-17.xml": {
+      "sha256": "806cac3429c3e3ab50566103dea8e680e422b954e15ec5e3694a4430a88c56f7",
+      "source_sha256": "24049f126e0831306ffd25800fd7e6ef25c6081f29e9995aaad7fdc7308f5e13",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-18.xml": {
+      "sha256": "1ce42dd12c81e9b725ba22746eb250445df007042719c3fbc421537113449eda",
+      "source_sha256": "23e59d33dbdd3eb0d6dad1e0b2296f4219ae58f4a78799c1d6af4c1d736a7703",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-19.xml": {
+      "sha256": "fb03d9295f9d70d6551935e0b80aee6055a8eaed3cfb8ed7ba02cfe07f59f4e4",
+      "source_sha256": "37e9667c7f3cd11afbdc56d6dc7a7329e726e9dfa13edfbd93f233dbf4e79890",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-20.xml": {
+      "sha256": "a82ed54b75037fd5c16704511c9ab1e6efe8e9a31d3511ee861ad0380a1627e1",
+      "source_sha256": "1bf3ae097a194b011051910e64e1d1c183081ef5f22518e67fceb49851232000",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-21.xml": {
+      "sha256": "c468ff53f6e236067dd7f117b8dcd9d07917f9e1616653621e9bc2849ec35212",
+      "source_sha256": "57aa3b39aac4dc69a199a460f25cc700e592aa039dab5cd64f08fbec0167b284",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-22.xml": {
+      "sha256": "887a9e2e0d2f5b53d16c82a8b6043c686bb7d3e6ff896cf39bdb0218d37ec54e",
+      "source_sha256": "434113060b2866c0c578ab690420cf8923ade54af29836a29e5255c566dc1540",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-23.xml": {
+      "sha256": "d08abe7fdac96e9df2347004c3db77418c51701417afeb013b8f975e4e82f9fc",
+      "source_sha256": "e74e95236c3a3e91cc98fa1e82139a8cd8b4e75b5266cfad6e74a064ac31dcc4",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-24.xml": {
+      "sha256": "0639e9f1e6d64b3ac19d7f094879e412b64bc9a956e4505102e33ad93aaa749e",
+      "source_sha256": "858b692d7a6a30069709a1b0f07687fbba7a1ba86c341593566b4209e7e66f50",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-25.xml": {
+      "sha256": "f12ad31922c54c8d25f5abc8205abbdbe9b01c079c11b00e96e8ccae005f83fd",
+      "source_sha256": "e0b46a5751633965a4331f74129158c1870410a584be0be90bbbc4c0bb1bb386",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-26.xml": {
+      "sha256": "67c95f797ad19ee68fce7db39f005fe70ee215f62276ae641f9cedd43a4cb96c",
+      "source_sha256": "fecf395e84e586ef2500a0d3e461bac03fa12da44edfec9d7853ab7c6ac23775",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-27.xml": {
+      "sha256": "1cd02d5071ed24e9add8679d6235c1cbb1f647decb10e07426be4036f9e89da3",
+      "source_sha256": "61be97ae360010f7383e1be58a508c43e41270e1c25c04183b2046542e6e1d14",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-28.xml": {
+      "sha256": "6bd27867ad4f0a611a1bacbf7378eab2efd352270945e17a0b9058a259f16455",
+      "source_sha256": "b7931684ac0f52e798115b52d4061690574b50aa40a8eab692285c3fff5e0396",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-suggestions-29.xml": {
+      "sha256": "11a0f881cf3c960e0af354928b29e4158b45e7d0f3e31e09199bce968bfab358",
+      "source_sha256": "2cb49c65357bed8169622d0a55f1f9964d04ed7a1028403c5056010164a9ef5a",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-wrapped-prompt-before.xml": {
+      "sha256": "3a2b128052b2d25de29cbe873a84183dcc27e778c38565a38d608fa044809eff",
+      "source_sha256": "3288948d0ff3fe9422afc3d4e4ba9dccd1dbb6ab789943c5efbe5fa9ffcda096",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-wrapped-prompt-clipped.xml": {
+      "sha256": "b5dffbd9823a9a3cf85a126b35ffba7237f2fa2e5cdf0d3399dfe6a8d708e611",
+      "source_sha256": "d03dc5e261483ab45375107230f85455df30c5c502495e840504c75e5848816c",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-wrapped-prompt-0.xml": {
+      "sha256": "00cc532b0822d5c23ca9b7d9d53b3efbcbfd7b7de48b9cd331a1569da8991c81",
+      "source_sha256": "acbb22c2be4cb2dbd62c5ab5bb0c5bca2d0cdd63b106ca23e8c7de5f57f472cb",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-wrapped-prompt-1.xml": {
+      "sha256": "38a961efa2f1a1fd51da931ad9b4a20f3d10c7eb217c9ec9692da77ec8127789",
+      "source_sha256": "bb04b2df31c1bf9be2df731d0882ebd18c4cf60f7c7e562220adc566188500dd",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-wrapped-prompt-2.xml": {
+      "sha256": "acb18c01bcf457ef434c5cbba7c563374f730b24da3d6e806686243638a5a6b1",
+      "source_sha256": "71c61a53e185c83d77eded13cbe59352a0b9e2200a2c1882f47eb6e21ea61e33",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-wrapped-prompt-3.xml": {
+      "sha256": "9e8f00783b197b44de423b1fe96e155f7b800530eef40eb5e485a8eec2dfb61f",
+      "source_sha256": "f1f2aab844dfb4a142cd49ba792e99aad5edcacff9d9e5bb6f1a07506c0f157d",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-wrapped-prompt-4.xml": {
+      "sha256": "47131ca846638dc58dbd6583eb65a6927d44d28a224edf6a69b8b8997fe678fd",
+      "source_sha256": "7fef23282cdf6c95e1ff3541ca031d0335ee9110bd16d329c6f06f5eea7a6adb",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-wrapped-prompt-5.xml": {
+      "sha256": "7912fc14464b055c8b54c2de4bcb992cc45517a2c21fab4f556a1f80832bdbf0",
+      "source_sha256": "f4b2e4772621787e4725dded017cf8b320256234c7bd9ba5a5b720a9b0b0e2b7",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-wrapped-prompt-6.xml": {
+      "sha256": "9f35e6848a192569378dc6aa769f91e984a70b0f29cd438cca753c90521571b0",
+      "source_sha256": "c506a0cf500e175861c8bff13d557c295f7626ddcf058f0b31c031760f36a09a",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-group-tray-0.xml": {
+      "sha256": "26d173800f7a667ec8859e56d054a289bb40bec65475bdee7d38998951b8fc28",
+      "source_sha256": "a5db19ee52c8e081208f536aaf6e94d960a9f21430ab0ebd8f4ed49b59292b64",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-group-tray-1.xml": {
+      "sha256": "75942e2777660c3674f30b9ea60e5bca56b182c07ddbe8ce457806d63084f33f",
+      "source_sha256": "12c150d2e621cf4fed564ed9c6be2076ba1be7ea9bcb6f1118e2abeea716ad39",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-group-continuation-00.xml": {
+      "sha256": "988a80bb9beb98ef879b10286dd9f19cbffed039afa0a298a2b01f3753752532",
+      "source_sha256": "cd8abe77eebc88ce6db0d2c9652798bde7bcbe2a1417cdb413a2a7997075e56f",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-group-continuation-01.xml": {
+      "sha256": "001716d5474c9454c4dce937fd13c62442ad990539a5a7df1bcd84715f58bc4a",
+      "source_sha256": "cc38c2d2acad2fc024246a26b89f8ceb2e091c94a84d15b5b45f9148943556d4",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-group-continuation-02.xml": {
+      "sha256": "32730bbac31a460a3234c3f97719a5745ce1268880f0dcdfb876c716180d0493",
+      "source_sha256": "bc78b169a3df5ea86741aa8dda5e55dfdc587a9ae895229a8ecc698fbf8b4987",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-group-continuation-03.xml": {
+      "sha256": "1a9c9fe674aee9a8bf6be94faf8ea28fb6cd7deed6be71aff51a1218012f8d46",
+      "source_sha256": "fc3da1363a00a0bc1a41b3d245b2b70b6364765fa5dac30f6e30af9605c91451",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-group-continuation-04.xml": {
+      "sha256": "2271aeec405b7baececc086e069d5e7188169d7fb2de7790ec3484ae946cf9f2",
+      "source_sha256": "b0be3d65a97ee95773ee916c1b6a6aaa028b14b372bcb6c78626f188942b4485",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-group-continuation-05.xml": {
+      "sha256": "fbd31c43c598c7384864ab8e1520feb93142dae52a995880f9ba33e364d16a9e",
+      "source_sha256": "8fc3ef680da9b5bd2efc2b64e177bb42a20d6d525be728962522e657f978711f",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-group-continuation-06.xml": {
+      "sha256": "803791780ccddacea30a608a4d37b625d5223a52738a1777244b2eab57d947fb",
+      "source_sha256": "d22ec91adb6f57fd203635527cee3489ffbcecfbb5782dd970370243909fcec9",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-group-continuation-07.xml": {
+      "sha256": "33efcac77a715af80960cef58f9bfbffd5d99105d1bc6385f4ff569a919a3b06",
+      "source_sha256": "249718caba97a21765cde759ae25502536038f1a7c9fb9bcd56579de93fdae14",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-group-continuation-08.xml": {
+      "sha256": "33efcac77a715af80960cef58f9bfbffd5d99105d1bc6385f4ff569a919a3b06",
+      "source_sha256": "249718caba97a21765cde759ae25502536038f1a7c9fb9bcd56579de93fdae14",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-group-continuation-09.xml": {
+      "sha256": "33efcac77a715af80960cef58f9bfbffd5d99105d1bc6385f4ff569a919a3b06",
+      "source_sha256": "249718caba97a21765cde759ae25502536038f1a7c9fb9bcd56579de93fdae14",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-group-continuation-10.xml": {
+      "sha256": "c9730dd183c589407e24db07ab5838e71a72211ad364b0ff42e03812f71432b9",
+      "source_sha256": "f7a234f794b46928239a56c3a0c02c925929ed869e5ba7eaf2ac7e9775649113",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-group-continuation-11.xml": {
+      "sha256": "c25d7ba26eabaaba08830e9941badebd21e95481c5abf22ef37d957727542de7",
+      "source_sha256": "59bbe0fc18363b38d8fc13d749f3cf24fcda16fc674ed5bdb7c023515888f4c2",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-group-continuation-12.xml": {
+      "sha256": "30ce1b264e5b226c65b2dd7baa6635f4b639f9d1e1bab4094b58fe87e8057754",
+      "source_sha256": "f1112d2813c8b8fb630fd59ef5e6b2112f1d008b6b70041651416d0b9d7448a2",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-group-continuation-13.xml": {
+      "sha256": "62c53fe9752c4199987e71646f468fa48e2dd6a9abd8cc2caecf87bb7815e3c1",
+      "source_sha256": "afa67b80412ac379a15a904ec81ceab0ab8e0161e595eb65ac02ee765a68c1c8",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-group-continuation-14.xml": {
+      "sha256": "9252691ff7f7f7c6e7bcc5f3f33643a2895acd76603c6ee17b1d37d3eef14b16",
+      "source_sha256": "2a5f9a5874dcf8b19b51f53a9614d8db5c17d938a921a23550360bcdaa0de689",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-group-continuation-15.xml": {
+      "sha256": "47dad8db14976bb613cb3ed6e7b58d85d420b0977aa7edc53a958605785f30d9",
+      "source_sha256": "cdb305d3e9562756370e91b4ada4a7ef162bad2780e0ccb35e78cb9db756461d",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-group-continuation-16.xml": {
+      "sha256": "a46c0ec280f3d411e8a068f4d4b2bc882e51fd629f6aa0ebc155f5aa26ce3082",
+      "source_sha256": "cfc4907b70fbba69d6827a5185e065f0595d796069af52fd067442dd7ce6c93a",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-group-continuation-17.xml": {
+      "sha256": "dd7cb4d989c2b7a114d5290a0265ca4441c33417b08ff3fefb18c5fd0ff794fd",
+      "source_sha256": "f2bb24c086166f5cf2091d7193abb05a9e64ba9b5f254117da98ddb6d33d229d",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-partial-wrapped-prompt-0.xml": {
+      "sha256": "1f391187359fb6f23401ca901526e1e61a4cd907bd3c4977e71b065f2d2e5fb5",
+      "source_sha256": "7b219e7accde42268fd7c888c20cc729c5af12b9d4db529b72d115f3bc15f8ef",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-partial-wrapped-prompt-1.xml": {
+      "sha256": "4c67d75d6f2cf42fe99780fda75baff8552b4bc2d3c7a4071643ea0727fcdf99",
+      "source_sha256": "df5f5ffe76288f374eaae2f6cb2165d05103cc4c026f0d6ba008d635f376a8af",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-empty-wrapped-prompt-0.xml": {
+      "sha256": "08c781c5c3fa8213258f80c59a0e492e724bd7d85ccd1e248f076f3e913920b9",
+      "source_sha256": "72b8550af8fa1dbaa63108bc44828aa82e149c18a86f32941a194f240f823f44",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-empty-wrapped-prompt-1.xml": {
+      "sha256": "23cc95ddcb0b0d56ae605f1b18c61506583403f711fcc6d766c3de4003541c7b",
+      "source_sha256": "bb9e610eea53821eb9d2767b26db70898a202b543038fb9174dfc55ce58d75ef",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-metadata-caption-0.xml": {
+      "sha256": "6a729d98faedbf791554ad2e2cfd9e859d9fc27733ca316e3563d436e84ac2bd",
+      "source_sha256": "2581c0ae8edb2cd8f06687ac7b4a34cf401f7ee7a64a5e6d3e1692e91a61da1b",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-metadata-caption-1.xml": {
+      "sha256": "0da4eec9a70f09273ad2068496eb6cd0c05ac72a97fd82ba9d8490b6ad47ae90",
+      "source_sha256": "7d7804790d92651730375ee17c7169a2bb974e17c1daf7c730dfb2ab1ca83d38",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-metadata-caption-2.xml": {
+      "sha256": "c1cbc998b106b450fcfbdcf4d9fbeed0602acd8d65a8a94552b37d43f1e3eb5d",
+      "source_sha256": "d4251ffcc58dabaff453947d0d5e602082977c7e07412dc648b747f299fc438a",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-metadata-caption-3.xml": {
+      "sha256": "55f95cee239078f1b8f2a975061e1f2d963c023cbf9eeecf32a9f89ca4252083",
+      "source_sha256": "330424440751c307864e087ca855335201d781913d8ff38f9d0fdd13b8344f06",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-metadata-caption-4.xml": {
+      "sha256": "d75c4d21d65b93fed9433377795fd310b8663bdd5449d5b25590040fa4ac5c06",
+      "source_sha256": "51a27f828c6cab46ee38157700445ad772aebadeaade5d76b014e4145d49ad90",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-before-comment-preview.xml": {
+      "sha256": "f1b1ca2b96a414db12d38e9307cff8a233f5352e4f1785f080aaca1c185a4683",
+      "source_sha256": "b72f533720570b30b077331ec08257130a67dc89c2bcb08b5d8817cf2dc15fac",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-comment-preview-clipped-author.xml": {
+      "sha256": "dd50fcd42ba604bd02c354c61e8f049c0a3393e56a0b94123fa65f7c78f5368e",
+      "source_sha256": "f698a02c4bf8ce3ac557b0ca7c012aaeb1776b5939f050bdc7963ff6d345fe5e",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-menu-motion-source-0.xml": {
+      "sha256": "b6ae15937ce1fba833ed0fa98e49e406d3c4756357598965e5e2288fa75c3c6f",
+      "source_sha256": "7f98eb01d49c396f21c8d53de8a47bc7b51bfb4cc8876c7223fe0feae7941b8b",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-menu-motion-source-1.xml": {
+      "sha256": "cd59b49f32b286ec1413455b2f5c762a40b007979a89a9e7a1f844ab0de7537e",
+      "source_sha256": "60558b377c3ecccbc310e69cc5eebc46adde36bc34758e6d7b1aa83cc905247a",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-menu-motion-source-2.xml": {
+      "sha256": "7cdebf01d444c8e8469feb714ae71c9c00ad5d61b50d7496bfd3e4fb3fa78b44",
+      "source_sha256": "265980cafbc0e9325303e9456957869d8159f0798fa121b0c8c87c7ef19e42b1",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-menu-motion-first.xml": {
+      "sha256": "0b4b9d71f19f8132bce5dbc8c733536c2ec9bdb8f3594a33e816b0de565a9198",
+      "source_sha256": "b88c301385a69fa06ccd6908f2bc47d45f26b5c333fad71435c45b158a5d0701",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-menu-motion-settled.xml": {
+      "sha256": "5ffa6d99f1ba4fe117b77186e36c7f53844465d57cf69ee244735a0cf04f5e8f",
+      "source_sha256": "719a7023672a4c617b70e021175352001819852c971e587f36c3513a7d9d35c4",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-caption-links.xml": {
+      "sha256": "bd3fcc4892b3295f41841817e264a865b87d6e9fc6ee099facf09c5f88080b6a",
+      "source_sha256": "b8f4160d2475e0072d7ed7cc1dacbad9f0f03504a9a12e16386fb290838a04a1",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-caption-link-search.xml": {
+      "sha256": "cc6bcdd221edb58ac24ff1dcb348b5d6faf7eb389157629271498ed3feb8b245",
+      "source_sha256": "eb2710dd1e64b80c91dce20d307397c002ddb7b1ee60a7808355c6e69585ea30",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-photo-first.xml": {
+      "sha256": "697128b094cdde78cc5b4093877dcaf62c2a7f5ac9207ba925f808d94ec07fb3",
+      "source_sha256": "d4e25c4c8681c46423e9d6eefef22846b0584a9bace9807a65e0c331dcef6dd3",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-photo-second.xml": {
+      "sha256": "dbf06e6b32439be5d27eeb0f064c7d0bcbdacba7a86e919c8296d898169c4f7f",
+      "source_sha256": "9bc4eefc2815e54262c8f72733106fda46b7e7703f149e5f9cf73f37a1fdaaa8",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-menu-reflow-first.xml": {
+      "sha256": "c556dcb85310f1d6090e651d19e0f650b3d797fb5774daecf06d669beeb01c60",
+      "source_sha256": "8101b26c61ce215fcc75ebf8d9e228f10960774b7275c892acc0b28a3cc4f99e",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-menu-reflow-settled.xml": {
+      "sha256": "cb927aa84d8515457bd0b51f995e1e5b571ded4400417ead5b4a5511f614f13e",
+      "source_sha256": "4f1d5ea8772d7f910e64bfaf37f61d78211399c9245dc52ad381e8717b064c17",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "search-focus-before.xml": {
+      "sha256": "f288096e0b0d7a61c70371af641edffefb62a2d7949590245bdb2ab1899a6b41",
+      "source_sha256": "231925598a4ae6d9bb90073a9562ac2c0d3d0977b4e8c1172d20ecf4760adba4",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "search-focus-lost.xml": {
+      "sha256": "9a8fbaaff3aada11bf80af053c9dbb7b36e3a8d790055b7ae1295f46a060f024",
+      "source_sha256": "0b05aebfe6e4ce1f7b761575ebc87ec2c92713df1299e62c7bf226b0046c6d34",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-menu-notification-source.xml": {
+      "sha256": "3a14dc13f8dbc129b771b339eb878b3a216aa67ef16cd7a8dc375596c50760b9",
+      "source_sha256": "2ea087004477d332dc4e743f43573e90e9c6e56655e789eb04505d80214bf855",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-menu-notification-before.xml": {
+      "sha256": "bc94f1c9449ca59c80f55a9af585672272a80a7e7b78dcb27594e4aba22a255a",
+      "source_sha256": "7cf09f859ae4a3cf99f1a6c8f82c6c1b1646a9aeda790dc38a6e0a1d5e3245a0",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-menu-notification-covered.xml": {
+      "sha256": "33edbf9c165b5aef5dfef1a5787992b8c43c66345ce532ac6f511351af02c876",
+      "source_sha256": "2eb0d26b59630e3e70a773349b40f10e374f195cc9412c9bfa788d1334d221e9",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-menu-notification-cleared.xml": {
+      "sha256": "d0e7ea0c40d0ad9ab73373b60869b56c3abdbd324caf7eda9100e08154dc8429",
+      "source_sha256": "76b458280ebaff17b3607fb12eeb6c0e7d6af20fd11826a9a7df281e53efdc96",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-linked-collapsed.xml": {
+      "sha256": "6eebfe80de8f574b1edcec994f016e1a0973f595e20f8c94fb28a7fce938692e",
+      "source_sha256": "697fac331138558124dfe781be7fe4f23db00aa4f8102208eb2fad2bef2b87f0",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-linked-expanded.xml": {
+      "sha256": "28bb0e6a87b5024f0f865dc46a51027582f63a7b1e321c7faea14f34a62c697d",
+      "source_sha256": "d06b4076b2d221852a35d780a4b7cf2b6131356ce5dd457e67ff5f6aa2cc7bf0",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-linked-readable.xml": {
+      "sha256": "470a43a54a8300bcc511c321b94ad50fd2be7fe49f2dbf12d76d2c893dd2d0f9",
+      "source_sha256": "2daebfa2a50a102101dcbb40160d1d61ae7b708251c48b7dacb268820ab8a4bd",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-leading-collapsed.xml": {
+      "sha256": "e63bf6fcf4d28fcbd20b873da5204d9089c04bfb1bbb864ae02ab61ccaa792fb",
+      "source_sha256": "d238e84b09ee072ee7058f5dad3dbc3f326fbd5f4416a277a2ef1f3c1aad946d",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-leading-expanded.xml": {
+      "sha256": "ca90b5ccdf2ddf3edead88fc18c5f01fc3e8b61ce34c5768c492b5b765fe6fcc",
+      "source_sha256": "2aff9ff6ae2b934aa7f4cded85c50c1fff0a8421a71b1991065a6a4fa667fd51",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-leading-restored.xml": {
+      "sha256": "e63bf6fcf4d28fcbd20b873da5204d9089c04bfb1bbb864ae02ab61ccaa792fb",
+      "source_sha256": "d238e84b09ee072ee7058f5dad3dbc3f326fbd5f4416a277a2ef1f3c1aad946d",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-top-collapsed.xml": {
+      "sha256": "856e5c66c4c54474fe24c374ebfcc0d1172784c41f294243a2569d3a89456e6f",
+      "source_sha256": "28c763a4d2affa96c03b67ab7d5b048373b6c28c68819d8eba75ac848723a315",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-top-expanded.xml": {
+      "sha256": "0fc21075466e7c72e99553a5367cc5901375bd3df9493729502e14a3abba50a6",
+      "source_sha256": "00983ebdf5650a47230009609ed1be399dd05d94d996bd529ea6e7e621bddfd4",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-top-readable.xml": {
+      "sha256": "fb0f51dd4a509df02b9ea32fb57a6227a2486e46badb25169096abb9396da7c5",
+      "source_sha256": "49b93224a0d9fcdcd99593f30ecaf3471f13bab903b63d5699bf7fb33135ad26",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-top-search.xml": {
+      "sha256": "f6a4fb392915246ad632f913c7d9c8228245966ee43f93f51c272622e14cb901",
+      "source_sha256": "b610abb599705bba54cda079293ff7aad78afecbb48bba8efc066c71dbc9f74a",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-top-restored.xml": {
+      "sha256": "8db3e46a5dd80f76822b68c78af98af9038488b3a5e00e78d38bd8c4f6d837d2",
+      "source_sha256": "6b690d9e3b5e6c7ce731ad944cd17479cc0d90ef2a7d440b59756dc3f5197ad9",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-verified-00.xml": {
+      "sha256": "140530fc35c3b2e38be06c6c929a8fc76880489087e5c6415821c7c831f59901",
+      "source_sha256": "f54877b7f90645deee998224281a999e1632a6d3209bb854b933f82cc843309b",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-verified-01.xml": {
+      "sha256": "945e179bd7630a14527526bbe836954b19409f0ffe8805883596e7adbd837e20",
+      "source_sha256": "9f0bb06e9829be03027554cece39e984a1af832770f0620c8264ea76e6aae076",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-verified-02.xml": {
+      "sha256": "87f12f7a0b9fbca138742aa4a82d741dc36cdea11c157b32c4f945a25f314c0c",
+      "source_sha256": "7ab25f36c76f30b846e60080bcdc91c5cf04280532aa76573f70838722f7bc00",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-verified-03.xml": {
+      "sha256": "8969ec20766cd98dfa2bbd18c36cde87f5c6342c3e39eb62270515856bc09408",
+      "source_sha256": "08d80c3251713d49b59c32d1f2193431deee3779f754ba2d3c995d74b7b36f2b",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-verified-04.xml": {
+      "sha256": "491c2903412b5086974a1bbd9ad3e0550859516b7b35ceb98d0045ee08e2fc67",
+      "source_sha256": "4b3044505efe9eecb3a43f836cf46967971ed8a17290289e5a41a90a9371e503",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-verified-05.xml": {
+      "sha256": "a50673c071b35315aa2972ccaf4ad5dc15c35b51dce4f8273c008e09455404da",
+      "source_sha256": "a4ca138b011169ab856340d0f577be6f0b8573671da05250dd9a4cfbb99b64af",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-verified-06.xml": {
+      "sha256": "98e20396a9c01e659fc2b7d5316ff73b5702ace3fe033a5bbd650eb46c87a327",
+      "source_sha256": "90f47cb146a261b5f93814cc7326eec60b740b015c01c3719005a69d0f1b2ef5",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-verified-07.xml": {
+      "sha256": "35419bfc7a56b556a1872a9ddffd24939d72ac696d81bb116b6db1c6dfc09efd",
+      "source_sha256": "6accccddd3551c57d33b9683f8197ce2f7edf6ddacd97821d48c25a12fc8265c",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-verified-08.xml": {
+      "sha256": "897f4226082fe003a12bafec643353fed191ac2d5e1a3265018ebcb8c78e2943",
+      "source_sha256": "e4970a36a818d389d99a59459eb0071b8cb4571592b3e565a793a9110c9207b6",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-verified-09.xml": {
+      "sha256": "e6d2a8d4b045d55b18e0ba4f49b2901f96816f7714ab0c336b9fa2c86ff2c97d",
+      "source_sha256": "efd1faa5225fb307c08fe541b58825c26c6f823d32c4bd10dd67c1751f5efd1e",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-verified-10.xml": {
+      "sha256": "6f18e9ecf0ab1d1ea3771a3c6ac0e65efc83c7902f70b5f345ff09293532197e",
+      "source_sha256": "05cdfbb92fb30bdc13a7db8115933292cbf0685000d746976cce244056145755",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-verified-11.xml": {
+      "sha256": "0d4b5b7a316126eec4df32c0042d38beb0e2bc6ea64433b46ce4c6807b1c3d8b",
+      "source_sha256": "d7b1a2d7c4a1381b2c22e1373c37ca90bcc7152736fbf5de92d5262cc3be7df1",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-verified-12.xml": {
+      "sha256": "d4978403bc5d9cb783689fb661ce01f705ec1b018af4a9ef9ae5e0ec09cb76d4",
+      "source_sha256": "e9eb7a7893f3fbb03810d7c3e3b3989d1dc8bd7129333c7c53920e7e9a1944e3",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-verified-13.xml": {
+      "sha256": "91bd46e97d74b236b8c29601d4974d02080fcfc5cbf055bd30fd14f44f8e06ba",
+      "source_sha256": "4d25bd603ff6b32f284bf96762eeb263be6568f3282af54db16c36982a3d67fc",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-verified-14.xml": {
+      "sha256": "d2b10c9ecc801efdc53a8e92eba7a751c90e48b2ab36dd5c796d5fc47289f43b",
+      "source_sha256": "839c5532e6689cb5f8f754acaa61cf3a21dc5fe6c2f2b5e949d57a790cd92877",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-meta-verified-15.xml": {
+      "sha256": "6524687d463454973381baa68d1a2c7d113a6b74e5d1990f3c3d2aa45b3131fa",
+      "source_sha256": "06323ccfc1e6da4d68a1df9efb5e1a7d6083ea284155615fda3fc7f6eab3e438",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-feedback-motion-00.xml": {
+      "sha256": "76ecc65e4b373b3bc220311c2896a021f0bdbdfb00422f65f962963d8e1f9b37",
+      "source_sha256": "22b3dc164386eec6b1b347e97c82390eca3bd81c36fa1719f14433204e02226d",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-feedback-motion-01.xml": {
+      "sha256": "61eae6aa170a8a588a8ede654def288ada382c83ea59297dd8ea5ca96f397eb9",
+      "source_sha256": "bd6ef78484ff7cb292f8afdc39315eb9ed9b97a45b34aa5baef42fc1c91770f6",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-feedback-motion-02.xml": {
+      "sha256": "49ee25966afec4ec343037aebb325fa1590d34efe7acc30ce26d3def1b35f3ab",
+      "source_sha256": "a66d7febdddefb9527c40d4bb51ecc2a3e7d5edc2bf3807945820164e5bc38d5",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-feedback-motion-03.xml": {
+      "sha256": "28ada0681858e3425ed410b794558509322f3142c1ad3517cce9254c2780ee57",
+      "source_sha256": "8fe3adc70b85d10c025010ebad17037eea53f0bc9b69418f9202ea66457db117",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-feedback-motion-04.xml": {
+      "sha256": "724f940eccb7fc89ff490f13af449ba7bad13f23a6e8f0f360ed4c8beabdf39c",
+      "source_sha256": "3b4d303efa41dcb9eab840cae2facae5ec20d3e0714ad692a82a7ef8ca3099c0",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-feedback-motion-05.xml": {
+      "sha256": "e248a05c2720829fa077cfbc1854fdf722f6af3753e91610daa8ef4357ece424",
+      "source_sha256": "b41b0e9bf58a7578cf3e1612af5f911a5098d55618264fa300a4410f92134a17",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-feedback-motion-06.xml": {
+      "sha256": "efd0403a7e2012cb12e7d0cab9ecf946ddef08fae5d5465162eeb34b8c9cc6dc",
+      "source_sha256": "2e6d506ec22f679e1e3127060d379e9212ad04f2fd44b6d250baa8f29325aa47",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-feedback-motion-07.xml": {
+      "sha256": "bfcb8c79245154da8546e0b8022b19e1a30c04f1ab8e37da1e514c5482f8e150",
+      "source_sha256": "83891c645b1cab5df09372faf4d1c3c8693f52a06e7699079955b3f9180ee5fe",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-feedback-motion-08.xml": {
+      "sha256": "06e4beffc2e1e433feaa30ed201e155d7ad86e74fabd71b3ce1353d00a161b7c",
+      "source_sha256": "645b5c3b963f3f2af6663f3c2cbdddf408b317c05de5af1af8741938d24a263a",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-feedback-motion-09.xml": {
+      "sha256": "8fcaea410618615626115c2d834d5a4fd640f556aad9df80000b758f9ee8275b",
+      "source_sha256": "9b206fd5d166a8e0889b0f63ad22f6c39e68d76a3f1b81e3b01d50c535309733",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-photo-360-menu-source.xml": {
+      "sha256": "6167e98648a88ea71c8e445d4c12fd3166a82a2962e95dcdcc9bbe6cef14cdca",
+      "source_sha256": "78c6105ff67027491d3ce339a7c5185e1e7bbf5d23dc473ee9dc8f91bddef102",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-photo-360-quick-menu.xml": {
+      "sha256": "70c93fc94e71ca3723fe063fe8204f5f24b73a2e974715936d54a6f8faa79b68",
+      "source_sha256": "745b03d00ff0809ef52cf135180f84906d7196b8cede73d5d92d37b42ff0c932",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-photo-360-expanded-menu.xml": {
+      "sha256": "57e20bca18670d11b515afe57df416d92d6ea69bf66649baac89971bede67e93",
+      "source_sha256": "25330edcab7fa72e725ffd029ef29e4a0942cb4a95976530648825f61935e743",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-parent-mention-collapsed.xml": {
+      "sha256": "9c3675be212b1ca09754a9333b90fb5a09529b84e0e93a35b10a84e0db3880c1",
+      "source_sha256": "d2287d70fccc2c89b59dbe5f6b131c39461006b816dac70d8931cf85e6024f22",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-parent-mention-expanded.xml": {
+      "sha256": "e15896fc281728a9e66b013dabd5aa9457beb98ff3ccf0d245f28c2b2158aedc",
+      "source_sha256": "52eef71ad46a9fd574ff4fb4a482984b8c3a6df6cb7729491544640af3daaf2c",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-menu-label-source.xml": {
+      "sha256": "30de29cefc0492f0dc4164d32c92542f505697494ade06079fbd69d812ea01db",
+      "source_sha256": "268b2b5fb8928bd4ca9b59443d360eee18b50f57e3a54db6ea5f31d518a46b5e",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "variant": "Anonymized Facebook-window extraction; captured SystemUI status-bar window omitted. Facebook node geometry is unchanged."
+    },
+    "home-menu-label-clipped.xml": {
+      "sha256": "421d6c00269b38600125c6f518c6cbc521144c23dede8e5e13a66a6d529a2574",
+      "source_sha256": "a23929a6c8fd4e264c8e86134feaba0081db16a6767eae3a7e9edd299b21c0d6",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "variant": "Anonymized Facebook-window extraction; captured SystemUI status-bar window omitted. Facebook node geometry is unchanged."
+    },
+    "home-menu-label-clear.xml": {
+      "sha256": "825cf084591e339b74e553c8416b3add9fb26e22e4a4ee62d0506db5dc1b5e6d",
+      "source_sha256": "f51b59f99a46a0a56b67a7c4eedd836fca19066b04eaa3cef0f25984c5677f9c",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "variant": "Anonymized Facebook-window extraction; captured SystemUI status-bar window omitted. Facebook node geometry is unchanged."
+    },
+    "home-explicit-more-unsafe-collapsed.xml": {
+      "sha256": "d5ef50d8e508169f44ee2c9402a3fec086e4cfe7451dad11968f13b79d85bbff",
+      "source_sha256": "df0af92cde83bfb54b5ebd9aea1fef6057965d17857e672dba5bd40fe3f8f0c3",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows and geometry retained; authored text and SystemUI status/notification labels anonymized."
+    },
+    "home-explicit-more-unsafe-expanded.xml": {
+      "sha256": "73c15eec16cd901b21dbd4cd4ac04d1db724f61c3abd3488caf3f96cf935422d",
+      "source_sha256": "63d66ef13588f60fcc2293706143758f655ede8ddbfb77fa300a20853233bf30",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows and geometry retained; authored text and SystemUI status/notification labels anonymized."
+    },
+    "home-empty-detail-source.xml": {
+      "sha256": "a9040fbd1355ec1207519a3e210453a0877b912a988cc119d493fcb938cc0ef0",
+      "source_sha256": "0f7b5c2e054018a2e89f4c113b31b57476da2a09e2ab73fde1ccb8a8579fdefd",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows and geometry retained; authored text and SystemUI status/notification labels anonymized."
+    },
+    "home-empty-detail.xml": {
+      "sha256": "6c3fa48230bfc876c5ddd35c3ecea583998977a83a33fc8553f1dd62b43d231a",
+      "source_sha256": "c641ef3949543034cfa564542de8d8908175a87d3a7bb7f2de1d0925ddb71534",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows and geometry retained; authored text and SystemUI status/notification labels anonymized."
+    },
+    "home-reel-report-post-source.xml": {
+      "sha256": "8339f8343ef43f412f5af79d66f3b7b3d50e9c32bbde112479c53d08892ee0e0",
+      "source_sha256": "36db258ab7c5e1e3e7102cb5e63947e2a41cac6b2359bb9324189150b6923e4e",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-reel-report-post-menu.xml": {
+      "sha256": "9ea70cc171cc18264f731572bd86f24c37e9487ac0cde1238d38374c3849ddd1",
+      "source_sha256": "d6c3a026c0f54be9d9319babe9648f73b5f9aa25cdb984bead1117d233818ab8",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-reel-report-post-before.xml": {
+      "sha256": "93944bf632419836369d3716d73539b046dd149b7d97e626a044aff5e13a6592",
+      "source_sha256": "c332e3bcb8cd5bb6ee5e6f100d0b876be2239229160523eb2f188a02c2b7bb76",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-reel-report-post-expanded.xml": {
+      "sha256": "ab07310f26570508e5b9c04eef0d0fdd4ba2654e2f99a12e28384cd28035788c",
+      "source_sha256": "8bda4247af2c79b7a6f0baf7ad2bf13821f4b6264308e31cc65c19cb3751dc83",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-column-before.xml": {
+      "sha256": "03e6d75494f3d1020f85de8a963fc77f42fa05c3000b2c2ef231c86d78825854",
+      "source_sha256": "901fb9d4a9c8a097ba2c3bc2a4d955b2fc42d995a82a392de6a3a67b6d58d540",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-column-collapsed.xml": {
+      "sha256": "928bd96cd5598161b8096a99ce72d615d898e3ba4468aae1b75b67fc1248bdf4",
+      "source_sha256": "56e05931407bfd656acef2832b2f9179220e715dfa56f899ac0ff143605cb4c1",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-column-expanded.xml": {
+      "sha256": "76e491e6bd390f47b9ae5d2939587df0aa2e720a367c3f7fb6d974972c026a3b",
+      "source_sha256": "c7b669514d782fe7a6715b322f2215370ef3300ef3ac0d0f7b63fb8e873167c8",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-column-readable.xml": {
+      "sha256": "398c0d60ff33b40867c840e76cc73697a2295a408d6ccbee00c1e49898bf3ffe",
+      "source_sha256": "8471cc3d4185a2ccf5b39c44daa8b2504f4ea6fd5a72a63588b3619904b46687",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-column-search.xml": {
+      "sha256": "bef9dec4202bd9e5f0bd017a59106880d3d2a2921817efd9da2e2413bf14d374",
+      "source_sha256": "5ffbb2b513318d9afeb6a4219f4e029a7c7063a99d0d3076e149984cd147b190",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collapse-column-probe-collapsed.xml": {
+      "sha256": "ee973984091018520ebd01cd7290db65e9f0d31fb2312fed159c71353f58d437",
+      "source_sha256": "fa18aca838776b609742d4371656a3551fbcbeee192c0fe1f125b2daec394ec9",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native diagnostic frames retain geometry and non-text attributes; authored and SystemUI text anonymized. Run finalization was interrupted; these frames do not grant production validation credit."
+    },
+    "home-collapse-column-probe-expanded.xml": {
+      "sha256": "2bf78e4506a585ee1efdbc7539eb9042dd56f55e27615875f48f700f5822bdf3",
+      "source_sha256": "a4e0bbbdb81d87a2679a5bca7c9f125d14169f5752a2bfa96c99911ad9cdadca",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native diagnostic frames retain geometry and non-text attributes; authored and SystemUI text anonymized. Run finalization was interrupted; these frames do not grant production validation credit."
+    },
+    "home-collapse-column-probe-restored.xml": {
+      "sha256": "ee973984091018520ebd01cd7290db65e9f0d31fb2312fed159c71353f58d437",
+      "source_sha256": "546c0f5019972a3f4d6a8bc0433f5755c73cbdf11241f1af64b879119686d659",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native diagnostic frames retain geometry and non-text attributes; authored and SystemUI text anonymized. Run finalization was interrupted; these frames do not grant production validation credit."
+    },
+    "home-return-motion-reels.xml": {
+      "sha256": "58cdb9e547dacec019f2e18b3ced7847e1f0c4997238896a2fbdc03063d09b24",
+      "source_sha256": "464e3575c44ea34e350f212d05946a275c3356fcd39bf50425246dfdc47a7f65",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, geometry, and non-text attributes retained; authored/SystemUI text anonymized. Both short Home captions remain below the long-caption motion threshold."
+    },
+    "home-return-motion-before.xml": {
+      "sha256": "78451682037e9119e51d0814f39d7ce5ae73a921c30fa2ac52a543cfaa8f0d8a",
+      "source_sha256": "0126a8b64618d7f979db50f822b0b839e1892b39dd4fd027958770491b62cf2b",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, geometry, and non-text attributes retained; authored/SystemUI text anonymized. Both short Home captions remain below the long-caption motion threshold."
+    },
+    "home-return-motion-after.xml": {
+      "sha256": "ef12c75e8621521f28515ed76cef999c66bde1c0b13bf221d91a3805f62e9070",
+      "source_sha256": "e29a8f2e3c6a420ddbe3c6faebb37a54c141b70b6da67aeee6f8cac778a52703",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, geometry, and non-text attributes retained; authored/SystemUI text anonymized. Both short Home captions remain below the long-caption motion threshold."
+    },
+    "reel-translated-caption-collapsed.xml": {
+      "sha256": "8672a532d0e2c35fb63e28e1c90de8ad781d4b0015a8fa7cdd018f8804876b43",
+      "source_sha256": "4f87a23cb0c3777a264f67449cebf6e9d327945faecac0b3481b83f0b612d8da",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native caption, date, translation control, windows, geometry, and non-text attributes retained; authored and SystemUI text anonymized. The expanded parent reveals a date without increasing caption height."
+    },
+    "reel-translated-caption-expanded.xml": {
+      "sha256": "63885524cce9ec99c49e4615f3934bad1b4625dc1dfd613150cbe52275145b37",
+      "source_sha256": "ff2637012304b6b268be6b1d7f71b48e5e62f1184bad5c946dff213e50f70ecd",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native caption, date, translation control, windows, geometry, and non-text attributes retained; authored and SystemUI text anonymized. The expanded parent reveals a date without increasing caption height."
+    },
+    "home-full-width-link-collapsed.xml": {
+      "sha256": "0db5c21c6a546ecb512ca8961f6daf1480cc1d311cd4b90cbe03cde821941062",
+      "source_sha256": "e516765b0f576cd4775bafb74c1789c4c97d3114e8630c434383e73c08d7891d",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, structure, geometry, and non-text attributes retained; authored and SystemUI text anonymized. Expanded caption reveals a full-width link absent from the collapsed tree; no native collapse was attempted or observed."
+    },
+    "home-full-width-link-expanded.xml": {
+      "sha256": "469c9dd9df24cb7354fc0c8f36e5fd978739149967ea95a2fa2112f5edbaaa53",
+      "source_sha256": "a5319a5211b6c23892f74b194934bb553de8dadda51dfa6788ed86a1bcf519c1",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, structure, geometry, and non-text attributes retained; authored and SystemUI text anonymized. Expanded caption reveals a full-width link absent from the collapsed tree; no native collapse was attempted or observed."
+    },
+    "home-full-width-link-readable.xml": {
+      "sha256": "2f7b58b175df6a0547007bcbe2b8639c8d17085d0c54c6af5135f68d8b0a2e3a",
+      "source_sha256": "2a098d2ee0a7aa9d9393e66bd7cadf0c332a2da9d90aa99bec02dd5690af8638",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, structure, geometry, and non-text attributes retained; authored and SystemUI text anonymized. Expanded caption reveals a full-width link absent from the collapsed tree; no native collapse was attempted or observed."
+    },
+    "home-age-refresh-collapsed.xml": {
+      "sha256": "57411dc8fdcba15df8e560d4b2e28283aed39d8b04e285b2df82db6b60142a7e",
+      "source_sha256": "417c9db77348d7bf1f9bcfb245e4fae89ab2900e007f1c08b14c7204648d17aa",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, tree, geometry, and non-text attributes retained; authored and SystemUI text anonymized. Captured failure only; no native source return or overlay clearance is claimed."
+    },
+    "home-age-refresh-expanded.xml": {
+      "sha256": "3768ed559a4bcd5b84cb9d2d8912e292222796cd9c26eb6137399f8ab08b5d1c",
+      "source_sha256": "18d9ca03cb59f1ff2f9e216d23112d92e8587174586867f8d58c662a4c792ed5",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, tree, geometry, and non-text attributes retained; authored and SystemUI text anonymized. Captured failure only; no native source return or overlay clearance is claimed."
+    },
+    "reel-before-system-cover.xml": {
+      "sha256": "a67a5fa3d756fdd9a1462a741e4669c44b8f0e26b3c4313efcb4703aa8015d96",
+      "source_sha256": "d026918aa8dd60cfc217a8389ed4930aaac40a6f92decb014537ff9292bbf36d",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, tree, geometry, and non-text attributes retained; authored and SystemUI text anonymized. Captured failure only; no native source return or overlay clearance is claimed."
+    },
+    "reel-notification-before-cover.xml": {
+      "sha256": "3ee5a2256a351d36ee7ad22cf9d3cd77c22b4974df4fd74f78b8950f05b87a4f",
+      "source_sha256": "46d878594496abdd4764f015421cabb92eab3f947a3772e045003ff46760608e",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, tree, geometry, and non-text attributes retained; authored and SystemUI text anonymized. Captured failure only; no native source return or overlay clearance is claimed."
+    },
+    "reel-empty-system-cover.xml": {
+      "sha256": "9d4599a1973538d48141b7a56315a986c850302413371de4fa72ac31c157b00c",
+      "source_sha256": "063c759229a02db637328fbcc6b71dbb763faf6f34ae13366ad122cd08f820bf",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, tree, geometry, and non-text attributes retained; authored and SystemUI text anonymized. Captured failure only; no native source return or overlay clearance is claimed."
+    },
+    "reel-verified-author.xml": {
+      "sha256": "343a7d879e4552bbde60c823d2cd173ca6321efc8b7cee819bb3dba1552566ec",
+      "source_sha256": "a505135f8034642a09e08a04c5b77e8b9d1a2cea442a9b91c5d5af61d02066a0",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, tree, geometry, and non-text attributes retained; creator, authored caption, and SystemUI text anonymized. Verified profile control has no privacy-setting label. Captured startup refusal only; no physical repaired transition is claimed."
+    },
+    "reel-verified-author-settled.xml": {
+      "sha256": "559b9f90dc4b5a0851edae747b904f29a75ed65273c7dad531173c522e78ca5d",
+      "source_sha256": "3c728287311490efbc6d5b105e4a9e961b8c3fceb0a8ac38d73545595e31d3e7",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, tree, geometry, and non-text attributes retained; creator, authored caption, and SystemUI text anonymized. Verified profile control has no privacy-setting label. Captured startup refusal only; no physical repaired transition is claimed."
+    },
+    "reel-plain-author.xml": {
+      "sha256": "42d120d716eb7b43db0dd62180b9c718c60e36f741bf66fec17889782f3c25ef",
+      "source_sha256": "bd281598590ca5786c6e1adabb79415513eb7a6f013dc15b6d349142626c69bc",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, tree, geometry, and non-text attributes retained; creator, caption, music, location, and SystemUI text anonymized. Native profile control has no audience or verification label. Captured startup refusal only; no physical repaired transition is claimed."
+    },
+    "reel-plain-author-settled.xml": {
+      "sha256": "9b6681dbbd557ac9a00c298127528b3ce5316d0efa86279ea0069cd7fb8ab30b",
+      "source_sha256": "374624658acfdb3df61f10d6297f1a9e74ad42c3f0573e988715b0b70f6e0854",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native windows, tree, geometry, and non-text attributes retained; creator, caption, music, location, and SystemUI text anonymized. Native profile control has no audience or verification label. Captured startup refusal only; no physical repaired transition is claimed."
+    },
+    "reel-plain-profile-source.xml": {
+      "sha256": "99596dd17dff040c2068f02541b7012fb20d8bfaaf89b863e74af6b7aabb9329",
+      "source_sha256": "5ce560427052b477a24a7b3adab98745096fba742cb5b07f76db983ebd921183",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native tree, geometry, and non-text attributes retained; creator, authored caption, biography, and SystemUI notification text anonymized. Captured plain-creator profile visit with a compact non-clickable toolbar title; no physical source return is claimed."
+    },
+    "profile-compact-toolbar.xml": {
+      "sha256": "693432e4eb0d795683d1a02c37b309d5eef079f0ed0c3e4e57328bb4fb4949c7",
+      "source_sha256": "2acb81621e98399656dfb8b091bfc7ab2820799712d70f0a8aeb8f4e2d0723f2",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native tree, geometry, and non-text attributes retained; creator, authored caption, biography, and SystemUI notification text anonymized. Captured plain-creator profile visit with a compact non-clickable toolbar title; no physical source return is claimed."
+    },
+    "home-menu-tail-clipped.xml": {
+      "sha256": "a2585b52c0bc04b4af623148bb479e44c0aae0f57130c1a84ad595711e8d8cf9",
+      "source_sha256": "a3fc4f74ae2286f8db06c860f58c3e8019046526024aa6b1c85d3bfc76b90e98",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native consecutive menu frames; SystemUI notification text anonymized. Geometry, tree structure, and non-text attributes retained."
+    },
+    "home-menu-tail-clear.xml": {
+      "sha256": "44b8f1b29b19a682c9e779c449d7efb11fcd429f1d2a73399de085a40f8cdf74",
+      "source_sha256": "9c48e516b38b78e5ff2cc6f585af3f6e8839d2820d12cc114d1937c9bb91bd12",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native consecutive menu frames; SystemUI notification text anonymized. Geometry, tree structure, and non-text attributes retained."
+    },
+    "reel-single-parent-before.xml": {
+      "sha256": "ba51425bff14ee14dea019c9d867c0aa56c7c6d448a34189588f8ccc37738c94",
+      "source_sha256": "c9d0588c48a80c0b8daf9fd4db966a00d96df9b94eedaa2502f8fd5ad7020dcd",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Consecutive native source and single-parent clipping after comment return. Names, caption, comment, and SystemUI notifications anonymized; geometry and all non-text attributes retained. Clearing sequences in tests are synthetic."
+    },
+    "reel-single-parent-pending.xml": {
+      "sha256": "2eaf94a4c9874c7561b1984f90181057c606343f13923e35e071df63d9bfca1a",
+      "source_sha256": "74fdab471ebb7b0dc9975b64cbde25b2f207c67ef560d290197f063ae9297feb",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Consecutive native source and single-parent clipping after comment return. Names, caption, comment, and SystemUI notifications anonymized; geometry and all non-text attributes retained. Clearing sequences in tests are synthetic."
+    },
+    "search-prefix-before.xml": {
+      "sha256": "259a1930c507adf9736353ac962c8d86440bd32e59a30758ee4f866b71e2ed6b",
+      "source_sha256": "5d4ac5296550bc8829b6824fef9cb459e7ca0322f0e446b8c8b61d398826655b",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Captured initial Search, exact retained prefix with lost focus, transient refocus window, focused prefix, and one-character continuation. Names and notifications anonymized; structure/geometry/non-text attributes retained. Full-query continuation in tests is synthetic."
+    },
+    "search-prefix-lost.xml": {
+      "sha256": "ed68b75c27543c77f7820410097c92371b044c44defa118481e8596b5d6c2aba",
+      "source_sha256": "f65ecff4b39faf0813d914021a4f4556b161fb44b07f26b6133a2b9cf58b4cf2",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Captured initial Search, exact retained prefix with lost focus, transient refocus window, focused prefix, and one-character continuation. Names and notifications anonymized; structure/geometry/non-text attributes retained. Full-query continuation in tests is synthetic."
+    },
+    "search-prefix-refocus-pending.xml": {
+      "sha256": "a055ca3daa798c3b174af5d716249dbbed053f69dbecd27dba6c62d1adea0494",
+      "source_sha256": "c2e2cb05ee72b5d94cb3237d4b2fb3321da358b00cdf5f7c70c1e59c0a59c542",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Captured initial Search, exact retained prefix with lost focus, transient refocus window, focused prefix, and one-character continuation. Names and notifications anonymized; structure/geometry/non-text attributes retained. Full-query continuation in tests is synthetic."
+    },
+    "search-prefix-refocused.xml": {
+      "sha256": "d032b7ff11307f61182a0304d30a055b81f8ddb2054880b5cbfb6974e46f3fdc",
+      "source_sha256": "7d77e524113e1bd4b23763425007333008a0c23d609ff05b1ffe068daf3840ed",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Captured initial Search, exact retained prefix with lost focus, transient refocus window, focused prefix, and one-character continuation. Names and notifications anonymized; structure/geometry/non-text attributes retained. Full-query continuation in tests is synthetic."
+    },
+    "search-prefix-appended.xml": {
+      "sha256": "fef56da65437dc4fcc9010d18c21fdc530b5321c01616f55a0f8ad33340c1cb4",
+      "source_sha256": "3aae694821b8cb175afaeea84be970b7045e44f9f89da5d57927ba73e20019b2",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Captured initial Search, exact retained prefix with lost focus, transient refocus window, focused prefix, and one-character continuation. Names and notifications anonymized; structure/geometry/non-text attributes retained. Full-query continuation in tests is synthetic."
+    },
+    "search-exit-entry-keyboard.xml": {
+      "sha256": "5d7c3e23a142576b63df13372e3d334fd20112c54ad5f31481790d6a6233e70b",
+      "source_sha256": "5bce6633c50efccf5926ed479f9e53677ffde4c31e566ec37954eb980e697376",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Search entry before and after keyboard dismissal, preceding a rejected Android Back acknowledgement with stable Home subsequently observed. Names, notification text, and clocks anonymized; tree, geometry, and non-text attributes retained. Native Back tap transitions in replay tests are simulated."
+    },
+    "search-exit-entry.xml": {
+      "sha256": "8c6b630bc04c0c0c904cfb9aa8a01c033b2276d69d99801b1f41ec4ef51f49be",
+      "source_sha256": "5355ec9b2ca47829844c7c2acf19558e2f85928be1ae4cb693c66f0271a463d7",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Search entry before and after keyboard dismissal, preceding a rejected Android Back acknowledgement with stable Home subsequently observed. Names, notification text, and clocks anonymized; tree, geometry, and non-text attributes retained. Native Back tap transitions in replay tests are simulated."
+    },
+    "comments-close-source.xml": {
+      "sha256": "11b1efbe88106134913f2250aaf19adf668a615099b0f5b63e749a5653989503",
+      "source_sha256": "5563ad91e0bbc8118454c9cedf259a6952e223133dc6374639b117c94f015e15",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native selected Reel, comments sheet, scrolled comments and same Reel after uncertain Android Back. Names, authored text, profile ID, clocks and notifications anonymized; tree, geometry and non-text attributes unchanged. Close-tap outcomes in replays are synthetic; native return follows uncertain Back, not Close."
+    },
+    "comments-close-entry.xml": {
+      "sha256": "a92f8f53dffeea4728fabedd80c7f5256676e3fab97d64ecf60313a0983319c6",
+      "source_sha256": "82b5d57be9bc293ebc817cbbc09a249e0a610b940761359f4319e1f62fad209b",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native selected Reel, comments sheet, scrolled comments and same Reel after uncertain Android Back. Names, authored text, profile ID, clocks and notifications anonymized; tree, geometry and non-text attributes unchanged. Close-tap outcomes in replays are synthetic; native return follows uncertain Back, not Close."
+    },
+    "comments-close-scrolled.xml": {
+      "sha256": "896c5ab56e265523ececc1e186d16f1fb256f26499fac06fd43e2f9001607f1b",
+      "source_sha256": "08bd2967d2475ed8937dfe39b9b01ea22c02f24e4e3bc4147e6d1d845bcae87a",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native selected Reel, comments sheet, scrolled comments and same Reel after uncertain Android Back. Names, authored text, profile ID, clocks and notifications anonymized; tree, geometry and non-text attributes unchanged. Close-tap outcomes in replays are synthetic; native return follows uncertain Back, not Close."
+    },
+    "comments-close-returned.xml": {
+      "sha256": "d66fdc6473dd2d208c4a538dd016c38a8476ef2b6166db7cc24d94b70da4886e",
+      "source_sha256": "81b5353dd718ee16068b6d8829f989834b309327fc1c7fd0a8391e296d5dd8a3",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native selected Reel, comments sheet, scrolled comments and same Reel after uncertain Android Back. Names, authored text, profile ID, clocks and notifications anonymized; tree, geometry and non-text attributes unchanged. Close-tap outcomes in replays are synthetic; native return follows uncertain Back, not Close."
+    },
+    "settings-exit-canonical.xml": {
+      "sha256": "0cf701bc02a7ce810db6f3ad50ce5085001a6ed5c02a69952ca35b0abdf49c7b",
+      "source_sha256": "e14fd8546372eef414794a07d6f6846b9ae03aea5774d27005ff7a6bd02c451c",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native canonical Profile Settings before Android Back foreground loss, and own profile returned by a separate native Back diagnostic. Account reference, names, clocks, and notifications anonymized; native tree, geometry, and all non-text attributes retained. Frames come from separate native runs; replay pairing is synthetic."
+    },
+    "settings-exit-profile.xml": {
+      "sha256": "a473d89e85d8c9c154dba94ed264ee8583f0e097095b6fd64e4e2876928f6351",
+      "source_sha256": "7ba2b990edc9d2b659755560f4c2a26406f8e5b3ca0cc71fc6a8157cbed94fbb",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native canonical Profile Settings before Android Back foreground loss, and own profile returned by a separate native Back diagnostic. Account reference, names, clocks, and notifications anonymized; native tree, geometry, and all non-text attributes retained. Frames come from separate native runs; replay pairing is synthetic."
+    },
+    "home-body-edge-00.xml": {
+      "sha256": "5dc61a851c0be24850c28ff43394a5ff81b9bc0070127467021c0478c4755ed7",
+      "source_sha256": "cba3b3480fc5b047d7cb74a1dfa4b0d2a65471236b4daa23e4e4b25f7274eb76",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-body-edge-01.xml": {
+      "sha256": "d3f5e68501ef2a92171a2d0b19d00c4b5c81a4b2e02fa0b21d0bde1ae3e1f13d",
+      "source_sha256": "1f7a5e3465460983fd1b9c8fef64edc38bd3d23890e723730b66963486271d5e",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-body-edge-02.xml": {
+      "sha256": "abc46ea3707ad99cda7c624c3190bd24aa674d1743b3c0d930dc75345d9679e0",
+      "source_sha256": "fafb33a866e8e52a3b00899df3bb7e2a7e754ad1392b40797fbf87f8921702b0",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-body-edge-03.xml": {
+      "sha256": "84d46fe49fb4bb4df80883b081e57847477eaf2a6e07cfb2d2489841bd01df38",
+      "source_sha256": "c14f4500fe06f849a94f561ca1162c512e923d8537806a834002a7c3a4b5eb2b",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-body-edge-04.xml": {
+      "sha256": "c31b6d54d79acd04e44f8471da2ed0888381a9b87e277de93b978517d6dc2e28",
+      "source_sha256": "14b85ec40a2984012659bb98201c243af14ad73607b3f4358091056e68f2d863",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-body-edge-05.xml": {
+      "sha256": "e90b7ccd833bea9025bb631ec8351016df083f87b701c1e98eb6463a65601b08",
+      "source_sha256": "fd333d18cfbec34591925f28a2eae6f89c1c0e36c9acea47b878956923b5f543",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-body-edge-06.xml": {
+      "sha256": "73d6b41d49c06cbb2f2721e02d582597d6955e7464a6b792763c4f32f137e018",
+      "source_sha256": "c1826cc04e8eb93f7137206abd822e6437c6f67dcf57d3aa353a70593a2dc682",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-body-edge-07.xml": {
+      "sha256": "bf6893b0542af170fd355b9cdc2e579a3d4ab9e2a765409ca222277aa13d39da",
+      "source_sha256": "0d70fef5774c50640cad987b01250f8379ecf896699c4e1cefdd94398b744c18",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-body-edge-08.xml": {
+      "sha256": "0244eaef60a5080c8eec0f0d7c1e7a6ee6bda119e13af3179952eb80f7263802",
+      "source_sha256": "fb8fc60b5b4569d51c79e0ceec4c4959fc4b07aeaa537203f3e4ca910e27ba63",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-body-edge-09.xml": {
+      "sha256": "c9882e37fb0a0b47542dad749a43b87f83643331a2b7b9d45f4640ccb9d86274",
+      "source_sha256": "46ce72a300df3da1bdb1ef2e40dee509a8275061e0d1aba1a03ebf0f024badec",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-body-edge-10.xml": {
+      "sha256": "4c16f4254bde863423f7185067b966c5954961c69aa3e69e4994682685ccc41b",
+      "source_sha256": "e204ce160dc1b6fc7d7571d06d5beffe41365d1692296910a856965b008b812e",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-body-edge-11.xml": {
+      "sha256": "af8a08803d4720617714d8f6a78e8a7baec4395a4d312b15da22b828604c97ec",
+      "source_sha256": "a19a2aed5bf04cd24d147017052410854f60d7539cd53172bef40fce2c0c65bb",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home inline Reel caption crosses the status-bar edge while media translates and a Reels tray emerges. Names, caption, comment, location, clock, notifications anonymized; native tree, geometry, and non-text attributes preserved. Captured sequence ends without an observable successor; no invented continuation."
+    },
+    "home-menu-top-notification.xml": {
+      "sha256": "40933f987a0b2cb8e2add4281215f83ac75e0c23d81ffc7f0a97ebe8b8eacdfe",
+      "source_sha256": "e62462e99cf989181cf95fa94046ea86fef1e9252ebaef2f480e7ce964642fcc",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native expanded Home menu immediately after More options, with external notification wholly above the sheet. Notification creator/body anonymized; tree, geometry, non-text attributes unchanged. Subsequent clearance, copy receipt, and source return in replay are synthetic; no native clearance credit."
+    },
+    "reel-continue-covered.xml": {
+      "sha256": "06bfb5e20ce643defb0a0edb3feae6c993013b62b83510b3bc6dca56252583fa",
+      "source_sha256": "bc68073f27fa128f58ab3267ac2ec2aa37b4b28a04df6b6462413b02db9d7b25",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Reel with Are you still watching? and Continue watching overlay after two-hour soak. Creator, caption, and notification text anonymized; native tree, geometry, and non-text attributes unchanged. Prompt removal in offline tests is explicitly synthetic pending native dismissal evidence."
+    },
+    "home-reel-tail-00.xml": {
+      "sha256": "d1f3c8a88a5ccc2c3c5e2fe8f44c62288a6ca1ad8bf95cf27116fe2efb6313af",
+      "source_sha256": "2e24b53e76f87e8301ea4f9236bed95b5082c1b437ca1d19824c2e15c256e3f1",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-01.xml": {
+      "sha256": "fb86218577dd35bc0dc66d9953c0e9c796fe2326746c978faf79bf239ac6fc1a",
+      "source_sha256": "ccfe5026a173fd0b326fdc9143b1c6211a6c850dd01dda248e63b7dd1c6278ba",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-02.xml": {
+      "sha256": "66fd52f3bfd8b8ee405202d34ef1fa03c8f5ccc85feb63f0a7c7cf003bef798e",
+      "source_sha256": "498d35d6c6e9f85adb93712880c9322daf412fa947bd56ff818d897c0f4f22b6",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-03.xml": {
+      "sha256": "e9dbf123248dfa6a7b62a95f2ec581591ed5018835fb605f061b1fd50bb5f9c2",
+      "source_sha256": "04b8161792f1ff0a1580d729d8c04e2a846102963ec10dbcdb4b8e4c2953a92d",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-04.xml": {
+      "sha256": "37a7a69ead2b40c62a29b03ed620077b68d0b0ab1ae7e2f9459c0ef9c40c34c6",
+      "source_sha256": "04bce433879b5aa556ffde533d93697648bf84933d5d9935f513bf800eb4fe75",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-05.xml": {
+      "sha256": "06062b9f0d764646390bd76410e5eab9a19ff464aeccec6e25da4eb37b4c2e4e",
+      "source_sha256": "287e36bbf9976ecb7d1eb5e388b52d1b16c40266362bdee5bd6b3bdcf67f3b17",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-06.xml": {
+      "sha256": "9e47d56b186d58f2eb4c794179e6dc4ee1778fe74de193e68f821113a858d0ba",
+      "source_sha256": "b8dff99f8c9431a408981dc0d38ee47f1f84689c24907c3cdb93e6b5f0ebbbb7",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-07.xml": {
+      "sha256": "eb52ec1600e9574095595777e76c0e47f90503277b725f182afbf148a202b0e2",
+      "source_sha256": "3790a80bb38e03da25bf545167b902cde05bab1baf1468704f75bfac92408254",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-08.xml": {
+      "sha256": "3e6d8335dd32dcb5a90981d546a04aeec8a7a084b329c1de1dec0a6ce97e9309",
+      "source_sha256": "8f22c1134f14814a746978ad857005cb046f49e0c5db6cad5d4b32b45735a719",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-09.xml": {
+      "sha256": "1be74ae16a28c5c025c3c4ef483957bf3df72e314a974b192ea3f3384b43746d",
+      "source_sha256": "7a2d958a019b8761d3895e1ea9c048218684fd4a7f5de3c0aba6ebac99a87dbf",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-10.xml": {
+      "sha256": "6a45381d26db410cc0cc8e9799d7a63fc36b446191322fab3f196c44a20257ea",
+      "source_sha256": "b0ceaa0144d1d099091fdab8d0a621d51942ab52eaad3b2319cd0a7da75715b9",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-11.xml": {
+      "sha256": "adc235b9b0c486489b0cf80ed297213342b178275f0817f93b8f778e14cdb53e",
+      "source_sha256": "8d2eb9ef2c2be826b13bc700aa2296a5c6c5b959b088fb0d6a4aa5d3da1a541e",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-12.xml": {
+      "sha256": "093382b7c293b4e5135ad54f4fdd13a98d658674dd91811724cec337230c0d68",
+      "source_sha256": "b204043f430de587789fc09bc932f115220d85eaa83b2be16e8640cab3b357f4",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-13.xml": {
+      "sha256": "c68a9983942dfcf4653727c9effa843f50c9056779b36c5c36b32c5ba26453f4",
+      "source_sha256": "3a771aaa2b30d8904ebd2fd0b0a1299bdb9e80803be08b9a4cfdad5c66704442",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-14.xml": {
+      "sha256": "5905abf43913f0e65243ff3a94e515c9c47394e8ea59792fbf3f04a508ce8b40",
+      "source_sha256": "d70a274beeb6b2bd86e42677e2019b507bc2549dfb20a7c761ed3579b398e4b6",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-15.xml": {
+      "sha256": "8d6440dcba0560106513351d043ca7269cd314279bfd3f2916a607fe8a001804",
+      "source_sha256": "25a8204471320047c967b2fd1f065e4c9766adf39102fd14c8ed4efc535a8c28",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "home-reel-tail-16.xml": {
+      "sha256": "6bb7fb0efee0262e98763a5edbbaf49e3ccb86009c9f0cd4b64ac97ef41f318b",
+      "source_sha256": "06959ebe9a791d233c991eacacbf4834db9088deec18e93a94ae24df3038cfd8",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home Reel tail traversal; windows, hierarchy, geometry and non-text attributes unchanged. Authored text and SystemUI descriptions anonymized. No captured successor."
+    },
+    "detail-close-source.xml": {
+      "sha256": "1babcd1ed4a12aa01008ec7933cbf2ff31b1bd2fa5a057621350b28da0c23ccb",
+      "source_sha256": "b9ec14dee1dff0e4ff452e92e1796c67b7b88db88905aaf02c5e9152e7dff164",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native empty-detail recovery capture; tree, geometry and non-text attributes unchanged. Authored/header/SystemUI text anonymized. Returned frame follows uncertain Android Back, not a captured Close tap."
+    },
+    "detail-close-entry.xml": {
+      "sha256": "1baa511f9585b07c44f2e8450a4ecdb9122cb566142a10529b5676f9877cd340",
+      "source_sha256": "93b01932bb4ea8fc56cef6de86255a4e6ecf3f69557af6b7f61bac0502653984",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native empty-detail recovery capture; tree, geometry and non-text attributes unchanged. Authored/header/SystemUI text anonymized. Returned frame follows uncertain Android Back, not a captured Close tap."
+    },
+    "detail-close-recovery.xml": {
+      "sha256": "dee084a8e6dca6d809cdba1cfe3700a9f853c675de46e5472711e31e9e536dbc",
+      "source_sha256": "f7c3faf0ef866ca6dc639b1ef4b916b03d2a2b15df85cd6955522df120bccd9a",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native empty-detail recovery capture; tree, geometry and non-text attributes unchanged. Authored/header/SystemUI text anonymized. Returned frame follows uncertain Android Back, not a captured Close tap."
+    },
+    "detail-close-returned.xml": {
+      "sha256": "18871debcd36f533d3efbd0a72fa381d33d6ed2b1f4ec2d5039ceb35d2582eac",
+      "source_sha256": "fa8d3ab4a251b9fb72a1d1607beacba1aa24baf9e87660742f2bd49212e08449",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native empty-detail recovery capture; tree, geometry and non-text attributes unchanged. Authored/header/SystemUI text anonymized. Returned frame follows uncertain Android Back, not a captured Close tap."
+    },
+    "home-short-scroll-before.xml": {
+      "sha256": "970dfbe859cd5e44de8ddea3ca304fb242d2d2aa9a7516f3c4252dab8aea43bc",
+      "source_sha256": "1f68cf42f51550b09b2129754f50db36bb62b984349c09b0c1ce579ec390faee",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home frames before and after one verified scroll beside an excluded interactive 360 photo. The following selected Reel leaves a 182-pixel clear corridor. Names, caption, hashtags, clocks, notifications anonymized; tree, geometry, and non-text attributes preserved. No continuation beyond the refused boundary was captured."
+    },
+    "home-short-scroll-after.xml": {
+      "sha256": "152c2eb0292cd5ca902998eb09cb9de7aedf26aa168263aab6db1a386a696b06",
+      "source_sha256": "d63f1902294142e35a9d7d439148d35f639a42904ec588ec21d0117ab01e51d0",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home frames before and after one verified scroll beside an excluded interactive 360 photo. The following selected Reel leaves a 182-pixel clear corridor. Names, caption, hashtags, clocks, notifications anonymized; tree, geometry, and non-text attributes preserved. No continuation beyond the refused boundary was captured."
+    },
+    "home-clipped-stories-before.xml": {
+      "sha256": "7737f896c10b28bd492bd4268564a85f0c36d62a1209a45d4f74b015aa2e78b4",
+      "source_sha256": "b1dbf6a590118eeeb04c5cc85fceb05dab49a33d541d8e82abfdc7712bfe782b",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native startup Home frames around a downward gesture intersecting a suggested Story whose clickable bounds extend beyond a parent. No feed movement was verified; the Story tray content changed. Names, caption, clocks, notifications anonymized; all geometry, structure, and non-text attributes preserved. No corrected native startup credit."
+    },
+    "home-clipped-stories-after.xml": {
+      "sha256": "57326ab865b5b3c8977692869f6f98e9bc95312d3225ce645c2d48cd26062eff",
+      "source_sha256": "635def90d9c6ef0e61e08e5e5940ea82092601355a768971ef324c6ad838c9a1",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native startup Home frames around a downward gesture intersecting a suggested Story whose clickable bounds extend beyond a parent. No feed movement was verified; the Story tray content changed. Names, caption, clocks, notifications anonymized; all geometry, structure, and non-text attributes preserved. No corrected native startup credit."
+    },
+    "home-shared-249.xml": {
+      "sha256": "1b023714108f29d1449fd6c57ae7dbc86a1ca9c3cc7bd38edccaaebddb939154",
+      "source_sha256": "474f20bff9999b27563003c79430c0a6dc0c69497992437705fe274ce6dc8dc6",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-shared-277.xml": {
+      "sha256": "2be573df644b665bf0a28fbcd54cba57bc7671054df8640414aa83c36b41e040",
+      "source_sha256": "0352933cd0525200467a54fdacc5784b39c35af4030a0a0307c90f7a98b85f99",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-shared-281.xml": {
+      "sha256": "1974890ea5b0abd63f6b51dcf7ec2c60475aa98ed69839642614b89b61aa8464",
+      "source_sha256": "9f348cb2ce35aed61c660e350d946c26cfe09feb8bc2fe2b00777f186a8a2d83",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-shared-285.xml": {
+      "sha256": "8b44d27db29d1b037d56ca2794062a14068a2e3c6e899deee8537719ac5230a4",
+      "source_sha256": "2c6a48276dd53b298e0746ecbba3dfcd318669b2c0569973663babb0d43a36ad",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-shared-289.xml": {
+      "sha256": "79d4a4ef44b283663900abe7b795db450139f0616ff486efeb54799bf9e17da4",
+      "source_sha256": "4ffa514459af885970871b3fe3a6d8c08f39a43b02adc11c45ffbc1033480b7b",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-shared-293.xml": {
+      "sha256": "c3879a58269d56ee2afbe4233c5392e49b64b4ba05c30ebda3f165bb3b223fc8",
+      "source_sha256": "29cec58f8e9e101ad26bd16b5e39e2a66014e42b578ef4bff5836a7d0c2f84c8",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-shared-297.xml": {
+      "sha256": "9b9b5518128bdfdf975668566972c172baed3f1ae2f50e9e1e5e3b060367629d",
+      "source_sha256": "e01b342fe3e1254a50873ce6d32fa78f644421f6b962196bb161f2b599b69165",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-shared-301.xml": {
+      "sha256": "9045a8ff4888223e35c78b63f6345453fb24c34d84750751ad13ba8bf070b3ec",
+      "source_sha256": "f29421ccec1c830a936a4055fb21e47f6337d19803d9fe93c25590aaafbcf054",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-shared-317.xml": {
+      "sha256": "9045a8ff4888223e35c78b63f6345453fb24c34d84750751ad13ba8bf070b3ec",
+      "source_sha256": "f29421ccec1c830a936a4055fb21e47f6337d19803d9fe93c25590aaafbcf054",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-shared-321.xml": {
+      "sha256": "23585d8376a430320a517287fa71d906d1f299389899289168bbe97786783757",
+      "source_sha256": "88116bda44d4197f7f479259eb55283d6d6ae6575daba48fe83427b5cc12f4a5",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-shared-preview-before.xml": {
+      "sha256": "3800dd903369f66e143a2f5dfdd244e8ad1cc2cea040ac40910c5d001610e1b3",
+      "source_sha256": "88bfcb6d8da613c938082f37b33e6141d196a897a65d4c9f7e15fa66f75e5ba9",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-shared-preview-after.xml": {
+      "sha256": "d69603a8d6bbc9ea87f4685b6b6df6d8704932ec111012d62692df8328694155",
+      "source_sha256": "1f26db5d74b677f958788937757701f0c2e601fac5744dfe04c5c699eb52657d",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-shared-profile-before.xml": {
+      "sha256": "a68b8293263818290d6760e7e8adae784d79d3d852c77a6439eb513f930c19c1",
+      "source_sha256": "a4645fac5350a6a060b42521d49cf7365faa3ac40f41c6085e8362e57c907fa6",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native shared outer-profile visit and return. Home tabs lower the viewport bottom from 2274 to 2186 while embedded metadata stays at [165,2155][452,2194]. Names, authored text, URLs, clocks and notification labels anonymized; geometry, ancestry and non-text attributes unchanged. Embedded native more remains incomplete. No successor was captured."
+    },
+    "home-shared-profile-profile.xml": {
+      "sha256": "3b3e887e0f6b2cb348dfa7111ec975d435b8446d306ed4f07849c87655f9f0f0",
+      "source_sha256": "df6a0656d98c06f4e20ec40a165460f5912329538975c5b1d5cf5e900ff95baf",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native shared outer-profile visit and return. Home tabs lower the viewport bottom from 2274 to 2186 while embedded metadata stays at [165,2155][452,2194]. Names, authored text, URLs, clocks and notification labels anonymized; geometry, ancestry and non-text attributes unchanged. Embedded native more remains incomplete. No successor was captured."
+    },
+    "home-shared-profile-returned.xml": {
+      "sha256": "340f8b443ed8877539b2782da1ac33d8376a547f552912fa5c150811a68194ae",
+      "source_sha256": "af347db94ed97e05b51e6a34b5e809fbcdbac91e0c8a1aaf4eeae68ee3aea3b8",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native shared outer-profile visit and return. Home tabs lower the viewport bottom from 2274 to 2186 while embedded metadata stays at [165,2155][452,2194]. Names, authored text, URLs, clocks and notification labels anonymized; geometry, ancestry and non-text attributes unchanged. Embedded native more remains incomplete. No successor was captured."
+    },
+    "home-shared-clipping-before.xml": {
+      "sha256": "e46286649132601f8d6cc9b6dfb9878a92f4f521df6b4dece5c7ecd590152ac7",
+      "source_sha256": "41812c1a0197e8ec9b2bd9a9667c1060e73f37e255910d58b6724ee8a574c2e1",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home advance boundary. Shared owner and card tops clip at their unchanged native scroll container top; author bottom, inset and next author move upward 121 pixels. Names, authored text, URLs, clocks and notifications anonymized; ancestry, geometry and non-text attributes unchanged. Embedded native more remains incomplete. No post-boundary successor captured."
+    },
+    "home-shared-clipping-after.xml": {
+      "sha256": "6c11aca21d32daee644e3dacf9d5d0c27d9869171d459538029bb877c71409cb",
+      "source_sha256": "a3bdf010fe6873e9e857bdb1b66c3d57310afc70a6ecfe09432b8c0a6420b826",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native Home advance boundary. Shared owner and card tops clip at their unchanged native scroll container top; author bottom, inset and next author move upward 121 pixels. Names, authored text, URLs, clocks and notifications anonymized; ancestry, geometry and non-text attributes unchanged. Embedded native more remains incomplete. No post-boundary successor captured."
+    },
+    "reel-paid-partnership.xml": {
+      "sha256": "4a648a52732d7cb78772ddd4d333f1e6d5cb0c78605c5a6b97f023325e626c4b",
+      "source_sha256": "7efda2cc5a851b39387bbc11a546c9a036a7b3f9d11d95a85791bf4d0410ec50",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-shared-card-clipping-home.xml": {
+      "sha256": "879c39e7e7508f7c6a9e5a2e8011d0d40991432c8d1ff29063b5772094ba7cca",
+      "source_sha256": "4195bc18cb219c1998cdb0e36d177eaae5c0b08a34b658d6851a8fc0d3598d1c",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Captured Home setup or card-only first-contact boundary. Card top clips at its unchanged native scroll-container top while both author edges, card bottom and both embedded edges translate exactly minus 37 pixels. Names, authored text, URLs, clocks and notifications anonymized; ancestry, geometry and non-text attributes unchanged. Setup transition from Home to boundary is synthetic. No post-boundary successor captured."
+    },
+    "home-shared-card-clipping-before.xml": {
+      "sha256": "16ac0ba0335c0edfc2408df874a6fe0c7b75a2bcb5495a8b013af821ad862a9c",
+      "source_sha256": "ec9b17113829349bb22fb0147ad0bc05e80f442288b153b724b4add1b49406b9",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Captured Home setup or card-only first-contact boundary. Card top clips at its unchanged native scroll-container top while both author edges, card bottom and both embedded edges translate exactly minus 37 pixels. Names, authored text, URLs, clocks and notifications anonymized; ancestry, geometry and non-text attributes unchanged. Setup transition from Home to boundary is synthetic. No post-boundary successor captured."
+    },
+    "home-shared-card-clipping-after.xml": {
+      "sha256": "417369a03ca8a8989db60b41d960dcb47bf410f5c862a1d7be9f161c2f7747eb",
+      "source_sha256": "bab802741bb5712773592434cceb6eb762b363ad616a21f030edc88b8402d89d",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Captured Home setup or card-only first-contact boundary. Card top clips at its unchanged native scroll-container top while both author edges, card bottom and both embedded edges translate exactly minus 37 pixels. Names, authored text, URLs, clocks and notifications anonymized; ancestry, geometry and non-text attributes unchanged. Setup transition from Home to boundary is synthetic. No post-boundary successor captured."
+    },
+    "home-album-framing-before.xml": {
+      "sha256": "19e1c6aefff4e3b18249716add1e3b246b12bee3025f629d0501f41cb57a7c8a",
+      "source_sha256": "d4a8de01b6da7346cf55c82fe7ea48e040d3ed882ea539f63189c41aa93c91a5",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native 2026-11-30 album framing pair; only identifying text anonymized. Both indices are native clickable=false."
+    },
+    "home-album-framing-after.xml": {
+      "sha256": "6bf4970d642c2c4bba8181621f4df113e9339cd035c961aff8fc935d3332148c",
+      "source_sha256": "347c6bbf077cca878db850be1aee937c8d724d2d65c33ba3a26e0936864fdbf7",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native 2026-11-30 album framing pair; only identifying text anonymized. Both indices are native clickable=false."
+    },
+    "home-before-shade.xml": {
+      "sha256": "999ebdd614c99fa9b779c71f33170a20bd182f7d14cf28dee2d2c7e9e196ceae",
+      "source_sha256": "8f26060e620ae73aa9d43191c5bc0884594a48a705d9b5d749a3204245d37572",
+      "source_capture": "tests/smoke/facebook/native-cover-1796079369130508375/read-00160-hierarchy.xml",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "notes": "Native structure and geometry retained; Facebook names/caption and all System UI text anonymized. Cleanup frames169/170 are continuation replay inputs, not original public restoration."
+    },
+    "system-shade-only.xml": {
+      "sha256": "f8b321d3e152bc28cfe4343b2a1cd64e071fdb5ea3465981bfd878cad815ce18",
+      "source_sha256": "b99795438134001e33cff81d14857c9354ae7e5defc2d8d5255b29298123b7de",
+      "source_capture": "tests/smoke/facebook/native-cover-1796079369130508375/read-00165-hierarchy.xml",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "notes": "Native structure and geometry retained; Facebook names/caption and all System UI text anonymized. Cleanup frames169/170 are continuation replay inputs, not original public restoration."
+    },
+    "home-beneath-shade.xml": {
+      "sha256": "c0e86667f16ff5d4c1879cc4125f0c8a259f87044c2ea758e593e06bd2d6cf12",
+      "source_sha256": "cb5929a3807ba3bf31577b18b129e3f6873baeac7a7576628c5bfbd0a8b46cd3",
+      "source_capture": "tests/smoke/facebook/native-cover-1796079369130508375/read-00169-hierarchy.xml",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "notes": "Native structure and geometry retained; Facebook names/caption and all System UI text anonymized. Cleanup frames169/170 are continuation replay inputs, not original public restoration."
+    },
+    "home-after-shade.xml": {
+      "sha256": "999ebdd614c99fa9b779c71f33170a20bd182f7d14cf28dee2d2c7e9e196ceae",
+      "source_sha256": "8f26060e620ae73aa9d43191c5bc0884594a48a705d9b5d749a3204245d37572",
+      "source_capture": "tests/smoke/facebook/native-cover-1796079369130508375/read-00170-hierarchy.xml",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "notes": "Native structure and geometry retained; Facebook names/caption and all System UI text anonymized. Cleanup frames169/170 are continuation replay inputs, not original public restoration."
+    },
+    "home-album-framing-motion-before.xml": {
+      "sha256": "eb5082017a8014572239f48079d7e593396362d0c1d994e5af3c7c1045d01c13",
+      "source_sha256": "c9ac7a1bd91994a481f00136915ba8a3fd4296174992a23a0e3008292a3f7f1f",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-album-framing-motion-after.xml": {
+      "sha256": "b15afa4bc97e9d585ae1795217ada7f34377cc93626f38603c164c9d0daa653e",
+      "source_sha256": "340fbf3615b2300d9a73608a4a443fcec90b4985a90c89002d07d45255382d36",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-comments-entry-0.xml": {
+      "sha256": "5e6c9ff905192a0149708523d0abbff101a2d72b9d85d6b1ec64b232c2ec20e0",
+      "source_sha256": "2651728328f3ef00751b9cc27fcd4dafa05d185a06954b074b21db6513994e26",
+      "source_capture": "tests/smoke/facebook/public-comments-1796091025959545782/read-00233-hierarchy.xml",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-comments-entry-1.xml": {
+      "sha256": "6f6c798837c6d45e93f593804481359a4a2e3383ec22247d02e5b896c95292b2",
+      "source_sha256": "b09e0f0d057d3e9d2cebf503449b81384bb9ff9977aa0b8c6a5030c2bdaca0f8",
+      "source_capture": "tests/smoke/facebook/public-comments-1796091025959545782/read-00241-hierarchy.xml",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-comments-entry-2.xml": {
+      "sha256": "59cf5c9f78be2737caf6001e5259ce600db3a1d9cf626a6598f21c69a03a2e00",
+      "source_sha256": "f3adebd2ef3aecfaf3295a4f1eb297787a0990c1636aa954bba4df31f15e314f",
+      "source_capture": "tests/smoke/facebook/public-comments-1796091025959545782/read-00245-hierarchy.xml",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-comments-entry-3.xml": {
+      "sha256": "5958e66b49ddd0f33eed492cf9add538aeb4b2cb02332db358603fe28c83f7b8",
+      "source_sha256": "92df61151ac3c11916715915cf7285d49a44c614d910a3e4a01cbff8a18d2d24",
+      "source_capture": "tests/smoke/facebook/public-comments-1796091025959545782/read-00249-hierarchy.xml",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-comments-entry-4.xml": {
+      "sha256": "a19e02b0583392392089b23e3649d07961b5aa43a4d4e08f62be10b48d04b853",
+      "source_sha256": "48e6e15d7aa48a4e90f463158bccf58b7e9a5acc920ffcff1ff8c2d7ab319555",
+      "source_capture": "tests/smoke/facebook/public-comments-1796091025959545782/read-00253-hierarchy.xml",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-unselected-notification-before.xml": {
+      "sha256": "102c53e23ae4c0d3ef3296db2154049e2236c6626a498c7c0e73d531b7495dbd",
+      "source_sha256": "5f0bfcb3337252726feb81b4eb701a8ec4f9814445ae86c17efe2bf98c2f5e98",
+      "source_capture": "tests/smoke/facebook/opportunistic-campaign-1796112018241653680/runs/opportunistic-1796114134217720573/read-00509-hierarchy.xml",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native stationary Home before/with a foreign SystemUI notification over only the preceding card. Text anonymized; tree, geometry and non-text attributes unchanged. Replay startup chrome, account verification and delivery scheduling are simulated; no new native continuity or shared-inspection credit."
+    },
+    "home-unselected-notification-after.xml": {
+      "sha256": "e898c2dbe5a72b3e3c54781598d0a09f5901267c8d4de74124ea59e1851490ca",
+      "source_sha256": "15a559644b611e5791a9291adab49ce423bd730e09159b77f30dca44d280fba2",
+      "source_capture": "tests/smoke/facebook/opportunistic-campaign-1796112018241653680/runs/opportunistic-1796114134217720573/read-00513-hierarchy.xml",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Native stationary Home before/with a foreign SystemUI notification over only the preceding card. Text anonymized; tree, geometry and non-text attributes unchanged. Replay startup chrome, account verification and delivery scheduling are simulated; no new native continuity or shared-inspection credit."
+    },
+    "reel-photo-audio-metadata.xml": {
+      "sha256": "15c4b7d3e3f65e97aebb776681fb355d3bce135d01ebc407429cab7bdd243e6c",
+      "source_sha256": "6b2a62ea647dc883415bb656c596a3cc73645b84f25f6c147d040743bb7100ab",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-photo-plain-metadata.xml": {
+      "sha256": "fc44543ea4c83d7a1060b43c3bcd82e36f114813002cb15997fc24e845d86352",
+      "source_sha256": "f9c8daef23b0db61448e23f3901f730000fda1600d5e78027a84ff87ae2caed2",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-photo-ai-metadata.xml": {
+      "sha256": "a9e9c33dc07019ba9f0fc79d820370d715ba2f10e373afaea9e50b9733fa42c9",
+      "source_sha256": "299b0109c3d1659be6190cf7693a00cebfb6e7bd98d725fefffc2bd40845242f",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "reel-photo-no-comments-metadata.xml": {
+      "sha256": "9e5ea974b1dad052a04604f7a6a68e69010baa3b1a4e3c2e4d8ae95c7f1bd50e",
+      "source_sha256": "500d41fc4be9352d9e102c456ff388a15813d13ea49bdd58cd0b1b2f91bc1728",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-actionable-imageview-album.xml": {
+      "sha256": "07fd803dbb6efe1cdbc4e7d1c13b860b0240c529b7192d950c60e11afdc41f54",
+      "source_sha256": "d9ae3446ffc4e3ceee026b93ee76e434a0f70f6781fc642f3de406559517105e",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-gallery-framing-before.xml": {
+      "sha256": "d249166c6ac9ccebd99a7aaa42d23696665bc0ef5826f011bdb079a1cd04669c",
+      "source_sha256": "6aca01cbe56a09239d5114621a9c896897663f9095f2356d240965e9c98254b3",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Session22 native Home ImageView album with redundant card wrappers; text-only anonymization. Saved ordinary advance translation, not a gallery entry or acceptance.",
+      "source": "tests/smoke/facebook/opportunistic-campaign-1796112018241653680/runs/opportunistic-1796127987351824076/read-02591-hierarchy.xml"
+    },
+    "home-gallery-framing-after.xml": {
+      "sha256": "e16713744fc5a7285e16121e6cccc33a1d1b36a27717329ca742bc723b1b10ce",
+      "source_sha256": "a90d5beb34f82a730ade91e4eed4ed4b016bcec935a4e2e7179d5b4c735c7688",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Session22 native Home ImageView album with redundant card wrappers; text-only anonymization. Saved ordinary advance translation, not a gallery entry or acceptance.",
+      "source": "tests/smoke/facebook/opportunistic-campaign-1796112018241653680/runs/opportunistic-1796127987351824076/read-02595-hierarchy.xml"
+    },
+    "home-gallery-framing-further.xml": {
+      "sha256": "577f7fc22105f116f9a302bbe167e8a4c618ac24d6d0cd34c2f6b5f3c6a2ed8f",
+      "source_sha256": "bf3fe0ce2d814849b315425a4c0a52865d4c63c18bb488624ae8d97c9e800353",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "evidence": "Session22 native Home ImageView album with redundant card wrappers; text-only anonymization. Saved ordinary advance translation, not a gallery entry or acceptance.",
+      "source": "tests/smoke/facebook/opportunistic-campaign-1796112018241653680/runs/opportunistic-1796127987351824076/read-02599-hierarchy.xml"
+    },
+    "startup-blank-shell.xml": {
+      "sha256": "46d15ab54f03a85b5980e47fe0dd874b2f4df54e850a50be714ab8151b925a06",
+      "source_sha256": "9d28332e29581d9c08eb03bfef5fdfc94edaf0bab048d61751603dc13dea7777",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "source_session": 27,
+      "source_file": "read-00003-hierarchy.xml",
+      "changes": "Text/content-desc replacements only; geometry and native action attributes unchanged."
+    },
+    "startup-home-settled.xml": {
+      "sha256": "926abd86d946ade992bf7e01eeb4a5207e002b2999d39d9f75585bdb5e75f451",
+      "source_sha256": "4d89031200692be4a46f5bbdc45c0b0af4c659261c5740857aada535a1665166",
+      "synthetic_variant": false,
+      "anonymized": true,
+      "source_session": 27,
+      "source_file": "read-00007-hierarchy.xml",
+      "changes": "Text/content-desc replacements only; geometry and native action attributes unchanged."
+    },
+    "home-survey-00069.xml": {
+      "sha256": "773bb952b38bb83d6b0be289df6d2d0ea7417910b2d9082310389c995179c831",
+      "source_sha256": "18a0cd868c88a36efc2a21ea56d557a5c4f9fa37a33bf13bf8447d61571ed3f6",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00069-hierarchy.xml",
+      "transform": "Removed external SystemUI window; replaced author, story names and caption with fixture labels; native geometry and controls unchanged."
+    },
+    "home-survey-00077.xml": {
+      "sha256": "494d5d59e097bdb1955b75939de84d159248cad88e7b5e0d97e80cc3190806c8",
+      "source_sha256": "597a439189366e5e7aff06c23ac4f6375afd188242f1487196d637d7dbef54bb",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00077-hierarchy.xml",
+      "transform": "Removed external SystemUI window; replaced author, story names and caption with fixture labels; native geometry and controls unchanged."
+    },
+    "home-survey-00081.xml": {
+      "sha256": "abd0518d6e1ad4eaaca98fbc5a811bc34d91678b4a151ef3cd14dc5f58020183",
+      "source_sha256": "58e665c0fc4f4392d8e76683ec3269759fc32c1ea73d2a1e72f37cc43fd4a75c",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00081-hierarchy.xml",
+      "transform": "Removed external SystemUI window; replaced author, story names and caption with fixture labels; native geometry and controls unchanged."
+    },
+    "home-survey-00085.xml": {
+      "sha256": "ad55b0308e3f1df8fcb8ec02100d54987aeb9e9a588e2a5f9a9f79ed1e9fc927",
+      "source_sha256": "703d573a14f439f8129d72ba59fc5c30faf72f9cd20e8472e3a3d986e3418f0c",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00085-hierarchy.xml",
+      "transform": "Removed external SystemUI window; replaced author, story names and caption with fixture labels; native geometry and controls unchanged."
+    },
+    "home-survey-00089.xml": {
+      "sha256": "56e7f64c1b1bef295b937f0ab64a6ad1ee23ca4de948ccb366d8e45d97e8ff18",
+      "source_sha256": "e8492165f6df5f9920edfe36ab603e7a2e6c2db55dfc4f665114af0fcc4910eb",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00089-hierarchy.xml",
+      "transform": "Removed external SystemUI window; replaced author, story names and caption with fixture labels; native geometry and controls unchanged."
+    },
+    "home-survey-00093.xml": {
+      "sha256": "9fe9a4ea15662a6421737f571e4742d60c8c071f2c1e5bfeb2d4ecbe2eeff131",
+      "source_sha256": "be33bc5d06a09ed3b23bc8ab81aad68a0782adab356005ac197aa71db421ac2d",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00093-hierarchy.xml",
+      "transform": "Removed external SystemUI window; replaced author, story names and caption with fixture labels; native geometry and controls unchanged."
+    },
+    "home-survey-00097.xml": {
+      "sha256": "abf7f931f636cf6d8ae88c723e3ca33ec1ce0ff42b160af1b1665b79bb5c3663",
+      "source_sha256": "a94f50cde79c6eecae3cc085e56a51443aef0e62d2eb303d6e0c45c25125c6cd",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00097-hierarchy.xml",
+      "transform": "Removed external SystemUI window; replaced author, story names and caption with fixture labels; native geometry and controls unchanged."
+    },
+    "home-survey-00101.xml": {
+      "sha256": "2c258de81027f02c3bb70efa4eea53f0de444ba944be127eef4f23ce1d0732f5",
+      "source_sha256": "503c39664181d5bb44f15ea9510ff0873ceb85fa7bf8404cddee4c3166928134",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00101-hierarchy.xml",
+      "transform": "Removed external SystemUI window; replaced author, story names and caption with fixture labels; native geometry and controls unchanged."
+    },
+    "home-survey-00105.xml": {
+      "sha256": "9696a39af9d2d7908c6540581e93d7a1a12c46e9a2b57a6c9e0bfedfdb016fcf",
+      "source_sha256": "f46f40af2e773b143a57b57241333a8dc6583ca6237f87ecd3fdb9a40f63a284",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00105-hierarchy.xml",
+      "transform": "Removed external SystemUI window; replaced author, story names and caption with fixture labels; native geometry and controls unchanged."
+    },
+    "home-survey-00109.xml": {
+      "sha256": "bb1e6cedd9cdc7e5fda23c3f1f261d5bb0c915d86b489b5194e8f359a633d298",
+      "source_sha256": "647d3b0dcbb13d25d2d85665789a29cb4b83e18008c3550639b60320e6edf67a",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00109-hierarchy.xml",
+      "transform": "Removed external SystemUI window; replaced author, story names and caption with fixture labels; native geometry and controls unchanged."
+    },
+    "home-survey-navigation-00069.xml": {
+      "sha256": "d2967662c470ff6858fdc36a52600c53c37c5f03ced13e25f996304f8eb9c2a6",
+      "source_sha256": "18a0cd868c88a36efc2a21ea56d557a5c4f9fa37a33bf13bf8447d61571ed3f6",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00069-hierarchy.xml",
+      "transform": "Preserved every native node/geometry/control flag; replaced author/story/caption labels and SystemUI text/descriptions with fixture labels."
+    },
+    "home-survey-navigation-00077.xml": {
+      "sha256": "500bb28cb69534df81ea167091a94a8c7fc5ea143895458c965f7d252607ddbf",
+      "source_sha256": "597a439189366e5e7aff06c23ac4f6375afd188242f1487196d637d7dbef54bb",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00077-hierarchy.xml",
+      "transform": "Preserved every native node/geometry/control flag; replaced author/story/caption labels and SystemUI text/descriptions with fixture labels."
+    },
+    "home-survey-navigation-00081.xml": {
+      "sha256": "f517ddd56272f1d1d57a09eb6873b26cc29385edfd664a9c7b8c1c65c40fd3ec",
+      "source_sha256": "58e665c0fc4f4392d8e76683ec3269759fc32c1ea73d2a1e72f37cc43fd4a75c",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00081-hierarchy.xml",
+      "transform": "Preserved every native node/geometry/control flag; replaced author/story/caption labels and SystemUI text/descriptions with fixture labels."
+    },
+    "home-survey-navigation-00085.xml": {
+      "sha256": "4dc20c2867c45bcc8cd1acf4e104962635666aeb2a6ec7c7aa72863ed322f821",
+      "source_sha256": "703d573a14f439f8129d72ba59fc5c30faf72f9cd20e8472e3a3d986e3418f0c",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00085-hierarchy.xml",
+      "transform": "Preserved every native node/geometry/control flag; replaced author/story/caption labels and SystemUI text/descriptions with fixture labels."
+    },
+    "home-survey-navigation-00089.xml": {
+      "sha256": "75221febe46cc116b52744e5c55f2294e3efacd442b41cfe0e95b9935ca88a05",
+      "source_sha256": "e8492165f6df5f9920edfe36ab603e7a2e6c2db55dfc4f665114af0fcc4910eb",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00089-hierarchy.xml",
+      "transform": "Preserved every native node/geometry/control flag; replaced author/story/caption labels and SystemUI text/descriptions with fixture labels."
+    },
+    "home-survey-navigation-00093.xml": {
+      "sha256": "26612aedc5ce6336b6e938b3a55ca8945dfa8f2bf6e5ee5e4466a4f508a45875",
+      "source_sha256": "be33bc5d06a09ed3b23bc8ab81aad68a0782adab356005ac197aa71db421ac2d",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00093-hierarchy.xml",
+      "transform": "Preserved every native node/geometry/control flag; replaced author/story/caption labels and SystemUI text/descriptions with fixture labels."
+    },
+    "home-survey-navigation-00097.xml": {
+      "sha256": "477eed3412225924fb7eec015a48ecd1f0ad359d6e0bcae94a5785f4f87fbc09",
+      "source_sha256": "a94f50cde79c6eecae3cc085e56a51443aef0e62d2eb303d6e0c45c25125c6cd",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00097-hierarchy.xml",
+      "transform": "Preserved every native node/geometry/control flag; replaced author/story/caption labels and SystemUI text/descriptions with fixture labels."
+    },
+    "home-survey-navigation-00101.xml": {
+      "sha256": "01cdcf1b00a3b8f7d3b8ec2cf2ae5098dd2f1cb79239673d3d40bde79043e540",
+      "source_sha256": "503c39664181d5bb44f15ea9510ff0873ceb85fa7bf8404cddee4c3166928134",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00101-hierarchy.xml",
+      "transform": "Preserved every native node/geometry/control flag; replaced author/story/caption labels and SystemUI text/descriptions with fixture labels."
+    },
+    "home-survey-navigation-00105.xml": {
+      "sha256": "5539b7f4ad5028afab18d66029ed881b4c828809a086f5cc57f877d3322de178",
+      "source_sha256": "f46f40af2e773b143a57b57241333a8dc6583ca6237f87ecd3fdb9a40f63a284",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00105-hierarchy.xml",
+      "transform": "Preserved every native node/geometry/control flag; replaced author/story/caption labels and SystemUI text/descriptions with fixture labels."
+    },
+    "home-survey-navigation-00109.xml": {
+      "sha256": "a5da80871591ac864373b8565faf327486b4d1a1c1e44d33a2591b542d8f4024",
+      "source_sha256": "647d3b0dcbb13d25d2d85665789a29cb4b83e18008c3550639b60320e6edf67a",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00109-hierarchy.xml",
+      "transform": "Preserved every native node/geometry/control flag; replaced author/story/caption labels and SystemUI text/descriptions with fixture labels."
+    },
+    "home-survey-navigation-00113.xml": {
+      "sha256": "6f38c0e6d257936a2766b39c1959afd4def003a02d915a44427374ad3d439156",
+      "source_sha256": "2b0d54d34444919dadfb4fe6aa6f00c284fe98715cf6b0bf11ba3f6f94d21aeb",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00113-hierarchy.xml",
+      "transform": "Preserved every native node/geometry/control flag; replaced author/story/caption labels and SystemUI text/descriptions with fixture labels."
+    },
+    "home-survey-navigation-00117.xml": {
+      "sha256": "c19f708bafdc1551d8d7505cf89638c7771dc14d7cabebbc6ec3b40fc7044f3c",
+      "source_sha256": "30574bd87de268d2ad796f224d55ea90f932aae7cb8e7964fb314634140ffd02",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00117-hierarchy.xml",
+      "transform": "Preserved every native node/geometry/control flag; replaced author/story/caption labels and SystemUI text/descriptions with fixture labels."
+    },
+    "home-survey-navigation-00121.xml": {
+      "sha256": "91b0daec6c31ca054aa4747b91ec64df83ab203c2a8abb919a8c2a7a2de5a69d",
+      "source_sha256": "0bdb851d71a085837f7b877e8f1b84754e5f239bdab09a1bd36e2ef2406aa56f",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00121-hierarchy.xml",
+      "transform": "Preserved every native node/geometry/control flag; replaced author/story/caption labels and SystemUI text/descriptions with fixture labels."
+    },
+    "home-survey-navigation-00125.xml": {
+      "sha256": "860b73e69561ded845ad658f0e84e15ba490069aee8756f238de3a588ce464bc",
+      "source_sha256": "202b561bfb7041375bda937a0c05c88964f08b40ef2792cf38f270db2e55888b",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00125-hierarchy.xml",
+      "transform": "Preserved every native node/geometry/control flag; replaced author/story/caption labels and SystemUI text/descriptions with fixture labels."
+    },
+    "home-survey-navigation-00129.xml": {
+      "sha256": "337e7f7f67dcebd9dac7d47c6daf4074b8d0219d1c2b8020c63b2b21adc8b74b",
+      "source_sha256": "ae490f86a18de97c6cdb9ff4778af65791532320ae9458d2e725408b1363a959",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00129-hierarchy.xml",
+      "transform": "Preserved every native node/geometry/control flag; replaced author/story/caption labels and SystemUI text/descriptions with fixture labels."
+    },
+    "home-survey-navigation-00133.xml": {
+      "sha256": "b60b1557079773d7220319971ee33fc29885a0e91273841f24858e5ceef8f8d9",
+      "source_sha256": "143979c22bc542c0e5fd6e6cb3a58a48b5b80e93dda32c783886ddb23603ce6f",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00133-hierarchy.xml",
+      "transform": "Preserved every native node/geometry/control flag; replaced author/story/caption labels and SystemUI text/descriptions with fixture labels."
+    },
+    "home-survey-navigation-00137.xml": {
+      "sha256": "7b2e5a6132dffdff22c949fe9808f2786aa329a55b5fff1a2dd06a9b1f54a339",
+      "source_sha256": "bdc27f8dd3fe87ead332faa5e42f10a3f5a5a2c69bce95173990553068af9138",
+      "synthetic_variant": true,
+      "anonymized": true,
+      "source": "opportunistic-1796135428579350002/read-00137-hierarchy.xml",
+      "transform": "Preserved every native node/geometry/control flag; replaced author/story/caption labels and SystemUI text/descriptions with fixture labels."
+    },
+    "home-unlabeled-collage-before.xml": {
+      "sha256": "eca335191f45cc5663a448cfbf9aa121fd53d572dbee471bdbcf35a2905d0561",
+      "source_sha256": "a99d5d60c6884ea3f1e896b3a4d3cec5be5e89f38ba30deb4cc47d2ef4f962b2",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-unlabeled-collage-after.xml": {
+      "sha256": "e5468b12d32233c4f44035c14c724ac413ca3d4d3517a9b3c8c53208d154b2da",
+      "source_sha256": "8d9420532dff73187bfe8045c226b60dbc9ee2c05b5b8866e1c482abf5be0601",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "gallery-post-image-source.xml": {
+      "sha256": "a576af40818902294372e4425e498c5eb8017451d12b1d747852fdd537051b39",
+      "source_sha256": "dfb3a9a81e7c455eeab43f2ef7132cc76a461218c2bd2caac0d4a612ba01e1df",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "gallery-post-image-framed.xml": {
+      "sha256": "0dd168aa36710e8cd13cd746c59c96422e7394ca46c6c00d153607d714224a76",
+      "source_sha256": "774cded9f7cdc82c2212df701ba38085537927e3fc0bb65559d52769cc7c6912",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "gallery-post-image-response.xml": {
+      "sha256": "3c7130444f81d6aafcc1a03e7f3cb897b99061d16e630255241a0bc67bb63ffc",
+      "source_sha256": "265bed44983bb7d4da5156d89c302c68cce2ec9c8553091f2c0a3913edffd6df",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-inline-media-initial.xml": {
+      "sha256": "2040485788fd6e629c7dfd0dd6a9e3e92e3dcad5fa1e443d6f0cc4611c30a719",
+      "source_sha256": "710fb6c8f670d63daa9f795042de69b0a3d8c80e1e21084a8e09683b2c1ac798",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-inline-media-advance1.xml": {
+      "sha256": "45000ac43ca2def86917519710a1b99522f0d2b77181ebfa0efd4b6e0aa677c4",
+      "source_sha256": "b41d234e8ab914f73b4bac6d52914ad36256b5dba3a4b1dd7c8f9b03ef4749b8",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-inline-media-advance2.xml": {
+      "sha256": "a5fad76b360837e20ed817b7504c14de0b8b1a963df94916020cccfaf856fb0c",
+      "source_sha256": "98c3b6adddfacdcc1062c8e46a4af7e8acfcddbbca7dc2477d423e8436fc6c0f",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-inline-media-advance3.xml": {
+      "sha256": "33159ec034ca3243f8a21857e1266027be4f3a9ff68013ff0bfb7cc8254254ab",
+      "source_sha256": "77b1d1604561def217af4c5c9ee3c3beb16fa3fd45fa30e0b3d9564ed1105a3b",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-inline-media-collapsed.xml": {
+      "sha256": "dc9ae3adae55f9d294642e48e2a12c385d650dd47b36131198c63432a34afa85",
+      "source_sha256": "3b3224fd5c59e8abad40859bcb3a7805885dbe83f64c30db40769114c4546ef3",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-inline-media-expanded.xml": {
+      "sha256": "2b94ec05a6af983a5226e85fbfa179c97ec385247214730b3a464000ee4a7531",
+      "source_sha256": "d9b4dc19ee7b5c31933a8e40986f92857ad30eb706299de8a3eb2f60eb9a0aad",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-inline-media-framed.xml": {
+      "sha256": "cd0b83ae570d0313ba3e3b1a1030b23740af73bb0fedf6abac7dbe9984d4b785",
+      "source_sha256": "d974f6def0f0c3002ec10859dd50b7b93552e0cc3eefae79495b84d0e2479c9b",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-inline-media-returned.xml": {
+      "sha256": "ef2a4e346c69d64cfe9b25e41b8861145f21cbcc5e934ed1908508a1b77bfcd4",
+      "source_sha256": "9d5e0b6a8bc3578f8f53100e65afad5c7ddf066a28edc6a7554c36df540c00bc",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collage-entry-initial.xml": {
+      "sha256": "d2f9abc9eb02225514e3f1dc2b90afe0a602390716a63704628dbbf7e7808561",
+      "source_sha256": "890d093c5faa094a5ddd6209e3b52bc111f2f21b671f410e32c55d928eee9635",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-collage-entry-returned.xml": {
+      "sha256": "15df36840411cb24a3092709a7c80c0a56e24400db92ca45106b06aa56c0ae1b",
+      "source_sha256": "fbc932db3943ccf8a66cb67112f4a01c3e5a56d162c94cab30c31a6f3135b4bf",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-minute-refresh-collapsed.xml": {
+      "sha256": "6eeff590bb85e995e4c6574a758f6ff795dd770feea89bca289e33642f449923",
+      "source_sha256": "62fdca314b3e5df02bc40be28fd353931e5a09ffad2f373ae18a36f8f3b7d7a5",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-minute-refresh-expanded.xml": {
+      "sha256": "90035942609d898eefa8784e4183bd8478a949df7b4591ed73ff5c4c02587d59",
+      "source_sha256": "414e4eb7c09dcd97b4841a2e10a2da2a03be5294107127e1cd368d9fc37d8d4f",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "collage-post-image-source.xml": {
+      "sha256": "b51472a6222099f4eeb0655a9a28804d36597818b3bba8b06abb46dcfb09a5ea",
+      "source_sha256": "7cb7d635b9de749c1fa2406a4d6aa62149c8b0865925c448ba4a79405dca61e9",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "collage-post-image-response.xml": {
+      "sha256": "b65f335fadd455b9ecafe97e987617c327ed23bf4a69572a464e42d564ce1497",
+      "source_sha256": "41fc1b6dcf6f194867bdff99f8e834453de7a0ff52ea763905d1641483bde583",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-inline-continuation-collapsed.xml": {
+      "sha256": "0ea54724f5403200555175a5a0e0cb5cbd415e8a94f189c702b37a7bb582e4fe",
+      "source_sha256": "4a0acab300f8d902b80a86ea68d58d3c8821487ac2118498de75d74992286f25",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-inline-continuation-limit.xml": {
+      "sha256": "9edbcc7981506b95cc22392503b81644d7227bdb584f691d9c86981f6f66e62c",
+      "source_sha256": "7e2283d27da4b363edb14228e64b9345e65950e2895c7916cd36b6312f55acdf",
+      "synthetic_variant": false,
+      "anonymized": true
+    }
+  }
+}
