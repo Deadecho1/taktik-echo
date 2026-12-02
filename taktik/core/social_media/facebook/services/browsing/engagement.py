@@ -45,6 +45,31 @@ def source_control(post, predicate):
     return matches[0]
 
 
+def _is_like(label):
+    return label in LIKE_OFF or label == LIKE_ON
+
+
+def _is_menu(label):
+    return label == "More options" or label.startswith("More options for ")
+
+
+def available_actions(post):
+    """Engagements whose native entry control is observed on the source.
+
+    Save, follow and feedback state stays unknown until its menu or profile is
+    opened, so an offered action can still be a verified no-op or refuse.
+    """
+    labels = [control.label for control in post.controls]
+    actions = []
+    if post.context.get("reaction") == "none" and sum(map(_is_like, labels)) == 1:
+        actions.append("like")
+    if sum(map(_is_menu, labels)) == 1:
+        actions += ["save", "not_interested"]
+    if post.author is not None:
+        actions += ["follow", "unfollow"]
+    return actions
+
+
 def tap_source(app, control, *, exclude=()):
     app.guard.check()
     app.phone.tap(control.bounds, exclude=(*app._screen.overlays, *exclude)).require()
@@ -60,10 +85,7 @@ def set_liked(app, selected=True):
             raise unsupported("Unknown or non-Like reactions cannot be overwritten.")
         if (post.context["reaction"] == "like") == selected:
             return ActionResult()
-        control = source_control(
-            post,
-            lambda label: label in LIKE_OFF or label == LIKE_ON,
-        )
+        control = source_control(post, _is_like)
         with mutation(app):
             tap_source(app, control)
             after = app.observe()
@@ -459,10 +481,7 @@ def open_menu(app):
     source = app.observe()
     if source is None:
         raise unsupported("A Facebook menu requires a selected source.")
-    target = source_control(
-        source,
-        lambda label: label == "More options" or label.startswith("More options for "),
-    )
+    target = source_control(source, _is_menu)
     tap_source(app, target)
     menu = app._wait(lambda screen: screen.kind == "post_menu", "selected post menu")
     return source, settled_menu(app, menu)

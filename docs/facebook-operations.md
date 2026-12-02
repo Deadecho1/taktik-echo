@@ -99,6 +99,9 @@ browser.advance()
 browser.transition("search", target="astronomy", search_tab="reels")
 ```
 
+`FacebookBrowser.connect(serial, workflows)` validates the workflows before it opens the Phone, matching the other platform adapters.
+`start` also accepts the canonical profile URL in place of a `FacebookAccount`; display names and share tokens still refuse before launch.
+
 Posts is the default search category in the interface.
 The inspected account currently exposes All, Reels, People, Groups, Events, Pages, and Marketplace, without Posts.
 Requesting Posts therefore fails as unsupported and receives no success credit.
@@ -241,6 +244,10 @@ Changed source evidence and a computed collapse region outside its target remain
 Stable layouts with unknown descendant geometry can also lack a safe region and remain unsupported.
 A clipped expanded body remains incomplete even when accessibility exposes its full string.
 
+`post_context["available_engagement_actions"]` lists the engagements whose native entry control is observed on the source.
+Like is listed only for one Like control in the known unreacted state.
+Save and Not interested are listed for one More options control, and Follow and Unfollow for a safe author control.
+Their saved, feedback and relationship state stays unknown until the menu or profile opens, so a listed action can still be a verified no-op or refuse.
 Like, Save, and Follow setters require known native states, verify no-ops, and verify outcomes after one attempt.
 Use `saved_state(observation)` and `following_state(observation)` to read those relationships through their native menu/profile before a reversible validation round trip.
 The Reel Save rail reports a count and does not distinguish saved from unsaved.

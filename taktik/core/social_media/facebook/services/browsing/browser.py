@@ -10,18 +10,26 @@ from taktik.core.shared.browsing import (
     FeedEmpty,
     PostObservation,
 )
+from taktik.core.shared.phone_interaction import Phone
 from taktik.core.social_media.facebook.services.browsing.version import FacebookError
+from taktik.core.social_media.facebook.ui.account import FacebookAccount
 
+from .engagement import available_actions
 from .navigation import Facebook, unsupported
+
+
+def _workflows(enabled_workflows):
+    enabled = set(enabled_workflows)
+    if not enabled or not enabled <= set(PLATFORM_WORKFLOWS["facebook"]):
+        raise ValueError("Facebook supports Home, search and Reels.")
+    return enabled
 
 
 class FacebookBrowser:
     name = "facebook"
 
     def __init__(self, phone, enabled_workflows):
-        self.enabled = set(enabled_workflows)
-        if not self.enabled or not self.enabled <= set(PLATFORM_WORKFLOWS[self.name]):
-            raise ValueError("Facebook supports Home, search and Reels.")
+        self.enabled = _workflows(enabled_workflows)
         self.phone = phone
         self.browser = Facebook(phone)
         self.workflow = None
@@ -32,6 +40,11 @@ class FacebookBrowser:
         self._account = None
         self._retained = {}
         self._source_binding = None
+
+    @classmethod
+    def connect(cls, serial, enabled_workflows):
+        enabled = _workflows(enabled_workflows)
+        return cls(Phone.connect(serial), enabled)
 
     @property
     def browsing_valid(self):
@@ -102,7 +115,10 @@ class FacebookBrowser:
         self._new_occurrence()
 
     def start(self, account, workflow, target="", *, search_tab="posts"):
+        """Start as a FacebookAccount or its canonical profile URL."""
         self._invalidate_source()
+        if isinstance(account, str):
+            account = FacebookAccount(account)
         if workflow not in self.enabled:
             raise ValueError("Facebook workflow is not enabled.")
         self._invoke(
@@ -142,6 +158,7 @@ class FacebookBrowser:
             **post.context,
             "caption_complete": post.caption_complete,
             "available_actions": [c.label for c in post.controls if c.label],
+            "available_engagement_actions": available_actions(post),
             "media": [
                 {
                     "index": m.index if m.index is not None else i,
