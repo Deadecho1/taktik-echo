@@ -1,8 +1,14 @@
 import io
 import re
 
-from taktik.core.shared.browsing import ActionResult, PlatformError, PostObservation
-from taktik.core.shared.phone_interaction import Phone, Result, Status
+from taktik.core.shared.browsing import (
+    PLATFORM_WORKFLOWS,
+    ActionResult,
+    PlatformError,
+    PostObservation,
+)
+from taktik.core.shared.phone_interaction._session import Result, Status
+from taktik.core.shared.platform_browser import PlatformBrowser
 from taktik.core.shared.ui.geometry import bounds, nodes, text_of
 from taktik.core.social_media.tiktok.ui.posts import (
     PACKAGE,
@@ -17,16 +23,15 @@ from taktik.core.social_media.tiktok.ui.posts import (
 )
 
 
-class TikTok:
+class TikTok(PlatformBrowser):
     name = "tiktok"
+    unavailable_workflows = "Unavailable TikTok workflow."
 
     def __init__(self, phone, enabled_workflows):
         self.phone = phone
         self.sleep = lambda seconds: phone.wait(seconds, purpose="readiness")
         self.width, self.height = phone.read("size")
-        self.enabled = set(enabled_workflows)
-        if not self.enabled <= {"for_you", "search", "profile"}:
-            raise ValueError("Unavailable TikTok workflow.")
+        self.enabled = self.checked_workflows(enabled_workflows)
         self.workflow = "for_you"
         self.expanded = False
         self.caption_open = False
@@ -38,8 +43,9 @@ class TikTok:
         return self._profile_handle()
 
     @classmethod
-    def connect(cls, serial, enabled_workflows):
-        return cls(Phone.connect(serial), enabled_workflows)
+    def _workflows_available(cls, enabled):
+        # Consumers build the browser with no workflow to read the logged-in account.
+        return enabled <= set(PLATFORM_WORKFLOWS[cls.name])
 
     def go_tab(self, name):
         from taktik.core.social_media.tiktok.ui.selectors.shell.navigation import (
@@ -157,12 +163,19 @@ class TikTok:
         except PlatformError:
             pass
 
-    def _current(self, observation, *, expanded=False):
-        view = self._view()
-        if observation.excluded or not same_post(
+    def _same_post(self, view, observation, *, expanded):
+        return not observation.excluded and same_post(
             view, observation, expanded=expanded or observation.caption_expanded
-        ):
-            raise PlatformError("The TikTok post changed before the action.")
+        )
+
+    def _post_changed_error(self):
+        return PlatformError("The TikTok post changed before the action.")
+
+    def _unsupported_action_error(self, action):
+        return PlatformError("Unsupported TikTok action.")
+
+    def _current(self, observation, *, expanded=False):
+        view = super()._current(observation, expanded=expanded)
         if view.media_type == "photo" and view.slide_index is None:
             view.slide_index, view.slide_count = (
                 observation.slide_index,
@@ -837,6 +850,7 @@ class TikTok:
 
     def act(self, action, observation):
         try:
+            self._require_action(action)
             self._current(observation)
             if action in ("skip", "watch"):
                 return ActionResult()
@@ -848,7 +862,7 @@ class TikTok:
             elif action == "not_interested":
                 return self._not_interested(observation)
             else:
-                raise PlatformError("Unsupported TikTok action.")
+                raise self._unsupported_action_error(action)
             return ActionResult()
         except PlatformError:
             raise

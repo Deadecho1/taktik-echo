@@ -1,0 +1,122 @@
+"""TikTok browsing under the shared browser contract.
+
+The screens are real dumps, anonymized: two For You videos of TikTok in French (1080x2400). The
+browser reads engagement state from English labels only, so these captures cover the guard and the
+capability checks, and no completed like.
+"""
+
+from unittest.mock import Mock
+
+import pytest
+from unit.paths import CORE
+from unit.shared.captured_screen_phone import CapturedScreenPhone
+
+from taktik.core.shared.browsing import ActionResult, PlatformError
+from taktik.core.shared.phone_interaction import Phone, Status
+from taktik.core.shared.platform_browser import PlatformBrowser
+from taktik.core.social_media.tiktok.services.browsing.browser import TikTok
+
+FIXTURES = CORE / "tests/unit/social_media/tiktok/fixtures"
+
+
+def capture(name):
+    return (FIXTURES / f"{name}.xml").read_text(encoding="utf-8")
+
+
+@pytest.fixture
+def feed(monkeypatch):
+    monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)
+    return CapturedScreenPhone(
+        {
+            "post": capture("tt4314_fr_for_you_video"),
+            "other": capture("tt4703_fr_draft_banner_for_you"),
+        },
+        "post",
+        size=(1080, 2400),
+        package="com.zhiliaoapp.musically",
+    )
+
+
+@pytest.fixture
+def browser(feed):
+    return TikTok(feed.phone, {"for_you"})
+
+
+def test_tiktok_is_a_platform_browser():
+    assert issubclass(TikTok, PlatformBrowser)
+
+
+def test_an_action_outside_the_registry_is_refused_before_the_screen_is_read(
+    feed, browser
+):
+    observation = browser.observe(0, 1.0)
+    reads = feed.reads
+    with pytest.raises(PlatformError, match="Unsupported TikTok action.") as refused:
+        browser.act("downvote", observation)
+    assert refused.value.result.status == Status.FAILED
+    assert feed.reads == reads
+    assert feed.inputs == []
+
+
+def test_connect_refuses_unavailable_workflows_before_opening_the_phone(
+    feed, monkeypatch
+):
+    monkeypatch.setattr(Phone, "connect", Mock(return_value=feed.phone))
+    with pytest.raises(ValueError, match="Unavailable TikTok workflow."):
+        TikTok.connect("serial-1", ["home"])
+    Phone.connect.assert_not_called()
+
+
+def test_an_action_on_the_observed_post_passes_the_guard(feed, browser):
+    assert browser.act("skip", browser.observe(0, 1.0)) == ActionResult()
+    assert feed.inputs == []
+
+
+def test_an_earlier_decision_applies_once_its_post_is_back_on_screen(feed, browser):
+    observation = browser.observe(0, 1.0)
+    feed.screen = "other"
+    browser.observe(0, 1.0)
+    feed.screen = "post"
+    assert browser.act("skip", observation) == ActionResult()
+
+
+def test_an_action_on_another_post_is_discarded_without_input(feed, browser):
+    observation = browser.observe(0, 1.0)
+    feed.screen = "other"
+    with pytest.raises(
+        PlatformError, match="The TikTok post changed before the action."
+    ):
+        browser.act("like", observation)
+    assert feed.inputs == []
+
+
+def test_a_discarded_action_leaves_browsing_usable(feed, browser):
+    stale = browser.observe(0, 1.0)
+    feed.screen = "other"
+    with pytest.raises(PlatformError):
+        browser.act("skip", stale)
+    assert browser.act("skip", browser.observe(0, 1.0)) == ActionResult()
+
+
+def test_an_excluded_observation_authorizes_no_action(feed, browser):
+    observation = browser.observe(0, 1.0)
+    observation.excluded = True
+    with pytest.raises(
+        PlatformError, match="The TikTok post changed before the action."
+    ):
+        browser.act("skip", observation)
+
+
+def test_a_disabled_workflow_is_refused_at_transition(browser):
+    with pytest.raises(PlatformError, match="The requested workflow is disabled."):
+        browser.transition("search", "astronomy")
+
+
+def test_no_workflow_is_needed_to_build_the_browser(feed):
+    """Reading the logged-in account (`start_current_account`) enables no workflow."""
+    assert TikTok(feed.phone, []).enabled == set()
+
+
+def test_a_workflow_outside_the_registry_is_refused_at_construction(feed):
+    with pytest.raises(ValueError, match="Unavailable TikTok workflow."):
+        TikTok(feed.phone, {"home"})

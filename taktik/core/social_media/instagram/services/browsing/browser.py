@@ -5,7 +5,8 @@ from contextlib import suppress
 from datetime import datetime, timezone
 
 from taktik.core.shared.browsing import PlatformError, PostObservation
-from taktik.core.shared.phone_interaction import Phone, Result, Status
+from taktik.core.shared.phone_interaction._session import Result, Status
+from taktik.core.shared.platform_browser import PlatformBrowser
 from taktik.core.shared.ui.geometry import bounds, nodes, text_of
 from taktik.core.social_media.instagram.services.browsing.framing import HomeScroll
 from taktik.core.social_media.instagram.ui.posts import (
@@ -161,13 +162,14 @@ class ProfileWorkflow(GridWorkflow):
         self.open_next(app)
 
 
-class Instagram:
+class Instagram(PlatformBrowser):
     name = "instagram"
+    unavailable_workflows = "Unavailable Instagram workflow."
 
     def __init__(self, phone, enabled_workflows, *, scroll=None):
         self.phone = phone
         self.scroll = scroll if scroll is not None else HomeScroll(phone)
-        self.enabled = set(enabled_workflows)
+        self.enabled = self.checked_workflows(enabled_workflows)
         self.sleep = lambda seconds: phone.wait(seconds, purpose="readiness")
         self.width, self.height = phone.read("size")
         self.workflows = {
@@ -189,8 +191,10 @@ class Instagram:
         return self._active_username()
 
     @classmethod
-    def connect(cls, serial, enabled_workflows):
-        return cls(Phone.connect(serial), enabled_workflows)
+    def _workflows_available(cls, enabled):
+        # Consumers build the browser with no workflow to read the logged-in account, and may
+        # pass one list of names to every platform: a name is only refused at transition.
+        return True
 
     def open_profile(self, username):
         self.phone.command(
@@ -406,13 +410,16 @@ class Instagram:
             raise PlatformError("The post changed while checking its date.")
         return post_time
 
-    def _current(self, observation, allow_caption_change=False):
-        view = self._view()
-        if not same_content(view, observation, allow_caption_change):
-            raise PlatformError(
-                "The observed post is no longer on screen; action discarded."
-            )
-        return view
+    def _same_post(self, view, observation, *, expanded):
+        return same_content(view, observation, expanded)
+
+    def _post_changed_error(self):
+        return PlatformError(
+            "The observed post is no longer on screen; action discarded."
+        )
+
+    def _unsupported_action_error(self, action):
+        return PlatformError("Unsupported consumption action.")
 
     def read_more(self, observation):
         view = self._current(observation)
@@ -496,7 +503,7 @@ class Instagram:
         }[action]
         opened = False
         try:
-            current = self._current(view, allow_caption_change=True)
+            current = self._current(view, expanded=True)
             sheet = self._open_post_menu(current)
             opened = True
             labels = {text_of(n).strip() for n in sheet.iter()}
@@ -582,11 +589,12 @@ class Instagram:
             ) from error
 
     def act(self, action, observation):
+        self._require_action(action)
         if action in ("skip", "watch"):
             return
         expanded = self.caption_open
         self._close_caption()
-        view = self._current(observation, expanded)
+        view = self._current(observation, expanded=expanded)
         if action in ("like", "save"):
             options = (
                 [resource("row_feed_button_like"), resource("like_button")]
@@ -650,11 +658,11 @@ class Instagram:
             if action == "save":
                 self._close_save_sheet()
             return
-        raise PlatformError("Unsupported consumption action.")
+        raise self._unsupported_action_error(action)
 
     def _verify_toggle(self, action, reference, selectors):
         for _ in range(4):
-            current = self._current(reference, allow_caption_change=True)
+            current = self._current(reference, expanded=True)
             choices = nodes(current.root, selectors, current.crop)
             if len(choices) == 1:
                 target = choices[0]
@@ -756,7 +764,7 @@ class Instagram:
             with self.phone.cleanup():
                 self.phone.command("back").require()
                 self.sleep(0.5)
-                self._current(observation, allow_caption_change=True)
+                self._current(observation, expanded=True)
 
     def _close_save_sheet(self):
         for attempt in range(3):

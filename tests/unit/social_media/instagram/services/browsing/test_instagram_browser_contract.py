@@ -1,0 +1,153 @@
+"""Instagram browsing under the shared browser contract.
+
+The screens are real dumps, anonymized: the home feed of Instagram 410 in English on a Pixel 3a
+(1080x2220). The liked screen is the observed post's dump with its Like button selected, the one
+state the capture does not hold.
+"""
+
+from unittest.mock import Mock
+
+import pytest
+from unit.paths import CORE
+from unit.shared.captured_screen_phone import CapturedScreenPhone
+
+from taktik.core.shared.browsing import PlatformError
+from taktik.core.shared.phone_interaction import Phone, Status
+from taktik.core.shared.platform_browser import PlatformBrowser
+from taktik.core.social_media.instagram.services.browsing.browser import Instagram
+
+FIXTURES = CORE / "tests/unit/social_media/instagram/fixtures"
+LIKE = 'content-desc="Like" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false"'
+
+
+def capture(name):
+    return (FIXTURES / f"ig410_en_{name}.xml").read_text(encoding="utf-8")
+
+
+@pytest.fixture
+def feed(monkeypatch):
+    monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)
+    post = capture("feed_post_day_ago")
+    assert post.count(LIKE) == 1
+    return CapturedScreenPhone(
+        {
+            "post": post,
+            "liked": post.replace(
+                LIKE, LIKE.replace('selected="false"', 'selected="true"')
+            ),
+            "other": capture("controlled_scroll_feed_before"),
+        },
+        "post",
+        size=(1080, 2220),
+        package="com.instagram.android",
+    )
+
+
+@pytest.fixture
+def browser(feed):
+    return Instagram(feed.phone, {"home"}, scroll=Mock())
+
+
+def taps(feed):
+    return [sent for sent in feed.inputs if sent[0] == "tap"]
+
+
+def test_instagram_is_a_platform_browser():
+    assert issubclass(Instagram, PlatformBrowser)
+
+
+def test_an_action_outside_the_registry_is_refused_before_the_screen_is_read(
+    feed, browser
+):
+    observation = browser.observe(0, 1.0)
+    reads = feed.reads
+    with pytest.raises(
+        PlatformError, match="Unsupported consumption action."
+    ) as refused:
+        browser.act("downvote", observation)
+    assert refused.value.result.status == Status.FAILED
+    assert feed.reads == reads
+    assert feed.inputs == []
+
+
+def test_an_action_outside_the_registry_leaves_an_open_caption_open(feed, browser):
+    observation = browser.observe(0, 1.0)
+    browser.caption_open = True
+    with pytest.raises(PlatformError, match="Unsupported consumption action."):
+        browser.act("downvote", observation)
+    assert browser.caption_open
+    assert feed.inputs == []
+
+
+def test_like_taps_the_observed_post_once_and_is_confirmed(feed, browser):
+    feed.after_tap["post"] = "liked"
+    browser.act("like", browser.observe(0, 1.0))
+    assert len(taps(feed)) == 1
+    assert feed.screen == "liked"
+
+
+def test_like_on_an_already_liked_post_sends_nothing(feed, browser):
+    feed.screen = "liked"
+    browser.act("like", browser.observe(0, 1.0))
+    assert feed.inputs == []
+
+
+def test_an_earlier_decision_applies_once_its_post_is_back_on_screen(feed, browser):
+    feed.after_tap["post"] = "liked"
+    observation = browser.observe(0, 1.0)
+    feed.screen = "other"
+    browser.observe(0, 1.0)
+    feed.screen = "post"
+    browser.act("like", observation)
+    assert len(taps(feed)) == 1
+
+
+def test_an_action_on_another_post_is_discarded_without_input(feed, browser):
+    observation = browser.observe(0, 1.0)
+    feed.screen = "other"
+    with pytest.raises(PlatformError, match="no longer on screen; action discarded"):
+        browser.act("like", observation)
+    assert feed.inputs == []
+
+
+def test_a_discarded_action_leaves_browsing_usable(feed, browser):
+    feed.after_tap["other"] = "other"
+    stale = browser.observe(0, 1.0)
+    feed.screen = "liked"
+    current = browser.observe(0, 1.0)
+    feed.screen = "other"
+    with pytest.raises(PlatformError):
+        browser.act("like", stale)
+    feed.screen = "liked"
+    browser.act("like", current)
+    assert feed.inputs == []
+
+
+@pytest.mark.parametrize("action", ["skip", "watch"])
+def test_skip_and_watch_return_without_reading_the_screen(feed, browser, action):
+    observation = browser.observe(0, 1.0)
+    reads = feed.reads
+    assert browser.act(action, observation) is None
+    assert feed.reads == reads
+
+
+def test_a_disabled_workflow_is_refused_at_transition(browser):
+    with pytest.raises(PlatformError, match="The requested workflow is disabled."):
+        browser.transition("reels", "")
+
+
+def test_no_workflow_is_needed_to_build_the_browser(feed):
+    """Reading the logged-in account (`start_current_account`) enables no workflow."""
+    assert Instagram(feed.phone, [], scroll=Mock()).enabled == set()
+
+
+def test_workflows_outside_the_registry_are_not_checked_at_construction(feed):
+    assert Instagram(feed.phone, {"for_you"}, scroll=Mock()).enabled == {"for_you"}
+
+
+def test_connect_opens_the_phone_with_the_requested_workflows(feed, monkeypatch):
+    monkeypatch.setattr(Phone, "connect", Mock(return_value=feed.phone))
+    browser = Instagram.connect("serial-1", ["home"])
+    Phone.connect.assert_called_once_with("serial-1")
+    assert browser.phone is feed.phone
+    assert browser.enabled == {"home"}
