@@ -5,6 +5,7 @@ from itertools import pairwise
 
 from taktik.core.shared.ui.geometry import bounds, text_of
 
+from .lengths import bounds_tolerance, rect_size
 from .models import Post
 from .nodes import controls, spans, visible
 from .profile_headers import toolbar_profile_name
@@ -120,8 +121,9 @@ def profile_actions(window, viewport, overlays):
     if not any(text_of(n).startswith("Profile picture") for n in header.iter("node")):
         return ()
     rects = [bounds(n) for n in (header, biography, action_row)]
+    tolerance = bounds_tolerance(rect_size(viewport))
     if any(r is None for r in rects) or any(
-        abs(a[3] - b[1]) > 2 for a, b in pairwise(rects)
+        abs(a[3] - b[1]) > tolerance for a, b in pairwise(rects)
     ):
         return ()
     candidates = controls(action_row, viewport, overlays)

@@ -2,8 +2,14 @@
 
 import re
 
-from taktik.core.shared.ui.geometry import bounds, intersection, text_of
+from taktik.core.shared.ui.geometry import bounds, intersection, screen_length, text_of
 from taktik.core.social_media.facebook.ui.constants import PACKAGE
+from taktik.core.social_media.facebook.ui.lengths import (
+    BOUNDS_ROUNDING,
+    BOUNDS_TOLERANCE,
+)
+
+PANORAMA_INSET_MIN_WIDTH = 0.0222
 
 
 def heading_indicator(node, surface):
@@ -49,6 +55,11 @@ def photo_sphere_heading(node):
     )
 
 
+def surface_length(surface, share, *, at_least=1):
+    # A panorama surface is often clipped vertically, so only its width tracks the screen.
+    return screen_length((surface[2] - surface[0],), share, at_least=at_least)
+
+
 def panorama_inset(node, surface):
     rect = bounds(node)
     return (
@@ -62,9 +73,12 @@ def panorama_inset(node, surface):
         and not len(node)
         and rect is not None
         and intersection(rect, surface) == rect
-        and 24 <= rect[2] - rect[0] <= (surface[2] - surface[0]) * 0.25
+        and surface_length(surface, PANORAMA_INSET_MIN_WIDTH)
+        <= rect[2] - rect[0]
+        <= (surface[2] - surface[0]) * 0.25
         and rect[3] - rect[1] <= rect[2] - rect[0]
-        and abs((rect[0] + rect[2]) - (surface[0] + surface[2])) <= 2
+        and abs((rect[0] + rect[2]) - (surface[0] + surface[2]))
+        <= surface_length(surface, BOUNDS_TOLERANCE, at_least=BOUNDS_ROUNDING)
     )
 
 
