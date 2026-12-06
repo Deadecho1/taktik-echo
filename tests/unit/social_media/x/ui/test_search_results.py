@@ -110,3 +110,32 @@ def test_ambiguous_passage_never_enters_pending(mutation):
     screen = read_screen(etree.tostring(root), (1080, 2340))
     assert not screen.fragments and not screen.posts
     assert screen.rejected_posts
+
+
+LOADING = CORE / "tests/unit/social_media/x/fixtures/search/results-loading.xml"
+LOADING_SIZE = (720, 1600)
+
+
+def test_captured_blank_results_page_reports_its_query_as_still_loading():
+    screen = read_screen(LOADING.read_text(), LOADING_SIZE)
+    assert screen.kind == "unsupported"
+    assert screen.waiting_for == "search_results"
+    assert screen.query == "from:NASA -filter:replies"
+    assert not screen.controls and not screen.posts
+
+
+@pytest.mark.parametrize("mutation", ["back", "composer", "query", "list"])
+def test_blank_results_page_needs_the_full_captured_shell_to_count_as_loading(mutation):
+    root = etree.parse(str(LOADING)).getroot()
+    scope = root.xpath('.//*[@resource-id="Search"]')[0]
+    if mutation == "list":
+        etree.SubElement(scope, "node", scrollable="true", bounds="[0,163][720,1375]")
+    else:
+        node = (
+            scope.xpath(".//*[@text!='']")[0]
+            if mutation == "query"
+            else scope.xpath(".//*[@content-desc=$label]", label={"back": "Back", "composer": "Post"}[mutation])[0]
+        )
+        node.getparent().remove(node)
+    screen = read_screen(etree.tostring(root), LOADING_SIZE)
+    assert screen.kind == "unsupported" and screen.waiting_for is None

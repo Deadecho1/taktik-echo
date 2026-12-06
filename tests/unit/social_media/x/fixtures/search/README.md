@@ -45,3 +45,9 @@ Tests require independently measured post movement before retaining the previous
 `no-results.xml` retains the native query-specific empty-result title and explanation from physical run `20261117T090208.981499Z` on X `12.42.0-prod.01`.
 The noninteractive pair belongs to the single native ScrollView in the result surface.
 Tests require the exact displayed query, explanation, structure, and unobscured labels; absent posts alone never establish emptiness.
+
+`results-loading.xml` is the blank results page from device run `0b-x-guard/run-10` on X `12.42.0-prod.01`, Android 16, at 720 × 1600, captured on 6 December 2026.
+It shows the standalone `Search` scope with Back, the submitted public query `from:NASA -filter:replies`, Filters and the floating composer, and no tab row or list.
+The status-bar window keeps its root geometry without notification contents; the Android navigation bar and every X node are unchanged.
+Tests replay it as the page X shows while results load, and derive malformed variants from it.
+The screenshot was reviewed by the coding agent only.

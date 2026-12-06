@@ -449,6 +449,35 @@
         "status": "agent_only",
         "reviewed_on": "2026-11-22"
       }
+    },
+    {
+      "file": "results-loading.xml",
+      "sha256": "9921e79d2df6366d759e7e8cc6f5612a64f310e234d87c1a70d77afc25a0a095",
+      "source": {
+        "directory": "tests/smoke/reddit-plan/0b-x-guard/run-10",
+        "hierarchy": "failure.xml",
+        "sha256": "7c6b79ac1c4a21ecc555eacf222390a779067457ee5a8d6cb53bd5ed9ec3afb1",
+        "screenshot_sha256": "d63673edb9d5cc7e166d18d9e09df4adef3334d60a73695280e73d836efd6346"
+      },
+      "environment": {
+        "app_version": "12.42.0-prod.01",
+        "android_version": "16",
+        "size": [
+          720,
+          1600
+        ],
+        "verified_on": "2026-12-06"
+      },
+      "transformations": "Clear the status-bar window root and remove its descendants; keep the Android navigation bar and every X node unchanged.",
+      "expected": {
+        "screen": "unsupported",
+        "waiting_for": "search_results",
+        "query": "from:NASA -filter:replies"
+      },
+      "visual_review": {
+        "status": "agent_only",
+        "reviewed_on": "2026-12-06"
+      }
     }
   ]
 }

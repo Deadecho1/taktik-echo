@@ -297,6 +297,12 @@ class _MissingHomeComposer(_Unsupported):
     pass
 
 
+class _SearchResultsLoading(_Unsupported):
+    def __init__(self, query):
+        super().__init__("X search results have not loaded yet.")
+        self.query = query
+
+
 def _one(items, description):
     if len(items) != 1:
         raise _Unsupported(f"Expected one {description}; found {len(items)}.")
@@ -403,6 +409,20 @@ def _tabs(root, required, bottom):
         "content-desc"
     )
     return label, wrapper, row
+
+
+def _check_search_results_loaded(scope, tabs, area, external):
+    """Raise the loading state when the submitted query shows but nothing else drew yet."""
+    if any(_desc(scope, label) for label in tabs) or scope.xpath(
+        './/*[@class="android.widget.EditText" or @scrollable="true"'
+        ' or @resource-id="timeline_post"]'
+    ):
+        return
+    search = _one(_desc(scope, "Search"), "Search header")
+    query = _one(_clickable(search, scope).xpath('.//*[@text!=""]'), "query header text")
+    if not _visibility(query, area, external).unobscured:
+        raise _Unsupported("Invalid noneditable query header.")
+    raise _SearchResultsLoading(query.get("text"))
 
 
 def _header_bar(node, scope):
@@ -3840,6 +3860,8 @@ def _read_window(window, area, external, keyboard, system_bars):
                 "search_results": ("Top", "Latest"),
                 "explore": ("Explore", "Trending"),
             }[kind]
+            if kind == "search_results" and not collapsed:
+                _check_search_results_loaded(scope, required, area, external)
             tab, selected, row = _tabs(scope, required, bottom)
             evidence = (
                 _one(
@@ -4091,6 +4113,14 @@ def read_screen(xml, size):
         if root.tag != "hierarchy" or root.getroottree().docinfo.doctype:
             raise _Unsupported("Expected a hierarchy without a document type.")
         return _sized(_read(root, (0, 0, width, height)), size)
+    except _SearchResultsLoading as exc:
+        return Screen(
+            "unsupported",
+            reason=str(exc),
+            query=exc.query,
+            waiting_for="search_results",
+            size=size,
+        )
     except _MissingHomeComposer as exc:
         return Screen(
             "unsupported", reason=str(exc), waiting_for="home_composer", size=size

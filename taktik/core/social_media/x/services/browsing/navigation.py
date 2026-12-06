@@ -34,6 +34,10 @@ RESTORE_ATTEMPTS = 8
 ADVANCE_SCROLL_ATTEMPTS = 8
 ADVANCE_READ_ATTEMPTS = 3
 ADVANCE_MAX_SCROLLS = 32
+# On a slow network X can show a submitted query for many seconds before its tabs and list draw.
+# That page alone earns this longer patience; any other page keeps the short READ_ATTEMPTS bound.
+SEARCH_LOADING_READS = 15
+SEARCH_LOADING_INTERVAL = 1.0
 # Native rows settle by a pixel or two between reads; smaller moves are not scrolling.
 SETTLING_JITTER = 0.0019
 SCROLL_ANCHOR_SPREAD = 0.0028
@@ -2528,14 +2532,27 @@ class X:
         self.phone.enter_text(
             screen.query_field, self.query, submit=self._submit_search
         ).require()
-        screen = self._wait_for(
-            lambda s: s.kind == "search_results", "X search results"
-        )
+        screen = self._wait_for_search_results()
         screen = self._reveal_search_query(screen)
         if screen.tab != SEARCH_TABS[self.result_tab]:
             self._tap(screen, SEARCH_TABS[self.result_tab])
             screen = self._wait_for(self._on_timeline, "X search result tab")
         return screen
+
+    def _wait_for_search_results(self):
+        for attempt in range(SEARCH_LOADING_READS):
+            screen = self._wait_for(
+                lambda s: s.kind == "search_results" or self._results_loading(s),
+                "X search results",
+            )
+            if screen.kind == "search_results":
+                return screen
+            if attempt < SEARCH_LOADING_READS - 1:
+                self.phone.wait(SEARCH_LOADING_INTERVAL, purpose="readiness")
+        raise XError("X search results did not load within the waiting limit.")
+
+    def _results_loading(self, screen):
+        return screen.waiting_for == "search_results" and screen.query == self.query
 
     def clear_search_query(self):
         """Clear retained search text once through X's native X button."""
