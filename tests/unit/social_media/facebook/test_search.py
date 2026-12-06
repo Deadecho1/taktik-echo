@@ -58,7 +58,8 @@ def search(monkeypatch):
     monkeypatch.setattr(
         keyboard, "run_adb_shell", lambda *a: keyboard.TAKTIK_KEYBOARD_IME
     )
-    monkeypatch.setattr(keyboard, "ensure_taktik_keyboard", lambda *a: True)
+    monkeypatch.setattr(keyboard, "select_taktik_keyboard", lambda *a: True)
+    monkeypatch.setattr(keyboard, "wait_until_bound", lambda *a: None)
 
     def clear(*args):
         replay.query = ""
@@ -273,11 +274,11 @@ def test_search_selects_taktik_keyboard_before_opening_the_focused_search_field(
     replay, browser = search
     screens_at_selection = []
 
-    def ensure(serial):
+    def select(serial):
         screens_at_selection.append(replay.screen)
         return True
 
-    monkeypatch.setattr(keyboard, "ensure_taktik_keyboard", ensure)
+    monkeypatch.setattr(keyboard, "select_taktik_keyboard", select)
     browser.start(ACCOUNT, "search", "astronomy", search_tab="reels")
     assert screens_at_selection[0] == "home"
     replay.phone.close().require()
