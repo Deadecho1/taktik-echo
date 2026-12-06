@@ -104,39 +104,54 @@ Tests:
 
 ### New behavior
 
-- [ ] `test written` `XBrowser` is a `PlatformBrowser`.
-- [ ] `test written` A decision from an earlier occurrence applies to the same content.
-- [ ] `test written` A decision about another post, or for another platform, is discarded and browsing stays valid.
-- [ ] `test written` After an action advanced the feed, the old decision is discarded and browsing stays valid.
-- [ ] `test written` After `resume()`, the decision made before the refusal is still usable.
-- [ ] `test written` `observe(previous=...)` compares content, and a mismatch leaves browsing valid.
-- [ ] `test written` `read_more` for another post is discarded before any input.
-- [ ] `test written` `copy_link` for another post is discarded before Share opens.
-- [ ] `test written` `copy_link` works for a decision from an earlier occurrence.
-- [ ] `test written` `visit_profile` for another post is discarded and browsing stays valid.
-- [ ] `test written` The media check of the evaluation script is not selected for another post, and browsing stays valid.
-- [ ] `test written` The link check of the evaluation script discards a decision about another post.
+- [x] `passing` `XBrowser` is a `PlatformBrowser`.
+- [x] `passing` A decision from an earlier occurrence applies to the same content.
+- [x] `passing` A decision about another post, or for another platform, is discarded and browsing stays valid.
+- [x] `passing` After an action advanced the feed, the old decision is discarded and browsing stays valid.
+- [x] `passing` After `resume()`, the decision made before the refusal is still usable.
+- [x] `passing` `observe(previous=...)` compares content, and a mismatch leaves browsing valid.
+- [x] `passing` `read_more` for another post is discarded before any input.
+- [x] `passing` `copy_link` for another post is discarded before Share opens.
+- [x] `passing` `copy_link` works for a decision from an earlier occurrence.
+- [x] `passing` `visit_profile` for another post is discarded and browsing stays valid.
+- [x] `passing` The media check of the evaluation script is not selected for another post, and browsing stays valid.
+- [x] `passing` The link check of the evaluation script discards a decision about another post.
 
 ### Behavior that must not change (these tests pass before and after)
 
-- [ ] `passing` The observation made before `read_more` still names the expanded post.
-- [ ] `passing` An action outside the registry is unsupported and not attempted.
-- [ ] `passing` No workflow, or one outside the registry, is refused.
-- [ ] `passing` `connect` refuses unavailable workflows before it opens the phone.
-- [ ] `passing` Every other X test, unedited.
+- [x] `passing` The observation made before `read_more` still names the expanded post.
+- [x] `passing` An action outside the registry is unsupported and not attempted.
+- [x] `passing` No workflow, or one outside the registry, is refused.
+- [x] `passing` `connect` refuses unavailable workflows before it opens the phone.
+- [x] `passing` Every other X test, unedited.
 
 ### Device run
 
-- [ ] `pending` One bounded run on X: start, observe, a Like that is then restored, advance, clean close.
+The run is `scripts/eval/guard_validation.py`, covered by `tests/unit/scripts/eval/test_guard_validation.py`.
+It ran on a Galaxy A06 (SM-A065F), Android 16, 720 x 1600, X `12.42.0-prod.01`, search workflow.
+Screenshots and the run log are local, under `tests/smoke/reddit-plan/0b-x-guard/run-06/`.
 
-### Documents to update with the implementation
+- [x] `validated on device` Start verifies the account and opens the search results.
+- [x] `validated on device` After `recover()`, the decision made before it likes the same post once.
+- [x] `validated on device` The Like is removed again and the post shows no Like.
+- [x] `validated on device` After `advance()`, a decision about the earlier post is discarded, no Like appears, and browsing stays valid.
+- [x] `validated on device` A decision about the selected post still runs.
+- [x] `validated on device` The session closes clean and the phone gets its own keyboard back.
 
-- `docs/verified-browsing.md`, where it says an observation from before recovery cannot be used.
-- `docs/x-operations.md`, where it describes occurrences and `resume()`.
+### Documents updated
+
+- `docs/verified-browsing.md` and `docs/x-operations.md` state the content comparison rule.
 
 ### Known limit accepted with this guard
 
 Two posts with the same author and text have the same content key, so a decision about one applies to the other.
+
+### Found on the device, outside this milestone
+
+- X search taps the query field before Taktik Keyboard is selected, so on a phone whose own keyboard is active the start is refused.
+  The run selects Taktik Keyboard before the session.
+- X cannot frame its first post when the app resumes in the middle of Home with a collapsed top bar on this screen size.
+  The run starts from a freshly started app.
 
 ## Milestone 0c: Facebook content comparison
 
