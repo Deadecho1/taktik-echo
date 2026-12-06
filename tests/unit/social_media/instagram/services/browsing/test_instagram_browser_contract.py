@@ -13,6 +13,7 @@ from unit.shared.captured_screen_phone import CapturedScreenPhone
 
 from taktik.core.shared.browsing import PlatformError
 from taktik.core.shared.phone_interaction import Phone, Status
+from taktik.core.shared.platform_browser import PlatformBrowser
 from taktik.core.social_media.instagram.services.browsing.browser import Instagram
 
 FIXTURES = CORE / "tests/unit/social_media/instagram/fixtures"
@@ -52,8 +53,6 @@ def taps(feed):
 
 
 def test_instagram_is_a_platform_browser():
-    from taktik.core.shared.platform_browser import PlatformBrowser
-
     assert issubclass(Instagram, PlatformBrowser)
 
 
@@ -68,6 +67,15 @@ def test_an_action_outside_the_registry_is_refused_before_the_screen_is_read(
         browser.act("downvote", observation)
     assert refused.value.result.status == Status.FAILED
     assert feed.reads == reads
+    assert feed.inputs == []
+
+
+def test_an_action_outside_the_registry_leaves_an_open_caption_open(feed, browser):
+    observation = browser.observe(0, 1.0)
+    browser.caption_open = True
+    with pytest.raises(PlatformError, match="Unsupported consumption action."):
+        browser.act("downvote", observation)
+    assert browser.caption_open
     assert feed.inputs == []
 
 

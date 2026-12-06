@@ -17,22 +17,16 @@ from taktik.core.shared.browsing import (
     PostObservation,
 )
 from taktik.core.shared.phone_interaction import InteractionError, Phone, Status
+from taktik.core.shared.platform_browser import PlatformBrowser
 
 
 @pytest.fixture
-def platform_browser():
-    from taktik.core.shared import platform_browser
-
-    return platform_browser.PlatformBrowser
-
-
-@pytest.fixture
-def sample(platform_browser, monkeypatch):
+def sample(monkeypatch):
     """A registered platform whose feed shows one named post at a time."""
     monkeypatch.setitem(PLATFORM_WORKFLOWS, "sample", ["feed", "search"])
     monkeypatch.setitem(PLATFORM_ACTIONS, "sample", ["skip", "like"])
 
-    class SampleBrowser(platform_browser):
+    class SampleBrowser(PlatformBrowser):
         name = "sample"
         unavailable_workflows = "Sample supports feed and search."
 
@@ -45,12 +39,12 @@ def sample(platform_browser, monkeypatch):
         def _view(self):
             return self.on_screen
 
-        def _shows(self, view, observation, *, expanded):
+        def _same_post(self, view, observation, *, expanded):
             if expanded:
                 return view.startswith(observation.source_key)
             return view == observation.source_key
 
-        def _post_changed(self):
+        def _post_changed_error(self):
             return PlatformError("The sample post changed.")
 
         def start(self, account, workflow, target=""):
@@ -83,9 +77,9 @@ def sample(platform_browser, monkeypatch):
     "missing", ["start", "transition", "observe", "act", "advance"]
 )
 def test_a_browser_without_one_of_the_shared_operations_cannot_be_built(
-    platform_browser, sample, missing
+    sample, missing
 ):
-    undefined = getattr(platform_browser, missing)
+    undefined = getattr(PlatformBrowser, missing)
     incomplete = type("Incomplete", (sample,), {missing: undefined})
     with pytest.raises(TypeError, match=missing):
         incomplete(Mock(), {"feed"})
@@ -157,6 +151,9 @@ def test_an_earlier_decision_applies_once_its_post_is_back_on_screen(sample):
     browser = sample(Mock(), {"feed"})
     observation = browser.observe()
     browser.on_screen = "second post"
+    browser.observe()
+    with pytest.raises(PlatformError):
+        browser.act("like", observation)
     browser.on_screen = "first post"
     browser.act("like", observation)
     assert browser.performed == ["like"]

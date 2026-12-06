@@ -13,6 +13,7 @@ from unit.shared.captured_screen_phone import CapturedScreenPhone
 
 from taktik.core.shared.browsing import ActionResult, PlatformError
 from taktik.core.shared.phone_interaction import Phone, Status
+from taktik.core.shared.platform_browser import PlatformBrowser
 from taktik.core.social_media.tiktok.services.browsing.browser import TikTok
 
 FIXTURES = CORE / "tests/unit/social_media/tiktok/fixtures"
@@ -42,8 +43,6 @@ def browser(feed):
 
 
 def test_tiktok_is_a_platform_browser():
-    from taktik.core.shared.platform_browser import PlatformBrowser
-
     assert issubclass(TikTok, PlatformBrowser)
 
 

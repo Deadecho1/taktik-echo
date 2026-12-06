@@ -38,17 +38,17 @@ class PlatformBrowser(ABC):
 
     def _require_action(self, action):
         if action not in PLATFORM_ACTIONS[self.name]:
-            raise self._unsupported_action(action)
+            raise self._unsupported_action_error(action)
 
-    def _unsupported_action(self, action):
+    def _unsupported_action_error(self, action):
         message = f"Unsupported {self.name} action: {action}."
         return PlatformError(message, result=Result(Status.UNSUPPORTED, detail=message))
 
     def _current(self, observation, *, expanded=False):
         """The post on screen, once it is known to be the observed one."""
         view = self._view()
-        if not self._shows(view, observation, expanded=expanded):
-            raise self._post_changed()
+        if not self._same_post(view, observation, expanded=expanded):
+            raise self._post_changed_error()
         return view
 
     @abstractmethod
@@ -56,11 +56,11 @@ class PlatformBrowser(ABC):
         """Read the post the screen currently selects."""
 
     @abstractmethod
-    def _shows(self, view, observation, *, expanded):
-        """Whether the view has the observation's content; `expanded` allows a caption read further."""
+    def _same_post(self, view, observation, *, expanded):
+        """Whether the view is the observed post; `expanded` accepts a caption opened since then."""
 
     @abstractmethod
-    def _post_changed(self):
+    def _post_changed_error(self):
         """The platform's error for an action whose post is no longer on screen."""
 
     @abstractmethod

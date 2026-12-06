@@ -7,7 +7,7 @@ from taktik.core.shared.browsing import (
     PlatformError,
     PostObservation,
 )
-from taktik.core.shared.phone_interaction import Result, Status
+from taktik.core.shared.phone_interaction._session import Result, Status
 from taktik.core.shared.platform_browser import PlatformBrowser
 from taktik.core.shared.ui.geometry import bounds, nodes, text_of
 from taktik.core.social_media.tiktok.ui.posts import (
@@ -163,15 +163,15 @@ class TikTok(PlatformBrowser):
         except PlatformError:
             pass
 
-    def _shows(self, view, observation, *, expanded):
+    def _same_post(self, view, observation, *, expanded):
         return not observation.excluded and same_post(
             view, observation, expanded=expanded or observation.caption_expanded
         )
 
-    def _post_changed(self):
+    def _post_changed_error(self):
         return PlatformError("The TikTok post changed before the action.")
 
-    def _unsupported_action(self, action):
+    def _unsupported_action_error(self, action):
         return PlatformError("Unsupported TikTok action.")
 
     def _current(self, observation, *, expanded=False):
@@ -862,7 +862,7 @@ class TikTok(PlatformBrowser):
             elif action == "not_interested":
                 return self._not_interested(observation)
             else:
-                raise self._unsupported_action(action)
+                raise self._unsupported_action_error(action)
             return ActionResult()
         except PlatformError:
             raise

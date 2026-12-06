@@ -45,6 +45,7 @@ New behavior:
 
 - [x] `passing` `Instagram` is a `PlatformBrowser`.
 - [x] `passing` An action outside the registry is refused before the screen is read, with its message and status unchanged.
+- [x] `passing` An action outside the registry leaves an open caption open.
 
 Behavior that did not change (these tests passed before and after):
 

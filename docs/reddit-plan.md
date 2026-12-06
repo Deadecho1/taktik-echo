@@ -56,6 +56,7 @@ Two existing leniencies are kept, because a consumer may rely on them:
 
 - Both accept an empty workflow set, which is how the logged-in account is read through `start_current_account`.
 - Instagram does not check workflow names at construction; an unknown name is only refused at `transition`.
+  Its `connect` therefore refuses nothing before it opens the phone.
 
 One behavior changes on purpose: an action outside the registry is refused before the screen is read.
 Today Instagram and TikTok first reread the screen, and Instagram first closes an open caption.
