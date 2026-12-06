@@ -2499,6 +2499,7 @@ class X:
         screen = self._wait_for(
             lambda s: s.kind in {"explore", "search_results"}, "X Explore"
         )
+        self.phone.select_keyboard().require()
         self._tap(screen, "Search")
         screen = self._wait_for(lambda s: s.kind == "search_input", "X query field")
         screen = self.clear_search_query()

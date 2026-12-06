@@ -5,6 +5,8 @@ from unittest.mock import Mock
 
 import pytest
 from lxml import etree
+from unit.paths import CORE
+
 from taktik.core.shared.phone_interaction import Phone, Result, Status
 from taktik.core.social_media.x.services.browsing.navigation import (
     X,
@@ -14,7 +16,6 @@ from taktik.core.social_media.x.services.browsing.navigation import (
     scroll_region,
 )
 from taktik.core.social_media.x.ui.screen import PACKAGE, read_screen
-from unit.paths import CORE
 
 FIXTURES = CORE / "tests/unit/social_media/x/fixtures/search"
 SIZE = (1080, 2340)

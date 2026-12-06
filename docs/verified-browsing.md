@@ -31,6 +31,8 @@ Gesture execution alone does not establish movement of the application's content
 Pass deadlines and cancellation to the same Phone object and close it before releasing its device lock.
 The device lock retains the established cross-process path under the system temporary directory.
 Current text entry requires Taktik Keyboard and preserves its bounded typing and restoration behavior.
+`Phone.select_keyboard()` selects Taktik Keyboard before a platform tap focuses a text field, and `Phone.close()` restores the user's keyboard afterwards.
+A platform calls it before the tap that opens or focuses its search input, because the phone's own keyboard would otherwise open over the screen and hide the verified field.
 `Phone.enter_text` accepts a resource ID or `TextField(package, scope_resource_id)` for a native field without a resource ID.
 The latter requires exactly one editable field in the foreground package and screen scope, checks its bounds through every ancestor, excludes nested controls from the focus tap, and rereads the hierarchy throughout typing.
 Ambiguous fields, obscured targets, changed scope, lost focus, or inexact text prevent submission.
@@ -64,7 +66,7 @@ Clipped or occluded tag labels remain excluded from observation context.
 Promoted-placement recognition remains unfinished.
 This feature builds on the shared browsing implementation on `main`.
 
-Search starts with drawer account verification, opens Explore and the scoped query field, and submits only after exact text and X screen-context verification.
+Search starts with drawer account verification, opens Explore, selects Taktik Keyboard, then focuses the scoped query field, and submits only after exact text and X screen-context verification.
 `XBrowser(phone, {"search"}).start(username, "search", target=query)` opens Top results.
 Pass `search_tab="latest"` to `XBrowser.start` or `transition` to choose Latest.
 Before typing a replacement query, navigation presses the native Clear search
