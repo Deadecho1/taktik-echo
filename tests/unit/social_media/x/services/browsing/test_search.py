@@ -2,6 +2,8 @@
 
 import pytest
 from lxml import etree
+from unit.paths import CORE
+
 from taktik.core.shared.browsing import FeedEmpty
 from taktik.core.shared.phone_interaction import (
     InteractionCancelled,
@@ -18,7 +20,6 @@ from taktik.core.social_media.x.services.browsing.navigation import (
     _scroll_motion,
 )
 from taktik.core.social_media.x.ui.screen import PACKAGE, read_screen
-from unit.paths import CORE
 
 FIXTURES = CORE / "tests/unit/social_media/x/fixtures/search"
 SIZE = (1080, 2340)
@@ -66,6 +67,7 @@ class SearchReplay:
         self.tab_stuck = False
         self.now = 0
         self.closed = False
+        self.keyboard_selected = False
         self.phone = Phone(self, clock=lambda: self.now, sleep=self.sleep)
 
     def bind(self, phone):
@@ -104,6 +106,10 @@ class SearchReplay:
             self.xml = self.explore
         else:
             self.xml = document(transitions[label])
+
+    def select_keyboard(self):
+        self.events.append(("select_keyboard",))
+        self.keyboard_selected = True
 
     def command(self, name, value):
         self.events.append((name, value))
@@ -145,11 +151,12 @@ def test_account_verified_search_types_and_verifies_exact_results(tab, author):
     assert app.observe() == post
     assert app.verified_account == "@fixture_owner"
     assert app.query == "astronomy" and app.result_tab == tab
-    assert replay.events[:5] == [
+    assert replay.events[:6] == [
         ("launch", PACKAGE),
         ("tap", "Show navigation drawer"),
         ("tap", "Close navigation menu"),
         ("tap", "Explore"),
+        ("select_keyboard",),
         ("tap", "Search"),
     ]
     assert [event[0] for event in replay.events].count("type") == 1
@@ -491,6 +498,43 @@ def test_new_search_clears_retained_query_through_native_button_before_typing():
     typed = next(i for i, e in enumerate(replay.events) if e[0] == "type")
     assert cleared < typed
     assert replay.events.count(("tap", "Clear search")) == 1
+
+
+def with_vendor_keyboard(xml):
+    root = etree.fromstring(xml.encode())
+    window = root.xpath('./node[@package="com.google.android.inputmethod.latin"]')[0]
+    for node in window.iter():
+        node.set("package", "com.example.vendor.keyboard")
+    return etree.tostring(root, encoding="unicode")
+
+
+class PhoneOwnKeyboardReplay(SearchReplay):
+    """Focusing the field opens the phone's own keyboard unless Taktik's is selected."""
+
+    def tap(self, target, exclude, kind):
+        super().tap(target, exclude, kind)
+        if self.events[-1] == ("tap", "Search") and not self.keyboard_selected:
+            self.xml = with_vendor_keyboard(self.xml)
+
+
+def test_search_selects_taktik_keyboard_before_focusing_the_query_field():
+    replay = PhoneOwnKeyboardReplay()
+    app = X(replay.phone)
+    assert app.start("fixture_owner", "search", query="astronomy").observable
+    selected = replay.events.index(("select_keyboard",))
+    assert selected < replay.events.index(("tap", "Search"))
+    assert replay.events.count(("select_keyboard",)) == 1
+
+
+def test_search_does_not_focus_the_query_field_when_keyboard_selection_fails():
+    class MissingKeyboard(SearchReplay):
+        def select_keyboard(self):
+            raise InteractionError("Taktik Keyboard is required on this phone.")
+
+    replay = MissingKeyboard()
+    with pytest.raises(InteractionError, match="Taktik Keyboard is required"):
+        X(replay.phone).start("fixture_owner", "search", query="astronomy")
+    assert ("tap", "Search") not in replay.events
 
 
 def test_failed_native_query_clear_is_not_repeated_or_followed_by_typing():
