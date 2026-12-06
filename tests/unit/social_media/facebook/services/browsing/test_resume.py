@@ -4,12 +4,12 @@ import pytest
 from unit.social_media.facebook.replay import Replay, xml
 from unit.social_media.facebook.test_browser import ACCOUNT
 
-from taktik.core.shared.browsing import ActionResult
 from taktik.core.shared.phone_interaction import InteractionError, Status
 from taktik.core.social_media.facebook.services.browsing import FacebookBrowser
 
 LIKE = "Like button. Double tap and hold to react."
 LOVE = "Love button, pressed. Double tap and hold to change reaction."
+SAVE = "Save reel Add this to your saved reels."
 
 
 @pytest.fixture
@@ -37,8 +37,18 @@ def test_resume_keeps_the_account_and_the_decision_made_before_the_refusal(refus
     current = browser.observe()
     assert current.source_key == source.source_key
     assert current.identity != source.identity
-    assert browser.act("skip", source) == ActionResult()
-    assert (len(replay.launches), len(replay.taps)) == (launches, taps)
+    replay.screens["saved-source"] = replay.screens["reels"]
+    replay.transitions["reels", "More options"] = "reel-menu"
+    replay.transitions["reel-menu", SAVE] = "saved-sheet"
+    replay.returns["saved-sheet"] = "saved-source"
+    replay.transitions["saved-source", "More options"] = "saved-menu"
+    replay.returns["saved-menu"] = "saved-source"
+
+    browser.set_saved(source, True)
+
+    assert replay.taps.count(SAVE) == 1
+    assert browser.saved_state(browser.observe()) is True
+    assert len(replay.launches) == launches
 
 
 def test_resumed_browsing_advances_past_the_refused_post(refused):

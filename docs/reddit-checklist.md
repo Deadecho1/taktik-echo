@@ -106,31 +106,33 @@ Tests:
 - `tests/unit/social_media/facebook/services/browsing/test_detail_close.py`
 - `tests/unit/social_media/facebook/test_caption_columns.py`
 - `tests/unit/social_media/facebook/test_inline_media_return.py`
+- `tests/unit/social_media/facebook/test_links.py`
 
 ### New behavior
 
-- [ ] `test written` `FacebookBrowser` is a `PlatformBrowser`.
-- [ ] `test written` A decision from an earlier occurrence applies to the same content: a Like decided before `recover()` runs once after it.
-- [ ] `test written` A decision about another post, or for another platform, is discarded without input and browsing stays valid.
-- [ ] `test written` After `advance()`, the old decision is discarded and a new one runs.
-- [ ] `test written` `observe(previous=...)` compares content, and a mismatch leaves browsing valid.
-- [ ] `test written` An observation made by another browser session applies to the same content.
-- [ ] `test written` After recovery onto the same post, the earlier decision is usable.
-- [ ] `test written` After recovery onto another workflow, the earlier decision is discarded without input and browsing stays valid.
-- [ ] `test written` After `resume()`, the decision made before the refusal is usable.
-- [ ] `test written` After Close recovery from a post detail, a decision about the abandoned post is discarded and browsing stays valid.
-- [ ] `test written` After recovery from an abandoned expanded caption, `read_more` for the abandoned post is discarded and browsing stays valid.
-- [ ] `test written` With an inline source binding, a decision about another post is discarded and the binding survives.
+- [x] `passing` `FacebookBrowser` is a `PlatformBrowser`.
+- [x] `passing` A decision from an earlier occurrence applies to the same content: a Like decided before `recover()` runs once after it.
+- [x] `passing` A decision about another post, or for another platform, is discarded without input and browsing stays valid.
+- [x] `passing` After `advance()`, the old decision is discarded and a new one runs.
+- [x] `passing` `observe(previous=...)` compares content, and a mismatch leaves browsing valid.
+- [x] `passing` An observation made by another browser session applies to the same content.
+- [x] `passing` After recovery onto the same post, the earlier decision is usable.
+- [x] `passing` After recovery onto another workflow, the earlier decision is discarded without input and browsing stays valid.
+- [x] `passing` After `resume()`, the decision made before the refusal is usable.
+- [x] `passing` After Close recovery from a post detail, a decision about the abandoned post is discarded and browsing stays valid.
+- [x] `passing` After recovery from an abandoned expanded caption, `read_more` for the abandoned post is discarded and browsing stays valid.
+- [x] `passing` With an inline source binding, a decision about another post is discarded and the binding survives.
+- [x] `passing` A discarded decision about another post keeps the link copied for the selected post.
 
 ### Behavior that must not change (these tests pass before and after)
 
-- [ ] `passing` With an inline source binding, the observation made before `read_more` still names the post.
-- [ ] `passing` With an inline source binding, any other failed operation, an unsupported action included, discards the binding and requires recovery.
-- [ ] `passing` A changed bound native source is refused before the next input.
-- [ ] `passing` An action outside the registry is unsupported and not attempted.
-- [ ] `passing` No workflow, or one outside the registry, is refused.
-- [ ] `passing` `connect` refuses unavailable workflows before it reaches the device.
-- [ ] `passing` Every other Facebook test, unedited.
+- [x] `passing` With an inline source binding, the observation made before `read_more` still names the post.
+- [x] `passing` With an inline source binding, every failed operation except a discarded decision, an unsupported action included, discards the binding and requires recovery.
+- [x] `passing` A changed bound native source is refused before the next input.
+- [x] `passing` An action outside the registry is unsupported and not attempted.
+- [x] `passing` No workflow, or one outside the registry, is refused.
+- [x] `passing` `connect` refuses unavailable workflows before it reaches the device.
+- [x] `passing` Every other Facebook test, unedited.
 
 ### Device run
 

@@ -143,7 +143,7 @@ The browser rereads the screen and compares the post's public content key with t
 An observation of another post discards that one action with "The Facebook decision does not refer to the current post.", sends no input, and leaves browsing valid.
 Two posts with the same content key cannot be told apart.
 After `read_more` reveals an inline photo, the browser keeps publishing the original key, so the observation made before it still names the post.
-While that binding exists, any other failed operation, an unsupported action included, discards it and requires recovery.
+While that binding exists, every failed operation except such a discarded decision, an unsupported action included, discards it and requires recovery.
 Recovery rechecks the account and establishes a new occurrence.
 Incomplete cards may supply navigation evidence without supplying an observable author or post.
 Captured Reels suggestion trays are separate navigation modules: their native creator labels and geometry can prove movement, while the tray never becomes a post observation.

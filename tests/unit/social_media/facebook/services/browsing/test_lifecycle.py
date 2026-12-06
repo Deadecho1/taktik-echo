@@ -1,16 +1,18 @@
 """Refusal, interruption and earlier decisions at public and lower-level boundaries."""
 
 import pytest
-from unit.social_media.facebook.replay import Replay
+from unit.social_media.facebook.replay import Replay, xml
 from unit.social_media.facebook.test_browser import ACCOUNT
 
-from taktik.core.shared.browsing import ActionResult
 from taktik.core.shared.phone_interaction import (
     InteractionCancelled,
     InteractionError,
     SessionExpired,
 )
 from taktik.core.social_media.facebook.services.browsing import FacebookBrowser
+
+LIKE = "Like button. Double tap and hold to react."
+PRESSED_LIKE = "Like button, pressed. Double tap and hold to change reaction."
 
 
 @pytest.fixture
@@ -101,7 +103,13 @@ def test_observation_from_another_browser_session_applies_to_the_same_content(
     other = FacebookBrowser(replay.phone, {"reels"})
     other.start(ACCOUNT, "reels")
     assert other.observe().identity != observation.identity
-    assert other.act("skip", observation) == ActionResult()
+    replay.screens["liked"] = xml("reels").replace(LIKE, PRESSED_LIKE)
+    replay.transitions["reels", LIKE] = "liked"
+
+    other.set_liked(observation)
+
+    assert replay.taps.count(LIKE) == 1
+    assert other.observe().post_context["reaction"] == "like"
 
 
 def test_recovery_rechecks_account_and_creates_a_new_occurrence(running):

@@ -144,7 +144,7 @@ class FacebookBrowser(PlatformBrowser):
             raise FeedEmpty("Facebook has a recognized empty result.")
         source_key = self._public_source_key(post.content_key)
         identity = f"facebook:{self._session_id}:{self._occurrence}:{source_key}"
-        if previous is not None and not self._names(previous, source_key):
+        if previous is not None and not self._refers_to(previous, source_key):
             raise FacebookError("Facebook changed while gathering observations.")
         context = {
             **post.context,
@@ -200,9 +200,10 @@ class FacebookBrowser(PlatformBrowser):
         return self.observe()
 
     def _same_post(self, current, observation, *, expanded):
-        return self._names(observation, current.source_key)
+        # `expanded` needs no allowance: an inline binding keeps publishing the original key.
+        return self._refers_to(observation, current.source_key)
 
-    def _names(self, observation, source_key):
+    def _refers_to(self, observation, source_key):
         return (
             observation.platform == self.name and observation.source_key == source_key
         )

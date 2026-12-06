@@ -5,7 +5,6 @@ from unit.social_media.facebook.replay import Replay, xml
 from unit.social_media.facebook.test_browser import ACCOUNT
 from unit.social_media.facebook.test_search import search as search_fixture
 
-from taktik.core.shared.browsing import ActionResult
 from taktik.core.shared.phone_interaction import (
     InteractionCancelled,
     InteractionError,
@@ -249,6 +248,24 @@ def test_same_workflow_recovery_keeps_the_earlier_decision_usable(
     recovered = browser.observe()
     assert recovered.source_key == previous.source_key
     assert recovered.identity != previous.identity
-    inputs = len(replay.taps), len(replay.gestures), len(replay.launches)
-    assert browser.act("skip", previous) == ActionResult()
-    assert inputs == (len(replay.taps), len(replay.gestures), len(replay.launches))
+    menu = next(
+        label
+        for label in previous.post_context["available_actions"]
+        if label.startswith("More options for ")
+    )
+    replay.screens["saved-quick-menu"] = xml("home-saved-quick-menu")
+    replay.transitions["home", menu] = "home-quick-menu"
+
+    def save():
+        replay.transitions["home", menu] = "saved-quick-menu"
+        replay.screen = "saved-sheet"
+
+    replay.transitions["home-quick-menu", "Save post "] = save
+    replay.returns.update(
+        {"home-quick-menu": "home", "saved-quick-menu": "home", "saved-sheet": "home"}
+    )
+
+    browser.set_saved(previous, True)
+
+    assert replay.taps.count("Save post ") == 1
+    assert browser.saved_state(browser.observe()) is True

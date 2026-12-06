@@ -65,11 +65,14 @@ def test_a_decision_about_another_post_is_discarded_and_browsing_stays_valid(
 
 def test_after_advancing_the_old_decision_is_discarded_and_the_new_one_runs(running):
     replay, browser, observation = running
-    replay.screens["reel-next"] = (
+    successor = (
         xml("reels")
         .replace("Fixture Creator", "Next Creator")
         .replace("outdoor caption", "indoor caption")
     )
+    replay.screens["reel-next"] = successor
+    replay.screens["reel-next-liked"] = successor.replace(LIKE, PRESSED_LIKE)
+    replay.transitions["reel-next", LIKE] = "reel-next-liked"
     replay.next_scroll = "reel-next"
     browser.advance()
     before = inputs(replay)
@@ -77,7 +80,11 @@ def test_after_advancing_the_old_decision_is_discarded_and_the_new_one_runs(runn
         browser.set_liked(observation)
     assert inputs(replay) == before
     assert browser.browsing_valid
-    assert browser.act("skip", browser.observe()) == ActionResult()
+
+    browser.set_liked(browser.observe())
+
+    assert replay.taps.count(LIKE) == 1
+    assert browser.observe().post_context["reaction"] == "like"
 
 
 def test_gathering_more_observations_compares_content_not_occurrence(running):

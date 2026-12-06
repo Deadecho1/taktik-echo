@@ -385,7 +385,8 @@ def test_decision_about_another_post_is_discarded_and_the_binding_survives(runni
     with pytest.raises(InteractionError, match="does not refer to the current post"):
         browser.act("like", replace(original, source_key="another post"))
     assert browser.browsing_valid
-    assert browser._source_binding == binding is not None
+    assert binding is not None
+    assert browser._source_binding == binding
     assert len(replay.taps) == taps
     assert browser.observe(previous=original).source_key == original.source_key
 
