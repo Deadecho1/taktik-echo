@@ -10,6 +10,7 @@ from taktik.core.social_media.x.ui.screen import Media, Post, Rect
 from .navigation import (
     XError,
     _free_regions,
+    _jitter,
     _quote_content,
     _scroll_motion,
     scroll_region,
@@ -235,7 +236,7 @@ def inspect_thread(app, *, max_posts, max_scrolls):
             except XError:
                 reason = "unverified_movement"
                 break
-            if shift >= -2:
+            if shift >= -_jitter(after):
                 reason = "no_progress"
                 break
             screen = after

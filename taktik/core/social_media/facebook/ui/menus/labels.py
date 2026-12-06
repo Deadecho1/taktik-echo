@@ -1,10 +1,14 @@
 """Native menu child-label wrappers retained only as readiness evidence."""
 
-from taktik.core.shared.ui.geometry import bounds, intersection, text_of
+from taktik.core.shared.ui.geometry import bounds, intersection, screen_length, text_of
 
 from ..constants import PACKAGE
+from ..lengths import SPREAD_ROUNDING, rect_size
 from ..models import MenuLabel
 from ..nodes import covering_frames, visible
+
+# The pinned native capture clips the equal-size label wrapper by this much.
+WRAPPER_CLIP = 0.0028
 
 
 def inert_label(node):
@@ -27,6 +31,9 @@ def inert_label(node):
 def menu_labels(window, controls, spans, viewport, overlays):
     if overlays:
         return ()
+    clip_limit = screen_length(
+        rect_size(viewport), WRAPPER_CLIP, at_least=SPREAD_ROUNDING
+    )
     result = []
     for node in window.iter("node"):
         wrapper = node.getparent()
@@ -49,8 +56,7 @@ def menu_labels(window, controls, spans, viewport, overlays):
             or outer is None
             or rect[::2] != outer[::2]
             or rect[3] - rect[1] != outer[3] - outer[1]
-            # The pinned native capture clips this equal-size wrapper by three pixels.
-            or not 0 <= outer[1] - rect[1] <= 3
+            or not 0 <= outer[1] - rect[1] <= clip_limit
             or intersection(rect, owner_rect) != rect
             or not visible(wrapper, viewport)
             or covering_frames(node)

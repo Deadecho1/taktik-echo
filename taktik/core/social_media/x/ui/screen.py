@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 from lxml import etree
 
 from taktik.core.shared.phone_interaction import TextField
-from taktik.core.shared.ui.geometry import bounds
+from taktik.core.shared.ui.geometry import bounds, screen_length
 
 if TYPE_CHECKING:
     from .engagement import PostOptions, RemovalNotice
@@ -36,6 +36,9 @@ VERIFICATION_LABELS = frozenset(
     {"Verified", "Verified Business", "Verified Governmental Account"}
 )
 Rect = tuple[int, int, int, int]
+# Native date glyph bounds can overhang a quote's mirrored inset by a few pixels.
+DATE_GLYPH_UNDERHANG = 0.0037
+DATE_GLYPH_OVERHANG = 0.0046
 
 
 @dataclass(frozen=True)
@@ -279,6 +282,7 @@ class Screen:
     clipboard_bounds: Rect | None = None
     # Unverified underlying evidence is only for checking a bounded dismissal wait.
     obscured_screen: "Screen | None" = None
+    size: tuple[int, int] | None = None
 
     @property
     def observable_posts(self):
@@ -313,6 +317,10 @@ def _rect(node):
     if rect is None or rect[0] >= rect[2] or rect[1] >= rect[3]:
         raise _Unsupported("Missing or invalid node bounds.")
     return rect
+
+
+def _viewport_length(viewport, share):
+    return screen_length((viewport[2] - viewport[0], viewport[3] - viewport[1]), share)
 
 
 def _intersect(a, b):
@@ -1174,10 +1182,9 @@ def _quote(card, viewport, overlaps):
             or not (
                 _rect(marker)[2] <= first[0] < first[2] <= mark[0] < mark[2] <= last[0]
             )
-            # Native date glyph bounds can overhang the inset by five pixels.
-            or not -4
+            or not -_viewport_length(viewport, DATE_GLYPH_UNDERHANG)
             <= last[2] - (_rect(card)[2] - (_rect(marker)[0] - _rect(card)[0]))
-            <= 5
+            <= _viewport_length(viewport, DATE_GLYPH_OVERHANG)
         ):
             raise _Unsupported("Unrecognized quote without an author handle.")
         handle = None
@@ -4083,8 +4090,17 @@ def read_screen(xml, size):
         root = etree.fromstring(xml.encode() if isinstance(xml, str) else xml, parser)
         if root.tag != "hierarchy" or root.getroottree().docinfo.doctype:
             raise _Unsupported("Expected a hierarchy without a document type.")
-        return _read(root, (0, 0, width, height))
+        return _sized(_read(root, (0, 0, width, height)), size)
     except _MissingHomeComposer as exc:
-        return Screen("unsupported", reason=str(exc), waiting_for="home_composer")
+        return Screen(
+            "unsupported", reason=str(exc), waiting_for="home_composer", size=size
+        )
     except (etree.XMLSyntaxError, _Unsupported) as exc:
-        return Screen("unsupported", reason=str(exc))
+        return Screen("unsupported", reason=str(exc), size=size)
+
+
+def _sized(screen, size):
+    obscured = screen.obscured_screen
+    if obscured is not None:
+        obscured = _sized(obscured, size)
+    return replace(screen, size=tuple(size), obscured_screen=obscured)

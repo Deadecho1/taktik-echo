@@ -7,6 +7,7 @@ from taktik.core.shared.browsing import ActionResult
 from taktik.core.shared.phone_interaction import InteractionError, Result, Status
 from taktik.core.shared.ui.geometry import free_regions, intersection
 from taktik.core.social_media.facebook.services.browsing.version import FacebookError
+from taktik.core.social_media.facebook.ui.lengths import tap_region_minimum
 from taktik.core.social_media.facebook.ui.menus.tail import (
     tail_at_edge,
     translated_tail,
@@ -379,11 +380,12 @@ def menu_rows_translate(before, after):
 
 def same_obscured_menu(before, after):
     controls = []
+    minimum = tap_region_minimum(after.size)
     for control in before.controls:
         regions = [
             region
-            for region in free_regions(control.bounds, after.overlays, 24)
-            if region[3] - region[1] >= 24
+            for region in free_regions(control.bounds, after.overlays, minimum)
+            if region[3] - region[1] >= minimum
         ]
         if regions:
             rect = max(regions, key=lambda r: (r[2] - r[0]) * (r[3] - r[1]))

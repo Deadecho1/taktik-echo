@@ -4,6 +4,7 @@ import re
 
 from taktik.core.shared.ui.geometry import bounds, intersection, text_of
 
+from .lengths import bounds_tolerance, rect_size
 from .models import NavigationModule, Span
 from .nodes import native, visible
 
@@ -136,7 +137,9 @@ def reel_tail(row, body, viewport, overlays):
         or not visible(sound, viewport, overlays)
         or not visible(footer, viewport, overlays)
         or intersection(sound_rect, media_rect) != sound_rect
-        or not 0 <= footer_rect[1] - media_rect[3] <= 2
+        or not 0
+        <= footer_rect[1] - media_rect[3]
+        <= bounds_tolerance(rect_size(viewport))
         or media_rect[0::2] != bounds(row)[0::2]
         or bounds(surface)[0:3] != media_rect[0:3]
         or bounds(surface)[3] != footer_rect[1]

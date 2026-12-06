@@ -9,12 +9,16 @@ from taktik.core.shared.behavior.tap import free_tap_zone
 from taktik.core.shared.ui.geometry import bounds, free_regions, intersection, text_of
 from taktik.core.social_media.facebook.services.browsing.version import FacebookError
 from taktik.core.social_media.facebook.ui.constants import PACKAGE
+from taktik.core.social_media.facebook.ui.lengths import (
+    bounds_tolerance,
+    tap_region_minimum,
+)
 from taktik.core.social_media.facebook.ui.nodes import native, parse, visible
 from taktik.core.social_media.facebook.ui.screen import read_screen
 
 from .engagement import source_control, tap_source
 from .inline_text import expanded_post, read_inline
-from .navigation import feed_top, motion, unsupported
+from .navigation import header_floor, motion, unsupported
 from .text_reading import CaptionReading
 
 
@@ -80,7 +84,7 @@ def read_shared_text(app, source, max_scrolls):
         if scrolls == max_scrolls:
             break
         screen = app._screen
-        margin = current.author.bounds[1] - feed_top(screen) - 48
+        margin = current.author.bounds[1] - header_floor(screen)
         if margin < _minimum_controlled_travel(screen.size[1]):
             stop_reason = "source_header_limit"
             break
@@ -315,9 +319,9 @@ def open_profile(app, source):
         != (current.author.label, current.author.bounds)
         and control.label not in {"Reels tab details", "Tap to show video controls"}
     ]
-    if not list(
-        free_regions(current.author.bounds, (*app._screen.overlays, *excluded), 24)
-    ):
+    covers = (*app._screen.overlays, *excluded)
+    minimum = tap_region_minimum(app._screen.size)
+    if not list(free_regions(current.author.bounds, covers, minimum)):
         raise unsupported("The selected author control is covered by other controls.")
     tap_source(app, current.author, exclude=excluded)
     profile = app._wait(lambda s: s.kind == "profile", "author profile")
@@ -337,7 +341,7 @@ def frame_album(app, source, media):
         return source, 0, None
     if crop is None or not media.visible or crop[:3] != media.bounds[:3]:
         raise unsupported("Media framing requires a bottom-clipped native index.")
-    margin = source.author.bounds[1] - feed_top(screen) - 48
+    margin = source.author.bounds[1] - header_floor(screen)
     if margin < _minimum_controlled_travel(screen.size[1]):
         raise unsupported("Media framing cannot retain the source header.")
     app._gesture(screen, distance_limit=margin)
@@ -352,7 +356,11 @@ def frame_album(app, source, media):
         and post.author is not None
         and post.author_display_name == source.author_display_name
     ]
-    if len(matches) != 1 or movement is None or movement >= -2:
+    if (
+        len(matches) != 1
+        or movement is None
+        or movement >= -bounds_tolerance(screen.size)
+    ):
         raise FacebookError("Media framing lost its source or native movement.")
     index, current = matches[0]
     indices = [item for item in current.media if item.index == media.index]
@@ -367,7 +375,7 @@ def frame_album(app, source, media):
             source.author.bounds[2],
             source.author.bounds[3] + displacement,
         )
-        or current.author.bounds[1] < feed_top(after) + 48
+        or current.author.bounds[1] < header_floor(after)
         or len(indices) != 1
         or (indices[0].total, indices[0].kind) != (media.total, media.kind)
         or current.context.get("album_count") != source.context.get("album_count")
@@ -510,7 +518,7 @@ def _entry_header(source, screen):
         or source.context.get("album_count")
         or any(intersection(source.bounds, cover) for cover in screen.overlays)
         or screen.clipboard_text is not None
-        or source.author.bounds[1] < feed_top(screen) + 48
+        or source.author.bounds[1] < header_floor(screen)
     ):
         raise unsupported(
             "Comment entry framing requires an uncovered Home photo header."
@@ -544,7 +552,7 @@ def _frame_comment_entry(app, source):
             "Comment entry framing requires a bottom-clipped Home source."
         )
     header = _entry_header(source, screen)
-    margin = source.author.bounds[1] - feed_top(screen) - 48
+    margin = source.author.bounds[1] - header_floor(screen)
     if margin < _minimum_controlled_travel(screen.size[1]):
         raise unsupported("Comment entry framing cannot retain the source header.")
     app._gesture(screen, distance_limit=margin)
@@ -555,7 +563,11 @@ def _frame_comment_entry(app, source):
         for index, post in enumerate(after.posts)
         if post.content_key == source.content_key
     ]
-    if len(matches) != 1 or movement is None or movement >= -2:
+    if (
+        len(matches) != 1
+        or movement is None
+        or movement >= -bounds_tolerance(screen.size)
+    ):
         raise FacebookError("Comment entry framing lost its source or native movement.")
     index, current = matches[0]
     current_header = _entry_header(current, after)

@@ -8,7 +8,7 @@ from taktik.core.social_media.facebook.services.browsing.version import Facebook
 
 from .inline_checkpoint import InlineCaptionLimit
 from .inline_return import revealed_photo_return
-from .navigation import motion, unsupported
+from .navigation import header_clearance, motion, unsupported
 
 
 def same_inline_header(source, candidate):
@@ -67,7 +67,7 @@ def read_inline(app, source, screen, max_scrolls, *, pause_at_inline_limit=False
                 and r[1] <= screen.viewport[1]
             ]
         )
-        limit = main.author.bounds[1] - top - 48
+        limit = main.author.bounds[1] - top - header_clearance(screen)
         if limit < screen.size[1] * 0.04:
             reason = "unverified_continuation"
             break
