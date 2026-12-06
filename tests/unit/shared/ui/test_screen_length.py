@@ -18,3 +18,8 @@ def test_the_shorter_side_decides_in_either_orientation():
 
 def test_a_length_never_shrinks_to_nothing():
     assert screen_length((240, 320), 0.0019) == 1
+
+
+def test_a_rounding_tolerance_keeps_its_floor_on_a_small_screen():
+    assert screen_length((720, 1600), 0.0019, at_least=2) == 2
+    assert screen_length((1440, 3120), 0.0019, at_least=2) == 3
