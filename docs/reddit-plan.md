@@ -205,7 +205,14 @@ Limits of this constraint:
 - A rescaled capture changes geometry only; it cannot show a layout that a different device would arrange differently, which skip-by-default handles at run time.
 
 This applies to all new code in this plan.
-Existing X, Facebook, Instagram and TikTok readers are not rewritten for it.
+
+It also applies to existing platforms when such code is come across.
+Device-specific logic found in X, Facebook, Instagram or TikTok is refactored to follow the rules above, in its own pull request.
+That refactor must not change behavior: every literal is replaced by a value that is identical on the captured screens, and the existing tests of the platform pass without edits.
+Where the code has no test, a test over a captured screen is written first.
+
+The first finding is tracked in its own issue: X and Facebook readers and drivers hold literal pixel margins and tolerances (for example 24, 48, 64 and 128), which are only correct at the capture density.
+They become shares of the screen's shorter side through `screen_length` in `taktik/core/shared/ui/geometry.py`, or are derived from the bounds of a related node.
 
 ## Code layout
 
