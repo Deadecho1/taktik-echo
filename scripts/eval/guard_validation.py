@@ -1,7 +1,8 @@
 """Bounded physical run of the content comparison guard: observe, a restored Like, advance.
 
 Every step is logged with its outcome and a screenshot, so a pull request can show the run.
-The log holds hashes of post keys, never post text; screenshots stay next to it on disk.
+The log holds hashes of post keys, never post text.
+Screenshots, and the screen hierarchy of a failed step, show real posts and stay next to it on disk.
 """
 
 import argparse
@@ -17,9 +18,17 @@ from pathlib import Path
 
 from taktik.core.shared.browsing import PlatformError
 from taktik.core.shared.input import taktik_keyboard as keyboard
-from taktik.core.shared.phone_interaction import Phone, Status
+from taktik.core.shared.phone_interaction import (
+    InteractionCancelled,
+    Phone,
+    SessionExpired,
+    Status,
+)
 from taktik.core.shared.phone_interaction.host import device_details
 from taktik.core.shared.phone_interaction.locks import device_lock
+
+# Neither is an Exception, and after one of them every further phone read raises it again.
+SESSION_ENDED = (InteractionCancelled, SessionExpired)
 
 
 class Unexpected(AssertionError):
@@ -45,23 +54,12 @@ def _x_unlike(browser, observation):
     browser.browser.set_liked(False)
 
 
-def _facebook_liked(observation):
-    reaction = observation.post_context.get("reaction")
-    return None if reaction is None else reaction == "like"
-
-
 PLATFORMS = {
     "x": Platform(
         browser="taktik.core.social_media.x.services.browsing:XBrowser",
         package="com.twitter.android",
         liked=lambda observation: observation.post_context["engagement"]["liked"],
         unlike=_x_unlike,
-    ),
-    "facebook": Platform(
-        browser="taktik.core.social_media.facebook.services.browsing:FacebookBrowser",
-        package="com.facebook.katana",
-        liked=_facebook_liked,
-        unlike=lambda browser, observation: browser.set_liked(observation, False),
     ),
 }
 
@@ -81,14 +79,18 @@ class GuardRun:
         self.candidates = candidates
         self.seek = seek
         self.steps = []
-        self.like_in_place = False
+        self.like_may_remain = False
+        self.earlier_decision_accepted = False
         self.failure = None
         self._detail = {}
         self._began = time.monotonic()
 
-    def run(self, account, workflow, target=""):
+    def run(self, account, workflow, target="", **start_options):
         try:
-            self._step("start", lambda: self.browser.start(account, workflow, target))
+            self._step(
+                "start",
+                lambda: self.browser.start(account, workflow, target, **start_options),
+            )
             source = self._step("observe", self._unliked_post)
             current = self._step("new_occurrence", lambda: self._recovered(source))
             liked = self._step("earlier_decision", lambda: self._like(source, current))
@@ -96,16 +98,21 @@ class GuardRun:
             successor = self._step("advance", lambda: self._successor(liked))
             self._step("another_post", lambda: self._discarded(liked, successor))
             self._step("current_decision", self._skip_current)
-            return True
         except BaseException as error:  # noqa: BLE001 - the run log must name any stop
             self.failure = f"{type(error).__name__}: {error}"
             self._keep_failure_screen()
-            return False
+
+    @property
+    def outcome(self):
+        """`incomplete` when nothing went wrong but the observed post was not found again."""
+        if self.failure or self.like_may_remain:
+            return "failed"
+        return "passed" if self.earlier_decision_accepted else "incomplete"
 
     def _keep_failure_screen(self):
         try:
             (self.output / "failure.xml").write_text(self.phone.read("hierarchy"))
-        except Exception:  # noqa: BLE001 - diagnosis only; the failure is already recorded
+        except (Exception, *SESSION_ENDED):  # noqa: BLE001 - diagnosis only
             return
 
     def _step(self, name, operation):
@@ -128,7 +135,7 @@ class GuardRun:
         filename = f"{number:02}-{name}.png"
         try:
             self.phone.read("screenshot").save(self.output / filename)
-        except Exception as error:  # noqa: BLE001 - a lost screenshot must not hide the step
+        except (Exception, *SESSION_ENDED) as error:  # noqa: BLE001 - never hides the step
             return f"unavailable: {type(error).__name__}"
         return filename
 
@@ -168,7 +175,8 @@ class GuardRun:
 
     def _like(self, source, current):
         """Like through the decision made before recovery, when its post is still selected."""
-        if current.source_key == source.source_key:
+        accepted = current.source_key == source.source_key
+        if accepted:
             target, outcome = source, "accepted: the same post is selected"
         else:
             self._expect_discarded(source, current)
@@ -176,12 +184,14 @@ class GuardRun:
                 self._unliked_post(),
                 "discarded: another post is selected",
             )
+        # Set first: an uncertain outcome raises after the tap may have landed.
+        self.like_may_remain = True
         result = self.browser.act("like", target)
-        self.like_in_place = True
         expect(not result.advanced, "The Like moved the feed.")
         after = self.browser.observe()
         expect(after.source_key == target.source_key, "The Like changed the post.")
         expect(self.platform.liked(after) is True, "The Like is not shown.")
+        self.earlier_decision_accepted = accepted
         self._detail = {"post": post_key(target), "earlier_decision": outcome}
         return target
 
@@ -190,7 +200,7 @@ class GuardRun:
         after = self.browser.observe()
         expect(after.source_key == liked.source_key, "Restoring changed the post.")
         expect(self.platform.liked(after) is False, "The Like is still shown.")
-        self.like_in_place = False
+        self.like_may_remain = False
         self._detail = {"post": post_key(liked), "liked": False}
 
     def _successor(self, previous):
@@ -209,14 +219,16 @@ class GuardRun:
 
     def _expect_discarded(self, stale, current):
         before = self.platform.liked(current)
+        may_remain, self.like_may_remain = self.like_may_remain, True
         try:
             self.browser.act("like", stale)
         except PlatformError as error:
             expected = str(self.browser._post_changed_error())
             expect(str(error) == expected, f"Refused for another reason: {error}")
         else:
-            self.like_in_place = True
             raise Unexpected("A decision about another post was performed.")
+        # The guard refused before any input, so nothing new can be in place.
+        self.like_may_remain = may_remain
         expect(self.browser.browsing_valid, "The discarded decision ended browsing.")
         after = self.browser.observe()
         expect(after.source_key == current.source_key, "The selected post changed.")
@@ -255,47 +267,61 @@ def browser_class(platform):
     return getattr(import_module(module), name)
 
 
+def device_record(args, platform):
+    device, app_version = device_details(
+        shutil.which("adb"), args.serial, platform.package
+    )
+    return {
+        "platform": args.platform,
+        "workflow": args.workflow,
+        "search_tab": args.search_tab,
+        "device": device,
+        "app_version": app_version,
+    }
+
+
+def run_on_phone(args, platform, output):
+    """The finished run, the screen size, and whether the session closed clean."""
+    phone = Phone.connect(args.serial)
+    try:
+        phone.configure(deadline=time.monotonic() + args.seconds)
+        size = list(phone.read("size"))
+        browser = browser_class(platform)(phone, {args.workflow})
+        run = GuardRun(
+            browser,
+            phone,
+            platform,
+            output,
+            candidates=args.candidates,
+            seek=args.seek,
+        )
+        options = {"search_tab": args.search_tab} if args.search_tab else {}
+        run.run(args.account, args.workflow, args.target, **options)
+    finally:
+        closed = phone.close().status == Status.SUCCESS
+    return run, size, closed
+
+
 def validate(args):
     platform = PLATFORMS[args.platform]
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
-    device, app_version = device_details(
-        shutil.which("adb"), args.serial, platform.package
-    )
-    record = {
-        "platform": args.platform,
-        "workflow": args.workflow,
-        "device": device,
-        "app_version": app_version,
-    }
+    record = device_record(args, platform)
     initial_keyboard = default_keyboard(args.serial)
     with device_lock(args.serial), taktik_keyboard(args.serial):
-        phone = Phone.connect(args.serial)
-        try:
-            phone.configure(deadline=time.monotonic() + args.seconds)
-            record["size"] = list(phone.read("size"))
-            run = GuardRun(
-                browser_class(platform)(phone, {args.workflow}),
-                phone,
-                platform,
-                output,
-            )
-            passed = run.run(args.account, args.workflow, args.target)
-        finally:
-            closed = phone.close().status == Status.SUCCESS
+        if args.fresh_app:
+            keyboard.run_adb_shell(args.serial, ["am", "force-stop", platform.package])
+        run, size, closed = run_on_phone(args, platform, output)
+    restored = keyboard_restored(initial_keyboard, default_keyboard(args.serial))
     record.update(
+        fresh_app=args.fresh_app,
+        size=size,
         steps=run.steps,
         failure=run.failure,
-        like_left_in_place=run.like_in_place,
+        like_may_remain=run.like_may_remain,
         cleanup=closed,
-        keyboard_restored=keyboard_restored(
-            initial_keyboard, default_keyboard(args.serial)
-        ),
-    )
-    record["status"] = (
-        "passed"
-        if passed and closed and record["keyboard_restored"] and not run.like_in_place
-        else "failed"
+        keyboard_restored=restored,
+        status=run.outcome if closed and restored else "failed",
     )
     (output / "run.json").write_text(json.dumps(record, indent=2) + "\n")
     return record
@@ -308,8 +334,29 @@ def main():
     parser.add_argument("--account", required=True)
     parser.add_argument("--workflow", required=True)
     parser.add_argument("--target", default="")
+    parser.add_argument(
+        "--search-tab",
+        help="A result tab in stable order, so recovery lands on the observed post.",
+    )
     parser.add_argument("--output", required=True)
     parser.add_argument("--seconds", type=int, default=600)
+    parser.add_argument(
+        "--candidates",
+        type=int,
+        default=8,
+        help="Posts to try for one whose Like state is readable and off.",
+    )
+    parser.add_argument(
+        "--seek",
+        type=int,
+        default=4,
+        help="Advances after recovery to find the observed post again.",
+    )
+    parser.add_argument(
+        "--fresh-app",
+        action="store_true",
+        help="Force-stop the app first, so the run does not inherit a scrolled feed.",
+    )
     record = validate(parser.parse_args())
     for step in record["steps"]:
         print(step["status"], step["step"], step.get("error", ""))

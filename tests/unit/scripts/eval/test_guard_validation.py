@@ -13,6 +13,7 @@ from taktik.core.shared.browsing import (
     PlatformError,
     PostObservation,
 )
+from taktik.core.shared.phone_interaction import SessionExpired
 from taktik.core.shared.platform_browser import PlatformBrowser
 
 FEED = [f"post {number}" for number in range(1, 9)]
@@ -99,9 +100,10 @@ PLATFORM = Platform(
 )
 
 
-def run(browser, tmp_path):
-    guard_run = GuardRun(browser, Screenshots(), PLATFORM, tmp_path)
-    return guard_run, guard_run.run("account", "feed")
+def run(browser, tmp_path, phone=None):
+    guard_run = GuardRun(browser, phone or Screenshots(), PLATFORM, tmp_path)
+    guard_run.run("account", "feed")
+    return guard_run
 
 
 def observation_of(post):
@@ -114,8 +116,8 @@ def outcomes(guard_run):
 
 def test_the_contract_passes_with_every_step_logged_and_pictured(sample, tmp_path):
     browser = sample()
-    guard_run, passed = run(browser, tmp_path)
-    assert passed and guard_run.failure is None
+    guard_run = run(browser, tmp_path)
+    assert guard_run.outcome == "passed" and guard_run.failure is None
     assert list(outcomes(guard_run)) == [
         "start",
         "observe",
@@ -128,11 +130,11 @@ def test_the_contract_passes_with_every_step_logged_and_pictured(sample, tmp_pat
     ]
     assert set(outcomes(guard_run).values()) == {"passed"}
     assert all((tmp_path / step["screenshot"]).is_file() for step in guard_run.steps)
-    assert browser.liked == set() and not guard_run.like_in_place
+    assert browser.liked == set() and not guard_run.like_may_remain
 
 
 def test_the_decision_made_before_recovery_likes_the_same_post(sample, tmp_path):
-    guard_run, _ = run(sample(), tmp_path)
+    guard_run = run(sample(), tmp_path)
     step = guard_run.steps[3]
     assert step["earlier_decision"] == "accepted: the same post is selected"
     assert step["post"] == post_key(observation_of(FEED[0]))
@@ -141,18 +143,19 @@ def test_the_decision_made_before_recovery_likes_the_same_post(sample, tmp_path)
 def test_recovery_onto_another_post_discards_the_earlier_decision(sample, tmp_path):
     browser = sample()
     browser.recovers_onto = 1
-    guard_run, passed = run(browser, tmp_path)
-    assert passed
+    guard_run = run(browser, tmp_path)
+    assert guard_run.failure is None
     assert guard_run.steps[3]["earlier_decision"] == (
         "discarded: another post is selected"
     )
+    assert guard_run.outcome == "incomplete"
     assert browser.liked == set()
 
 
 def test_an_already_liked_post_is_passed_over(sample, tmp_path):
     browser = sample(liked={FEED[0]})
-    guard_run, passed = run(browser, tmp_path)
-    assert passed
+    guard_run = run(browser, tmp_path)
+    assert guard_run.outcome == "passed"
     assert guard_run.steps[1]["passed_over"] == [
         {"post": post_key(observation_of(FEED[0])), "liked": True}
     ]
@@ -160,8 +163,8 @@ def test_an_already_liked_post_is_passed_over(sample, tmp_path):
 
 
 def test_the_observed_post_is_found_again_past_where_recovery_lands(sample, tmp_path):
-    guard_run, passed = run(sample(liked={FEED[0]}), tmp_path)
-    assert passed
+    guard_run = run(sample(liked={FEED[0]}), tmp_path)
+    assert guard_run.outcome == "passed"
     assert guard_run.steps[2]["advances_after_recovery"] == 1
     assert guard_run.steps[3]["earlier_decision"] == (
         "accepted: the same post is selected"
@@ -173,8 +176,8 @@ def test_a_guard_that_refuses_an_earlier_occurrence_fails_the_run(sample, tmp_pa
         def _same_post(self, view, observation, *, expanded):
             return observation.identity == self.observe().identity
 
-    guard_run, passed = run(OccurrenceGuard(), tmp_path)
-    assert not passed
+    guard_run = run(OccurrenceGuard(), tmp_path)
+    assert guard_run.outcome == "failed"
     assert outcomes(guard_run)["earlier_decision"] == "failed"
     assert "does not refer to the current post" in guard_run.failure
 
@@ -184,10 +187,10 @@ def test_a_guard_that_acts_on_another_post_fails_the_run(sample, tmp_path):
         def _same_post(self, view, observation, *, expanded):
             return True
 
-    guard_run, passed = run(NoGuard(), tmp_path)
-    assert not passed
+    guard_run = run(NoGuard(), tmp_path)
+    assert guard_run.outcome == "failed"
     assert outcomes(guard_run)["another_post"] == "failed"
-    assert guard_run.like_in_place
+    assert guard_run.like_may_remain
 
 
 def test_a_discarded_decision_that_ends_browsing_fails_the_run(sample, tmp_path):
@@ -196,8 +199,8 @@ def test_a_discarded_decision_that_ends_browsing_fails_the_run(sample, tmp_path)
             self.browsing_valid = False
             return super()._post_changed_error()
 
-    guard_run, passed = run(Invalidating(), tmp_path)
-    assert not passed
+    guard_run = run(Invalidating(), tmp_path)
+    assert guard_run.outcome == "failed"
     assert guard_run.failure == "Unexpected: The discarded decision ended browsing."
 
 
@@ -206,12 +209,46 @@ def test_a_like_that_cannot_be_restored_is_reported_as_left_in_place(sample, tmp
         def unlike(self, observation):
             raise PlatformError("Unlike was refused.")
 
-    guard_run, passed = run(Sticky(), tmp_path)
-    assert not passed
+    guard_run = run(Sticky(), tmp_path)
+    assert guard_run.outcome == "failed"
     assert outcomes(guard_run)["restore"] == "failed"
-    assert guard_run.like_in_place
+    assert guard_run.like_may_remain
+
+
+def test_a_like_with_an_uncertain_outcome_is_reported_as_possibly_in_place(
+    sample, tmp_path
+):
+    class Uncertain(sample):
+        def act(self, action, observation):
+            super().act(action, observation)
+            if action == "like":
+                raise PlatformError("The Like outcome is unknown.")
+            return ActionResult()
+
+    guard_run = run(Uncertain(), tmp_path)
+    assert outcomes(guard_run)["earlier_decision"] == "failed"
+    assert guard_run.like_may_remain and guard_run.outcome == "failed"
+
+
+def test_a_session_that_ends_mid_run_still_leaves_its_log(sample, tmp_path):
+    class Expired:
+        def read(self, what):
+            raise SessionExpired("Phone session deadline reached.")
+
+    class Expiring(sample):
+        def recover(self):
+            raise SessionExpired("Phone session deadline reached.")
+
+    guard_run = run(Expiring(), tmp_path, phone=Expired())
+    assert guard_run.failure == "SessionExpired: Phone session deadline reached."
+    assert outcomes(guard_run) == {
+        "start": "passed",
+        "observe": "passed",
+        "new_occurrence": "failed",
+    }
+    assert guard_run.steps[2]["screenshot"] == "unavailable: SessionExpired"
 
 
 def test_the_log_names_posts_by_hash_only(sample, tmp_path):
-    guard_run, _ = run(sample(), tmp_path)
+    guard_run = run(sample(), tmp_path)
     assert not any(post in json.dumps(guard_run.steps) for post in FEED)
