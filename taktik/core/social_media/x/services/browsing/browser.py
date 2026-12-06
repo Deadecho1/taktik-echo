@@ -225,7 +225,7 @@ class XBrowser(PlatformBrowser):
             raise FeedEmpty(f"The X {self.workflow} timeline is empty.")
         identity_key = self._expanded_source_key or post.content_key
         identity = f"x:{self._occurrence}:{identity_key}"
-        if previous is not None and not self._observes(previous, post.content_key):
+        if previous is not None and not self._names(previous, post.content_key):
             raise XError("X changed while gathering additional observations.")
         count = next((a.count for a in post.actions if a.label == "Like"), None)
         like_count = (
@@ -332,11 +332,11 @@ class XBrowser(PlatformBrowser):
     def _view(self):
         return self.observe()
 
-    def _same_post(self, current, observation, *, expanded):
-        return self._observes(observation, current.source_key)
+    def _same_post(self, view, observation, *, expanded):
+        return self._names(observation, view.source_key)
 
-    def _observes(self, observation, content_key):
-        # read_more changes the content key; the key observed before it names the same post.
+    def _names(self, observation, content_key):
+        # read_more changes the content key; the earlier key still names the post.
         keys = {content_key, self._expanded_source_key} - {None}
         return observation.platform == self.name and observation.source_key in keys
 

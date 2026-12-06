@@ -21,8 +21,9 @@ def select_copy_link_check(browser, observation, *, features, skipped):
     if "copy_link" in features:
         return None
     app = browser.browser
+    # Outside the operation: a decision about another post is discarded, not a failed operation.
+    browser._current(observation)
     with app._operation():
-        browser._current(observation)
         source = _source(app)
     try:
         _control(source.actions, "Share")

@@ -263,10 +263,7 @@ def test_changed_decisions_or_context_stop_without_deferral_or_credit(problem, s
         else:
             task[1]()
     assert not features and not skipped and not raw.actions
-    only_the_decision_was_discarded = stage == "execution" and problem in (
-        "another_post",
-        "platform",
-    )
+    only_the_decision_was_discarded = problem in ("another_post", "platform")
     assert browser.browsing_valid is only_the_decision_was_discarded
 
 
