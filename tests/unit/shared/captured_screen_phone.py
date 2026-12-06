@@ -1,0 +1,66 @@
+"""The real Phone over a simulated Android transport that shows captured screens.
+
+A browser test names the captures it needs and switches `screen` to play what the phone shows next,
+or lists in `after_tap` the screen a tap leads to. Every read and input is recorded, so a test can
+assert that a refused action touched nothing.
+"""
+
+from types import SimpleNamespace
+
+from PIL import Image
+
+from taktik.core.shared.phone_interaction import Phone
+from taktik.core.shared.phone_interaction._device import TaktikDevice
+
+
+class CapturedScreenPhone:
+    def __init__(self, screens, screen, *, size, package, seed=1):
+        self.screens = screens
+        self.screen = screen
+        self.size = size
+        self.package = package
+        self.after_tap = {}
+        self.reads = 0
+        self.inputs = []
+        self.now = 0
+        self.phone = Phone(
+            TaktikDevice(self, "captured-screens"),
+            seed=seed,
+            clock=lambda: self.now,
+            sleep=self.sleep,
+        )
+
+    def sleep(self, seconds):
+        self.now += seconds
+
+    def window_size(self):
+        return self.size
+
+    def dump_hierarchy(self):
+        self.reads += 1
+        return self.screens[self.screen]
+
+    def app_current(self):
+        return {"package": self.package}
+
+    def screenshot(self):
+        return Image.new("RGB", self.size)
+
+    def shell(self, args, **kwargs):
+        return SimpleNamespace(output="", exit_code=0)
+
+    def click(self, x, y):
+        self.inputs.append(("tap", x, y))
+        self.screen = self.after_tap.get(self.screen, self.screen)
+
+    def long_click(self, x, y, duration=0):
+        self.click(x, y)
+
+    def press(self, key):
+        self.inputs.append(("press", key))
+
+    def swipe_points(self, points, duration):
+        self.inputs.append(("swipe", points))
+
+    def swipe(self, *args, **kwargs):
+        self.inputs.append(("swipe", args))
