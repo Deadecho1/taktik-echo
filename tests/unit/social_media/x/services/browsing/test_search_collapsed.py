@@ -5,8 +5,12 @@ from unittest.mock import Mock
 
 import pytest
 from lxml import etree
+from unit.paths import CORE
+
 from taktik.core.shared.phone_interaction import Phone, Result, Status
+from taktik.core.shared.ui.geometry import bounds
 from taktik.core.social_media.x.services.browsing.navigation import (
+    ADVANCE_READ_ATTEMPTS,
     X,
     XError,
     _alignment,
@@ -14,7 +18,6 @@ from taktik.core.social_media.x.services.browsing.navigation import (
     scroll_region,
 )
 from taktik.core.social_media.x.ui.screen import PACKAGE, read_screen
-from unit.paths import CORE
 
 FIXTURES = CORE / "tests/unit/social_media/x/fixtures/search"
 SIZE = (1080, 2340)
@@ -79,6 +82,69 @@ def test_search_context_is_not_carried_into_an_unverified_collapse(problem):
         after = replace(before, collapsed=True, query=None)
     with pytest.raises(XError):
         app._advance_alignment(before, after, False)
+
+
+def unsettled_document():
+    """Synthetic read of a list still being laid out.
+
+    The departing row is not reported and the body of the next row trails its header.
+    """
+    root = etree.fromstring(document("collapsed-after").encode())
+    (departing,) = root.xpath('.//*[@text="NASA JPL and 2 others"]/..')
+    departing.getparent().remove(departing)
+    (body,) = root.xpath('.//*[@text="Saturn .."]')
+    left, top, right, bottom = bounds(body)
+    body.set("bounds", f"[{left},{top + 40}][{right},{bottom + 40}]")
+    return etree.tostring(root, encoding="unicode")
+
+
+def replay_reads(app, documents):
+    remaining = iter(documents)
+    app.phone.read.side_effect = lambda what: (
+        next(remaining)
+        if what == "hierarchy"
+        else {"app": {"package": PACKAGE}, "size": SIZE}[what]
+    )
+
+
+def hierarchy_reads(app):
+    reads = app.phone.read.call_args_list
+    return [read for read in reads if read.args == ("hierarchy",)]
+
+
+def test_unsettled_read_is_refused_as_ambiguous_on_its_own():
+    app, before = app_at_expanded_results()
+    with pytest.raises(XError, match="Cannot uniquely verify X advancement"):
+        app._advance_alignment(before, read_screen(unsettled_document(), SIZE), False)
+
+
+def test_ambiguous_read_after_a_gesture_is_reread_until_the_list_settles():
+    app, before = app_at_expanded_results()
+    replay_reads(app, [unsettled_document(), document("collapsed-after")])
+    after, offset, moved = app._advance_snapshot(before, False)
+    assert (offset, moved) == (1, True)
+    assert after == read_screen(document("collapsed-after"), SIZE)
+    assert len(hierarchy_reads(app)) == 2
+    app.phone.gesture.assert_not_called()
+
+
+def test_ambiguous_rereads_stay_bounded_and_then_refuse():
+    app, before = app_at_expanded_results()
+    replay_reads(app, [unsettled_document()] * (ADVANCE_READ_ATTEMPTS + 1))
+    with pytest.raises(XError, match="Cannot uniquely verify X advancement"):
+        app._advance_snapshot(before, False)
+    assert len(hierarchy_reads(app)) == ADVANCE_READ_ATTEMPTS
+    app.phone.gesture.assert_not_called()
+
+
+def test_leaving_the_verified_results_is_refused_without_a_reread():
+    app, before = app_at_expanded_results()
+    replay_reads(
+        app, [(FIXTURES / "for-you.xml").read_text(), document("collapsed-after")]
+    )
+    with pytest.raises(XError, match="X left the verified search query"):
+        app._advance_snapshot(before, False)
+    assert len(hierarchy_reads(app)) == 1
 
 
 def test_expanded_tab_geometry_without_header_does_not_claim_collapse():

@@ -48,6 +48,10 @@ class XError(InteractionError):
     """X could not establish a navigation or browsing outcome."""
 
 
+class _UnverifiedAlignment(XError):
+    """One read could not align the posts; a later read of a settling list may."""
+
+
 class _FramingLimit(XError):
     def __init__(self, screen):
         super().__init__("No observable X post within the framing limit.")
@@ -2048,7 +2052,9 @@ def _alignment(before, after, *, scrolling=False, refresh_index=None):
     """Align overlapping ordered occurrences; repeated keys must be unambiguous."""
     old, new = (*before.fragments, *before.posts), (*after.fragments, *after.posts)
     if not old or not new:
-        raise XError("Lost X post continuity: no overlapping candidates.")
+        raise _UnverifiedAlignment(
+            "Lost X post continuity: no overlapping candidates."
+        )
     jitter = _jitter(after)
 
     def matches(a, b):
@@ -2169,7 +2175,7 @@ def _alignment(before, after, *, scrolling=False, refresh_index=None):
             (offset + len(after.fragments) - len(before.fragments), moved)
         )
     if len(alignments) != 1:
-        raise XError(
+        raise _UnverifiedAlignment(
             "Cannot uniquely verify X advancement from ordered posts and movement."
         )
     return alignments[0]
@@ -2652,12 +2658,20 @@ class X:
 
     def _advance_snapshot(self, before, pending):
         for attempt in range(ADVANCE_READ_ATTEMPTS):
+            last = attempt == ADVANCE_READ_ATTEMPTS - 1
             screen = self._snapshot()
             if self.timeline == "search" or screen.waiting_for != "home_composer":
-                result = self._advance_alignment(before, screen, pending)
-                if result[2] is not False or attempt == ADVANCE_READ_ATTEMPTS - 1:
-                    return result
-            elif attempt == ADVANCE_READ_ATTEMPTS - 1:
+                try:
+                    result = self._advance_alignment(before, screen, pending)
+                except _UnverifiedAlignment:
+                    # No gesture is repeated: only a later read of the same list
+                    # can still verify, and the last one refuses as before.
+                    if last:
+                        raise
+                else:
+                    if result[2] is not False or last:
+                        return result
+            elif last:
                 self._check_timeline(screen, before, scrolling=True)
             self.phone.wait(0.3, purpose="readiness")
 
