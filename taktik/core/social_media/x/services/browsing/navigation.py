@@ -10,6 +10,7 @@ from dataclasses import replace
 from itertools import pairwise
 from unicodedata import category
 
+from taktik.core.shared.behavior.gesture_primitives import _minimum_controlled_travel
 from taktik.core.shared.browsing import outcome_known
 from taktik.core.shared.phone_interaction import InteractionError, Phone, Result, Status
 from taktik.core.shared.ui.geometry import free_regions as _free_regions
@@ -48,10 +49,18 @@ class XError(InteractionError):
     """X could not establish a navigation or browsing outcome."""
 
 
+class _ScrollTooShort(XError):
+    """Verified travel is below the shared minimum drag; no gesture was requested."""
+
+    def __init__(self):
+        super().__init__("X content leaves no room for a controlled scroll.")
+
+
 class _FramingLimit(XError):
-    def __init__(self, screen):
+    def __init__(self, screen, reason="initial_framing_limit"):
         super().__init__("No observable X post within the framing limit.")
         self.screen = screen
+        self.reason = reason
 
 
 def _jitter(screen):
@@ -2509,7 +2518,7 @@ class X:
                 self.navigation_gaps.append(
                     {
                         "basis": "home_reset",
-                        "reason": "initial_framing_limit",
+                        "reason": error.reason,
                         "post_continuity": "not_established",
                     }
                 )
@@ -2764,8 +2773,6 @@ class X:
                     if not a.visibility.overlaps
                 )
             remaining = max(edges, default=0) - screen.content_viewport[1]
-            if remaining <= 1:
-                raise XError("No remaining X content anchor for verified scrolling.")
             distance = min(distance, remaining * 0.75)
             # A covered or partially entering footer cannot yet identify a
             # bodyless video tail. Keep its body even if a later post would
@@ -2785,6 +2792,8 @@ class X:
             ]
             if protected:
                 distance = min(distance, min(protected) * 0.75)
+        if distance < _minimum_controlled_travel(screen.size[1]):
+            raise _ScrollTooShort
         self.phone.gesture(
             "scroll", direction, region, distance=distance, exclude=exclusions
         ).require()
@@ -2795,7 +2804,10 @@ class X:
         return self._timeline_snapshot(screen, scrolling=True)
 
     def _frame(self, screen, verified):
-        self._gesture(screen, "up")
+        try:
+            self._gesture(screen, "up")
+        except _ScrollTooShort as error:
+            raise _FramingLimit(screen, "initial_scroll_too_short") from error
         after = self._snapshot()
         if self.timeline == "search":
             self._check_timeline(after, screen, scrolling=True)

@@ -30,3 +30,16 @@ Native control labels and layout geometry are retained; the System UI window con
 `drawer-tip-manifest.json` records only these synthetic fixture hashes.
 The tests model a successful return to Home after closing the drawer; this continuation is synthetic and does not establish how a physical tip routes an outside touch.
 Caller regressions use the real Phone and TaktikDevice with fake raw transport to verify account checking, tip exclusions, source selection, and conservative failure outcomes.
+
+## Resumed Home with an anchor shorter than the minimum drag
+
+`resumed-home-short-anchor.xml` comes from a Galaxy A06 running English X `12.42.0-prod.01` on Android 16 at 720 × 1600.
+It is the screen X kept after Home startup was refused with "Requested travel is below the minimum controlled drag."
+The tab row sits partly under the status bar, the New posts pill covers the first post's handle, and that post's one-line body ends 47 pixels below the content viewport.
+A tall image and a "Who to follow" module follow, so no other text anchor is in the hierarchy.
+Three quarters of that anchor is 35 pixels, below the 52-pixel minimum controlled drag of this screen.
+Author, body, suggestion, facepile, and custom-tab text is synthetic, counts and ages are replaced, and the status-bar window keeps only its root geometry.
+All remaining node geometry and native control labels are unchanged.
+`resumed-home-manifest.json` records only the synthetic fixture hash; the raw capture and its screenshot stay local and have not received human review.
+Tests stretch this layout to 1080 × 2340 and 1440 × 3120, where the same anchor also stays below the minimum drag.
+Its use as the first framing step of the captured 1080 × 2340 startup sequence is an explicitly synthetic variant; the screens between launch and this capture were not recorded.

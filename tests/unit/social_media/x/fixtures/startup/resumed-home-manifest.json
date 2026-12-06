@@ -1,0 +1,14 @@
+{
+  "kind": "synthetic_native_layout",
+  "size": [
+    720,
+    1600
+  ],
+  "x_version": "12.42.0-prod.01",
+  "fixtures": [
+    {
+      "file": "resumed-home-short-anchor.xml",
+      "sha256": "ca5d6d3b7ecb1627629993ab6b3fa69f915cee20ddce312e8b6955180853b2af"
+    }
+  ]
+}

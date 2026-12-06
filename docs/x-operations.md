@@ -47,8 +47,15 @@ The tip remains an exclusion for underlying visibility and tap geometry; unknown
 Startup verifies the unobscured account, uses the current native drawer-close target, and requires a verified return to Home before source selection.
 A persistent tip or uncertain close outcome does not trigger another tap.
 Home startup may reset its timeline once after exhausting four initial framing attempts, using only revealed native Home controls and independently reverified timeline/post evidence.
+The same reset starts earlier when the next framing scroll would be shorter than the shared minimum controlled drag.
+That happens when X returns to the foreground in the middle of Home and the only retained text anchor ends just below the viewport top, for example a one-line body above tall media that is followed by a "Who to follow" module while the "New posts" pill covers the header.
+Each framing scroll may travel at most three quarters of the retained anchor, so such a scroll is never requested from the phone.
 The second framing search has the same bound; failed or uncertain reset actions are not repeated.
 The resulting `home_reset` navigation gap does not establish continuity through the abandoned content.
+Its `reason` is `initial_framing_limit` after four attempts and `initial_scroll_too_short` when the verified travel fell below the minimum drag.
+The short-scroll case is covered by replaying one Galaxy A06 capture (Android 16, 720 × 1600); the reset on that phone still lacks a physical run.
+`advance()` and the other verified scrolls refuse in the same condition with an `XError` and a known outcome, before any gesture.
+`resume()` then returns to the same post, and `recover()` frames again from the same feed position, so it resets Home only when that position shows no observable post.
 Search query entry verifies exact text and context before submission; the lower-level `X` also accepts `result_tab="latest"`.
 Only a recognized native empty state produces `FeedEmpty`; a missing or unsupported post does not establish an empty feed.
 Each action requires the current observation, and engagement may itself select a successor.

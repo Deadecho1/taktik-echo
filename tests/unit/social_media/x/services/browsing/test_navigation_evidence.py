@@ -6,6 +6,7 @@ from dataclasses import replace
 from unittest.mock import Mock
 
 import pytest
+from lxml import etree
 from PIL import Image
 from unit.paths import CORE
 from unit.shared.phone_interaction.test_gestures import recording_session
@@ -18,6 +19,7 @@ from unit.social_media.x.services.browsing.test_search import (
 )
 
 from scripts.eval.x_caption_validation import check_caption
+from taktik.core.shared.behavior.gesture_primitives import _minimum_controlled_travel
 from taktik.core.shared.phone_interaction import (
     InteractionCancelled,
     InteractionError,
@@ -26,6 +28,7 @@ from taktik.core.shared.phone_interaction import (
     SessionExpired,
     Status,
 )
+from taktik.core.shared.ui.geometry import bounds
 from taktik.core.social_media.x.services.browsing import expansion
 from taktik.core.social_media.x.services.browsing.browser import XBrowser
 from taktik.core.social_media.x.services.browsing.navigation import (
@@ -301,6 +304,8 @@ def test_native_motion_never_invents_forward_progress(case):
 
 STARTUP_FIXTURES = CORE / "tests/unit/social_media/x/fixtures/startup"
 TAP = (568, 1478, 660, 1500)
+RESUMED_HOME_SIZE = (720, 1600)
+RESUMED_HOME_SIZES = [RESUMED_HOME_SIZE, (1080, 2340), (1440, 3120)]
 
 
 def startup_document(name):
@@ -357,9 +362,13 @@ class StartupReplay(SearchReplay):
             self.xml = captures.pop(0)
 
 
-def test_startup_fixture_hashes():
-    manifest = json.loads((STARTUP_FIXTURES / "manifest.json").read_text())
-    assert manifest["size"] == list(SIZE)
+@pytest.mark.parametrize(
+    "name,size",
+    [("manifest.json", SIZE), ("resumed-home-manifest.json", RESUMED_HOME_SIZE)],
+)
+def test_startup_fixture_hashes(name, size):
+    manifest = json.loads((STARTUP_FIXTURES / name).read_text())
+    assert manifest["size"] == list(size)
     for item in manifest["fixtures"]:
         assert (
             hashlib.sha256((STARTUP_FIXTURES / item["file"]).read_bytes()).hexdigest()
@@ -528,3 +537,53 @@ def test_search_framing_failure_does_not_reset_home():
     with pytest.raises(XError, match="framing limit"):
         app.start("fixture_owner", "search", query="astronomy", result_tab="latest")
     assert ("tap", "Home") not in replay.events
+
+
+def resumed_home_document(name, size=RESUMED_HOME_SIZE):
+    """A screen captured at 720 x 1600, or the same layout stretched to another phone."""
+    across, down = (new / old for new, old in zip(size, RESUMED_HOME_SIZE))
+    root = etree.fromstring((STARTUP_FIXTURES / f"resumed-home-{name}.xml").read_bytes())
+    for node in root.iter("node"):
+        left, top, right, bottom = bounds(node)
+        node.set(
+            "bounds",
+            f"[{round(left * across)},{round(top * down)}]"
+            f"[{round(right * across)},{round(bottom * down)}]",
+        )
+    return etree.tostring(root, encoding="unicode")
+
+
+@pytest.mark.parametrize("size", RESUMED_HOME_SIZES)
+def test_anchor_too_short_for_a_controlled_drag_requests_no_gesture(size):
+    screen = read_screen(resumed_home_document("short-anchor", size), size)
+    (post,) = screen.posts
+    assert screen.collapsed and not post.observable
+    anchor = post.body_visibility.bounds[3] - screen.content_viewport[1]
+    assert anchor * 0.75 < _minimum_controlled_travel(size[1])
+    phone, raw, _ = recording_session(size=size)
+    with pytest.raises(XError, match="no room for a controlled scroll"):
+        X(phone)._gesture(screen, "up")
+    raw.swipe_points.assert_not_called()
+    raw.swipe.assert_not_called()
+    phone.close(home=False).require()
+
+
+def test_startup_resets_home_when_the_next_framing_scroll_would_be_too_short():
+    replay = StartupReplay()
+    replay.up = [resumed_home_document("short-anchor", SIZE)]
+    browser = XBrowser(replay.phone, {"for_you"})
+    browser.start("fixture_owner", "for_you")
+    observation = browser.observe()
+    assert observation.username == "rubana_kh"
+    gestures = [event for event in replay.events if event[0] == "gesture"]
+    assert [event[2] for event in gestures] == ["up", "down", "down"]
+    assert all(event[4] >= _minimum_controlled_travel(SIZE[1]) for event in gestures)
+    assert replay.events.count(("tap", "Home")) == 1
+    assert observation.post_context["navigation_gaps"] == [
+        {
+            "basis": "home_reset",
+            "reason": "initial_scroll_too_short",
+            "post_continuity": "not_established",
+        }
+    ]
+    replay.phone.close().require()
