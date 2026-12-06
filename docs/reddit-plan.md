@@ -18,6 +18,7 @@ Decisions made with the user:
 - Every platform, including X and Facebook, moves to the content comparison guard as part of those base steps.
 - Tests are designed and written before each milestone's implementation.
 - Unrecognized content is skipped by default instead of stopping browsing.
+- Screen-reading logic is device-independent and never specific to the phone used for testing.
 - Visit-and-return actions succeed without proving a return to the same post.
 
 - Work ships as one pull request per milestone into `main`, opened as a draft with tests first, and finished with device evidence.
@@ -177,6 +178,35 @@ This applies to `inspect_thread`, `visit_profile` and the full-screen media view
 - An unexpected dialog or overlay gets one Back attempt before browsing continues.
 - Browsing stops only when skipping is not possible: the app is not on a feed after that Back attempt, or the bounded number of skip gestures is used up without finding a recognized post.
 
+## Implementation constraint: device-independent screen logic
+
+Any logic that identifies a layout, a post, a control or a screen state must work on any phone, and not only on the phone used for testing.
+The test device is where evidence is collected; it is never an input to the logic.
+
+Rules for readers and drivers:
+
+- No literal pixel coordinate, screen size, density, status bar height or navigation bar height appears in production code.
+- Elements are recognized by structure, role, class, resource ID, and label, and by their position relative to other nodes.
+- Every distance or threshold is derived from the screen size read from the phone, or from the bounds of a related node.
+- The usable area is derived from the system bars actually present in the hierarchy, so gesture navigation and three-button navigation both work.
+- Gesture regions and tap targets are computed from the observed bounds of the element they act on.
+- Recognition never depends on how many posts fit on one screen, or on whether an element happens to be fully visible on the test device.
+
+How this is tested:
+
+- Milestone 1 adds a fixture transform that rescales every bound of a captured hierarchy to another screen size and aspect ratio.
+- Reader and driver replay tests run at the captured size and at a smaller and a larger size (for example 720 x 1600 and 1440 x 3120), and must return the same content.
+- A test fails the build if production Reddit code contains the captured device's screen dimensions.
+
+Limits of this constraint:
+
+- Physical evidence still comes from one device, so other devices are covered by replay and are not claimed as physically validated.
+- Interface language is a separate axis; the first version supports English labels only, and all label text lives in one module per reader so that another language is an addition and not a rewrite.
+- A rescaled capture changes geometry only; it cannot show a layout that a different device would arrange differently, which skip-by-default handles at run time.
+
+This applies to all new code in this plan.
+Existing X, Facebook, Instagram and TikTok readers are not rewritten for it.
+
 ## Code layout
 
 New package `taktik/core/social_media/reddit/`, mirroring Facebook's small-module split.
@@ -235,7 +265,7 @@ Every milestone runs in the same three phases.
 | 0a | `PlatformBrowser` base class | Unit tests for the base class, plus Instagram and TikTok tests over captured screens that pin their current workflow, action and guard behavior. |
 | 0b | X content comparison | Rewritten X guard tests: matching content is accepted after a feed movement, a mismatch discards the action and keeps browsing valid, expanded captions still match. |
 | 0c | Facebook content comparison | The same rewritten guard tests for Facebook, including the inline-source binding case. |
-| 1 | Foundation | Version guard refusal and permanence, app catalog entry, capture script, fixture manifest integrity, replay harness. |
+| 1 | Foundation | Version guard refusal and permanence, app catalog entry, capture script, fixture manifest integrity, replay harness, the fixture rescaling transform, and the check that no device dimension is hard-coded. |
 | 2 | Home read-only | Account verification, Home startup, field mapping (community, title, body, score parsing, age), `advance`, `recover`, skip-by-default over promoted and unknown items. |
 | 3 | Subreddit and search | Name validation, subreddit startup, query entry, Posts results, empty results, `transition`. |
 | 4 | Inspection | `read_more`, media frames, nested comment reading, profile visit, the three Back outcomes, `copy_link` and URL canonicalization. |
@@ -329,6 +359,7 @@ A milestone is done only when all of these hold.
 10. The checklist and operations guide state what is supported and what is refused.
 11. Standards review and Spec review are done, and material findings are fixed.
 12. The PR description contains the "Evidence on device" section, backed by the committed run artifacts.
+13. Every new reader and driver test that depends on geometry passes at the captured screen size and at the rescaled sizes.
 
 Steps 0a to 0c have no new device behavior to capture, so item 5 means the rewritten guard tests, and item 6 means the bounded X and Facebook runs listed under Verification.
 
