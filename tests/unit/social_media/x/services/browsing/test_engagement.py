@@ -1,5 +1,8 @@
 """Native fixture replays verify single-attempt X engagements through Phone."""
 
+from dataclasses import replace
+from unittest.mock import Mock
+
 import pytest
 from lxml import etree
 from unit.paths import CORE
@@ -12,8 +15,10 @@ from unit.social_media.x.ui.test_inspection_screen import (
 from taktik.core.shared.phone_interaction import (
     InteractionCancelled,
     InteractionError,
+    Phone,
     Status,
 )
+from taktik.core.shared.platform_browser import PlatformBrowser
 from taktik.core.social_media.x.services.browsing.browser import XBrowser, post_context
 from taktik.core.social_media.x.services.browsing.navigation import (
     X,
@@ -356,7 +361,7 @@ def test_unavailable_search_feedback_is_dismissed_without_engagement():
     assert not any(e[0] == "engage" for e in replay.events)
 
 
-def test_browser_reports_automatic_advancement_and_rejects_the_old_decision():
+def test_browser_reports_automatic_advancement_and_discards_the_old_decision():
     replay, browser = home_started(wrapper=True)
     observation = browser.observe()
     result = browser.act("not_interested", observation)
@@ -365,6 +370,7 @@ def test_browser_reports_automatic_advancement_and_rejects_the_old_decision():
     assert browser.browsing_valid
     with pytest.raises(XError, match="current post"):
         browser.act("like", observation)
+    assert browser.browsing_valid
     assert replay.events.count(("engage", "not_interested")) == 1
     assert not any(e == ("engage", "Like") for e in replay.events)
 
@@ -583,7 +589,7 @@ def test_valid_browsing_has_nothing_to_resume():
         app.resume()
 
 
-def test_browser_resume_starts_a_new_occurrence():
+def test_browser_resume_keeps_the_earlier_decision_usable():
     replay, app = started()
     browser = XBrowser(replay.phone, {"search"})
     browser.browser = app
@@ -597,3 +603,74 @@ def test_browser_resume_starts_a_new_occurrence():
     current = browser.observe()
     assert current.source_key == source.source_key
     assert current.identity != source.identity
+    assert not browser.act("like", source).advanced
+    assert replay.events.count(("engage", "Like")) == 1
+
+
+def search_browser():
+    replay, app = started()
+    browser = XBrowser(replay.phone, {"search"})
+    browser.browser = app
+    browser.workflow, browser.target, browser._valid = "search", QUERY, True
+    return replay, browser
+
+
+def test_x_browser_is_a_platform_browser():
+    assert issubclass(XBrowser, PlatformBrowser)
+
+
+def test_a_decision_from_an_earlier_occurrence_applies_to_the_same_content():
+    replay, browser = search_browser()
+    earlier = replace(browser.observe(), identity="x:0:earlier occurrence")
+    assert not browser.act("like", earlier).advanced
+    assert replay.events.count(("engage", "Like")) == 1
+
+
+@pytest.mark.parametrize(
+    "difference", [{"source_key": "another post"}, {"platform": "facebook"}]
+)
+def test_a_decision_about_another_post_is_discarded_and_browsing_stays_valid(
+    difference,
+):
+    replay, browser = search_browser()
+    source = browser.observe()
+    with pytest.raises(XError, match="current post"):
+        browser.act("like", replace(source, **difference))
+    assert not any(event[0] == "engage" for event in replay.events)
+    assert browser.browsing_valid
+    assert not browser.act("like", source).advanced
+    assert replay.events.count(("engage", "Like")) == 1
+
+
+def test_gathering_more_observations_compares_content_not_occurrence():
+    _replay, browser = search_browser()
+    source = browser.observe()
+    earlier = replace(source, identity="x:0:earlier occurrence")
+    assert browser.observe(previous=earlier).source_key == source.source_key
+    with pytest.raises(XError, match="changed while gathering"):
+        browser.observe(previous=replace(source, source_key="another post"))
+    assert browser.browsing_valid
+
+
+def test_an_action_outside_the_registry_is_unsupported_and_not_attempted():
+    replay, browser = search_browser()
+    source = browser.observe()
+    with pytest.raises(XError, match="downvote") as refused:
+        browser.act("downvote", source)
+    assert refused.value.result.status == Status.UNSUPPORTED
+    assert not any(event[0] == "engage" for event in replay.events)
+    assert browser.browsing_valid
+
+
+@pytest.mark.parametrize("requested", [[], ["home"], ["search", "reels"]])
+def test_no_workflow_or_one_outside_the_registry_is_refused(requested):
+    replay, _app = started()
+    with pytest.raises(ValueError, match="X supports for_you, following, and search"):
+        XBrowser(replay.phone, requested)
+
+
+def test_connect_refuses_unavailable_workflows_before_opening_the_phone(monkeypatch):
+    monkeypatch.setattr(Phone, "connect", Mock())
+    with pytest.raises(ValueError, match="X supports for_you, following, and search"):
+        XBrowser.connect("serial-1", ["home"])
+    Phone.connect.assert_not_called()

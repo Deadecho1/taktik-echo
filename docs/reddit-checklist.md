@@ -89,7 +89,54 @@ These exist today and are outside this milestone.
 
 ## Milestone 0b: X content comparison
 
-Not started.
+`XBrowser` adopts `PlatformBrowser`.
+An action is gated by the content of the post on screen, and no longer by the occurrence in its identity.
+The `identity` string keeps its format.
+
+Tests:
+
+- `tests/unit/social_media/x/services/browsing/test_engagement.py`
+- `tests/unit/social_media/x/services/browsing/test_expansion.py`
+- `tests/unit/social_media/x/services/browsing/test_links.py`
+- `tests/unit/social_media/x/services/browsing/test_inspection_visits.py`
+- `tests/unit/scripts/eval/test_x_link_validation.py`
+- `tests/unit/scripts/eval/test_x_media_validation.py`
+
+### New behavior
+
+- [ ] `test written` `XBrowser` is a `PlatformBrowser`.
+- [ ] `test written` A decision from an earlier occurrence applies to the same content.
+- [ ] `test written` A decision about another post, or for another platform, is discarded and browsing stays valid.
+- [ ] `test written` After an action advanced the feed, the old decision is discarded and browsing stays valid.
+- [ ] `test written` After `resume()`, the decision made before the refusal is still usable.
+- [ ] `test written` `observe(previous=...)` compares content, and a mismatch leaves browsing valid.
+- [ ] `test written` `read_more` for another post is discarded before any input.
+- [ ] `test written` `copy_link` for another post is discarded before Share opens.
+- [ ] `test written` `copy_link` works for a decision from an earlier occurrence.
+- [ ] `test written` `visit_profile` for another post is discarded and browsing stays valid.
+- [ ] `test written` The media check of the evaluation script is not selected for another post, and browsing stays valid.
+- [ ] `test written` The link check of the evaluation script discards a decision about another post.
+
+### Behavior that must not change (these tests pass before and after)
+
+- [ ] `passing` The observation made before `read_more` still names the expanded post.
+- [ ] `passing` An action outside the registry is unsupported and not attempted.
+- [ ] `passing` No workflow, or one outside the registry, is refused.
+- [ ] `passing` `connect` refuses unavailable workflows before it opens the phone.
+- [ ] `passing` Every other X test, unedited.
+
+### Device run
+
+- [ ] `pending` One bounded run on X: start, observe, a Like that is then restored, advance, clean close.
+
+### Documents to update with the implementation
+
+- `docs/verified-browsing.md`, where it says an observation from before recovery cannot be used.
+- `docs/x-operations.md`, where it describes occurrences and `resume()`.
+
+### Known limit accepted with this guard
+
+Two posts with the same author and text have the same content key, so a decision about one applies to the other.
 
 ## Milestone 0c: Facebook content comparison
 

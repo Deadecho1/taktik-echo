@@ -292,8 +292,8 @@ def test_browser_inspection_preserves_identity_and_supplies_explicit_frames(over
     assert after.post_context["media_inspection"]["partial"] is overlaid
     assert after.caption == before.caption and not after.caption_expanded
     with pytest.raises(XError):
-        browser.visit_profile(replace(after, identity="stale"))
-    assert not browser.browsing_valid
+        browser.visit_profile(replace(after, source_key="another post"))
+    assert browser.browsing_valid
 
 
 def test_browser_retains_attributed_inspection_context_until_recovery():
