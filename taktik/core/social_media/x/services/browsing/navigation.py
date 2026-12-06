@@ -48,6 +48,10 @@ class XError(InteractionError):
     """X could not establish a navigation or browsing outcome."""
 
 
+class XNetworkUnavailable(XError):
+    """X shows its "No connection" bar; nothing was sent and the app is fine."""
+
+
 class _FramingLimit(XError):
     def __init__(self, screen):
         super().__init__("No observable X post within the framing limit.")
@@ -2336,6 +2340,8 @@ class X:
         size = self.phone.read("size")
         xml = self.phone.read("hierarchy")
         result = read_screen(xml, size)
+        if result.waiting_for == "network_connection":
+            raise XNetworkUnavailable(result.reason)
         if result.kind == "detail" and result.detail.main_post is None:
             from ...ui.detail import combine_hierarchies
             from ...ui.screen import _Unsupported
