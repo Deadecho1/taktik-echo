@@ -129,7 +129,7 @@ Tests:
 
 The run is `scripts/eval/guard_validation.py`, covered by `tests/unit/scripts/eval/test_guard_validation.py`.
 It ran on a Galaxy A06 (SM-A065F), Android 16, 720 x 1600, X `12.42.0-prod.01`, search workflow.
-Screenshots and the run log are local, under `tests/smoke/reddit-plan/0b-x-guard/run-06/`.
+Screenshots and the run log are local, under `tests/smoke/reddit-plan/0b-x-guard/run-06/`; runs 01 to 10 are kept next to it, failed ones included.
 
 - [x] `validated on device` Start verifies the account and opens the search results.
 - [x] `validated on device` After `recover()`, the decision made before it likes the same post once.
@@ -148,10 +148,18 @@ Two posts with the same author and text have the same content key, so a decision
 
 ### Found on the device, outside this milestone
 
-- X search taps the query field before Taktik Keyboard is selected, so on a phone whose own keyboard is active the start is refused.
+Each has its own issue and a fix in progress in its own pull request.
+
+- #32: X search taps the query field before Taktik Keyboard is selected, so on a phone whose own keyboard is active the start is refused.
   The run selects Taktik Keyboard before the session.
-- X cannot frame its first post when the app resumes in the middle of Home with a collapsed top bar on this screen size.
-  The run starts from a freshly started app.
+- #33: X cannot frame its first post when the app resumes in the middle of Home with a collapsed top bar on this screen size.
+  The run can start from a freshly started app (`--fresh-app`).
+- #34: An advance after recovery was refused once as ambiguous, over tall media posts (run 07).
+- #35: A search start was refused once while the results page was still blank (run 10).
+
+The Top results change order between a search and its repeat.
+When the observed post is not found again after recovery, the run ends as `incomplete`: every step passed, but only the discard path was shown (runs 05 and 08).
+Run 06 found the post again and shows the accepted path.
 
 ## Milestone 0c: Facebook content comparison
 
