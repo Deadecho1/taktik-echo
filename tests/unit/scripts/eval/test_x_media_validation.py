@@ -315,13 +315,13 @@ def test_changes_between_selection_and_dispatch_are_not_swallowed(failure):
     assert replay.events == events and not browser.browsing_valid
 
 
-def test_stale_observation_cannot_select_a_check():
+def test_observation_of_another_post_cannot_select_a_check():
     replay, browser = started(image=True, wrapper=True)
-    source = replace(browser.observe(), identity="stale")
+    source = replace(browser.observe(), source_key="another post")
     events = list(replay.events)
     with pytest.raises(XError):
         select_media_check(browser, source, features={}, skipped=lambda _: None)
-    assert replay.events == events and not browser.browsing_valid
+    assert replay.events == events and browser.browsing_valid
 
 
 @pytest.mark.parametrize("state", ["empty", "covered", "unsupported"])

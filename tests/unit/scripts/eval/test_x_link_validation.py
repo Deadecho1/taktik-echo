@@ -235,7 +235,7 @@ def test_unusable_native_geometry_defers_without_trying_the_action(problem):
 
 
 @pytest.mark.parametrize(
-    "problem", ["stale", "platform", "source", "context", "account"]
+    "problem", ["another_post", "platform", "source", "context", "account"]
 )
 @pytest.mark.parametrize("stage", ["selection", "execution"])
 def test_changed_decisions_or_context_stop_without_deferral_or_credit(problem, stage):
@@ -245,8 +245,8 @@ def test_changed_decisions_or_context_stop_without_deferral_or_credit(problem, s
     task = select_copy_link_check(
         browser, observation, features=features, skipped=skipped.append
     )
-    if problem == "stale":
-        browser._occurrence += 1
+    if problem == "another_post":
+        observation.source_key = "another post"
     elif problem == "platform":
         observation.platform = "instagram"
     elif problem == "source":
@@ -263,7 +263,8 @@ def test_changed_decisions_or_context_stop_without_deferral_or_credit(problem, s
         else:
             task[1]()
     assert not features and not skipped and not raw.actions
-    assert not browser.browsing_valid
+    only_the_decision_was_discarded = problem in ("another_post", "platform")
+    assert browser.browsing_valid is only_the_decision_was_discarded
 
 
 @pytest.mark.parametrize("stage", ["selection", "execution", "share", "copy"])
