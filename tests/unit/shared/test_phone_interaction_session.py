@@ -749,3 +749,39 @@ def test_keyboard_preflight_prevents_connecting_an_unprepared_phone(monkeypatch)
     with pytest.raises(InteractionError, match="Taktik Keyboard is required"):
         Phone.connect(phone._backend.serial)
     manager.assert_not_called()
+
+
+HOME_ACTIVITY = (
+    "priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true\n"
+    "example.home/.HomeActivity"
+)
+
+
+def home_screen_session(foreground):
+    phone, raw, _ = session()
+    # uiautomator answers False to a Home press that causes no window update.
+    raw.press = Mock(return_value=False)
+    raw.app_current = Mock(return_value={"package": foreground})
+    answer_settings = raw.shell.side_effect
+
+    def shell(args, **kwargs):
+        if args[:3] == ["cmd", "package", "resolve-activity"]:
+            return SimpleNamespace(output=HOME_ACTIVITY, exit_code=0)
+        return answer_settings(args, **kwargs)
+
+    raw.shell.side_effect = shell
+    return phone, raw
+
+
+def test_close_on_the_home_screen_verifies_the_launcher_in_front():
+    phone, raw = home_screen_session(foreground="example.home")
+    result = phone.close()
+    assert result.status == Status.SUCCESS, result.detail
+    raw.press.assert_called_once_with("home")
+
+
+def test_rejected_home_away_from_the_launcher_stays_uncertain():
+    phone, _ = home_screen_session(foreground="example.app")
+    result = phone.close()
+    assert result.status == Status.UNCERTAIN
+    assert "rejected" in result.detail
