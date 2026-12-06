@@ -107,6 +107,20 @@ The stopped sequence has no observable successor; its separate 114-pixel continu
 The public browser regression retains real Phone/TaktikDevice execution and verifies the unchanged stationary and total gesture bounds, visibility, continuity, interruption, and exclusion checks.
 `navigation/successor-approach-manifest.json` contains only synthetic fixture integrity hashes.
 
+`navigation/bodyless-tagged-image.xml` keeps the full 720 × 1600 layout of a search result screen from a Galaxy A06 on Android 16 with X `12.42.0-prod.01`, read right after a refused advance.
+A captionless post that is one tall described image has just revealed its tagged-account label while the floating composer covers its Bookmark control, so the reader rejects it.
+The two-image tail above it is rejected too, and the entering post below is still cut by the screen edge.
+Every result repeats one author row, so the age label is the only unique text the screen shares with the one before it.
+All identities, captions, image descriptions, the tag label, counts and ages are synthetic; the status bar keeps only its geometry.
+The screen before the gesture was not captured.
+Tests rebuild it as an explicitly synthetic 334-pixel earlier position, the distance in the run's gesture log, and add a separate synthetic 300-pixel continuation.
+
+`navigation/described-image-before.xml` and `navigation/described-image-after.xml` are one gesture of a later run on the same phone, read by the browser before and after its scroll.
+A post with a caption and one described image moves 335 pixels while the video post above it loses its header.
+The pair is not synthetic in geometry: ordered posts, native text alone and the described image alone all give the same movement.
+Its identities, captions, image description, counts and ages are synthetic, and the caption cut by `Show more` keeps that native marker.
+`navigation/described-image-manifest.json` contains only the synthetic fixture integrity hashes of these three files; the raw captures stay in local diagnostics.
+
 The `links/fullscreen-dismissal-*.xml` fixtures use synthetic identities, post text, clipboard URLs, counts, ages, and system labels while preserving native window geometry and required control semantics.
 The sequence covers Share, Copy link, the receipt, an inert empty full-screen System UI window, and its disappearance with unchanged X content.
 The empty window contributes full occlusion and no actionable or observable evidence.

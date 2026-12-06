@@ -113,6 +113,8 @@ def _scroll_motion(before, after):
     """Measure native list movement without asserting post identity or content.
 
     Unique exact text and horizontal geometry must agree on vertical motion.
+    The description of an image is such text, so a post that is one tall image
+    still supplies an anchor where every result repeats the same author row.
     Clamped edges, repeated text and numeric counts cannot supply a match.
     This permits navigation past an unsupported post, never its observation.
     """
@@ -157,11 +159,13 @@ def _scroll_motion(before, after):
             for rect in visibility.overlaps
         )
 
-    old_counts = Counter(key(a) for a in before.scroll_anchors)
-    new_counts = Counter(key(a) for a in after.scroll_anchors)
-    old = {key(a): a for a in before.scroll_anchors if old_counts[key(a)] == 1}
+    old_anchors = (*before.scroll_anchors, *before.media_anchors)
+    new_anchors = (*after.scroll_anchors, *after.media_anchors)
+    old_counts = Counter(key(a) for a in old_anchors)
+    new_counts = Counter(key(a) for a in new_anchors)
+    old = {key(a): a for a in old_anchors if old_counts[key(a)] == 1}
     measurements = []
-    for b in after.scroll_anchors:
+    for b in new_anchors:
         a = old.get(key(b))
         if a is None or new_counts[key(b)] != 1:
             continue
