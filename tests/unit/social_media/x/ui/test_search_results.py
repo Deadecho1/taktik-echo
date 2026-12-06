@@ -7,7 +7,7 @@ from lxml import etree
 from unit.paths import CORE
 
 from taktik.core.social_media.x.services.browsing.navigation import scroll_region
-from taktik.core.social_media.x.ui.screen import read_screen
+from taktik.core.social_media.x.ui.screen import PACKAGE, read_screen
 
 FIXTURE = CORE / "tests/unit/social_media/x/fixtures/search/results-standalone.xml"
 SIZE = (1080, 2340)
@@ -110,3 +110,56 @@ def test_ambiguous_passage_never_enters_pending(mutation):
     screen = read_screen(etree.tostring(root), (1080, 2340))
     assert not screen.fragments and not screen.posts
     assert screen.rejected_posts
+
+
+OFFLINE_FIXTURE = CORE / "tests/unit/social_media/x/fixtures/search/results-offline.xml"
+OFFLINE_SIZE = (720, 1600)
+HOME_FIXTURE = CORE / "tests/unit/social_media/x/fixtures/search/for-you.xml"
+
+
+def _offline_bar():
+    root = etree.parse(str(OFFLINE_FIXTURE)).getroot()
+    return root.xpath('.//*[@resource-id="ConnectivityStatusBar"]')[0]
+
+
+def _without_offline_bar():
+    root = etree.parse(str(OFFLINE_FIXTURE)).getroot()
+    bar = root.xpath('.//*[@resource-id="ConnectivityStatusBar"]')[0]
+    bar.getparent().remove(bar)
+    return root
+
+
+def test_captured_no_connection_bar_reads_as_offline():
+    screen = read_screen(OFFLINE_FIXTURE.read_text(), OFFLINE_SIZE)
+    assert screen.kind == "unsupported"
+    assert screen.waiting_for == "network_connection"
+    assert screen.reason == "X has no network connection."
+
+
+def test_results_without_the_bar_read_as_before():
+    screen = read_screen(etree.tostring(_without_offline_bar()), OFFLINE_SIZE)
+    assert screen.waiting_for is None
+    assert screen.reason == "Expected one floating composer; found 0."
+
+
+def test_no_connection_bar_over_home_reads_as_offline():
+    root = etree.parse(str(HOME_FIXTURE)).getroot()
+    window = root.xpath(f'./node[@package="{PACKAGE}"]')[0]
+    window.append(deepcopy(_offline_bar()))
+    screen = read_screen(etree.tostring(root), SIZE)
+    assert screen.waiting_for == "network_connection"
+
+
+@pytest.mark.parametrize("mutation", ["other_label", "hidden", "plain_text"])
+def test_only_a_visible_no_connection_bar_means_offline(mutation):
+    root = etree.parse(str(OFFLINE_FIXTURE)).getroot()
+    bar = root.xpath('.//*[@resource-id="ConnectivityStatusBar"]')[0]
+    if mutation == "other_label":
+        bar[0].set("text", "Back online")
+    elif mutation == "hidden":
+        bar.set("visible-to-user", "false")
+    else:
+        bar.set("resource-id", "")
+    screen = read_screen(etree.tostring(root), OFFLINE_SIZE)
+    assert screen.waiting_for is None
+    assert screen.reason == "Expected one floating composer; found 0."

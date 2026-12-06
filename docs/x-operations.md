@@ -116,6 +116,15 @@ Before consumer adoption, publish the tested complete fork revision and pin that
 The open native-ad and human-review requirements remain explicit merge/release considerations even when automated checks pass.
 Preparing or publishing the extension branch does not update consumer pins or establish those missing evidence claims.
 
+## No network connection
+
+When the phone has no network, X lays its native "No connection" bar over the open screen.
+The reader recognizes that visible `ConnectivityStatusBar` with its `No connection` label in the X window, and reads the screen as offline instead of trying to read its partly covered layout.
+Every read through the session raises `XNetworkUnavailable` ("X has no network connection.") before any further input, so a start, an observe or an advance fails the same way.
+Browsing does not stay valid: like every other failed operation, the failure invalidates the browsing context.
+The failure is a known outcome, not an uncertain one, so once the network is back `resume()` can continue from the same selected post, and `recover()` remains available otherwise.
+A start that fails this way left no verified context, so the caller simply starts again.
+
 ## Resuming after a refusal
 
 `resume()` continues after a refusal without repeating account verification.
