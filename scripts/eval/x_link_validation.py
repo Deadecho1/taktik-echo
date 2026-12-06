@@ -22,7 +22,7 @@ def select_copy_link_check(browser, observation, *, features, skipped):
         return None
     app = browser.browser
     with app._operation():
-        browser._selected(observation)
+        browser._current(observation)
         source = _source(app)
     try:
         _control(source.actions, "Share")

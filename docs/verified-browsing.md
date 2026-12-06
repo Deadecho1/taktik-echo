@@ -16,8 +16,9 @@ It declares the shared operations (`connect`, `start`, `transition`, `observe`, 
 Enabled workflows must come from `PLATFORM_WORKFLOWS`, and `connect` checks them before it opens the phone.
 An action outside `PLATFORM_ACTIONS` is refused before the screen is read.
 An action runs only while the post on screen has the content of the observation it was decided on; otherwise that one action is discarded and browsing continues.
-Instagram and TikTok use this base today, and both still accept an empty workflow set, which is how the logged-in account is read.
-X and Facebook still gate actions by occurrence identity until they move to the same guard.
+Instagram, TikTok and X use this base today.
+Instagram and TikTok still accept an empty workflow set, which is how the logged-in account is read.
+Facebook still gates actions by occurrence identity until it moves to the same guard.
 
 `taktik.core.shared.phone_interaction.Phone` owns a single device session and uses the existing Taktik device, gesture, and keyboard helpers.
 Mutations return a result that must be checked, and uncertain execution must not be blindly retried.
@@ -155,7 +156,7 @@ Account verification, deadlines, cancellation, reservations, locks, keyboard res
 The [engagement validation record](validation/2026-11-19-x-engagement.md) records physical evidence and remaining review limits.
 
 `X.copy_link()` returns the selected outer post's native `PostLink(source_key, author, post_id, url)` after a verified Share/Copy link round trip.
-`XBrowser.copy_link(observation)` also checks the observation identity and supplies `native_post_id` and `post_url` on subsequent observations of that occurrence.
+`XBrowser.copy_link(observation)` also checks the observation against the selected post and supplies `native_post_id` and `post_url` on subsequent observations of that occurrence.
 The operation is explicit; ordinary observations leave these fields unknown.
 It copies to the Android clipboard, requires a fresh native clipboard receipt after an independently checked Share sheet, matches the outer author, and verifies the original post and browsing context again.
 Repeated copies of the same URL require a new receipt; a retained clipboard string alone is insufficient.
@@ -232,14 +233,16 @@ The returned observation records `home_reset` in `navigation_gaps`, with post co
 This can abandon a retained expanded caption; it does not complete that caption or restore its original occurrence.
 Search startup, engagement successor selection, and unexpected framing errors do not use this reset.
 An ineffective reset, uncertain tap, cancellation, or deadline still terminates the operation without another reset attempt.
-An observation from before recovery cannot be used to act on that new occurrence, even if the same post reappears.
+An observation from before recovery still authorizes an action when the same post is selected again.
+An observation of another post discards that one action with "The X decision does not refer to the current post.", sends no input, and leaves browsing valid.
+The occurrence number in `identity` is bookkeeping for the consumer and gates nothing.
 An already complete caption is a verified no-op.
 The [expansion validation record](validation/2026-11-17-x-expansion.md) documents the physical inline expansion/detail-return run and the remaining visibility limits.
 
 `X.inspect_media(index=0, frame_count=1, interval=1.0)` captures a verified native image gallery or the uncovered, visible part of an inline video/GIF.
 It verifies source or gallery evidence around each frame and reports the crop and whether the inline media is partial.
 The gallery's caption metadata can retain text beyond the visibly shortened caption and is never presented as expanded text.
-`XBrowser.visit_profile(observation)`, `inspect_thread(observation, ...)`, and `inspect(observation, ...)` also validate the source observation identity.
+`XBrowser.visit_profile(observation)`, `inspect_thread(observation, ...)`, and `inspect(observation, ...)` also check the observation against the selected post.
 Explicit media inspection supplies frames and `post_context.media_inspection` on the next observation while retaining its identity and caption.
 
 Successful visits verify the prior browsing context and selected occurrence after native Back navigation.
