@@ -27,56 +27,56 @@ Tests:
 
 ### Base class
 
-- [ ] `test written` A browser that lacks `start`, `transition`, `observe`, `act` or `advance` cannot be built.
-- [ ] `test written` Enabled workflows are kept as a set.
-- [ ] `test written` An empty workflow set, or a workflow outside the registry, is refused with the platform's message.
-- [ ] `test written` `connect` opens the phone and enables the requested workflows.
-- [ ] `test written` `connect` refuses unavailable workflows before it opens the phone.
-- [ ] `test written` An action on the observed post runs.
-- [ ] `test written` An action outside the registry is unsupported and is not performed.
-- [ ] `test written` An action on another post is discarded with the platform's error.
-- [ ] `test written` A discarded action leaves browsing usable.
-- [ ] `test written` An earlier decision applies once its post is back on screen.
-- [ ] `test written` The expanded-caption allowance reaches the platform comparison.
+- [x] `passing` A browser that lacks `start`, `transition`, `observe`, `act` or `advance` cannot be built.
+- [x] `passing` Enabled workflows are kept as a set.
+- [x] `passing` An empty workflow set, or a workflow outside the registry, is refused with the platform's message.
+- [x] `passing` `connect` opens the phone and enables the requested workflows.
+- [x] `passing` `connect` refuses unavailable workflows before it opens the phone.
+- [x] `passing` An action on the observed post runs.
+- [x] `passing` An action outside the registry is unsupported and is not performed.
+- [x] `passing` An action on another post is discarded with the platform's error.
+- [x] `passing` A discarded action leaves browsing usable.
+- [x] `passing` An earlier decision applies once its post is back on screen.
+- [x] `passing` The expanded-caption allowance reaches the platform comparison.
 
 ### Instagram adopts the base class
 
 New behavior:
 
-- [ ] `test written` `Instagram` is a `PlatformBrowser`.
-- [ ] `test written` An action outside the registry is refused before the screen is read, with its message and status unchanged.
+- [x] `passing` `Instagram` is a `PlatformBrowser`.
+- [x] `passing` An action outside the registry is refused before the screen is read, with its message and status unchanged.
 
-Behavior that must not change (these tests pass before and after):
+Behavior that did not change (these tests passed before and after):
 
-- [ ] `passing` Like taps the observed post once and is confirmed.
-- [ ] `passing` Like on an already liked post sends nothing.
-- [ ] `passing` An earlier decision applies once its post is back on screen.
-- [ ] `passing` An action on another post is discarded without input.
-- [ ] `passing` A discarded action leaves browsing usable.
-- [ ] `passing` `skip` and `watch` return without reading the screen.
-- [ ] `passing` A disabled workflow is refused at `transition`.
-- [ ] `passing` No workflow is needed to build the browser.
-- [ ] `passing` Workflows outside the registry are not checked at construction.
-- [ ] `passing` `connect` opens the phone with the requested workflows.
+- [x] `passing` Like taps the observed post once and is confirmed.
+- [x] `passing` Like on an already liked post sends nothing.
+- [x] `passing` An earlier decision applies once its post is back on screen.
+- [x] `passing` An action on another post is discarded without input.
+- [x] `passing` A discarded action leaves browsing usable.
+- [x] `passing` `skip` and `watch` return without reading the screen.
+- [x] `passing` A disabled workflow is refused at `transition`.
+- [x] `passing` No workflow is needed to build the browser.
+- [x] `passing` Workflows outside the registry are not checked at construction.
+- [x] `passing` `connect` opens the phone with the requested workflows.
 
 ### TikTok adopts the base class
 
 New behavior:
 
-- [ ] `test written` `TikTok` is a `PlatformBrowser`.
-- [ ] `test written` An action outside the registry is refused before the screen is read, with its message and status unchanged.
-- [ ] `test written` `connect` refuses unavailable workflows before it opens the phone.
+- [x] `passing` `TikTok` is a `PlatformBrowser`.
+- [x] `passing` An action outside the registry is refused before the screen is read, with its message and status unchanged.
+- [x] `passing` `connect` refuses unavailable workflows before it opens the phone.
 
-Behavior that must not change (these tests pass before and after):
+Behavior that did not change (these tests passed before and after):
 
-- [ ] `passing` An action on the observed post passes the guard.
-- [ ] `passing` An earlier decision applies once its post is back on screen.
-- [ ] `passing` An action on another post is discarded without input.
-- [ ] `passing` A discarded action leaves browsing usable.
-- [ ] `passing` An excluded observation authorizes no action.
-- [ ] `passing` A disabled workflow is refused at `transition`.
-- [ ] `passing` No workflow is needed to build the browser.
-- [ ] `passing` A workflow outside the registry is refused at construction.
+- [x] `passing` An action on the observed post passes the guard.
+- [x] `passing` An earlier decision applies once its post is back on screen.
+- [x] `passing` An action on another post is discarded without input.
+- [x] `passing` A discarded action leaves browsing usable.
+- [x] `passing` An excluded observation authorizes no action.
+- [x] `passing` A disabled workflow is refused at `transition`.
+- [x] `passing` No workflow is needed to build the browser.
+- [x] `passing` A workflow outside the registry is refused at construction.
 
 ### Known gaps left as they are
 

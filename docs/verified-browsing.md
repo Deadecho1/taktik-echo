@@ -11,6 +11,14 @@ Optional `native_post_id` and `post_url` fields carry independently verified nat
 The module also exposes supported workflows and actions so consumers can reject unavailable operations before execution.
 It contains no model policy, learning, persona configuration, or retained history.
 
+`taktik.core.shared.platform_browser.PlatformBrowser` is the abstract base of the platform browsers.
+It declares the shared operations (`connect`, `start`, `transition`, `observe`, `act`, `advance`) and owns three checks.
+Enabled workflows must come from `PLATFORM_WORKFLOWS`, and `connect` checks them before it opens the phone.
+An action outside `PLATFORM_ACTIONS` is refused before the screen is read.
+An action runs only while the post on screen has the content of the observation it was decided on; otherwise that one action is discarded and browsing continues.
+Instagram and TikTok use this base today, and both still accept an empty workflow set, which is how the logged-in account is read.
+X and Facebook still gate actions by occurrence identity until they move to the same guard.
+
 `taktik.core.shared.phone_interaction.Phone` owns a single device session and uses the existing Taktik device, gesture, and keyboard helpers.
 Mutations return a result that must be checked, and uncertain execution must not be blindly retried.
 Account and post-state verification remain the platform service's responsibility.
