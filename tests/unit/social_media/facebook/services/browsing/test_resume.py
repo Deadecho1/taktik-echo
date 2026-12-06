@@ -4,6 +4,7 @@ import pytest
 from unit.social_media.facebook.replay import Replay, xml
 from unit.social_media.facebook.test_browser import ACCOUNT
 
+from taktik.core.shared.browsing import ActionResult
 from taktik.core.shared.phone_interaction import InteractionError, Status
 from taktik.core.social_media.facebook.services.browsing import FacebookBrowser
 
@@ -27,7 +28,7 @@ def refused(monkeypatch):
     return replay, browser, source
 
 
-def test_resume_keeps_the_account_and_starts_a_new_occurrence(refused):
+def test_resume_keeps_the_account_and_the_decision_made_before_the_refusal(refused):
     replay, browser, source = refused
     launches, taps = len(replay.launches), len(replay.taps)
     browser.resume()
@@ -36,8 +37,8 @@ def test_resume_keeps_the_account_and_starts_a_new_occurrence(refused):
     current = browser.observe()
     assert current.source_key == source.source_key
     assert current.identity != source.identity
-    with pytest.raises(InteractionError):
-        browser.set_saved(source)
+    assert browser.act("skip", source) == ActionResult()
+    assert (len(replay.launches), len(replay.taps)) == (launches, taps)
 
 
 def test_resumed_browsing_advances_past_the_refused_post(refused):

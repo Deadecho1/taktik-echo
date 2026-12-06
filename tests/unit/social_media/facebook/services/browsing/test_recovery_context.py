@@ -5,6 +5,7 @@ from unit.social_media.facebook.replay import Replay, xml
 from unit.social_media.facebook.test_browser import ACCOUNT
 from unit.social_media.facebook.test_search import search as search_fixture
 
+from taktik.core.shared.browsing import ActionResult
 from taktik.core.shared.phone_interaction import (
     InteractionCancelled,
     InteractionError,
@@ -102,9 +103,10 @@ def test_recovery_after_interrupted_transition_commits_the_verified_destination(
     inputs = len(replay.taps), len(replay.gestures), len(replay.launches)
     browser.transition(workflow)
     assert inputs == (len(replay.taps), len(replay.gestures), len(replay.launches))
-    with pytest.raises(InteractionError, match="stale occurrence"):
+    with pytest.raises(InteractionError, match="does not refer to the current post"):
         browser.copy_link(previous)
     assert inputs == (len(replay.taps), len(replay.gestures), len(replay.launches))
+    assert browser.browsing_valid
 
 
 @pytest.mark.parametrize("previous_query", [None, "astronomy"])
@@ -232,7 +234,9 @@ def test_failed_recovery_does_not_commit_the_pending_public_context(
     assert before == (len(replay.taps), len(replay.gestures))
 
 
-def test_same_workflow_recovery_rejects_the_old_occurrence(browser_replay, monkeypatch):
+def test_same_workflow_recovery_keeps_the_earlier_decision_usable(
+    browser_replay, monkeypatch
+):
     replay, browser = browser_replay
     browser.start(ACCOUNT, "home")
     previous = browser.observe()
@@ -245,5 +249,6 @@ def test_same_workflow_recovery_rejects_the_old_occurrence(browser_replay, monke
     recovered = browser.observe()
     assert recovered.source_key == previous.source_key
     assert recovered.identity != previous.identity
-    with pytest.raises(InteractionError, match="stale occurrence"):
-        browser.copy_link(previous)
+    inputs = len(replay.taps), len(replay.gestures), len(replay.launches)
+    assert browser.act("skip", previous) == ActionResult()
+    assert inputs == (len(replay.taps), len(replay.gestures), len(replay.launches))

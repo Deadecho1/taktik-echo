@@ -158,7 +158,10 @@ def test_new_full_width_link_requires_recovery_without_caption_credit(
         assert browser.browsing_valid and current.identity != source.identity
         assert "text_inspection" not in current.post_context
         assert "More profile settings" in replay.taps
-        with pytest.raises(InteractionError):
+        with pytest.raises(
+            InteractionError, match="does not refer to the current post"
+        ):
             browser.read_more(source)
+        assert browser.browsing_valid
     finally:
         replay.phone.close().require()

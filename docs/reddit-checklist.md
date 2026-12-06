@@ -93,7 +93,58 @@ Not started.
 
 ## Milestone 0c: Facebook content comparison
 
-Not started.
+`FacebookBrowser` adopts `PlatformBrowser`.
+An action is gated by the content of the post on screen, and no longer by the occurrence in its identity.
+The `identity` string keeps its format.
+
+Tests:
+
+- `tests/unit/social_media/facebook/services/browsing/test_content_guard.py` (new)
+- `tests/unit/social_media/facebook/services/browsing/test_lifecycle.py`
+- `tests/unit/social_media/facebook/services/browsing/test_recovery_context.py`
+- `tests/unit/social_media/facebook/services/browsing/test_resume.py`
+- `tests/unit/social_media/facebook/services/browsing/test_detail_close.py`
+- `tests/unit/social_media/facebook/test_caption_columns.py`
+- `tests/unit/social_media/facebook/test_inline_media_return.py`
+
+### New behavior
+
+- [ ] `test written` `FacebookBrowser` is a `PlatformBrowser`.
+- [ ] `test written` A decision from an earlier occurrence applies to the same content: a Like decided before `recover()` runs once after it.
+- [ ] `test written` A decision about another post, or for another platform, is discarded without input and browsing stays valid.
+- [ ] `test written` After `advance()`, the old decision is discarded and a new one runs.
+- [ ] `test written` `observe(previous=...)` compares content, and a mismatch leaves browsing valid.
+- [ ] `test written` An observation made by another browser session applies to the same content.
+- [ ] `test written` After recovery onto the same post, the earlier decision is usable.
+- [ ] `test written` After recovery onto another workflow, the earlier decision is discarded without input and browsing stays valid.
+- [ ] `test written` After `resume()`, the decision made before the refusal is usable.
+- [ ] `test written` After Close recovery from a post detail, a decision about the abandoned post is discarded and browsing stays valid.
+- [ ] `test written` After recovery from an abandoned expanded caption, `read_more` for the abandoned post is discarded and browsing stays valid.
+- [ ] `test written` With an inline source binding, a decision about another post is discarded and the binding survives.
+
+### Behavior that must not change (these tests pass before and after)
+
+- [ ] `passing` With an inline source binding, the observation made before `read_more` still names the post.
+- [ ] `passing` With an inline source binding, any other failed operation, an unsupported action included, discards the binding and requires recovery.
+- [ ] `passing` A changed bound native source is refused before the next input.
+- [ ] `passing` An action outside the registry is unsupported and not attempted.
+- [ ] `passing` No workflow, or one outside the registry, is refused.
+- [ ] `passing` `connect` refuses unavailable workflows before it reaches the device.
+- [ ] `passing` Every other Facebook test, unedited.
+
+### Device run
+
+- [ ] `pending` One bounded run on Facebook: start, observe, a Like that is then restored, advance, clean close.
+
+### Documents to update with the implementation
+
+- `docs/facebook-operations.md`, where it says observations from earlier occurrences remain stale or unusable.
+- `docs/verified-browsing.md`, where it says X and Facebook still gate actions by occurrence identity.
+
+### Known limits accepted with this guard
+
+Two posts with the same content key cannot be told apart, so a decision about one applies to the other.
+An inspection that ends on another post still invalidates browsing, because that is a failed return and not a decision about another post.
 
 ## Milestone 1: Foundation
 

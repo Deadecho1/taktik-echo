@@ -1,9 +1,10 @@
-"""Refusal, interruption and stale decisions at public and lower-level boundaries."""
+"""Refusal, interruption and earlier decisions at public and lower-level boundaries."""
 
 import pytest
 from unit.social_media.facebook.replay import Replay
 from unit.social_media.facebook.test_browser import ACCOUNT
 
+from taktik.core.shared.browsing import ActionResult
 from taktik.core.shared.phone_interaction import (
     InteractionCancelled,
     InteractionError,
@@ -93,12 +94,14 @@ def test_interruption_escapes_operation_families_before_mutation(
     replay.phone.close().require()
 
 
-def test_observation_from_another_browser_session_is_stale(running):
+def test_observation_from_another_browser_session_applies_to_the_same_content(
+    running,
+):
     replay, _browser, observation = running
     other = FacebookBrowser(replay.phone, {"reels"})
     other.start(ACCOUNT, "reels")
-    with pytest.raises(InteractionError, match="stale occurrence"):
-        other.set_liked(observation)
+    assert other.observe().identity != observation.identity
+    assert other.act("skip", observation) == ActionResult()
 
 
 def test_recovery_rechecks_account_and_creates_a_new_occurrence(running):

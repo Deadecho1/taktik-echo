@@ -1,11 +1,14 @@
 """A captured inline return reveals a Photo absent from the initial hierarchy."""
 
+from dataclasses import replace
+
 import pytest
 from lxml import etree
 from unit.social_media.facebook.replay import Replay, with_home_chrome, xml
 from unit.social_media.facebook.test_browser import ACCOUNT
 
 from scripts.eval.facebook_validation import Coverage, check_caption
+from taktik.core.shared.phone_interaction import InteractionError
 from taktik.core.social_media.facebook.services.browsing import FacebookBrowser
 from taktik.core.social_media.facebook.ui.screen import read_screen
 
@@ -372,6 +375,19 @@ def test_failed_operation_discards_binding_and_requires_recovery(running, action
     assert browser._source_binding is None
     assert browser._retained == {}
     assert len(replay.taps) == 2
+
+
+def test_decision_about_another_post_is_discarded_and_the_binding_survives(running):
+    replay, browser, original = running
+    browser.read_more(original, max_scrolls=8)
+    binding = browser._source_binding
+    taps = len(replay.taps)
+    with pytest.raises(InteractionError, match="does not refer to the current post"):
+        browser.act("like", replace(original, source_key="another post"))
+    assert browser.browsing_valid
+    assert browser._source_binding == binding is not None
+    assert len(replay.taps) == taps
+    assert browser.observe(previous=original).source_key == original.source_key
 
 
 def successor_xml(captured):
