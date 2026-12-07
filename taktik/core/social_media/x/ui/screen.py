@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 from lxml import etree
 
 from taktik.core.shared.phone_interaction import TextField
-from taktik.core.shared.ui.geometry import bounds
+from taktik.core.shared.ui.geometry import bounds, screen_length
 
 if TYPE_CHECKING:
     from .engagement import PostOptions, RemovalNotice
@@ -36,6 +36,9 @@ VERIFICATION_LABELS = frozenset(
     {"Verified", "Verified Business", "Verified Governmental Account"}
 )
 Rect = tuple[int, int, int, int]
+# Native date glyph bounds can overhang a quote's mirrored inset by a few pixels.
+DATE_GLYPH_UNDERHANG = 0.0037
+DATE_GLYPH_OVERHANG = 0.0046
 
 
 @dataclass(frozen=True)
@@ -268,6 +271,9 @@ class Screen:
     waiting_for: str | None = None
     # Native timeline text is movement evidence, never attributed post content.
     scroll_anchors: tuple[TextSpan, ...] = ()
+    # Described images are kept apart: gesture planning retains the bottom edge of a
+    # scroll anchor, and a tall image keeps that edge while its measured top leaves.
+    media_anchors: tuple[TextSpan, ...] = ()
     navigation_areas: tuple[ScrollArea, ...] = ()
     query_field: TextField | None = None
     profile: "Profile | None" = None
@@ -279,6 +285,7 @@ class Screen:
     clipboard_bounds: Rect | None = None
     # Unverified underlying evidence is only for checking a bounded dismissal wait.
     obscured_screen: "Screen | None" = None
+    size: tuple[int, int] | None = None
 
     @property
     def observable_posts(self):
@@ -313,6 +320,10 @@ def _rect(node):
     if rect is None or rect[0] >= rect[2] or rect[1] >= rect[3]:
         raise _Unsupported("Missing or invalid node bounds.")
     return rect
+
+
+def _viewport_length(viewport, share):
+    return screen_length((viewport[2] - viewport[0], viewport[3] - viewport[1]), share)
 
 
 def _intersect(a, b):
@@ -635,6 +646,13 @@ def _native_video_overlays(video):
     ):
         raise _Unsupported("Unrecognized native video play overlay.")
     return {picture, overlay, glyph}
+
+
+def _image_description(node):
+    """Alternative text of an image; the bare native label describes nothing."""
+    label = node.get("content-desc", "")
+    described = label.startswith("Image:") and label.removeprefix("Image:").strip()
+    return label if described else None
 
 
 def _media(root, viewport, overlaps, excluded=()):
@@ -1174,10 +1192,9 @@ def _quote(card, viewport, overlaps):
             or not (
                 _rect(marker)[2] <= first[0] < first[2] <= mark[0] < mark[2] <= last[0]
             )
-            # Native date glyph bounds can overhang the inset by five pixels.
-            or not -4
+            or not -_viewport_length(viewport, DATE_GLYPH_UNDERHANG)
             <= last[2] - (_rect(card)[2] - (_rect(marker)[0] - _rect(card)[0]))
-            <= 5
+            <= _viewport_length(viewport, DATE_GLYPH_OVERHANG)
         ):
             raise _Unsupported("Unrecognized quote without an author handle.")
         handle = None
@@ -3626,6 +3643,12 @@ def _read(root, area):
         window = _one(windows, "X window")
     if any(n.get("package") != PACKAGE for n in window.iter()):
         raise _Unsupported("Unexpected package inside X window.")
+    if _shows_no_connection_bar(window):
+        return Screen(
+            "unsupported",
+            reason="X has no network connection.",
+            waiting_for="network_connection",
+        )
     keyboard, system_bars, receipts, clipboard_overlays = [], [], [], []
     navigation_bars = []
     android_back = None
@@ -3684,6 +3707,16 @@ def _read(root, area):
             waiting_for="fullscreen_system_window" if fullscreen_window else None,
         )
     return screen
+
+
+def _shows_no_connection_bar(window):
+    # X lays this transient bar over whatever screen is open, hiding parts of it
+    # (on search results, the floating composer), so it decides the reading.
+    return any(
+        bar.get("visible-to-user") != "false"
+        and [n.get("text") for n in bar.iter() if n.get("text")] == ["No connection"]
+        for bar in window.xpath('.//*[@resource-id="ConnectivityStatusBar"]')
+    )
 
 
 def _read_window(window, area, external, keyboard, system_bars):
@@ -3933,6 +3966,7 @@ def _read_window(window, area, external, keyboard, system_bars):
         raise _Unsupported("System overlay covers X content.")
     posts, rejected, scroll_areas, fragments = [], [], [], []
     scroll_anchors = []
+    media_anchors = []
     navigation_areas = []
     if kind in ("home", "search_results", "profile"):
         for header in scope.xpath('.//*[@resource-id="timeline_post"]'):
@@ -3986,7 +4020,8 @@ def _read_window(window, area, external, keyboard, system_bars):
             navigation_areas.append(scroll_area)
             for node in container.iterdescendants():
                 text = node.get("text", "")
-                if (
+                description = _image_description(node)
+                if description or (
                     node.get("class") == "android.widget.TextView"
                     and len(text) >= 4
                     and sum(c.isalpha() for c in text) >= 3
@@ -3996,7 +4031,10 @@ def _read_window(window, area, external, keyboard, system_bars):
                     except _Unsupported:
                         continue
                     if visibility.accessible and visibility.visible_bounds is not None:
-                        scroll_anchors.append(TextSpan(text, visibility))
+                        if description:
+                            media_anchors.append(TextSpan(description, visibility))
+                        else:
+                            scroll_anchors.append(TextSpan(text, visibility))
         if (
             containers
             and containers[0].get("clickable") == "true"
@@ -4059,6 +4097,7 @@ def _read_window(window, area, external, keyboard, system_bars):
         collapsed=collapsed,
         fragments=tuple(fragments),
         scroll_anchors=tuple(scroll_anchors),
+        media_anchors=tuple(media_anchors),
         navigation_areas=tuple(navigation_areas),
         query_field=query_field,
         profile=profile_evidence,
@@ -4083,8 +4122,17 @@ def read_screen(xml, size):
         root = etree.fromstring(xml.encode() if isinstance(xml, str) else xml, parser)
         if root.tag != "hierarchy" or root.getroottree().docinfo.doctype:
             raise _Unsupported("Expected a hierarchy without a document type.")
-        return _read(root, (0, 0, width, height))
+        return _sized(_read(root, (0, 0, width, height)), size)
     except _MissingHomeComposer as exc:
-        return Screen("unsupported", reason=str(exc), waiting_for="home_composer")
+        return Screen(
+            "unsupported", reason=str(exc), waiting_for="home_composer", size=size
+        )
     except (etree.XMLSyntaxError, _Unsupported) as exc:
-        return Screen("unsupported", reason=str(exc))
+        return Screen("unsupported", reason=str(exc), size=size)
+
+
+def _sized(screen, size):
+    obscured = screen.obscured_screen
+    if obscured is not None:
+        obscured = _sized(obscured, size)
+    return replace(screen, size=tuple(size), obscured_screen=obscured)

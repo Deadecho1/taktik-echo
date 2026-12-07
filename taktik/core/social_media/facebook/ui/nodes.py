@@ -5,6 +5,7 @@ from lxml import etree
 from taktik.core.shared.ui.geometry import bounds, free_regions, intersection, text_of
 from taktik.core.social_media.facebook.ui.constants import PACKAGE
 
+from .lengths import rect_size, tap_region_minimum
 from .media import photo_sphere
 from .models import Control, Span
 
@@ -146,6 +147,7 @@ def uncovered_part(node, viewport, overlays=()):
 
 
 def controls(scope, viewport, overlays=()):
+    minimum = tap_region_minimum(rect_size(viewport))
     result = []
     for node in scope.iter("node"):
         label = text_of(node)
@@ -168,12 +170,9 @@ def controls(scope, viewport, overlays=()):
             and exposed(node)
         ):
             clipped = intersection(bounds(node), viewport)
-            regions = (
-                list(free_regions(clipped, (*overlays, *covering_frames(node)), 24))
-                if clipped
-                else []
-            )
-            regions = [r for r in regions if r[3] - r[1] >= 24]
+            covers = (*overlays, *covering_frames(node))
+            regions = list(free_regions(clipped, covers, minimum)) if clipped else []
+            regions = [r for r in regions if r[3] - r[1] >= minimum]
             if not regions:
                 continue
             rect = max(regions, key=lambda r: (r[2] - r[0]) * (r[3] - r[1]))

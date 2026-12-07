@@ -7,13 +7,17 @@ from dataclasses import replace
 from taktik.core.shared.behavior.gesture_primitives import _minimum_controlled_travel
 from taktik.core.shared.browsing import outcome_known
 from taktik.core.shared.phone_interaction import Result, Status
-from taktik.core.shared.ui.geometry import free_regions, intersection
+from taktik.core.shared.ui.geometry import free_regions, intersection, screen_length
 from taktik.core.social_media.facebook.services.browsing.version import (
     PACKAGE,
     FacebookError,
     VersionGuard,
 )
 from taktik.core.social_media.facebook.ui.account import FacebookAccount
+from taktik.core.social_media.facebook.ui.lengths import (
+    SPREAD_ROUNDING,
+    bounds_tolerance,
+)
 from taktik.core.social_media.facebook.ui.overlays.system_cover import (
     context_evidence,
     source_evidence,
@@ -26,17 +30,19 @@ from taktik.core.social_media.facebook.ui.survey_tail import moving_survey_tails
 ATTEMPTS = 8
 MAX_GESTURES = 32
 SCROLL_TRAVEL_RATIO = 0.55
+HEADER_CLEARANCE = 0.0444
+SHIFT_SPREAD = 0.0028
 
 
 def unsupported(message):
     return FacebookError(message, result=Result(Status.UNSUPPORTED, detail=message))
 
 
-def caption_edge_shift(previous, current, edge):
+def caption_edge_shift(previous, current, edge, tolerance):
     bottom = current.bounds[3] - previous.bounds[3]
     if (
         edge is not None
-        and bottom < -2
+        and bottom < -tolerance
         and current.bounds[1] == edge
         and previous.bounds[1] > edge
         and previous.bounds[1] + bottom < edge
@@ -69,6 +75,7 @@ def moving_reel_tails(before, after):
         or before.size != after.size
     ):
         return set()
+    tolerance = bounds_tolerance(before.size)
     verified = set()
     for previous in before.navigation_modules:
         if previous.key[0] != "reel_tail":
@@ -85,15 +92,15 @@ def moving_reel_tails(before, after):
             continue
         old_media, new_media = pairs[0]
         shift = new_media.bounds[3] - old_media.bounds[3]
-        if shift >= -2 or any(
-            abs(new.bounds[edge] - old.bounds[edge] - shift) > 2
+        if shift >= -tolerance or any(
+            abs(new.bounds[edge] - old.bounds[edge] - shift) > tolerance
             for old, new in pairs[1:]
             for edge in (1, 3)
         ):
             continue
         # A media resize can move both bottom controls without moving the feed.
         top = new_media.bounds[1] - old_media.bounds[1]
-        if abs(top - shift) <= 2:
+        if abs(top - shift) <= tolerance:
             verified.add(previous.key)
     return verified
 
@@ -120,14 +127,15 @@ def shared_content_changed(before, after):
 
 
 def shared_headers_moved(before, after, shift):
+    tolerance = bounds_tolerance(before.size)
     for previous, current in retained_shared_posts(before, after):
         if previous.author is None or current.author is None:
             continue
         old, new = previous.author.bounds, current.author.bounds
         if (
             old[0::2] != new[0::2]
-            or any(abs(new[edge] - old[edge] - shift) > 2 for edge in (1, 3))
-            or abs(current.bounds[1] - previous.bounds[1] - shift) > 2
+            or any(abs(new[edge] - old[edge] - shift) > tolerance for edge in (1, 3))
+            or abs(current.bounds[1] - previous.bounds[1] - shift) > tolerance
         ) and not shared_header_clipped(before, after, previous, current, shift):
             return False
     return True
@@ -136,7 +144,7 @@ def shared_headers_moved(before, after, shift):
 def shared_header_clipped(before, after, previous, current, shift):
     container = previous.shared_scroll_bounds
     if (
-        shift >= -2
+        shift >= -bounds_tolerance(before.size)
         or container is None
         or container != current.shared_scroll_bounds
         or before.viewport is None
@@ -259,6 +267,7 @@ def landmark_motion(before, after):
     body_media_shifts = {}
     clipped_captions = []
     clipping_body = isolated_body_key(before, after)
+    tolerance = bounds_tolerance(before.size)
     edge = (
         feed_top(before)
         if before.viewport is not None
@@ -281,7 +290,7 @@ def landmark_motion(before, after):
         bottom = span.bounds[3] - previous.bounds[3]
         physical = previous.bounds, span.bounds
         body = len(owner) == 3 and owner[0] == "post_body"
-        if top < -2 and abs(top - bottom) <= 2:
+        if top < -tolerance and abs(top - bottom) <= tolerance:
             length = len(span.text) if caption else 0
             movements[physical] = (
                 top,
@@ -290,18 +299,19 @@ def landmark_motion(before, after):
             if body and span.text == owner[2]:
                 body_media_shifts.setdefault(owner, []).append(top)
         elif body and owner == clipping_body and caption and len(span.text) >= 32:
-            shift = caption_edge_shift(previous, span, edge)
+            shift = caption_edge_shift(previous, span, edge, tolerance)
             if shift is not None:
                 clipped_captions.append((owner, physical, shift))
     for owner, physical, shift in clipped_captions:
         media = body_media_shifts.get(owner, ())
-        if len(media) == 1 and abs(media[0] - shift) <= 2:
+        if len(media) == 1 and abs(media[0] - shift) <= tolerance:
             # Clipping alone cannot distinguish scrolling from caption reflow.
             movements[physical] = (shift, 0)
     shifts = list(movements.values())
     if not shifts or (len(shifts) < 2 and shifts[0][1] < 32):
         return None
-    if max(s[0] for s in shifts) - min(s[0] for s in shifts) > 3:
+    spread = max(s[0] for s in shifts) - min(s[0] for s in shifts)
+    if spread > screen_length(before.size, SHIFT_SPREAD, at_least=SPREAD_ROUNDING):
         return None
     pairs = [(old[1], new[1]) for old, new in movements]
     if [b for _, b in sorted(pairs)] != sorted(b for _, b in pairs):
@@ -411,6 +421,15 @@ def feed_top(screen):
         ):
             top = bottom
     return top
+
+
+def header_clearance(screen):
+    """Room kept above a retained source header so scrolling never hides it."""
+    return screen_length(screen.size, HEADER_CLEARANCE)
+
+
+def header_floor(screen):
+    return feed_top(screen) + header_clearance(screen)
 
 
 def text_geometry(spans):
@@ -771,6 +790,7 @@ class Facebook:
     def _search(self, screen, query, tab):
         from .search_input import enter_query
 
+        self.phone.select_keyboard().require()
         self._tap(screen, "Search Facebook")
         self._wait(lambda s: s.kind == "search_entry", "global Search")
         enter_query(self, query)
@@ -1004,7 +1024,9 @@ class Facebook:
                     anchors = [s for s in retained[0].navigation_spans if s.visible]
                     if anchors:
                         margin = (
-                            max(s.bounds[1] for s in anchors) - screen.viewport[1] - 48
+                            max(s.bounds[1] for s in anchors)
+                            - screen.viewport[1]
+                            - header_clearance(screen)
                         )
                         menus = [
                             c
@@ -1013,7 +1035,7 @@ class Facebook:
                         ]
                         if len(menus) == 1:
                             margin = min(
-                                margin, menus[0].bounds[3] - feed_top(screen) - 48
+                                margin, menus[0].bounds[3] - header_floor(screen)
                             )
                         distance = min(
                             distance,
@@ -1032,10 +1054,8 @@ class Facebook:
                             if s.visible and s.text in module.text_anchors
                         ]
                         if anchors:
-                            margin = (
-                                min(s.bounds[1] for s in anchors)
-                                - feed_top(screen)
-                                - 48
+                            margin = min(s.bounds[1] for s in anchors) - header_floor(
+                                screen
                             )
                             distance = min(
                                 distance,
@@ -1094,7 +1114,10 @@ class Facebook:
                     shift = motion(screen, after)
                     if shift is not None:
                         cursor += shift
-                        index = sum(p.bounds[1] <= cursor + 2 for p in after.posts) - 1
+                        slack = bounds_tolerance(after.size)
+                        index = (
+                            sum(p.bounds[1] <= cursor + slack for p in after.posts) - 1
+                        )
                         retained = [
                             i
                             for i, p in enumerate(after.posts)

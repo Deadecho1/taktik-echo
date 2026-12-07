@@ -89,7 +89,77 @@ These exist today and are outside this milestone.
 
 ## Milestone 0b: X content comparison
 
-Not started.
+`XBrowser` adopts `PlatformBrowser`.
+An action is gated by the content of the post on screen, and no longer by the occurrence in its identity.
+The `identity` string keeps its format.
+
+Tests:
+
+- `tests/unit/social_media/x/services/browsing/test_engagement.py`
+- `tests/unit/social_media/x/services/browsing/test_expansion.py`
+- `tests/unit/social_media/x/services/browsing/test_links.py`
+- `tests/unit/social_media/x/services/browsing/test_inspection_visits.py`
+- `tests/unit/scripts/eval/test_x_link_validation.py`
+- `tests/unit/scripts/eval/test_x_media_validation.py`
+
+### New behavior
+
+- [x] `passing` `XBrowser` is a `PlatformBrowser`.
+- [x] `passing` A decision from an earlier occurrence applies to the same content.
+- [x] `passing` A decision about another post, or for another platform, is discarded and browsing stays valid.
+- [x] `passing` After an action advanced the feed, the old decision is discarded and browsing stays valid.
+- [x] `passing` After `resume()`, the decision made before the refusal is still usable.
+- [x] `passing` `observe(previous=...)` compares content, and a mismatch leaves browsing valid.
+- [x] `passing` `read_more` for another post is discarded before any input.
+- [x] `passing` `copy_link` for another post is discarded before Share opens.
+- [x] `passing` `copy_link` works for a decision from an earlier occurrence.
+- [x] `passing` `visit_profile` for another post is discarded and browsing stays valid.
+- [x] `passing` The media check of the evaluation script is not selected for another post, and browsing stays valid.
+- [x] `passing` The link check of the evaluation script discards a decision about another post.
+
+### Behavior that must not change (these tests pass before and after)
+
+- [x] `passing` The observation made before `read_more` still names the expanded post.
+- [x] `passing` An action outside the registry is unsupported and not attempted.
+- [x] `passing` No workflow, or one outside the registry, is refused.
+- [x] `passing` `connect` refuses unavailable workflows before it opens the phone.
+- [x] `passing` Every other X test, unedited.
+
+### Device run
+
+The run is `scripts/eval/guard_validation.py`, covered by `tests/unit/scripts/eval/test_guard_validation.py`.
+It ran on a Galaxy A06 (SM-A065F), Android 16, 720 x 1600, X `12.42.0-prod.01`, search workflow.
+Screenshots and the run log are local, under `tests/smoke/reddit-plan/0b-x-guard/run-06/`; runs 01 to 10 are kept next to it, failed ones included.
+
+- [x] `validated on device` Start verifies the account and opens the search results.
+- [x] `validated on device` After `recover()`, the decision made before it likes the same post once.
+- [x] `validated on device` The Like is removed again and the post shows no Like.
+- [x] `validated on device` After `advance()`, a decision about the earlier post is discarded, no Like appears, and browsing stays valid.
+- [x] `validated on device` A decision about the selected post still runs.
+- [x] `validated on device` The session closes clean and the phone gets its own keyboard back.
+
+### Documents updated
+
+- `docs/verified-browsing.md` and `docs/x-operations.md` state the content comparison rule.
+
+### Known limit accepted with this guard
+
+Two posts with the same author and text have the same content key, so a decision about one applies to the other.
+
+### Found on the device, outside this milestone
+
+Each has its own issue and a fix in progress in its own pull request.
+
+- #32: X search taps the query field before Taktik Keyboard is selected, so on a phone whose own keyboard is active the start is refused.
+  The run selects Taktik Keyboard before the session.
+- #33: X cannot frame its first post when the app resumes in the middle of Home with a collapsed top bar on this screen size.
+  The run can start from a freshly started app (`--fresh-app`).
+- #34: An advance after recovery was refused once as ambiguous, over tall media posts (run 07).
+- #35: A search start was refused once while the results page was still blank (run 10).
+
+The Top results change order between a search and its repeat.
+When the observed post is not found again after recovery, the run ends as `incomplete`: every step passed, but only the discard path was shown (runs 05 and 08).
+Run 06 found the post again and shows the accepted path.
 
 ## Milestone 0c: Facebook content comparison
 

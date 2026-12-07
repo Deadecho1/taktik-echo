@@ -28,6 +28,11 @@ def free_regions(area, exclusions, minimum_width):
                 yield left, top, right, area[3]
 
 
+def screen_length(size, share, *, at_least=1):
+    """Pixels covering this share of the screen's shorter side, on any phone."""
+    return max(at_least, round(min(size) * share))
+
+
 def bounds(node):
     return parse_bounds(node.get("bounds", ""))
 

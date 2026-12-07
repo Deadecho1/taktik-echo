@@ -2,12 +2,16 @@
 
 import re
 
-from taktik.core.shared.ui.geometry import bounds, text_of
+from taktik.core.shared.ui.geometry import bounds, screen_length, text_of
 
+from .lengths import rect_size
 from .models import NavigationModule, Span
 from .nodes import native, uncovered_part, visible
 from .reel_tail import reel_tail
 from .survey_tail import survey_tail
+
+CAPTION_MEDIA_GAP = 0.1185
+PLUS_TITLE_GAP = 0.0593
 
 
 def named(row, label, class_name):
@@ -105,6 +109,7 @@ def post_body(row, viewport, overlays):
     surface = media[0]
     if bounds(shares[0])[1] < bounds(surface)[3]:
         return None
+    caption_gap = screen_length(rect_size(viewport), CAPTION_MEDIA_GAP)
     captions = [
         node
         for node in row.iter("node")
@@ -113,7 +118,7 @@ def post_body(row, viewport, overlays):
         and node.get("text") == node.get("content-desc")
         and text_of(node)
         and native(node)
-        and 0 <= bounds(surface)[1] - bounds(node)[3] <= 128
+        and 0 <= bounds(surface)[1] - bounds(node)[3] <= caption_gap
         and not any(text_of(child) == text_of(node) for child in node.iterdescendants())
         and not any(
             parent.get("class") == "android.widget.Button"
@@ -227,10 +232,11 @@ def recommendation(row, viewport, overlays):
     if len(reels) != 1 or len(titles) != 1:
         return None
     title, reel = titles[0], reels[0]
+    title_gap = screen_length(rect_size(viewport), PLUS_TITLE_GAP)
     if (
         reel.get("clickable") != "true"
         or bounds(reel)[1] < bounds(option)[3]
-        or not 0 <= bounds(title)[1] - bounds(reel)[3] <= 64
+        or not 0 <= bounds(title)[1] - bounds(reel)[3] <= title_gap
     ):
         return None
     return NavigationModule(

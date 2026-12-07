@@ -2,14 +2,9 @@
 
 import re
 
-from taktik.core.shared.browsing import (
-    PLATFORM_ACTIONS,
-    PLATFORM_WORKFLOWS,
-    ActionResult,
-    FeedEmpty,
-    PostObservation,
-)
-from taktik.core.shared.phone_interaction import Phone, Result, Status
+from taktik.core.shared.browsing import ActionResult, FeedEmpty, PostObservation
+from taktik.core.shared.phone_interaction._session import Result, Status
+from taktik.core.shared.platform_browser import PlatformBrowser
 
 from .engagement import available_actions
 from .navigation import X, XError
@@ -133,13 +128,6 @@ def post_context(post):
     return context
 
 
-def _workflows(enabled_workflows):
-    enabled = set(enabled_workflows)
-    if not enabled or not enabled <= set(PLATFORM_WORKFLOWS["x"]):
-        raise ValueError("X supports for_you, following, and search browsing.")
-    return enabled
-
-
 def _related_post(post):
     return {
         "username": post.author.removeprefix("@"),
@@ -148,11 +136,12 @@ def _related_post(post):
     }
 
 
-class XBrowser:
+class XBrowser(PlatformBrowser):
     name = "x"
+    unavailable_workflows = "X supports for_you, following, and search browsing."
 
     def __init__(self, phone, enabled_workflows):
-        self.enabled = _workflows(enabled_workflows)
+        self.enabled = self.checked_workflows(enabled_workflows)
         self.phone = phone
         self.browser = X(phone)
         self.workflow = None
@@ -162,11 +151,6 @@ class XBrowser:
         self._occurrence = 0
         self._valid = False
         self._clear_observation_state()
-
-    @classmethod
-    def connect(cls, serial, enabled_workflows):
-        enabled = _workflows(enabled_workflows)
-        return cls(Phone.connect(serial), enabled)
 
     @property
     def browsing_valid(self):
@@ -241,8 +225,7 @@ class XBrowser:
             raise FeedEmpty(f"The X {self.workflow} timeline is empty.")
         identity_key = self._expanded_source_key or post.content_key
         identity = f"x:{self._occurrence}:{identity_key}"
-        if previous is not None and previous.identity != identity:
-            self._valid = False
+        if previous is not None and not self._refers_to(previous, post.content_key):
             raise XError("X changed while gathering additional observations.")
         count = next((a.count for a in post.actions if a.label == "Like"), None)
         like_count = (
@@ -320,11 +303,7 @@ class XBrowser:
         )
 
     def act(self, action, observation):
-        if action not in PLATFORM_ACTIONS["x"]:
-            raise XError(
-                f"Unsupported X action: {action}.",
-                result=Result(Status.UNSUPPORTED),
-            )
+        self._require_action(action)
         if action == "inspect":
             self.inspect(observation)
         elif action == "inspect_thread":
@@ -334,7 +313,7 @@ class XBrowser:
         elif action == "read_more":
             self.read_more(observation)
         else:
-            self._selected(observation)
+            self._current(observation)
             operations = {
                 "like": self.browser.set_liked,
                 "save": self.browser.set_bookmarked,
@@ -350,39 +329,52 @@ class XBrowser:
                 return ActionResult(advanced=result.advanced)
         return ActionResult()
 
-    def _selected(self, observation):
-        current = self.observe()
-        if observation.platform != "x" or observation.identity != current.identity:
-            self._valid = False
-            raise XError("The X decision does not refer to the current post.")
-        return current
+    def _view(self):
+        return self.observe()
+
+    def _same_post(self, view, observation, *, expanded):
+        return self._refers_to(observation, view.source_key)
+
+    def _refers_to(self, observation, content_key):
+        # read_more changes the content key; the earlier key still names the post.
+        keys = {content_key, self._expanded_source_key} - {None}
+        return observation.platform == self.name and observation.source_key in keys
+
+    def _post_changed_error(self):
+        return XError("The X decision does not refer to the current post.")
+
+    def _unsupported_action_error(self, action):
+        return XError(
+            f"Unsupported X action: {action}.",
+            result=Result(Status.UNSUPPORTED),
+        )
 
     def visit_profile(self, observation):
-        self._selected(observation)
+        self._current(observation)
         self._profile_inspection = self.browser.visit_profile()
         return self._profile_inspection
 
     def copy_link(self, observation):
-        self._selected(observation)
+        self._current(observation)
         self._post_link = self.browser.copy_link()
         return self._post_link
 
     def inspect_thread(self, observation, *, max_posts=10, max_scrolls=4):
-        self._selected(observation)
+        self._current(observation)
         self._thread_inspection = self.browser.inspect_thread(
             max_posts=max_posts, max_scrolls=max_scrolls
         )
         return self._thread_inspection
 
     def inspect(self, observation, *, index=0, frame_count=1, interval=1.0):
-        self._selected(observation)
+        self._current(observation)
         self._media_inspection = self.browser.inspect_media(
             index, frame_count=frame_count, interval=interval
         )
         return self._media_inspection
 
     def read_more(self, observation):
-        current = self._selected(observation)
+        current = self._current(observation)
         post = self.browser.read_more()
         if post.content_key != current.source_key:
             self._expanded_source_key = self._expanded_source_key or current.source_key

@@ -2,10 +2,19 @@
 
 import re
 
-from taktik.core.shared.ui.geometry import bounds, free_regions, intersection, text_of
+from taktik.core.shared.ui.geometry import (
+    bounds,
+    free_regions,
+    intersection,
+    screen_length,
+    text_of,
+)
 
 from .constants import PACKAGE
+from .lengths import rect_size
 from .nodes import exposed, uncovered_part, visible
+
+CAPTION_TAP_BAND = 0.0296
 
 PUBLICATION_DATE = re.compile(
     r"(?:January|February|March|April|May|June|July|August|September|October|"
@@ -81,16 +90,17 @@ def _inline_caption_target(window, caption, viewport, overlays, *, expansion=Non
             return None
         # Native link hit areas can extend upward into lower leading text rows.
         rect = rect[:3] + (min(rect[3], *(bounds(node)[1] for node in competitors)),)
-    if rect[3] - rect[1] < 32 or intersection(rect, viewport) != rect:
+    band_height = screen_length(rect_size(viewport), CAPTION_TAP_BAND)
+    if rect[3] - rect[1] < band_height or intersection(rect, viewport) != rect:
         return None
     if not competitors:
         return rect
-    band = rect[:3] + (rect[1] + 32,)
+    band = rect[:3] + (rect[1] + band_height,)
     # Native links can also receive taps above their declared first row.
     columns = [(bounds(n)[0], band[1], bounds(n)[2], band[3]) for n in competitors]
     regions = (
         area
-        for area in free_regions(band, [*columns, *overlays], 32)
+        for area in free_regions(band, [*columns, *overlays], band_height)
         if area[1] == band[1] and area[3] == band[3]
     )
     return max(regions, key=lambda area: area[2] - area[0], default=None)

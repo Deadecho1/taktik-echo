@@ -412,11 +412,18 @@ def test_browser_enriches_observations_without_replacing_local_identity():
     assert app.observe().post_url is None
 
 
-def test_browser_rejects_stale_decisions_before_opening_share():
+def test_browser_discards_a_decision_about_another_post_before_opening_share():
     replay, app = started(browser=True)
     with pytest.raises(InteractionError):
-        app.copy_link(replace(app.observe(), identity="old"))
+        app.copy_link(replace(app.observe(), source_key="another post"))
     assert not any(e[0] == "link" for e in replay.events)
+    assert app.browsing_valid
+
+
+def test_browser_copies_the_link_for_a_decision_from_an_earlier_occurrence():
+    _replay, app = started(browser=True)
+    earlier = replace(app.observe(), identity="x:0:earlier occurrence")
+    assert app.copy_link(earlier).url == URL
 
 
 @pytest.mark.parametrize(
