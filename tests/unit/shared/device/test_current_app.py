@@ -25,7 +25,9 @@ from unit.shared.device.window_displays import (
 
 from taktik.core.shared.device.app_inspection import (
     current_app,
+    focused_app,
     foreground_activity,
+    foreground_app,
     foreground_package,
     is_app_running,
 )
@@ -45,7 +47,10 @@ from taktik.core.shared.device.facade import BaseDeviceFacade
         ),
         (
             UNINDENTED_WRAP,
-            {"package": "com.android.launcher", "activity": ".Launcher"},
+            {
+                "package": "com.android.launcher",
+                "activity": "com.android.launcher.Launcher",
+            },
         ),
         (SHADE_OVER_APP, FACEBOOK_LOGIN),
         (SECONDARY_DISPLAY_FIRST, FACEBOOK_LOGIN),
@@ -97,11 +102,25 @@ def test_a_device_without_a_shell_uses_the_library_answer():
     assert current_app(SimpleNamespace(app_current=lambda: LAUNCHER)) == LAUNCHER
 
 
-def test_a_shell_reply_that_is_not_text_uses_the_library_answer():
-    device = Mock()
-    device.app_current.return_value = LAUNCHER
+def test_a_shell_that_gives_no_command_reply_uses_the_library_answer():
+    device = SimpleNamespace(
+        shell=lambda *_args, **_kwargs: "not a ShellResponse",
+        app_current=lambda: LAUNCHER,
+    )
 
     assert current_app(device) == LAUNCHER
+
+
+def test_an_activity_outside_its_package_keeps_its_full_name():
+    dump = (
+        "  Display: mDisplayId=0\n"
+        "  mFocusedApp=ActivityRecord{1 u0 com.example.app/org.lib.ShareActivity t2}\n"
+    )
+
+    assert focused_app(dump) == {
+        "package": "com.example.app",
+        "activity": "org.lib.ShareActivity",
+    }
 
 
 def test_a_library_failure_without_a_focused_activity_is_raised():
@@ -116,7 +135,7 @@ def test_the_package_and_activity_reads_name_the_focused_app():
     phone = WindowDisplaysPhone(ANDROID_13)
 
     assert foreground_package(phone) == "com.facebook.katana"
-    assert foreground_activity(phone) == ".LoginActivity"
+    assert foreground_activity(phone) == "com.facebook.katana.LoginActivity"
     assert phone.app_current_calls == 0
 
 
@@ -124,8 +143,13 @@ def test_an_unreadable_foreground_is_unknown():
     phone = WindowDisplaysPhone(NOTHING_FOCUSED)
     phone.app_current = Mock(side_effect=RuntimeError("Couldn't get focused app"))
 
+    assert foreground_app(phone) is None
     assert foreground_package(phone) is None
     assert foreground_activity(phone) is None
+
+
+def test_no_device_is_an_unknown_foreground():
+    assert foreground_app(None) is None
 
 
 def test_the_running_app_is_the_focused_one_not_the_last_in_task_order():

@@ -8,7 +8,10 @@ from taktik.core.shared.behavior.tap import (
     free_tap_zone,
     sample_tap_point,
 )
-from taktik.core.shared.device.app_inspection import current_app
+from taktik.core.shared.device.app_inspection import (
+    WINDOW_DISPLAYS_COMMAND,
+    focused_app,
+)
 from taktik.core.shared.device.facade import BaseDeviceFacade
 
 from ._session import InteractionError, Result, Status, _ExecutionAborted
@@ -48,16 +51,9 @@ class TaktikDevice:
 
     def _call(self, method, *args, **kwargs):
         self.phone._check()
-        self._require_support(method)
-        return self._uncertain_on_error(
-            method, getattr(self._raw, method), *args, **kwargs
-        )
-
-    def _require_support(self, method):
-        if not callable(getattr(self._raw, method, None)):
+        function = getattr(self._raw, method, None)
+        if not callable(function):
             raise NotImplementedError(f"Device does not support {method}.")
-
-    def _uncertain_on_error(self, method, function, *args, **kwargs):
         try:
             value = function(*args, **kwargs)
             if value is False:
@@ -96,9 +92,14 @@ class TaktikDevice:
         raise NotImplementedError(f"Unknown phone read: {what}")
 
     def _foreground_app(self):
-        self.phone._check()
-        self._require_support("app_current")
-        return self._uncertain_on_error("app_current", current_app, self._raw)
+        return focused_app(self._window_displays()) or self._call("app_current")
+
+    def _window_displays(self):
+        try:
+            return self.shell(WINDOW_DISPLAYS_COMMAND)
+        except (InteractionError, NotImplementedError):
+            # The library read that follows raises again for an ended session.
+            return ""
 
     def command(self, name, value):
         if name == "home":

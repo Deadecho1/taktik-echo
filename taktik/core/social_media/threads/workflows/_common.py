@@ -116,7 +116,7 @@ def threads_startup(
 def _diagnose_missing_anchor(device, log: LogFn) -> None:
     """Emit a diagnostic dump when no expected anchor appears."""
     try:
-        current = current_app(device) or {}
+        current = current_app(device)
         log(
             "error",
             "Threads UI did not appear after restart — "

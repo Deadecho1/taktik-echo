@@ -39,6 +39,13 @@ def test_a_device_without_a_shell_uses_the_library_answer():
     assert Phone(TaktikDevice(raw, "fixture")).read("app") == LAUNCHER
 
 
+def test_a_device_without_an_app_read_answers_from_the_dump():
+    raw = Mock(spec=["shell"])
+    raw.shell.side_effect = WindowDisplaysPhone(ANDROID_13).shell
+
+    assert Phone(TaktikDevice(raw, "fixture")).read("app") == FACEBOOK_LOGIN
+
+
 def test_a_library_failure_is_an_uncertain_read():
     raw = WindowDisplaysPhone(NOTHING_FOCUSED)
     raw.app_current = Mock(side_effect=RuntimeError("Couldn't get focused app"))

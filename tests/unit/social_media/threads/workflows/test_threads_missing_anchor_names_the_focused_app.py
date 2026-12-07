@@ -23,7 +23,7 @@ def test_the_diagnostic_names_the_focused_app():
     errors = [message for level, message in lines if level == "error"]
     assert any(
         message.endswith(
-            "foreground package='com.facebook.katana' activity='.LoginActivity'"
+            "foreground package='com.facebook.katana' activity='com.facebook.katana.LoginActivity'"
         )
         for message in errors
     )

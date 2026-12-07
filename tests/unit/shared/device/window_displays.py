@@ -66,7 +66,10 @@ WINDOW MANAGER DISPLAY CONTENTS (EXT)
 NOTHING_FOCUSED = DISPLAY_0 + "  mCurrentFocus=null\n  mFocusedApp=null\n"
 NO_DISPLAY_HEADER = "  mFocusedApp=ActivityRecord{ed8f81a u0 com.facebook.katana/.LoginActivity} t249}\n"
 
-FACEBOOK_LOGIN = {"package": "com.facebook.katana", "activity": ".LoginActivity"}
+FACEBOOK_LOGIN = {
+    "package": "com.facebook.katana",
+    "activity": "com.facebook.katana.LoginActivity",
+}
 # What uiautomator2 reads on Android 13 and later: the last app in task order.
 LAUNCHER = {"package": "example.home", "activity": ".HomeActivity"}
 
