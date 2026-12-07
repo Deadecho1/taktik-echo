@@ -23,8 +23,7 @@ def test_the_tests_write_no_screen_the_lists_do_not_name():
 
 @pytest.mark.parametrize("name", CASES)
 def test_each_fake_turns_the_gate_red(name):
-    fake = CASES[name]
-    assert audit.check(fake.get("sources", SOURCES), fake.get("fixtures", FIXTURES), fake.get("lists", audit.LISTS))
+    assert audit.check_case(CASES[name], SOURCES, FIXTURES)
 
 
 def test_a_real_dump_copied_into_fixtures_is_accepted():
