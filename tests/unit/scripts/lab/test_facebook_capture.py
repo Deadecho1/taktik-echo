@@ -11,7 +11,7 @@ from taktik.core.shared.phone_interaction.locks import exclusive
 
 FACEBOOK = {
     "package": "com.facebook.katana",
-    "activity": "com.facebook.katana.LoginActivity",
+    "activity": "com.facebook.katana.MainActivity",
 }
 
 
