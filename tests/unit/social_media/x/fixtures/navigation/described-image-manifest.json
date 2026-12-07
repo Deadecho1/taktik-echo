@@ -1,0 +1,21 @@
+{
+  "kind": "synthetic_native_layout",
+  "size": [
+    720,
+    1600
+  ],
+  "fixtures": [
+    {
+      "file": "bodyless-tagged-image.xml",
+      "sha256": "204f80984cbe0ff064216c06dda63b033acd94bb7dee3812625ced2e58fb62d3"
+    },
+    {
+      "file": "described-image-before.xml",
+      "sha256": "a6d9442cfe7b0d6c96fda9031ac25c04fa571e919c5c08e5ba20d9230e9e33e6"
+    },
+    {
+      "file": "described-image-after.xml",
+      "sha256": "24a6d15625a587ec5e129481dd833341667ec3fa5a71d1d3d796a4dfd939a1ae"
+    }
+  ]
+}

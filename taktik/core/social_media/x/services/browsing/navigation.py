@@ -14,6 +14,7 @@ from taktik.core.shared.browsing import outcome_known
 from taktik.core.shared.phone_interaction import InteractionError, Phone, Result, Status
 from taktik.core.shared.ui.geometry import free_regions as _free_regions
 from taktik.core.shared.ui.geometry import intersection as _intersection
+from taktik.core.shared.ui.geometry import screen_length
 from taktik.core.social_media.x.ui.screen import (
     ACTION_LABELS,
     HANDLE,
@@ -33,16 +34,42 @@ RESTORE_ATTEMPTS = 8
 ADVANCE_SCROLL_ATTEMPTS = 8
 ADVANCE_READ_ATTEMPTS = 3
 ADVANCE_MAX_SCROLLS = 32
+# Native rows settle by a pixel or two between reads; smaller moves are not scrolling.
+SETTLING_JITTER = 0.0019
+SCROLL_ANCHOR_SPREAD = 0.0028
+HEADER_MOTION_TOLERANCE = 0.0028
+# Bounds are whole pixels on every screen, so two of them compared against a shift disagree by
+# this much whatever the density: a tolerance grows with the screen and never shrinks below it.
+JITTER_ROUNDING = 2
+SPREAD_ROUNDING = 3
 
 
 class XError(InteractionError):
     """X could not establish a navigation or browsing outcome."""
 
 
+class XNetworkUnavailable(XError):
+    """X shows its "No connection" bar; nothing was sent and the app is fine."""
+
+
+class _UnverifiedAlignment(XError):
+    """One read could not align the posts; a later read of a settling list may."""
+
+
 class _FramingLimit(XError):
     def __init__(self, screen):
         super().__init__("No observable X post within the framing limit.")
         self.screen = screen
+
+
+def _jitter(screen):
+    return screen_length(screen.size, SETTLING_JITTER, at_least=JITTER_ROUNDING)
+
+
+def _anchor_spread(screen):
+    return screen_length(
+        screen.size, SCROLL_ANCHOR_SPREAD, at_least=SPREAD_ROUNDING
+    )
 
 
 def scroll_region(screen, *, restore=False):
@@ -90,6 +117,8 @@ def _scroll_motion(before, after):
     """Measure native list movement without asserting post identity or content.
 
     Unique exact text and horizontal geometry must agree on vertical motion.
+    The description of an image is such text, so a post that is one tall image
+    still supplies an anchor where every result repeats the same author row.
     Clamped edges, repeated text and numeric counts cannot supply a match.
     This permits navigation past an unsupported post, never its observation.
     """
@@ -134,11 +163,13 @@ def _scroll_motion(before, after):
             for rect in visibility.overlaps
         )
 
-    old_counts = Counter(key(a) for a in before.scroll_anchors)
-    new_counts = Counter(key(a) for a in after.scroll_anchors)
-    old = {key(a): a for a in before.scroll_anchors if old_counts[key(a)] == 1}
+    old_anchors = (*before.scroll_anchors, *before.media_anchors)
+    new_anchors = (*after.scroll_anchors, *after.media_anchors)
+    old_counts = Counter(key(a) for a in old_anchors)
+    new_counts = Counter(key(a) for a in new_anchors)
+    old = {key(a): a for a in old_anchors if old_counts[key(a)] == 1}
     measurements = []
-    for b in after.scroll_anchors:
+    for b in new_anchors:
         a = old.get(key(b))
         if a is None or new_counts[key(b)] != 1:
             continue
@@ -166,8 +197,8 @@ def _scroll_motion(before, after):
     if (
         not shifts
         or (not strong and len(chosen) < 2)
-        or max(shifts) > 2
-        or max(shifts) - min(shifts) > 3
+        or max(shifts) > _jitter(after)
+        or max(shifts) - min(shifts) > _anchor_spread(after)
         or min(shifts)
         < -(before.content_viewport[3] - before.content_viewport[1]) * 0.8
     ):
@@ -196,13 +227,13 @@ def _retained_source(before, after, index, new_index, selected_key):
     )
 
 
-def _source_framing_progress(before, after):
+def _source_framing_progress(before, after, jitter):
     # Ordered alignment already proved content and coherent forward motion.
     # Visible source headers exclude clamped edges and movement in a media tail.
     return (
         before.observable
         and after.observable
-        and after.header_visibility.bounds[1] < before.header_visibility.bounds[1] - 2
+        and after.header_visibility.bounds[1] < before.header_visibility.bounds[1] - jitter
     )
 
 
@@ -561,7 +592,7 @@ def _tail_match(
                 # an inset start cannot be explained by clamping or resizing.
                 outer_quote is None
                 and old_rect[1] >= before.content_viewport[1]
-                and abs(new_rect[1] - old_rect[1] - shift) <= 2
+                and abs(new_rect[1] - old_rect[1] - shift) <= _jitter(after)
                 and (
                     a.body_visibility is not None
                     or isinstance(a, PostFragment)
@@ -580,7 +611,7 @@ def _tail_match(
         )
         and all(
             x.visibility.bounds[::2] == y.visibility.bounds[::2]
-            and abs(y.visibility.bounds[1] - x.visibility.bounds[1] - shift) <= 2
+            and abs(y.visibility.bounds[1] - x.visibility.bounds[1] - shift) <= _jitter(after)
             for x, y in zip(a.actions, b.actions)
         )
     )
@@ -656,7 +687,7 @@ def _quoted_tail_match(a, b, before, after):
             and all(
                 x.bounds[::2] == y.bounds[::2]
                 and all(
-                    abs(v - u - shift) <= 2 or (v == 0 and u + shift <= 0)
+                    abs(v - u - shift) <= _jitter(after) or (v == 0 and u + shift <= 0)
                     for u, v in zip(x.bounds[1::2], y.bounds[1::2])
                 )
                 for x, y in views
@@ -702,7 +733,7 @@ def _quoted_tail_match(a, b, before, after):
                 and y is not None
                 and x.bounds[::2] == y.bounds[::2]
                 and all(
-                    abs(v - u - shift) <= 2 or (v == 0 and u + shift <= 0)
+                    abs(v - u - shift) <= _jitter(after) or (v == 0 and u + shift <= 0)
                     for u, v in zip(x.bounds[1::2], y.bounds[1::2])
                 )
             )
@@ -751,11 +782,11 @@ def _quote_header_completed(a, b, before, after):
         if before.content_viewport[1] < x < before.content_viewport[3]
         and after.content_viewport[1] < y < after.content_viewport[3]
     ]
-    if not shifts or max(shifts) - min(shifts) > 2:
+    if not shifts or max(shifts) - min(shifts) > _jitter(after):
         return False
     shift = max(shifts)
     return (
-        shift < -2
+        shift < -_jitter(after)
         and _header_loss_explained(a, b, shift, after)
         and (
             old.translation == new.translation
@@ -788,7 +819,7 @@ def _quote_header_completed(a, b, before, after):
         and all(
             x.visibility.bounds[::2] == y.visibility.bounds[::2]
             and all(
-                abs(v - u - shift) <= 2
+                abs(v - u - shift) <= _jitter(after)
                 or (v == 0 and u + shift <= 0)
                 or (u >= before.content_viewport[3] and v >= after.content_viewport[3])
                 for u, v in zip(x.visibility.bounds[1::2], y.visibility.bounds[1::2])
@@ -798,7 +829,7 @@ def _quote_header_completed(a, b, before, after):
     )
 
 
-def _quote_media_revealed(a, b):
+def _quote_media_revealed(a, b, jitter):
     if isinstance(a, PostFragment) or isinstance(b, PostFragment):
         return False
     old, new = a.quoted_post, b.quoted_post
@@ -816,7 +847,7 @@ def _quote_media_revealed(a, b):
         and not old.media
         and bool(new.media)
         and not old.body_visibility.unobscured
-        and shift < -2
+        and shift < -jitter
         and all(
             m.visibility.bounds[1] - shift >= old.visibility.bounds[3]
             for m in new.media
@@ -852,7 +883,7 @@ def _revealed_content(a, b):
     )
 
 
-def _media_revelation_anchored(a, b):
+def _media_revelation_anchored(a, b, jitter):
     if (
         isinstance(a, PostFragment)
         or isinstance(b, PostFragment)
@@ -906,8 +937,8 @@ def _media_revelation_anchored(a, b):
         shifts.extend(y - x for x, y in zip(old.bounds[1::2], new.bounds[1::2]))
     # Only the retained header and body start measure motion; the body end was clipped.
     return (
-        max(shifts) < -2
-        and max(shifts) - min(shifts) <= 2
+        max(shifts) < -jitter
+        and max(shifts) - min(shifts) <= jitter
         and all(
             m.visibility.bounds[1] - max(shifts) >= a.visibility.bounds[3]
             for m in b.media
@@ -929,7 +960,7 @@ def _header_loss_explained(a, b, shift, after):
     if header is None or header.bounds[::2] != a.header_visibility.bounds[::2]:
         return False
     if any(
-        abs(y - x - shift) > 2
+        abs(y - x - shift) > _jitter(after)
         for x, y in zip(a.header_visibility.bounds[1::2], header.bounds[1::2])
     ):
         return False
@@ -984,7 +1015,7 @@ def _quote_preview_revealed(a, b, after):
     observable_body = not isinstance(a, PostFragment) and a.observable
     retained_body = (
         not isinstance(a, PostFragment)
-        and (observable_body or _quoted_video_motion(a, b, shift))
+        and (observable_body or _quoted_video_motion(a, b, shift, _jitter(after)))
         and _same_body(a, b)
         and a.body_visibility is not None
         and b.body_visibility is not None
@@ -998,7 +1029,7 @@ def _quote_preview_revealed(a, b, after):
         and b.body_visibility is None
         and _same_body(a, b)
         and a.translation == b.translation
-        and _quoted_video_motion(a, b, shift)
+        and _quoted_video_motion(a, b, shift, _jitter(after))
     )
     if not (
         retained_body or no_outer_body or _preview_body_scrolled_out(a, b, shift, after)
@@ -1023,7 +1054,7 @@ def _quote_preview_revealed(a, b, after):
         and old.translation == new.translation
         and old.body_visibility.bounds[::2] == new.body_visibility.bounds[::2]
         and old.header_visibility.bounds[::2] == new.header_visibility.bounds[::2]
-        and shift < -2
+        and shift < -_jitter(after)
         and _header_loss_explained(a, b, shift, after)
         and old.visibility.visible_bounds is not None
         and old.visibility.bounds[3] > old.visibility.visible_bounds[3]
@@ -1037,7 +1068,7 @@ def _quote_preview_revealed(a, b, after):
                 and preview.description_visibility is None
                 and preview.preview_text is None
                 and preview.preview_text_visibility is None
-                and _quoted_video_motion(a, b, shift)
+                and _quoted_video_motion(a, b, shift, _jitter(after))
                 and preview.visibility.bounds[::2] == new.visibility.bounds[::2]
                 and old.visibility.bounds[::2] == new.visibility.bounds[::2]
                 and preview.visibility.bounds[1] - shift >= old.visibility.bounds[3]
@@ -1050,7 +1081,7 @@ def _quote_preview_revealed(a, b, after):
             )
             or (
                 _preview_summary_revealed(old, new, shift)
-                and _quoted_video_motion(a, b, shift)
+                and _quoted_video_motion(a, b, shift, _jitter(after))
             )
         )
     )
@@ -1099,7 +1130,7 @@ def _preview_body_scrolled_out(a, b, shift, after):
         )
     ):
         return False
-    return _quoted_video_motion(a, b, shift)
+    return _quoted_video_motion(a, b, shift, _jitter(after))
 
 
 def _preview_summary_revealed(old, new, shift):
@@ -1141,7 +1172,7 @@ def _preview_summary_revealed(old, new, shift):
     )
 
 
-def _quoted_video_motion(a, b, shift):
+def _quoted_video_motion(a, b, shift, jitter):
     if (
         a.quoted_post is None
         or b.quoted_post is None
@@ -1163,7 +1194,7 @@ def _quoted_video_motion(a, b, shift):
         and a.body_visibility is not None
         and b.body_visibility is not None
         and a.body_visibility.bounds[::2] == b.body_visibility.bounds[::2]
-        and abs(b.body_visibility.bounds[3] - a.body_visibility.bounds[3] - shift) <= 2
+        and abs(b.body_visibility.bounds[3] - a.body_visibility.bounds[3] - shift) <= jitter
         and all(
             v.accessible
             and v.visible_bounds is not None
@@ -1186,13 +1217,13 @@ def _quoted_video_motion(a, b, shift):
         == (new.source_label, new.source_prefix)
         and old_header.bounds[::2] == new_header.bounds[::2]
         and all(
-            abs(q - p - shift) <= 2
+            abs(q - p - shift) <= jitter
             for p, q in zip(old_header.bounds[1::2], new_header.bounds[1::2])
         )
         and old.visibility.bounds[::2] == new.visibility.bounds[::2]
-        and abs(new.visibility.bounds[3] - old.visibility.bounds[3] - shift) <= 2
+        and abs(new.visibility.bounds[3] - old.visibility.bounds[3] - shift) <= jitter
         and (
-            abs(new.visibility.bounds[1] - old.visibility.bounds[1] - shift) <= 2
+            abs(new.visibility.bounds[1] - old.visibility.bounds[1] - shift) <= jitter
             or (new.visibility.bounds[1] == 0 and old.visibility.bounds[1] + shift <= 0)
         )
     )
@@ -1224,7 +1255,7 @@ def _inset_quote_consistent(a, b, after):
         and b.body_visibility is None
         and a.body_annotations == b.body_annotations
         and a.translation == b.translation
-        and _quoted_video_motion(a, b, shift)
+        and _quoted_video_motion(a, b, shift, _jitter(after))
     )
 
 
@@ -1260,16 +1291,16 @@ def _bodyless_quote_preview_revealed(a, b, after):
             return False
     elif not isinstance(b, PostFragment):
         return False
-    return shift < -2 and (
+    return shift < -_jitter(after) and (
         _preview_title_revealed(old, new, shift)
         or (
             _preview_summary_revealed(old, new, shift)
-            and _quoted_video_motion(a, b, shift)
+            and _quoted_video_motion(a, b, shift, _jitter(after))
         )
     )
 
 
-def _link_preview_revealed(a, b):
+def _link_preview_revealed(a, b, jitter):
     if (
         isinstance(a, PostFragment)
         or isinstance(b, PostFragment)
@@ -1290,7 +1321,7 @@ def _link_preview_revealed(a, b):
         preview.kind == "link_preview"
         and preview.preview_text_visibility is not None
         and a.body_visibility.bounds[::2] == b.body_visibility.bounds[::2]
-        and shift < -2
+        and shift < -jitter
         and a.visibility.bounds[3] > a.visibility.visible_bounds[3]
         and preview.preview_text_visibility.bounds[1] - shift >= a.visibility.bounds[3]
     )
@@ -1318,7 +1349,7 @@ def _video_source_entered(old, new, shift):
     )
 
 
-def _captionless_credit_revealed(a, b):
+def _captionless_credit_revealed(a, b, jitter):
     if (
         isinstance(a, PostFragment)
         or isinstance(b, PostFragment)
@@ -1335,7 +1366,7 @@ def _captionless_credit_revealed(a, b):
     x, y = old.visibility.bounds, new.visibility.bounds
     shift = y[1] - x[1]
     return (
-        shift < -2
+        shift < -jitter
         and old.kind == new.kind == "video"
         and old.description == new.description
         and old.preview_text == new.preview_text
@@ -1349,7 +1380,7 @@ def _captionless_credit_revealed(a, b):
             and v.unobscured
             and u.bounds[::2] == v.bounds[::2]
             and all(
-                abs(n - m - shift) <= 2 for m, n in zip(u.bounds[1::2], v.bounds[1::2])
+                abs(n - m - shift) <= jitter for m, n in zip(u.bounds[1::2], v.bounds[1::2])
             )
             for u, v in (
                 (a.header_visibility, b.header_visibility),
@@ -1375,7 +1406,7 @@ def _captionless_credit_faded(a, b, before, after, *, stationary=False):
     old, new = a.media[0], b.media[0]
     shift = new.visibility.bounds[3] - old.visibility.bounds[3]
     if (
-        (shift != 0 if stationary else shift >= -2)
+        (shift != 0 if stationary else shift >= -_jitter(after))
         or old.kind != "video"
         or old.source_label is None
         or old.source_visibility is None
@@ -1390,7 +1421,7 @@ def _captionless_credit_faded(a, b, before, after, *, stationary=False):
             and y.visible_bounds is not None
             and x.bounds[::2] == y.bounds[::2]
             and all(
-                abs(v - u - shift) <= 2 for u, v in zip(x.bounds[1::2], y.bounds[1::2])
+                abs(v - u - shift) <= _jitter(after) for u, v in zip(x.bounds[1::2], y.bounds[1::2])
             )
             for x, y in (
                 (a.header_visibility, b.header_visibility),
@@ -1409,7 +1440,7 @@ def _captionless_credit_faded(a, b, before, after, *, stationary=False):
     )
 
 
-def _quote_below_video(a, b):
+def _quote_below_video(a, b, jitter):
     fragment_body = (
         isinstance(a, PostFragment)
         and isinstance(b, PostFragment)
@@ -1457,11 +1488,12 @@ def _quote_below_video(a, b):
     ):
         return False
     return all(
-        _quote_below_media_item(a, b, old, new) for old, new in zip(a.media, b.media)
+        _quote_below_media_item(a, b, old, new, jitter)
+        for old, new in zip(a.media, b.media)
     )
 
 
-def _quote_below_media_item(a, b, old, new):
+def _quote_below_media_item(a, b, old, new, jitter):
     old_rect, new_rect = old.visibility.bounds, new.visibility.bounds
     shift = new_rect[1] - old_rect[1]
     if a.body_visibility is None:
@@ -1510,7 +1542,7 @@ def _quote_below_media_item(a, b, old, new):
             )
         )
         and old_rect[::2] == new_rect[::2]
-        and shift < -2
+        and shift < -jitter
         and retained_text
         and old.visibility.visible_bounds is not None
         and (
@@ -1544,7 +1576,7 @@ def _quoted_body_lost(a, b, after):
     shift = new_anchor.bounds[1] - old_anchor.bounds[1]
     return (
         _quote_content(a.quoted_post) == _quote_content(b.quoted_post)
-        and shift < -2
+        and shift < -_jitter(after)
         and (
             a.body_visibility is None
             or a.body_visibility.bounds[3] + shift <= after.content_viewport[1]
@@ -1570,9 +1602,9 @@ def _advertising_continuity(a, b, shift, before, after):
         if old is None or new is None:
             return old is None and new is None
         return old.bounds[::2] == new.bounds[::2] and all(
-            abs(y - x - shift) <= 2 for x, y in zip(old.bounds[1::2], new.bounds[1::2])
+            abs(y - x - shift) <= _jitter(after) for x, y in zip(old.bounds[1::2], new.bounds[1::2])
         )
-    if shift >= -2:
+    if shift >= -_jitter(after):
         return False
     if a.advertising == "unknown" and b.advertising == "paid_partnership":
         return (
@@ -1660,7 +1692,7 @@ def _footer_match(a, b, after):
         and all(
             x.visibility.bounds[::2] == y.visibility.bounds[::2]
             and all(
-                abs(v - u - shift) <= 2
+                abs(v - u - shift) <= _jitter(after)
                 for u, v in zip(
                     x.visibility.bounds[1:2]
                     if x.label == "Share"
@@ -1721,7 +1753,7 @@ def _preview_tail_match(a, b, before, after):
         len({x for x, y in pairs}) < 2
         or not shifts
         or max(shifts) > 0
-        or max(shifts) - min(shifts) > 2
+        or max(shifts) - min(shifts) > _jitter(after)
     ):
         return False
     shift = max(shifts)
@@ -1749,7 +1781,7 @@ def _preview_tail_match(a, b, before, after):
         == ACTION_LABELS
         and all(
             x.visibility.bounds[::2] == y.visibility.bounds[::2]
-            and abs(y.visibility.bounds[1] - x.visibility.bounds[1] - shift) <= 2
+            and abs(y.visibility.bounds[1] - x.visibility.bounds[1] - shift) <= _jitter(after)
             for x, y in zip(a.actions, b.actions)
         )
     )
@@ -1761,14 +1793,14 @@ def _note_continuity(a, b, shift, before, after):
         return True
     if old is None:
         return (
-            shift < -2
+            shift < -_jitter(after)
             and not a.actions
             and a.visibility.bounds[3] >= before.content_viewport[3]
             and new.visibility.bounds[1] - shift >= a.visibility.bounds[3]
         )
     if new is None:
         return (
-            shift < -2 and old.visibility.bounds[3] + shift <= after.content_viewport[1]
+            shift < -_jitter(after) and old.visibility.bounds[3] + shift <= after.content_viewport[1]
         )
     if _note_content(old) != _note_content(new):
         return False
@@ -1787,7 +1819,7 @@ def _note_continuity(a, b, shift, before, after):
             new_visible = (
                 after.content_viewport[1] < y[index] < after.content_viewport[3]
             )
-            if old_visible and new_visible and abs(y[index] - x[index] - shift) > 2:
+            if old_visible and new_visible and abs(y[index] - x[index] - shift) > _jitter(after):
                 return False
             if (
                 old_visible
@@ -1814,14 +1846,14 @@ def _nested_quote_continuity(a, b, shift, before, after):
     if old is None:
         return (
             a.quoted_post is not None
-            and shift < -2
+            and shift < -_jitter(after)
             and not a.actions
             and a.quoted_post.visibility.bounds[3] >= before.content_viewport[3]
             and new.visibility.bounds[1] - shift >= a.quoted_post.visibility.bounds[3]
         )
     if new is None:
         return (
-            shift < -2 and old.visibility.bounds[3] + shift <= after.content_viewport[1]
+            shift < -_jitter(after) and old.visibility.bounds[3] + shift <= after.content_viewport[1]
         )
     if _quote_content(old) != _quote_content(new) or old.labels != new.labels:
         return False
@@ -1835,7 +1867,7 @@ def _nested_quote_continuity(a, b, shift, before, after):
             return False
         for u, v in zip(x.bounds[1::2], y.bounds[1::2]):
             if (
-                abs(v - u - shift) > 2
+                abs(v - u - shift) > _jitter(after)
                 and not (v == 0 and u + shift <= 0)
                 and not (
                     u >= before.content_viewport[3] and v >= after.content_viewport[3]
@@ -1861,14 +1893,14 @@ def _quote_footer_continuity(a, b, shift, before, after):
             x.text == y.text
             and x.visibility.bounds[::2] == y.visibility.bounds[::2]
             and all(
-                abs(v - u - shift) <= 2
+                abs(v - u - shift) <= _jitter(after)
                 for u, v in zip(x.visibility.bounds[1::2], y.visibility.bounds[1::2])
             )
             for x, y in zip(old, new)
         )
     if not old and not new:
         return True
-    if shift >= -2:
+    if shift >= -_jitter(after):
         return False
     if new:
         quote = a.quoted_post
@@ -1913,15 +1945,15 @@ def _quoted_reply_continuity(a, b, shift, after):
         return True
     if x is None:
         return old is None or (
-            shift < -2 and y.bounds[1] - shift >= old.visibility.bounds[3]
+            shift < -_jitter(after) and y.bounds[1] - shift >= old.visibility.bounds[3]
         )
     if y is None:
-        return shift < -2 and x.bounds[3] + shift <= after.content_viewport[1]
+        return shift < -_jitter(after) and x.bounds[3] + shift <= after.content_viewport[1]
     return (
         (old.reply_annotation, old.reply_to) == (new.reply_annotation, new.reply_to)
         and x.bounds[::2] == y.bounds[::2]
         and all(
-            abs(v - u - shift) <= 2 or (v == 0 and u + shift <= 0)
+            abs(v - u - shift) <= _jitter(after) or (v == 0 and u + shift <= 0)
             for u, v in zip(x.bounds[1::2], y.bounds[1::2])
         )
     )
@@ -1934,7 +1966,7 @@ def _sports_card_continuity(a, b, shift, before, after):
             (old.teams, old.status) == (new.teams, new.status)
             and old.visibility.bounds[::2] == new.visibility.bounds[::2]
             and all(
-                abs(v - u - shift) <= 2 or (v == 0 and u + shift <= 0)
+                abs(v - u - shift) <= _jitter(after) or (v == 0 and u + shift <= 0)
                 for u, v in zip(
                     old.visibility.bounds[1::2], new.visibility.bounds[1::2]
                 )
@@ -1942,7 +1974,7 @@ def _sports_card_continuity(a, b, shift, before, after):
         )
     if not old and not new:
         return True
-    if shift >= -2:
+    if shift >= -_jitter(after):
         return False
     if new:
         # Its blank native wrapper can exist in XML below the old viewport.
@@ -1961,7 +1993,7 @@ def _market_card_continuity(a, b, shift, before, after):
                 x.text == y.text
                 and x.visibility.bounds[::2] == y.visibility.bounds[::2]
                 and all(
-                    abs(v - u - shift) <= 2 or (v == 0 and u + shift <= 0)
+                    abs(v - u - shift) <= _jitter(after) or (v == 0 and u + shift <= 0)
                     for u, v in zip(
                         x.visibility.bounds[1::2], y.visibility.bounds[1::2]
                     )
@@ -1970,7 +2002,7 @@ def _market_card_continuity(a, b, shift, before, after):
             )
             and old.visibility.bounds[::2] == new.visibility.bounds[::2]
             and all(
-                abs(v - u - shift) <= 2 or (v == 0 and u + shift <= 0)
+                abs(v - u - shift) <= _jitter(after) or (v == 0 and u + shift <= 0)
                 for u, v in zip(
                     old.visibility.bounds[1::2], new.visibility.bounds[1::2]
                 )
@@ -1978,7 +2010,7 @@ def _market_card_continuity(a, b, shift, before, after):
         )
     if not old and not new:
         return True
-    if shift >= -2:
+    if shift >= -_jitter(after):
         return False
     if new:
         return (
@@ -2005,14 +2037,14 @@ def _quote_body_annotation_continuity(a, b, shift, before, after):
             x.text == y.text
             and x.visibility.bounds[::2] == y.visibility.bounds[::2]
             and all(
-                abs(v - u - shift) <= 2 or (v == 0 and u + shift <= 0)
+                abs(v - u - shift) <= _jitter(after) or (v == 0 and u + shift <= 0)
                 for u, v in zip(x.visibility.bounds[1::2], y.visibility.bounds[1::2])
             )
             for x, y in zip(old, new)
         )
     if not old and not new:
         return True
-    if shift >= -2:
+    if shift >= -_jitter(after):
         return False
     if new:
         return all(
@@ -2028,7 +2060,10 @@ def _alignment(before, after, *, scrolling=False, refresh_index=None):
     """Align overlapping ordered occurrences; repeated keys must be unambiguous."""
     old, new = (*before.fragments, *before.posts), (*after.fragments, *after.posts)
     if not old or not new:
-        raise XError("Lost X post continuity: no overlapping candidates.")
+        raise _UnverifiedAlignment(
+            "Lost X post continuity: no overlapping candidates."
+        )
+    jitter = _jitter(after)
 
     def matches(a, b):
         return _inset_quote_consistent(a, b, after) and (
@@ -2053,14 +2088,14 @@ def _alignment(before, after, *, scrolling=False, refresh_index=None):
     def compatible(a, b):
         return _inset_quote_consistent(a, b, after) and (
             matches(a, b)
-            or _quote_media_revealed(a, b)
+            or _quote_media_revealed(a, b, jitter)
             or _quote_preview_revealed(a, b, after)
             or _bodyless_quote_preview_revealed(a, b, after)
-            or _quote_below_video(a, b)
-            or _captionless_credit_revealed(a, b)
+            or _quote_below_video(a, b, jitter)
+            or _captionless_credit_revealed(a, b, jitter)
             or _captionless_credit_faded(a, b, before, after)
             or _revealed_content(a, b)
-            or _link_preview_revealed(a, b)
+            or _link_preview_revealed(a, b, jitter)
             or _quote_header_completed(a, b, before, after)
         )
 
@@ -2071,7 +2106,7 @@ def _alignment(before, after, *, scrolling=False, refresh_index=None):
         if not compatible(a, b) or not (candidate_shifts := shifts_for(a, b)):
             return False
         combined = shifts + candidate_shifts
-        return max(combined) - min(combined) <= 2 and _metadata_continuity(
+        return max(combined) - min(combined) <= jitter and _metadata_continuity(
             a, b, max(combined), before, after
         )
 
@@ -2095,11 +2130,11 @@ def _alignment(before, after, *, scrolling=False, refresh_index=None):
         # Content entering XML needs an anchor that predates the reveal.
         anchored = any(
             _same_content(a, b)
-            or _quote_media_revealed(a, b)
+            or _quote_media_revealed(a, b, jitter)
             or _quote_preview_revealed(a, b, after)
             or _bodyless_quote_preview_revealed(a, b, after)
-            or _quote_below_video(a, b)
-            or _captionless_credit_revealed(a, b)
+            or _quote_below_video(a, b, jitter)
+            or _captionless_credit_revealed(a, b, jitter)
             or _captionless_credit_faded(a, b, before, after)
             or _quoted_body_lost(a, b, after)
             or _tail_match(a, b, before, after, require_overlap=True)
@@ -2109,13 +2144,13 @@ def _alignment(before, after, *, scrolling=False, refresh_index=None):
             for a, b in pairs
         )
         if not (
-            anchored or any(_media_revelation_anchored(a, b) for a, b in pairs)
+            anchored or any(_media_revelation_anchored(a, b, jitter) for a, b in pairs)
         ) or not all(compatible(a, b) for a, b in pairs):
             continue
         # Android can clamp offscreen anchors to zero; use the remaining anchors
         # only when they agree on the direction and amount of movement.
         shifts = [shift for a, b in pairs for shift in shifts_for(a, b)]
-        if not shifts or max(shifts) > 0 or max(shifts) - min(shifts) > 2:
+        if not shifts or max(shifts) > 0 or max(shifts) - min(shifts) > jitter:
             continue
         if not all(
             _metadata_continuity(a, b, max(shifts), before, after) for a, b in pairs
@@ -2137,7 +2172,7 @@ def _alignment(before, after, *, scrolling=False, refresh_index=None):
             for a, b in pairs
         ):
             continue
-        moved = min(shifts) < -2
+        moved = min(shifts) < -jitter
         if not moved and (
             offset != 0
             or len(old) != len(new)
@@ -2148,7 +2183,7 @@ def _alignment(before, after, *, scrolling=False, refresh_index=None):
             (offset + len(after.fragments) - len(before.fragments), moved)
         )
     if len(alignments) != 1:
-        raise XError(
+        raise _UnverifiedAlignment(
             "Cannot uniquely verify X advancement from ordered posts and movement."
         )
     return alignments[0]
@@ -2219,7 +2254,7 @@ def _text_continuation(before, after, *, entering=False):
                     (x.visibility.bounds[1] - a.bounds[3])
                     - (y.visibility.bounds[1] - b.bounds[3])
                 )
-                > 2
+                > _jitter(after)
             )
             for x, y in zip(source.media, fragment.media)
         )
@@ -2315,6 +2350,8 @@ class X:
         size = self.phone.read("size")
         xml = self.phone.read("hierarchy")
         result = read_screen(xml, size)
+        if result.waiting_for == "network_connection":
+            raise XNetworkUnavailable(result.reason)
         if result.kind == "detail" and result.detail.main_post is None:
             from ...ui.detail import combine_hierarchies
             from ...ui.screen import _Unsupported
@@ -2632,12 +2669,20 @@ class X:
 
     def _advance_snapshot(self, before, pending):
         for attempt in range(ADVANCE_READ_ATTEMPTS):
+            last = attempt == ADVANCE_READ_ATTEMPTS - 1
             screen = self._snapshot()
             if self.timeline == "search" or screen.waiting_for != "home_composer":
-                result = self._advance_alignment(before, screen, pending)
-                if result[2] is not False or attempt == ADVANCE_READ_ATTEMPTS - 1:
-                    return result
-            elif attempt == ADVANCE_READ_ATTEMPTS - 1:
+                try:
+                    result = self._advance_alignment(before, screen, pending)
+                except _UnverifiedAlignment:
+                    # No gesture is repeated: only a later read of the same list
+                    # can still verify, and the last one refuses as before.
+                    if last:
+                        raise
+                else:
+                    if result[2] is not False or last:
+                        return result
+            elif last:
                 self._check_timeline(screen, before, scrolling=True)
             self.phone.wait(0.3, purpose="readiness")
 
@@ -2665,7 +2710,7 @@ class X:
                     shift = _scroll_motion(before, screen)
                 except XError:
                     raise error from None
-                if shift >= -2:
+                if shift >= -_jitter(screen):
                     raise error from None
                 if any(
                     a.author == b.author
@@ -2674,7 +2719,9 @@ class X:
                         - a.header_visibility.bounds[1]
                         - shift
                     )
-                    <= 3
+                    <= screen_length(
+                        screen.size, HEADER_MOTION_TOLERANCE, at_least=SPREAD_ROUNDING
+                    )
                     and a.body != b.body
                     for a in before.posts
                     for b in screen.posts
@@ -2687,7 +2734,7 @@ class X:
                     "post_continuity": "not_established",
                     "rejected_posts": len(screen.rejected_posts),
                 }
-                return screen, None, shift < -2
+                return screen, None, shift < -_jitter(screen)
             return screen, offset, None
         if screen.collapsed and not before.collapsed and not moved:
             raise XError("Cannot verify movement into collapsed X Home.")
@@ -2918,7 +2965,7 @@ class X:
             shift = _scroll_motion(screen, before)
             if screen.detail.main_header_visible is True:
                 return screen
-            if screen.detail.main_header_visible is None or shift >= -2:
+            if screen.detail.main_header_visible is None or shift >= -_jitter(screen):
                 raise XError("Cannot verify progress toward the X main-post header.")
         raise XError("Cannot restore the X main-post header within the limit.")
 
@@ -2950,7 +2997,7 @@ class X:
             if source is not None:
                 _verify_main_source(source, screen.detail.main_post)
             shift = _scroll_motion(screen, before)
-            if screen.collapsed and shift >= -2:
+            if screen.collapsed and shift >= -_jitter(screen):
                 raise XError(
                     "Cannot verify progress toward the X inspection Back control."
                 )
@@ -3111,7 +3158,7 @@ class X:
                         else screen.content_viewport[1] - 1
                     ) + self._motion_shift
                     new_index = (
-                        sum(p.visibility.bounds[1] <= cursor + 2 for p in after.posts)
+                        sum(p.visibility.bounds[1] <= cursor + _jitter(after) for p in after.posts)
                         - 1
                     )
                     progressed = moved is True
@@ -3126,7 +3173,7 @@ class X:
                         and not geometric_cursor
                         and offset == 0
                         and _source_framing_progress(
-                            screen.posts[index], after.posts[new_index]
+                            screen.posts[index], after.posts[new_index], _jitter(after)
                         )
                     )
                     progressed = moved is True and (

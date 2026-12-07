@@ -17,6 +17,7 @@ from taktik.core.social_media.x.services.browsing.browser import XBrowser
 from taktik.core.social_media.x.services.browsing.navigation import (
     X,
     XError,
+    XNetworkUnavailable,
     _scroll_motion,
 )
 from taktik.core.social_media.x.ui.screen import PACKAGE, read_screen
@@ -596,3 +597,44 @@ def test_query_reader_handles_supported_keyboard_lifecycle(keyboard):
     assert screen.kind == "search_input"
     assert screen.query == "astronomy"
     assert screen.query_field == TextField(PACKAGE, "SearchQuery")
+
+
+def with_no_connection_bar(xml):
+    """Lay the captured X "No connection" bar over another captured screen."""
+    captured = etree.fromstring(document("results-offline").encode())
+    bar = captured.xpath('.//*[@resource-id="ConnectivityStatusBar"]')[0]
+    root = etree.fromstring(xml.encode())
+    root.xpath(f'./node[@package="{PACKAGE}"]')[0].append(bar)
+    return etree.tostring(root, encoding="unicode")
+
+
+def test_offline_search_start_fails_with_the_network_message():
+    replay = SearchReplay()
+    replay.results = with_no_connection_bar(replay.results)
+    browser = XBrowser(replay.phone, {"search"})
+    with pytest.raises(
+        XNetworkUnavailable, match="^X has no network connection.$"
+    ) as caught:
+        browser.start("fixture_owner", "search", target="astronomy")
+    assert caught.value.result.status == Status.FAILED
+    assert replay.events[-1] == ("enter", None)
+    assert not browser.browsing_valid
+
+
+@pytest.mark.parametrize("operation", ["observe", "advance"])
+def test_offline_browsing_fails_without_input_and_resumes_after_reconnection(
+    operation,
+):
+    replay = SearchReplay()
+    browser = XBrowser(replay.phone, {"search"})
+    browser.start("fixture_owner", "search", target="astronomy")
+    online = replay.xml
+    replay.xml = with_no_connection_bar(online)
+    events = len(replay.events)
+    with pytest.raises(XNetworkUnavailable, match="^X has no network connection.$"):
+        getattr(browser, operation)()
+    assert len(replay.events) == events
+    assert not browser.browsing_valid
+    replay.xml = online
+    browser.resume()
+    assert browser.observe().username == "AstronomyVibes"

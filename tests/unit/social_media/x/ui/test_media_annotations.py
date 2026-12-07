@@ -186,3 +186,33 @@ def test_clipped_tag_is_not_exposed_as_observed_context():
     assert post.author == "@NASASolarSystem"
     assert post.media_tags == ()
     assert post_context(post)["media_tags"] == []
+
+
+TAGGED_IMAGE = (
+    CORE / "tests/unit/social_media/x/fixtures/navigation/bodyless-tagged-image.xml"
+)
+
+
+def test_described_images_of_rejected_posts_are_reported_as_movement_evidence():
+    screen = read_screen(TAGGED_IMAGE.read_text(), (720, 1600))
+    assert [post.reason for post in screen.rejected_posts] == [
+        "Unrecognized media tag annotation.",
+        "Unrecognized clipped post media.",
+    ]
+    assert [
+        (anchor.text[:39], anchor.visibility.bounds) for anchor in screen.media_anchors
+    ] == [
+        ("Image: Synthetic description of the lef", (120, 185, 348, 404)),
+        ("Image: Synthetic description of the rig", (356, 185, 698, 404)),
+        ("Image: Synthetic description of the tal", (120, 561, 697, 1330)),
+    ]
+    # Gesture planning keeps a text edge on screen; an image is never one of those.
+    assert not any(a.text.startswith("Image") for a in screen.scroll_anchors)
+
+
+@pytest.mark.parametrize("label", ["Image", "Image:", "Image:  "])
+def test_an_image_without_a_description_is_not_movement_evidence(label):
+    root = etree.fromstring(TAGGED_IMAGE.read_bytes())
+    for image in root.xpath('.//*[starts-with(@content-desc, "Image:")]'):
+        image.set("content-desc", label)
+    assert not read_screen(etree.tostring(root), (720, 1600)).media_anchors

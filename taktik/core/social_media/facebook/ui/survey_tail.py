@@ -4,6 +4,7 @@ from itertools import pairwise
 
 from taktik.core.shared.ui.geometry import bounds, intersection, text_of
 
+from .lengths import bounds_tolerance, rect_size
 from .models import NavigationModule, Span
 from .nodes import native, visible
 from .reel_tail import reel_footer_signature
@@ -188,7 +189,9 @@ def survey_tail(row, body_module, viewport, overlays):
         or not visible(media, viewport, overlays)
         or not visible(footer, viewport, overlays)
         or bounds(footer)[3] != bounds(scope)[1]
-        or not 0 <= bounds(footer)[1] - bounds(media)[3] <= 2
+        or not 0
+        <= bounds(footer)[1] - bounds(media)[3]
+        <= bounds_tolerance(rect_size(viewport))
     ):
         return None
     playback = playback_landmark(body, media, viewport, overlays)
@@ -223,6 +226,7 @@ def moving_survey_tails(before, after, edge):
         or before.size != after.size
     ):
         return set()
+    tolerance = bounds_tolerance(before.size)
     verified = set()
     for previous in before.navigation_modules:
         if previous.key[0] != "survey_tail":
@@ -237,16 +241,16 @@ def moving_survey_tails(before, after, edge):
         ):
             continue
         shift = pairs[2][1].bounds[1] - pairs[2][0].bounds[1]
-        if shift >= -2 or any(
-            abs(new.bounds[coordinate] - old.bounds[coordinate] - shift) > 2
+        if shift >= -tolerance or any(
+            abs(new.bounds[coordinate] - old.bounds[coordinate] - shift) > tolerance
             for old, new in pairs[1:]
             for coordinate in (1, 3)
         ):
             continue
         old, new = pairs[0]
         if (
-            abs(new.bounds[3] - old.bounds[3] - shift) > 2
-            or abs(new.bounds[1] - max(edge, old.bounds[1] + shift)) > 2
+            abs(new.bounds[3] - old.bounds[3] - shift) > tolerance
+            or abs(new.bounds[1] - max(edge, old.bounds[1] + shift)) > tolerance
         ):
             continue
         verified.add(previous.key)
