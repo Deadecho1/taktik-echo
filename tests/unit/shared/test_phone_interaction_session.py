@@ -155,7 +155,11 @@ class Device:
         return [" ".join(call.args[0][:2]) for call in self.shell.call_args_list]
 
     def commands_beyond_the_foreground_read(self):
-        return [command for command in self.commands() if command != "dumpsys window"]
+        return [
+            " ".join(call.args[0][:2])
+            for call in self.shell.call_args_list
+            if call.args[0] != ["dumpsys", "window", "displays"]
+        ]
 
 
 def session(seed=17):
