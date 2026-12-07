@@ -12,6 +12,10 @@ from .engagement import available_actions
 from .navigation import Facebook, unsupported
 
 
+class AnotherPost(FacebookError):
+    """A refusal about a post the screen does not select, made before any input."""
+
+
 class FacebookBrowser(PlatformBrowser):
     name = "facebook"
     unavailable_workflows = "Facebook supports Home, search and Reels."
@@ -52,8 +56,11 @@ class FacebookBrowser(PlatformBrowser):
         raise FacebookError(reason)
 
     def _invoke(self, operation, *args, **kwargs):
+        """Any failure discards the inline source binding, except a refusal about another post."""
         try:
             return operation(*args, **kwargs)
+        except AnotherPost:
+            raise
         except BaseException:
             self._invalidate_source()
             raise
@@ -145,7 +152,7 @@ class FacebookBrowser(PlatformBrowser):
         source_key = self._public_source_key(post.content_key)
         identity = f"facebook:{self._session_id}:{self._occurrence}:{source_key}"
         if previous is not None and not self._refers_to(previous, source_key):
-            raise FacebookError("Facebook changed while gathering observations.")
+            raise AnotherPost("Facebook changed while gathering observations.")
         context = {
             **post.context,
             "caption_complete": post.caption_complete,
@@ -209,9 +216,7 @@ class FacebookBrowser(PlatformBrowser):
         )
 
     def _post_changed_error(self):
-        return FacebookError(
-            "The Facebook decision does not refer to the current post."
-        )
+        return AnotherPost("The Facebook decision does not refer to the current post.")
 
     def _unsupported_action_error(self, action):
         return unsupported("Unsupported Facebook action: " + action)
@@ -221,9 +226,20 @@ class FacebookBrowser(PlatformBrowser):
         self._new_occurrence()
 
     def act(self, action, observation):
-        self._invoke(self._require_action, action)
-        self._current(observation)
-        actions = {
+        return self._invoke(self._act, action, observation)
+
+    def _act(self, action, observation):
+        self._require_action(action)
+        operation = self._operations().get(action)
+        if operation is None:
+            self._current(observation)
+            return ActionResult()
+        result = operation(observation)
+        return result if isinstance(result, ActionResult) else ActionResult()
+
+    def _operations(self):
+        """Registered actions with an operation of their own; each guards its post."""
+        return {
             "like": self.set_liked,
             "save": self.set_saved,
             "follow": self.follow,
@@ -234,10 +250,6 @@ class FacebookBrowser(PlatformBrowser):
             "inspect_profile": self.visit_profile,
             "inspect_thread": self.inspect_thread,
         }
-        if action in actions:
-            result = actions[action](observation)
-            return result if isinstance(result, ActionResult) else ActionResult()
-        return ActionResult()
 
     def set_liked(self, observation, selected=True):
         self._current(observation)

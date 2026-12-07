@@ -377,18 +377,34 @@ def test_failed_operation_discards_binding_and_requires_recovery(running, action
     assert len(replay.taps) == 2
 
 
-def test_decision_about_another_post_is_discarded_and_the_binding_survives(running):
+@pytest.mark.parametrize(
+    "refuse,message",
+    [
+        (
+            lambda browser, other: browser.act("like", other),
+            "does not refer to the current post",
+        ),
+        (
+            lambda browser, other: browser.observe(previous=other),
+            "changed while gathering observations",
+        ),
+    ],
+    ids=["decision", "gathering"],
+)
+def test_a_refusal_about_another_post_keeps_the_binding(running, refuse, message):
     replay, browser, original = running
     browser.read_more(original, max_scrolls=8)
     binding = browser._source_binding
-    taps = len(replay.taps)
-    with pytest.raises(InteractionError, match="does not refer to the current post"):
-        browser.act("like", replace(original, source_key="another post"))
-    assert browser.browsing_valid
     assert binding is not None
+    taps = len(replay.taps)
+    with pytest.raises(InteractionError, match=message):
+        refuse(browser, replace(original, source_key="another post"))
+    assert browser.browsing_valid
     assert browser._source_binding == binding
     assert len(replay.taps) == taps
-    assert browser.observe(previous=original).source_key == original.source_key
+    again = browser.observe(previous=original)
+    assert again.source_key == original.source_key
+    assert "text_inspection" in again.post_context
 
 
 def successor_xml(captured):

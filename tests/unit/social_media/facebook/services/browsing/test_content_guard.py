@@ -48,6 +48,20 @@ def test_a_decision_from_an_earlier_occurrence_applies_to_the_same_content(runni
     assert browser.observe().post_context["reaction"] == "like"
 
 
+@pytest.mark.parametrize("action", ["like", "skip"])
+def test_an_action_checks_the_selected_post_once(running, monkeypatch, action):
+    replay, browser, observation = running
+    replay.screens["liked"] = xml("reels").replace(LIKE, PRESSED_LIKE)
+    replay.transitions["reels", LIKE] = "liked"
+    checks = []
+    view = browser._view
+    monkeypatch.setattr(browser, "_view", lambda: checks.append(action) or view())
+
+    browser.act(action, observation)
+
+    assert checks == [action]
+
+
 @pytest.mark.parametrize(
     "difference", [{"source_key": "another post"}, {"platform": "x"}]
 )
