@@ -96,7 +96,7 @@ class TaktikDevice:
     def _window_displays(self):
         try:
             return self.shell(["dumpsys", "window", "displays"])
-        except InteractionError:
+        except (InteractionError, NotImplementedError):
             # The library read that follows raises again for an ended session.
             return ""
 
