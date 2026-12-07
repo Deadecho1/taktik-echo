@@ -1002,3 +1002,165 @@ def test_unanchored_advance_selects_nothing_when_the_reveal_shows_an_earlier_pos
     with pytest.raises(XError, match="next X post on the verified timeline"):
         app.advance()
     assert app.verified_account is None
+
+
+TAGGED_SIZE = (720, 1600)
+TAGGED_IMAGE = "Image: Synthetic description of the tall image"
+RESULT_ROWS = (
+    './/*[@resource-id="Search"]/node/node[@scrollable="true"]/node[@scrollable="true"]'
+)
+
+
+def tagged_image_document():
+    return (FIXTURES / "navigation/bodyless-tagged-image.xml").read_text()
+
+
+def scrolled(xml, distance):
+    """Explicitly synthetic: the captured rows moved and cut at the screen edges."""
+    root = etree.fromstring(xml.encode())
+    (rows,) = root.xpath(RESULT_ROWS)
+    for node in [node for row in rows for node in row.iter()]:
+        left, top, right, bottom = bounds(node)
+        top, bottom = max(top + distance, 0), min(bottom + distance, TAGGED_SIZE[1])
+        if top < bottom:
+            node.set("bounds", f"[{left},{top}][{right},{bottom}]")
+        else:
+            node.getparent().remove(node)
+    return etree.tostring(root, encoding="unicode")
+
+
+def before_the_tag_entered():
+    """Explicitly synthetic screen 334 px before the captured one.
+
+    The gesture log of the device run gives the distance; the screen was not saved.
+    The departing row is left out: its header was above the captured screen.
+    """
+    root = etree.fromstring(scrolled(tagged_image_document(), 334).encode())
+    (rows,) = root.xpath(RESULT_ROWS)
+    rows.remove(rows[0])
+    return etree.tostring(root, encoding="unicode")
+
+
+def tagged_image_screens():
+    return [
+        read_screen(xml, TAGGED_SIZE)
+        for xml in (before_the_tag_entered(), tagged_image_document())
+    ]
+
+
+def search_app(phone=None):
+    app = X(phone or Mock(spec=Phone))
+    app.timeline, app.query, app.result_tab = "search", "fixture agency", "top"
+    app.verified_account = app._expected = "@fixture_owner"
+    return app
+
+
+def test_selected_bodyless_image_post_is_rejected_once_its_tag_enters():
+    before, after = tagged_image_screens()
+    (selected,) = before.posts
+    assert selected.observable and selected.body is None
+    assert selected.media[0].description.startswith(TAGGED_IMAGE)
+    assert [p.reason for p in after.rejected_posts] == [
+        "Unrecognized media tag annotation.",
+        "Unrecognized clipped post media.",
+    ]
+    assert not after.observable_posts
+    with pytest.raises(XError, match="Cannot uniquely verify X advancement"):
+        _alignment(before, after, scrolling=True)
+
+
+def test_described_image_measures_movement_past_the_rejected_post():
+    before, after = tagged_image_screens()
+    assert _scroll_motion(before, after) == -334
+    app = search_app()
+    assert app._advance_alignment(before, after, False) == (after, None, True)
+    assert app.last_scroll_evidence == {
+        "basis": "native_timeline_text",
+        "shift": -334,
+        "post_continuity": "not_established",
+        "rejected_posts": 2,
+    }
+
+
+@pytest.mark.parametrize("problem", ["undescribed", "repeated", "moved_sideways"])
+def test_image_that_is_not_one_unique_description_in_place_measures_nothing(problem):
+    before, _ = tagged_image_screens()
+    root = etree.fromstring(tagged_image_document().encode())
+    left, _, tall = root.xpath('.//*[starts-with(@content-desc, "Image:")]')
+    if problem == "undescribed":
+        tall.set("content-desc", "Image")
+    elif problem == "repeated":
+        left.set("content-desc", tall.get("content-desc"))
+    else:
+        tall.set("bounds", "[120,561][677,1330]")
+    after = read_screen(etree.tostring(root, encoding="unicode"), TAGGED_SIZE)
+    with pytest.raises(XError, match="Cannot verify forward X movement"):
+        _scroll_motion(before, after)
+    with pytest.raises(XError, match="Cannot uniquely verify X advancement"):
+        search_app()._advance_alignment(before, after, False)
+
+
+def test_advance_from_a_tall_tagged_image_reaches_the_next_post_with_a_gap():
+    documents = [
+        before_the_tag_entered(),
+        tagged_image_document(),
+        # Explicitly synthetic continuation; the entering post stays as captured.
+        scrolled(tagged_image_document(), -300),
+    ]
+    phone = Mock(spec=Phone)
+    phone.read.side_effect = lambda what: {
+        "app": {"package": "com.twitter.android"},
+        "size": TAGGED_SIZE,
+        "hierarchy": documents[phone.gesture.call_count],
+    }[what]
+    phone.gesture.return_value = Result(Status.SUCCESS)
+    browser = XBrowser(phone, {"search"})
+    browser.browser = app = search_app(phone)
+    browser.workflow, browser.target, browser._valid = "search", app.query, True
+    app._select(read_screen(documents[0], TAGGED_SIZE), 0)
+    source = browser.observe()
+
+    browser.advance()
+    successor = browser.observe()
+
+    assert successor.caption.startswith("Synthetic caption of the entering post")
+    assert successor.identity != source.identity
+    assert phone.gesture.call_count == 2
+    assert browser.browsing_valid
+    assert successor.post_context["navigation_gaps"] == [
+        {
+            "basis": "native_timeline_text",
+            "shift": -334,
+            "post_continuity": "not_established",
+            "rejected_posts": 2,
+        }
+    ]
+
+
+def test_captured_described_image_alone_measures_the_movement_native_text_measures():
+    before, after = [
+        read_screen(
+            (FIXTURES / f"navigation/described-image-{stage}.xml").read_text(),
+            TAGGED_SIZE,
+        )
+        for stage in ("before", "after")
+    ]
+    assert _alignment(before, after, scrolling=True) == (1, True)
+    by_text = _scroll_motion(
+        replace(before, media_anchors=()), replace(after, media_anchors=())
+    )
+    by_image = _scroll_motion(
+        replace(before, scroll_anchors=()), replace(after, scroll_anchors=())
+    )
+    assert by_text == by_image == _scroll_motion(before, after) == -335
+
+
+def test_described_image_fixture_integrity():
+    manifest = json.loads(
+        (FIXTURES / "navigation/described-image-manifest.json").read_text()
+    )
+    assert manifest["kind"] == "synthetic_native_layout"
+    assert manifest["size"] == list(TAGGED_SIZE)
+    for item in manifest["fixtures"]:
+        fixture = FIXTURES / "navigation" / item["file"]
+        assert hashlib.sha256(fixture.read_bytes()).hexdigest() == item["sha256"]

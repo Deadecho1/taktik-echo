@@ -271,6 +271,9 @@ class Screen:
     waiting_for: str | None = None
     # Native timeline text is movement evidence, never attributed post content.
     scroll_anchors: tuple[TextSpan, ...] = ()
+    # Described images are kept apart: gesture planning retains the bottom edge of a
+    # scroll anchor, and a tall image keeps that edge while its measured top leaves.
+    media_anchors: tuple[TextSpan, ...] = ()
     navigation_areas: tuple[ScrollArea, ...] = ()
     query_field: TextField | None = None
     profile: "Profile | None" = None
@@ -643,6 +646,13 @@ def _native_video_overlays(video):
     ):
         raise _Unsupported("Unrecognized native video play overlay.")
     return {picture, overlay, glyph}
+
+
+def _image_description(node):
+    """Alternative text of an image; the bare native label describes nothing."""
+    label = node.get("content-desc", "")
+    described = label.startswith("Image:") and label.removeprefix("Image:").strip()
+    return label if described else None
 
 
 def _media(root, viewport, overlaps, excluded=()):
@@ -3958,6 +3968,7 @@ def _read_window(window, area, external, keyboard, system_bars):
         raise _Unsupported("System overlay covers X content.")
     posts, rejected, scroll_areas, fragments = [], [], [], []
     scroll_anchors = []
+    media_anchors = []
     navigation_areas = []
     if kind in ("home", "search_results", "profile"):
         for header in scope.xpath('.//*[@resource-id="timeline_post"]'):
@@ -4011,7 +4022,8 @@ def _read_window(window, area, external, keyboard, system_bars):
             navigation_areas.append(scroll_area)
             for node in container.iterdescendants():
                 text = node.get("text", "")
-                if (
+                description = _image_description(node)
+                if description or (
                     node.get("class") == "android.widget.TextView"
                     and len(text) >= 4
                     and sum(c.isalpha() for c in text) >= 3
@@ -4021,7 +4033,10 @@ def _read_window(window, area, external, keyboard, system_bars):
                     except _Unsupported:
                         continue
                     if visibility.accessible and visibility.visible_bounds is not None:
-                        scroll_anchors.append(TextSpan(text, visibility))
+                        if description:
+                            media_anchors.append(TextSpan(description, visibility))
+                        else:
+                            scroll_anchors.append(TextSpan(text, visibility))
         if (
             containers
             and containers[0].get("clickable") == "true"
@@ -4084,6 +4099,7 @@ def _read_window(window, area, external, keyboard, system_bars):
         collapsed=collapsed,
         fragments=tuple(fragments),
         scroll_anchors=tuple(scroll_anchors),
+        media_anchors=tuple(media_anchors),
         navigation_areas=tuple(navigation_areas),
         query_field=query_field,
         profile=profile_evidence,
