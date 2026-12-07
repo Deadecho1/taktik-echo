@@ -53,6 +53,7 @@ Tests stretch these layouts to 1080 × 2340 and 1440 × 3120.
 The screens that followed `resumed-home-short-anchor.xml` were not recorded, so the tests derive them and say so:
 
 - `ResumedFeed` moves the captured list items up by the requested travel, drops what left the screen and cuts edges at the screen edge, as the captured tail shows, and lets a copy of the captured post with other text follow the module as the next post.
+  For `advance()` it can also make the image taller than the viewport, keep the text of the copied post, and show the Home tabs of `navigation/preceding-complete-2.xml` after a downward scroll.
 - `image_past_the_screen` extends the image past the screen bottom and drops what followed it, which leaves no anchor that allows the minimum drag.
 - `image_post_after_scroll` moves the list of `resumed-home-image-tail-before.xml` further up, until the screen top cuts the action row.
 - The startup replays place these screens into the captured 1080 × 2340 startup sequence and use the captured feed walk `navigation/preceding-complete-2.xml` to `-4.xml` as the screens that follow.
