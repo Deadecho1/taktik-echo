@@ -154,6 +154,13 @@ class Device:
     def commands(self):
         return [" ".join(call.args[0][:2]) for call in self.shell.call_args_list]
 
+    def commands_beyond_the_foreground_read(self):
+        return [
+            " ".join(call.args[0][:2])
+            for call in self.shell.call_args_list
+            if call.args[0] != ["dumpsys", "window", "displays"]
+        ]
+
 
 def session(seed=17):
     raw, clock = Device(), Clock()
@@ -251,7 +258,7 @@ def test_scoped_field_rejects_ambiguity_and_unsafe_targets_before_mutation(probl
     assert result.status == Status.FAILED
     raw.long_click.assert_not_called()
     raw.press.assert_not_called()
-    raw.shell.assert_not_called()
+    assert raw.commands_beyond_the_foreground_read() == []
 
 
 @pytest.mark.parametrize(
@@ -328,7 +335,7 @@ def test_captured_field_ancestor_clipping_prevents_input_and_submission(
     raw.press.assert_not_called()
     if timing == "before_focus":
         raw.long_click.assert_not_called()
-        raw.shell.assert_not_called()
+        assert raw.commands_beyond_the_foreground_read() == []
     else:
         assert raw.info["text"] == "12345678"
     phone.close(home=False).require()
@@ -367,7 +374,7 @@ def test_foreground_change_during_scoped_field_read_prevents_keyboard_preparatio
     assert result.status == Status.FAILED
     raw.long_click.assert_not_called()
     raw.press.assert_not_called()
-    raw.shell.assert_not_called()
+    assert raw.commands_beyond_the_foreground_read() == []
 
 
 def test_focus_loss_after_final_character_prevents_submission():
