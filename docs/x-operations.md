@@ -51,6 +51,17 @@ A persistent tip or uncertain close outcome does not trigger another tap.
 Home startup may reset its timeline once after exhausting four initial framing attempts, using only revealed native Home controls and independently reverified timeline/post evidence.
 The second framing search has the same bound; failed or uncertain reset actions are not repeated.
 The resulting `home_reset` navigation gap does not establish continuity through the abandoned content.
+A verified scroll keeps one anchor of a read post on screen: it travels at most three quarters of the distance from the viewport top to the lowest anchor.
+An anchor is the bottom edge of a text, or the bottom edge of a single video, GIF or image whose complete action row is inside the viewport.
+After the scroll the same post is recognized from that media edge and its action row, which must have moved by the same amount, so a post with a one-line body above a tall image stays verified while its text leaves the screen.
+The media label and its left and right edges must be unchanged, and the media must overlap its earlier position.
+Two different posts that agree in all of this could not be told apart; the three-quarter limit keeps the first post's media on screen, so that position can only show the same post.
+An album, an image grid, a quoted image, and an image whose bottom edge or action row is outside the viewport give no such anchor.
+When no anchor allows the shared minimum controlled drag (3.2% of the screen height), no anchored scroll is requested from the phone.
+Startup framing has no selected post at that point, so it sends one ordinary controlled scroll without an anchor and verifies the timeline again before it selects a post; this records no navigation gap.
+The Home reset remains the last fallback, after the four framing attempts.
+`advance()` refuses in that remaining case with an `XError` and a known outcome, before any gesture.
+The image anchor and the unanchored framing scroll are covered by replaying Galaxy A06 captures (Android 16, 720 × 1600) at three screen sizes.
 Search selects Taktik Keyboard before it taps the query field, so the start works whatever keyboard the phone has selected.
 Search query entry verifies exact text and context before submission; the lower-level `X` also accepts `result_tab="latest"`.
 After submission, X can show the results page with the submitted query in its header but no tab row or list while the results load on a slow network.

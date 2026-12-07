@@ -234,6 +234,7 @@ Other clipping, changed content, or uncertain execution retains its existing fai
 `XBrowser.recover()` rechecks the saved account, timeline, query, and result tab through the same Phone, clears retained caption/link/media state, and creates a new occurrence.
 If Home startup exhausts its four initial framing attempts, it can reveal the verified timeline controls, tap Home once, and repeat the same bounded framing search.
 The returned observation records `home_reset` in `navigation_gaps`, with post continuity explicitly unestablished.
+A framing scroll that no text or media anchor can verify within the shared minimum controlled drag is sent without an anchor instead; no post is selected yet, the timeline is verified again before one is, and no gap is recorded.
 This can abandon a retained expanded caption; it does not complete that caption or restore its original occurrence.
 Search startup, engagement successor selection, and unexpected framing errors do not use this reset.
 An ineffective reset, uncertain tap, cancellation, or deadline still terminates the operation without another reset attempt.

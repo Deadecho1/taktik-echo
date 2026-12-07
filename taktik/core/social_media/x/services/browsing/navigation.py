@@ -10,6 +10,7 @@ from dataclasses import replace
 from itertools import pairwise
 from unicodedata import category
 
+from taktik.core.shared.behavior.gesture_primitives import _minimum_controlled_travel
 from taktik.core.shared.browsing import outcome_known
 from taktik.core.shared.phone_interaction import InteractionError, Phone, Result, Status
 from taktik.core.shared.ui.geometry import free_regions as _free_regions
@@ -50,6 +51,13 @@ SPREAD_ROUNDING = 3
 
 class XError(InteractionError):
     """X could not establish a navigation or browsing outcome."""
+
+
+class _ScrollTooShort(XError):
+    """Verified travel is below the shared minimum drag; no gesture was requested."""
+
+    def __init__(self):
+        super().__init__("X content leaves no room for a controlled scroll.")
 
 
 class XNetworkUnavailable(XError):
@@ -319,6 +327,19 @@ def _video_tail_source(post):
     return post
 
 
+def _media_tail_pairs(a, b):
+    """The media bottom edge and the action row tops of one post on two screens."""
+    return zip(
+        *(
+            (
+                p.media[0].visibility.bounds[3],
+                *(t.visibility.bounds[1] for t in p.actions),
+            )
+            for p in (a, b)
+        )
+    )
+
+
 def _anchor_pairs(a, b, before, after):
     if getattr(b, "quoted_body", None) is not None:
         a = _quoted_content_source(a)
@@ -424,6 +445,11 @@ def _anchor_pairs(a, b, before, after):
             m.kind == "image" for m in (*a.media, *b.media)
         ):
             if a.body_visibility is None or b.body_visibility is None:
+                if all(
+                    _tail_anchors_available(p, s.content_viewport)
+                    for p, s in ((a, before), (b, after))
+                ):
+                    return _media_tail_pairs(a, b)
                 return ()
             return [
                 (x, y)
@@ -476,16 +502,7 @@ def _anchor_pairs(a, b, before, after):
                 pairs.extend(zip(_position(a.quoted_post), _position(b.quoted_post)))
             return pairs
         if a.body_visibility is None or b.body_visibility is None:
-            return zip(
-                (
-                    a.media[0].visibility.bounds[3],
-                    *(t.visibility.bounds[1] for t in a.actions),
-                ),
-                (
-                    b.media[0].visibility.bounds[3],
-                    *(t.visibility.bounds[1] for t in b.actions),
-                ),
-            )
+            return _media_tail_pairs(a, b)
         return zip(
             (a.body_visibility.bounds[1], *(m.visibility.bounds[1] for m in a.media)),
             (b.body_visibility.bounds[1], *(m.visibility.bounds[1] for m in b.media)),
@@ -500,7 +517,7 @@ def _tail_anchors_available(post, viewport):
     return (
         not getattr(post, "quoted_post", None)
         and len(post.media) == 1
-        and post.media[0].kind in {"video", "gif"}
+        and post.media[0].kind in {"video", "gif", "image"}
         and tuple(t.label for t in post.actions) == ACTION_LABELS
         and viewport[1] < post.media[0].visibility.bounds[3] < viewport[3]
         and all(
@@ -1697,6 +1714,8 @@ def _footer_match(a, b, after):
             x.visibility.bounds[::2] == y.visibility.bounds[::2]
             and all(
                 abs(v - u - shift) <= _jitter(after)
+                # Android reports an edge above the screen as zero.
+                or (v == 0 and u + shift <= 0)
                 for u, v in zip(
                     x.visibility.bounds[1:2]
                     if x.label == "Share"
@@ -2761,15 +2780,19 @@ class X:
         self._screen, self._index = screen, index
         return screen.posts[index] if index is not None else None
 
-    def _gesture(self, screen, direction, *, restore=False):
+    def _gesture(self, screen, direction, *, restore=False, anchored=True):
         region, distance, exclusions = scroll_region(screen, restore=restore)
         if direction == "down" and not restore:
             distance = min(
                 distance,
                 (screen.content_viewport[3] - screen.content_viewport[1]) * 0.1,
             )
-        if direction == "up" and (anchors := (*screen.fragments, *screen.posts)):
-            # Retain a text anchor or an unclipped video tail with action edges.
+        if (
+            anchored
+            and direction == "up"
+            and (anchors := (*screen.fragments, *screen.posts))
+        ):
+            # Retain a text anchor or an unclipped media tail with action edges.
             edges = [p.body_visibility.bounds[3] for p in anchors if p.body_visibility]
             edges.extend(
                 p.header_visibility.bounds[3]
@@ -2806,8 +2829,6 @@ class X:
                     if not a.visibility.overlaps
                 )
             remaining = max(edges, default=0) - screen.content_viewport[1]
-            if remaining <= 1:
-                raise XError("No remaining X content anchor for verified scrolling.")
             distance = min(distance, remaining * 0.75)
             # A covered or partially entering footer cannot yet identify a
             # bodyless video tail. Keep its body even if a later post would
@@ -2827,6 +2848,8 @@ class X:
             ]
             if protected:
                 distance = min(distance, min(protected) * 0.75)
+        if distance < _minimum_controlled_travel(screen.size[1]):
+            raise _ScrollTooShort
         self.phone.gesture(
             "scroll", direction, region, distance=distance, exclude=exclusions
         ).require()
@@ -2837,7 +2860,14 @@ class X:
         return self._timeline_snapshot(screen, scrolling=True)
 
     def _frame(self, screen, verified):
-        self._gesture(screen, "up")
+        try:
+            self._gesture(screen, "up")
+        except _ScrollTooShort:
+            # No post is selected yet, so no post continuity is lost by moving on
+            # without an anchor. The caller verifies the timeline again before it
+            # selects a post.
+            self._gesture(screen, "up", anchored=False)
+            verified = False
         after = self._snapshot()
         if self.timeline == "search":
             self._check_timeline(after, screen, scrolling=True)
