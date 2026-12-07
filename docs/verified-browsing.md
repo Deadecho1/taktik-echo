@@ -17,7 +17,9 @@ Enabled workflows must come from `PLATFORM_WORKFLOWS`, and `connect` checks them
 An action outside `PLATFORM_ACTIONS` is refused before the screen is read.
 An action runs only while the post on screen has the content of the observation it was decided on; otherwise that one action is discarded and browsing continues.
 By default the post on screen is a fresh observation, and it matches when its platform and content key are those of the decided observation.
+The same comparison refuses a further frame of `observe(previous=...)` once the screen shows another post.
 X and Facebook use that default, and X also accepts the content key a post had before `read_more` expanded its caption.
+A browser on the default refusals names its `display_name` and `error_type`, and the class is refused at definition when either is missing.
 Instagram, TikTok, X and Facebook use this base, and Instagram and TikTok compare their own screen reads instead.
 Instagram and TikTok still accept an empty workflow set, which is how the logged-in account is read.
 

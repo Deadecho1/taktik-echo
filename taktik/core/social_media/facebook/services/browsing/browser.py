@@ -20,8 +20,6 @@ class FacebookBrowser(PlatformBrowser):
     name = "facebook"
     display_name = "Facebook"
     unavailable_workflows = "Facebook supports Home, search and Reels."
-    # The shared guard applies as is: an inline binding keeps publishing the original key,
-    # so an expanded caption needs no extra accepted key.
     error_type = FacebookError
     post_changed_error_type = AnotherPost
 
@@ -71,6 +69,8 @@ class FacebookBrowser(PlatformBrowser):
             raise
 
     def _public_source_key(self, native_key):
+        # A bound inline post keeps its original key after expansion, so unlike X the shared
+        # guard needs no extra accepted key.
         if self._source_binding is None:
             return native_key
         expected, public_key = self._source_binding
@@ -156,8 +156,7 @@ class FacebookBrowser(PlatformBrowser):
             raise FeedEmpty("Facebook has a recognized empty result.")
         source_key = self._public_source_key(post.content_key)
         identity = f"facebook:{self._session_id}:{self._occurrence}:{source_key}"
-        if previous is not None and not self._refers_to(previous, source_key):
-            raise AnotherPost("Facebook changed while gathering observations.")
+        self._require_same_post_while_gathering(previous, source_key)
         context = {
             **post.context,
             "caption_complete": post.caption_complete,

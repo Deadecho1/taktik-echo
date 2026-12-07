@@ -140,7 +140,7 @@ class XBrowser(PlatformBrowser):
     name = "x"
     display_name = "X"
     unavailable_workflows = "X supports for_you, following, and search browsing."
-    error_type = post_changed_error_type = XError
+    error_type = XError
 
     def __init__(self, phone, enabled_workflows):
         self.enabled = self.checked_workflows(enabled_workflows)
@@ -227,8 +227,7 @@ class XBrowser(PlatformBrowser):
             raise FeedEmpty(f"The X {self.workflow} timeline is empty.")
         identity_key = self._expanded_source_key or post.content_key
         identity = f"x:{self._occurrence}:{identity_key}"
-        if previous is not None and not self._refers_to(previous, post.content_key):
-            raise XError("X changed while gathering additional observations.")
+        self._require_same_post_while_gathering(previous, post.content_key)
         count = next((a.count for a in post.actions if a.label == "Like"), None)
         like_count = (
             int(count.replace(",", ""))

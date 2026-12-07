@@ -22,10 +22,28 @@ class PlatformBrowser(ABC):
     """
 
     name: str
-    display_name: str
     unavailable_workflows: str
-    error_type = PlatformError
-    post_changed_error_type = PlatformError
+    display_name: str
+    error_type: type[PlatformError]
+    post_changed_error_type: type[PlatformError] | None = None
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        if cls._builds_shared_errors():
+            missing = [a for a in ("display_name", "error_type") if not hasattr(cls, a)]
+            if missing:
+                raise TypeError(
+                    f"{cls.__name__} uses the shared guard errors, so it must set "
+                    + " and ".join(missing)
+                    + "."
+                )
+
+    @classmethod
+    def _builds_shared_errors(cls):
+        return (
+            cls._unsupported_action_error is PlatformBrowser._unsupported_action_error
+            or cls._post_changed_error is PlatformBrowser._post_changed_error
+        )
 
     @classmethod
     def connect(cls, serial, enabled_workflows):
@@ -66,8 +84,6 @@ class PlatformBrowser(ABC):
 
     def _same_post(self, view, observation, *, expanded):
         """Whether the view is the observed post; `expanded` accepts a caption opened since then."""
-        # The default needs no `expanded` allowance: a browser whose expansion changes the
-        # content key keeps the earlier key in `_accepted_keys`.
         return self._refers_to(observation, view.source_key)
 
     def _refers_to(self, observation, source_key):
@@ -81,11 +97,21 @@ class PlatformBrowser(ABC):
         """The observed content keys that still name the post shown under `source_key`."""
         return {source_key}
 
+    def _require_same_post_while_gathering(self, previous, source_key):
+        """Refuse another frame once the screen no longer shows the post of `previous`."""
+        if previous is not None and not self._refers_to(previous, source_key):
+            raise self._post_changed(
+                f"{self.display_name} changed while gathering observations."
+            )
+
     def _post_changed_error(self):
         """The platform's error for an action whose post is no longer on screen."""
-        return self.post_changed_error_type(
+        return self._post_changed(
             f"The {self.display_name} decision does not refer to the current post."
         )
+
+    def _post_changed(self, message):
+        return (self.post_changed_error_type or self.error_type)(message)
 
     @abstractmethod
     def start(self, account, workflow, target=""):

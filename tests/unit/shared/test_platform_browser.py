@@ -55,8 +55,7 @@ def sample(monkeypatch):
             pass
 
         def observe(self, frame_count=1, interval=1.0, previous=None):
-            if previous is not None and not self._refers_to(previous, self.on_screen):
-                raise SampleError("Sample changed while gathering observations.")
+            self._require_same_post_while_gathering(previous, self.on_screen)
             return PostObservation(
                 "", "", "", "feed", platform=self.name, source_key=self.on_screen
             )
@@ -105,6 +104,27 @@ def test_a_browser_without_one_of_the_shared_operations_cannot_be_built(
     incomplete = type("Incomplete", (sample,), {missing: undefined})
     with pytest.raises(TypeError, match=missing):
         incomplete(Mock(), {"feed"})
+
+
+@pytest.mark.parametrize("missing", ["display_name", "error_type"])
+def test_a_browser_on_the_shared_guard_errors_must_name_them(sample, missing):
+    attributes = {"display_name": "Sample", "error_type": SampleError}
+    del attributes[missing]
+    with pytest.raises(TypeError, match=missing):
+        type("Unnamed", (PlatformBrowser,), {"name": "sample", **attributes})
+
+
+def test_a_browser_with_its_own_guard_errors_needs_no_display_name():
+    class OwnErrors(PlatformBrowser):
+        name = "sample"
+
+        def _unsupported_action_error(self, action):
+            return PlatformError(f"No {action}.")
+
+        def _post_changed_error(self):
+            return PlatformError("Another post.")
+
+    assert not hasattr(OwnErrors, "display_name")
 
 
 def test_enabled_workflows_are_kept_as_a_set(sample):
@@ -165,6 +185,18 @@ def test_an_action_on_another_post_is_discarded_with_the_platform_error(sample):
     assert browser.performed == []
 
 
+def test_a_post_change_falls_back_to_the_platform_error(sample):
+    class OneErrorType(sample):
+        post_changed_error_type = None
+
+    browser = OneErrorType(Mock(), {"feed"})
+    observation = browser.observe()
+    browser.on_screen = "second post"
+    with pytest.raises(SampleError) as refused:
+        browser.act("like", observation)
+    assert type(refused.value) is SampleError
+
+
 def test_an_observation_of_another_platform_is_another_post(sample):
     browser = sample(Mock(), {"feed"})
     foreign = replace(browser.observe(), platform="other")
@@ -200,7 +232,7 @@ def test_gathering_more_frames_uses_the_same_comparison(sample):
     observation = browser.observe()
     assert browser.observe(previous=observation) == observation
     browser.on_screen = "second post"
-    with pytest.raises(SampleError, match="changed while gathering"):
+    with pytest.raises(AnotherSamplePost, match="Sample changed while gathering"):
         browser.observe(previous=observation)
 
 
