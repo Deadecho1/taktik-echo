@@ -11,7 +11,7 @@ from typing import Any
 
 from loguru import logger
 
-from taktik.core.shared.device import app_inspection
+from taktik.core.shared.device.app_inspection import foreground_app
 from taktik.core.shared.device.screen import screen_size_of
 from taktik.core.shared.diagnostics.layout_fingerprint import layout_fingerprint
 
@@ -327,7 +327,7 @@ def _resolve_package_name(bundle: Any, platform: str, *, current_app: dict | Non
     The foreground package still wins when it belongs to the platform, so clones
     (``com.instagram.android.c1``) keep stamping their own version.
     """
-    current = current_app if current_app is not None else _get_current_app(bundle)
+    current = current_app if current_app is not None else bundle_foreground_app(bundle)
     foreground = current.get("package") if current else None
 
     try:
@@ -502,17 +502,10 @@ def _safe_screenshot(bundle: Any, path: Path) -> bool:
         return False
 
 
-def _get_current_app(bundle: Any) -> dict | None:
-    try:
-        device = getattr(bundle, "device", None)
-        raw_device = getattr(device, "_device", None)
-        if raw_device is not None and hasattr(raw_device, "app_current"):
-            app = app_inspection.current_app(raw_device)
-            return app if isinstance(app, dict) else None
-    except Exception:
-        return None
-
-    return None
+def bundle_foreground_app(bundle: Any) -> dict | None:
+    """The app in front of the bundle's raw device, or None when it cannot be read."""
+    raw_device = getattr(getattr(bundle, "device", None), "_device", None)
+    return foreground_app(raw_device)
 
 
 def _safe_segment(value: str | None, fallback: str) -> str:
