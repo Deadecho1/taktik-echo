@@ -13,13 +13,11 @@ Ce module ne repond qu'a la question « suis-je encore chez moi ? », et seuleme
 recherche vient d'echouer. Il ne decide rien : il rend le paquet etranger, l'appelant en fait ce
 qu'il veut.
 
-**Pourquoi un intervalle plutot qu'un plafond.** Lire le premier plan coute -- `dumpsys window
-displays` mesure ~90 ms sur un Pixel, et le repli `app_current()` ~440 ms, soit environ DEUX
-`dump_hierarchy`. Un plafond par run (le choix de `miss_capture`, pour une autre raison : le cout
+**Pourquoi un intervalle plutot qu'un plafond.** Lire le premier plan a un cout (voir
+`current_app`). Un plafond par run (le choix de `miss_capture`, pour une autre raison : le cout
 d'ecriture) rendrait le garde aveugle apres ses premieres utilisations, or une sortie
-d'application arrive quand elle arrive. Un intervalle
-minimum garde la detection vivante pendant tout le run en bornant le cout : au pire une lecture
-toutes les `INTERVALLE_MINIMUM_S` secondes.
+d'application arrive quand elle arrive. Un intervalle minimum garde la detection vivante pendant
+tout le run en bornant le cout : au pire une lecture toutes les `INTERVALLE_MINIMUM_S` secondes.
 
 **Aucune memoire de la sortie n'est gardee ici.** Un drapeau « ce run est sorti de l'app » devrait
 etre remis a zero au demarrage de chaque run. Ce point de depart existe depuis le 2026-09-04 :

@@ -98,12 +98,10 @@ def capture_surface(
         # landed on a sponsored link and left the app -- is indistinguishable from one taken in
         # Instagram, and the archive says only "a screen the catalogue could not name".
         #
-        # Measured on a Pixel: the read costs ~90 ms (`dumpsys window displays`), and ~440 ms when
-        # it falls back to `app_current()`, about TWICE a `dump_hierarchy` (~225 ms). It is paid
-        # here anyway because this function is only reached on a failure that already burned its
-        # timeout, and `miss_capture` caps it at six per run. Reading the package out of the XML
-        # we already hold would be free but WRONG: the first `package=` attribute in a dump is the
-        # system UI's status bar, not the app on screen.
+        # The read has a cost (see `current_app`), paid here anyway because this function is only
+        # reached on a failure that already burned its timeout, and `miss_capture` caps it at six
+        # per run. Reading the package out of the XML we already hold would be free but WRONG: the
+        # first `package=` attribute in a dump is the system UI's status bar, not the app on screen.
         'foregroundPackage': foreground_package(device),
         # `dump_hierarchy` goes through AOSP's `stripInvalidXMLChars`, which eats emoji. Said in
         # the record so nobody spends an afternoon wondering why an archived handle does not
