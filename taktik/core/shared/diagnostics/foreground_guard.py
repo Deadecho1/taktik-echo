@@ -15,9 +15,9 @@ qu'il veut.
 
 **Pourquoi un intervalle plutot qu'un plafond.** Lire le premier plan coute -- `dumpsys window
 displays` mesure ~90 ms sur un Pixel, et le repli `app_current()` ~440 ms, soit environ DEUX
-`dump_hierarchy`. Un plafond par run (le choix de
-`miss_capture`, pour une autre raison : le cout d'ecriture) rendrait le garde aveugle apres ses
-premieres utilisations, or une sortie d'application arrive quand elle arrive. Un intervalle
+`dump_hierarchy`. Un plafond par run (le choix de `miss_capture`, pour une autre raison : le cout
+d'ecriture) rendrait le garde aveugle apres ses premieres utilisations, or une sortie
+d'application arrive quand elle arrive. Un intervalle
 minimum garde la detection vivante pendant tout le run en bornant le cout : au pire une lecture
 toutes les `INTERVALLE_MINIMUM_S` secondes.
 
