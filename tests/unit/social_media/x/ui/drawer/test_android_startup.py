@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from lxml import etree
+from unit.shared.phone_interaction.focused_activity import FocusedShell
 
 from taktik.core.shared.phone_interaction import InteractionError, Phone, Status
 from taktik.core.shared.phone_interaction._device import TaktikDevice
@@ -16,7 +17,7 @@ FIXTURES = Path(__file__).parents[2] / "fixtures/startup"
 SIZE = (1440, 3216)
 
 
-class RawStartup:
+class RawStartup(FocusedShell):
     def __init__(self):
         self.drawer = (FIXTURES / "android-buttons-drawer.xml").read_text()
         self.home = re.sub(
@@ -35,8 +36,8 @@ class RawStartup:
         self.drawer_reads = 0
         self.change_account = False
 
-    def app_current(self):
-        return {"package": PACKAGE}
+    def foreground(self):
+        return PACKAGE
 
     def window_size(self):
         return SIZE

@@ -7,6 +7,7 @@ import pytest
 from loguru import logger
 from lxml import etree
 from unit.paths import CORE
+from unit.shared.phone_interaction.focused_activity import FOCUS_QUERY, focused_dump
 from unit.social_media.instagram.home_feed_capture import (
     HOME_FEED_WINDOW,
     home_feed_xml,
@@ -88,6 +89,7 @@ class Device:
         self.press = Mock()
         self.app_start = Mock()
         self.app_stop = Mock()
+        self.foreground = Mock(return_value="example.app")
         self.ime = "user/.Keyboard"
         self.available = [self.ime, TAKTIK_KEYBOARD_IME]
         self.enabled = [self.ime]
@@ -117,7 +119,9 @@ class Device:
 
     def _shell(self, args, **kwargs):
         answer = ""
-        if args[:3] == ["settings", "get", "secure"]:
+        if args == FOCUS_QUERY:
+            answer = focused_dump(self.foreground())
+        elif args[:3] == ["settings", "get", "secure"]:
             answer = self.ime
         elif args[:2] == ["ime", "list"]:
             answer = "\n".join(self.available if "-a" in args else self.enabled)
@@ -162,7 +166,7 @@ class Device:
         return [
             " ".join(call.args[0][:2])
             for call in self.shell.call_args_list
-            if call.args[0] != ["dumpsys", "window", "displays"]
+            if call.args[0] != FOCUS_QUERY
         ]
 
 
@@ -176,7 +180,6 @@ def session(seed=17):
 
 def scoped_session():
     phone, raw, clock = session()
-    raw.app_current = Mock(return_value={"package": "example.app"})
     root = etree.fromstring(b"""<hierarchy>
       <node package="example.app" enabled="true" bounds="[0,0][1080,2340]">
         <node package="example.app" enabled="true" resource-id="SearchQuery" bounds="[0,0][1080,2340]">
@@ -239,7 +242,7 @@ def test_scoped_field_rejects_ambiguity_and_unsafe_targets_before_mutation(probl
     elif problem == "missing_scope":
         field.getparent().set("resource-id", "DifferentScreen")
     elif problem == "wrong_package":
-        raw.app_current.return_value = {"package": "other.app"}
+        raw.foreground.return_value = "other.app"
     elif problem == "foreign_child":
         field.set("package", "other.app")
     elif problem == "disabled":
@@ -287,7 +290,7 @@ def test_scoped_field_change_during_typing_prevents_submission_and_restores(prob
             elif problem == "scope":
                 field.getparent().set("resource-id", "DifferentScreen")
             elif problem == "foreground":
-                raw.app_current.return_value = {"package": "other.app"}
+                raw.foreground.return_value = "other.app"
             elif problem == "lost_text":
                 raw.lost_text = True
 
@@ -313,7 +316,7 @@ def test_captured_field_ancestor_clipping_prevents_input_and_submission(
     )
     field = root.xpath('.//*[@class="android.widget.EditText"]')[0]
     package = field.get("package")
-    raw.app_current = Mock(return_value={"package": package})
+    raw.foreground.return_value = package
 
     def hierarchy():
         field.set("text", raw.info["text"])
@@ -373,7 +376,7 @@ def test_scoped_field_transport_uncertainty_is_not_retried():
 
 def test_foreground_change_during_scoped_field_read_prevents_keyboard_preparation():
     phone, raw, _, _, _, locator = scoped_session()
-    raw.app_current.side_effect = [{"package": "example.app"}, {"package": "other.app"}]
+    raw.foreground.side_effect = ["example.app", "other.app"]
     result = phone.enter_text(locator, "astronomy", submit="enter")
     assert result.status == Status.FAILED
     raw.long_click.assert_not_called()
@@ -788,7 +791,7 @@ def home_screen_session(foreground):
     phone, raw, _ = session()
     # uiautomator answers False to a Home press that causes no window update.
     raw.press = Mock(return_value=False)
-    raw.app_current = Mock(return_value={"package": foreground})
+    raw.foreground.return_value = foreground
     answer_settings = raw.shell.side_effect
 
     def shell(args, **kwargs):

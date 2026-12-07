@@ -148,7 +148,7 @@ def test_transient_home_return_does_not_repeat_native_back(entry_replay):
 
 def test_native_back_rechecks_version_before_tapping(entry_replay):
     replay = entry_replay
-    original = replay.app_current
+    original = replay.foreground
     reads = 0
 
     def app():
@@ -158,7 +158,7 @@ def test_native_back_rechecks_version_before_tapping(entry_replay):
             replay.version_code += 1
         return original()
 
-    replay.app_current = app
+    replay.foreground = app
     browser = FacebookBrowser(replay.phone, {"home"})
     with pytest.raises(InteractionError, match="Facebook requires"):
         browser.start(ACCOUNT, "home")
@@ -175,11 +175,11 @@ def test_native_exit_stops_if_lifecycle_changes_before_account_verification(
         replay.phone.configure(cancelled=lambda: stopped)
     elif interruption == "deadline":
         replay.phone.configure(deadline=50)
-    original = replay.app_current
+    original = replay.foreground
 
     def app():
         if stopped and interruption == "foreground":
-            return {"package": "com.google.android.apps.nexuslauncher"}
+            return "com.google.android.apps.nexuslauncher"
         return original()
 
     def exit_search():
@@ -189,7 +189,7 @@ def test_native_exit_stops_if_lifecycle_changes_before_account_verification(
         if interruption == "deadline":
             replay.now = 51
 
-    replay.app_current = app
+    replay.foreground = app
     replay.transitions[replay.screen, "Back"] = exit_search
     browser = FacebookBrowser(replay.phone, {"home"})
     expected = {
