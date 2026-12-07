@@ -11,6 +11,7 @@ from typing import Any
 
 from loguru import logger
 
+from taktik.core.shared.device import app_inspection
 from taktik.core.shared.device.screen import screen_size_of
 from taktik.core.shared.diagnostics.layout_fingerprint import layout_fingerprint
 
@@ -506,7 +507,7 @@ def _get_current_app(bundle: Any) -> dict | None:
         device = getattr(bundle, "device", None)
         raw_device = getattr(device, "_device", None)
         if raw_device is not None and hasattr(raw_device, "app_current"):
-            app = raw_device.app_current()
+            app = app_inspection.current_app(raw_device)
             return app if isinstance(app, dict) else None
     except Exception:
         return None

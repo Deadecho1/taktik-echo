@@ -26,6 +26,7 @@ from bridges.tools.lab.action_test.artifacts import (
 from bridges.tools.lab.action_test.action_bundle import attach_device_id, open_bot_base
 from bridges.tools.lab.action_test.language import LabLanguage
 from bridges.tools.lab.action_test.tracing import SelectorTracer, TracedSelector
+from taktik.core.shared.device import app_inspection
 
 
 _BOT_ROOT = Path(__file__).resolve().parents[4]
@@ -616,7 +617,7 @@ def _get_current_app(bundle) -> dict | None:
         device = getattr(bundle, "device", None)
         raw_device = getattr(device, "_device", None)
         if raw_device is not None and hasattr(raw_device, "app_current"):
-            app = raw_device.app_current()
+            app = app_inspection.current_app(raw_device)
             return app if isinstance(app, dict) else None
     except Exception:
         return None

@@ -5,6 +5,7 @@ import time
 from bridges.tools.lab.actions.youtube.support import try_tap
 from bridges.tools.lab.youtube_action_test.events import log
 from bridges.tools.lab.youtube_action_test.registry import action
+from taktik.core.shared.device.app_inspection import current_app
 
 
 @action("yt.navigation.go_home")
@@ -41,7 +42,7 @@ def launch_youtube(d, p, _S):
     log("info", "Starting YouTube")
     d.app_start(YOUTUBE_PACKAGE, "com.google.android.youtube.app.honeycomb.Shell$HomeActivity")
     time.sleep(4)
-    app = d.app_current()
+    app = current_app(d)
     is_yt = app.get("package") == YOUTUBE_PACKAGE
     log("info" if is_yt else "warning", "YouTube launched" if is_yt else "YouTube may not be in foreground")
     return is_yt
