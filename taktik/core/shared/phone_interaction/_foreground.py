@@ -2,6 +2,14 @@
 
 import re
 
+# Every display prints its own focused activity, and Taktik acts on display 0.
+# Its section ends at the next display or the next window manager section. Some
+# vendors wrap long display lines without indent, so indentation cannot end it.
+_DEFAULT_DISPLAY = re.compile(
+    r"^[ \t]*Display: mDisplayId=0\b.*?"
+    r"(?=^[ \t]*Display: mDisplayId=|^WINDOW MANAGER |\Z)",
+    re.MULTILINE | re.DOTALL,
+)
 # Android 13 closes the record's brace before the task id and Android 16 after
 # it, so the activity name ends at whichever comes first.
 _FOCUSED_ACTIVITY = re.compile(
@@ -11,9 +19,10 @@ _FOCUSED_ACTIVITY = re.compile(
 
 
 def focused_app(window_displays):
-    """Package and activity of the focused activity in `dumpsys window displays`.
+    """Package and activity of display 0's focused activity in `dumpsys window displays`.
 
-    A display without a focused activity prints `mFocusedApp=null` and is passed over.
+    None when the dump has no display 0 or it prints `mFocusedApp=null`.
     """
-    focused = _FOCUSED_ACTIVITY.search(window_displays)
+    display = _DEFAULT_DISPLAY.search(window_displays)
+    focused = display and _FOCUSED_ACTIVITY.search(display.group())
     return focused.groupdict() if focused else None
