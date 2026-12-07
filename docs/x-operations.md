@@ -10,6 +10,8 @@ Direct validation covers English X `12.42.0-prod.01` on a Pixel 4a running Andro
 Older captured reader fixtures also cover `12.41.0-prod.01`; this does not establish complete physical support on other versions or devices.
 The native reader's minimum Android API 26 is a binary requirement, not a claim that X browsing has been validated on every Android version since 8.0.
 Host execution requires ADB access to the authorized phone and the existing Taktik Keyboard setup.
+Taktik Keyboard must be the selected keyboard before a search starts: the search flow focuses the query field before it types, and another keyboard on screen makes that start refuse.
+The content comparison guard also ran on a Galaxy A06 (SM-A065F), Android 16, at 720 × 1600 with the same X version, through `scripts/eval/guard_validation.py` on the search workflow; no other operation is validated on that phone.
 The shared session locks use `fcntl`; the browsing compatibility workflow runs on Linux.
 Python compatibility is checked at the package's minimum 3.10 and the launcher's 3.14 runtime.
 
@@ -49,10 +51,15 @@ A persistent tip or uncertain close outcome does not trigger another tap.
 Home startup may reset its timeline once after exhausting four initial framing attempts, using only revealed native Home controls and independently reverified timeline/post evidence.
 The second framing search has the same bound; failed or uncertain reset actions are not repeated.
 The resulting `home_reset` navigation gap does not establish continuity through the abandoned content.
+Search selects Taktik Keyboard before it taps the query field, so the start works whatever keyboard the phone has selected.
 Search query entry verifies exact text and context before submission; the lower-level `X` also accepts `result_tab="latest"`.
 Only a recognized native empty state produces `FeedEmpty`; a missing or unsupported post does not establish an empty feed.
-Each action requires the current observation, and engagement may itself select a successor.
-When `ActionResult.advanced` is true, observe that successor without advancing again or reusing the old observation.
+Each action requires an observation of the selected post, and engagement may itself select a successor.
+The browser rereads the screen and compares the post's content key with the observation's `source_key`; the occurrence in `identity` is not compared.
+An observation of the same post from an earlier occurrence is accepted, and the key observed before `read_more` keeps naming the expanded post.
+An observation of another post discards that one action without input, and browsing stays valid.
+Two posts with the same author and text share a content key and cannot be told apart.
+When `ActionResult.advanced` is true, observe that successor without advancing again; the old observation no longer names the selected post.
 Native IDs/URLs remain unknown until explicit `copy_link` succeeds and never replace local occurrence/content keys.
 Profile, detail, media, and Share visits return only after verifying their source context.
 
@@ -116,9 +123,19 @@ Before consumer adoption, publish the tested complete fork revision and pin that
 The open native-ad and human-review requirements remain explicit merge/release considerations even when automated checks pass.
 Preparing or publishing the extension branch does not update consumer pins or establish those missing evidence claims.
 
+## No network connection
+
+When the phone has no network, X lays its native "No connection" bar over the open screen.
+The reader recognizes that visible `ConnectivityStatusBar` with its `No connection` label in the X window, and reads the screen as offline instead of trying to read its partly covered layout.
+Every read through the session raises `XNetworkUnavailable` ("X has no network connection.") before any further input, so a start, an observe or an advance fails the same way.
+Browsing does not stay valid: like every other failed operation, the failure invalidates the browsing context.
+The failure is a known outcome, not an uncertain one, so once the network is back `resume()` can continue from the same selected post, and `recover()` remains available otherwise.
+A start that fails this way left no verified context, so the caller simply starts again.
+
 ## Resuming after a refusal
 
 `resume()` continues after a refusal without repeating account verification.
 It is available only when the failed operation reported a known outcome, and it succeeds only by observing the same selected post, unmoved, on the verified timeline.
 That observation proves the screen is where verified browsing left it, so the account stays verified and a new occurrence begins.
+The observation made before the refusal still names that post and can be acted on.
 An unknown outcome, a moved or missing post, or any other context refuses, and `recover()` remains the only way forward.

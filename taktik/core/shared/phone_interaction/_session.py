@@ -190,6 +190,13 @@ class Phone:
         """Precise displacement between bounded endpoints, with no momentum."""
         return self._run("drag", lambda: self._backend.drag(start, end, region))
 
+    def select_keyboard(self):
+        """Select Taktik Keyboard before a platform tap focuses a text field.
+
+        Close restores the user's keyboard, as it does after text entry.
+        """
+        return self._run("keyboard_select", self._backend.select_keyboard)
+
     def enter_text(self, field, text, *, submit=None, expected_prefix=None, typos=True):
         """Focus a resource ID or scoped TextField, type and verify exactly.
 

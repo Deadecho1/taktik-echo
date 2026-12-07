@@ -785,3 +785,35 @@ def test_rejected_home_away_from_the_launcher_stays_uncertain():
     result = phone.close()
     assert result.status == Status.UNCERTAIN
     assert "rejected" in result.detail
+
+
+def test_keyboard_is_selected_before_a_platform_focuses_a_field_and_restored_on_close():
+    phone, raw, _ = session()
+    assert phone.select_keyboard().status == Status.SUCCESS
+    assert raw.ime == TAKTIK_KEYBOARD_IME
+    raw.long_click.assert_not_called()
+    phone.tap((100, 100, 800, 200)).require()
+    assert raw.ime == TAKTIK_KEYBOARD_IME
+    assert phone.close().status == Status.SUCCESS
+    assert raw.ime == "user/.Keyboard"
+
+
+def test_text_entry_after_keyboard_selection_still_restores_the_user_keyboard():
+    phone, raw, _ = session()
+    phone.select_keyboard().require()
+    assert phone.enter_text("search", "cats").status == Status.SUCCESS
+    assert raw.info["text"] == "cats"
+    phone.close().require()
+    assert raw.ime == "user/.Keyboard"
+
+
+@pytest.mark.parametrize("available", [[], [UIAUTOMATOR_IME]])
+def test_keyboard_selection_without_taktik_keyboard_keeps_the_user_keyboard(available):
+    phone, raw, _ = session()
+    raw.available = [raw.ime, *available]
+    result = phone.select_keyboard()
+    assert result.status == Status.FAILED
+    assert "Taktik Keyboard is required" in result.detail
+    assert raw.ime == "user/.Keyboard"
+    assert phone.close().status == Status.SUCCESS
+    assert raw.ime == "user/.Keyboard"
