@@ -513,6 +513,10 @@ def _anchor_pairs(a, b, before, after):
     return pairs
 
 
+def _content_keys(posts):
+    return {post.content_key for post in posts}
+
+
 def _tail_anchors_available(post, viewport):
     return (
         not getattr(post, "quoted_post", None)
@@ -3164,6 +3168,43 @@ class X:
         )
         _alignment(self._screen, stable, refresh_index=self._index)
 
+    def _scroll_on_unanchored(self, screen, passed, scroll_budget):
+        """Pass content that leaves no anchor for a verified scroll.
+
+        Returns the verified timeline screen, the index just before the first
+        observable post whose content key is not in `passed`, and the scrolls used.
+        """
+        self.last_scroll_evidence = {
+            "basis": "unanchored_scroll",
+            "post_continuity": "not_established",
+        }
+        self.navigation_gaps.append(dict(self.last_scroll_evidence))
+        for scrolls in range(1, min(scroll_budget, ADVANCE_SCROLL_ATTEMPTS) + 1):
+            self._gesture(screen, "up", anchored=False)
+            before, screen = screen, self._snapshot()
+            self._check_timeline(screen, before, scrolling=True)
+            unseen = [
+                post
+                for post in screen.posts
+                if post.observable and post.content_key not in passed
+            ]
+            if unseen:
+                # Upward scrolls only move forward, so the candidate is chosen
+                # before the timeline is revealed by scrolling back down.
+                return (*self._found_on_timeline(screen, unseen[0]), scrolls)
+        raise XError("Cannot verify a next X post within the scrolling limit.")
+
+    def _found_on_timeline(self, screen, candidate):
+        screen = self._reveal_timeline(screen)
+        found = [
+            index
+            for index, post in enumerate(screen.posts)
+            if post.content_key == candidate.content_key
+        ]
+        if len(found) != 1:
+            raise XError("Cannot find the next X post on the verified timeline.")
+        return screen, found[0] - 1
+
     def advance(self):
         """Select the next visible occurrence, scrolling with bounded verification."""
         with self._operation():
@@ -3191,7 +3232,19 @@ class X:
                     or total_scrolls == ADVANCE_MAX_SCROLLS
                 ):
                     break
-                self._gesture(screen, "up")
+                try:
+                    self._gesture(screen, "up")
+                except _ScrollTooShort:
+                    passed = {
+                        selected_key,
+                        *_content_keys(screen.posts[: max(index + 1, 0)]),
+                    }
+                    screen, index, scrolls = self._scroll_on_unanchored(
+                        screen, passed, ADVANCE_MAX_SCROLLS - total_scrolls
+                    )
+                    total_scrolls += scrolls
+                    geometric_cursor, pending, attempts = True, False, 0
+                    continue
                 total_scrolls += 1
                 after, offset, moved = self._advance_snapshot(screen, pending)
                 if offset is None:

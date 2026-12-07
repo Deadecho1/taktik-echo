@@ -33,6 +33,7 @@ from taktik.core.shared.ui.geometry import bounds
 from taktik.core.social_media.x.services.browsing import expansion
 from taktik.core.social_media.x.services.browsing.browser import XBrowser
 from taktik.core.social_media.x.services.browsing.navigation import (
+    ADVANCE_MAX_SCROLLS,
     X,
     XError,
     _alignment,
@@ -616,52 +617,78 @@ class ResumedFeed:
     that left the screen leaves the hierarchy, and a cut edge is reported at the screen
     edge, as the captured image tail shows. The capture ends inside the "Who to follow"
     module, so a copy of its post with other text stands in for the next post.
+    `image_growth` makes the image taller than the viewport, `same_next_post` keeps
+    the text of the copy, and `previous_post` puts another copy above the capture.
+    A downward scroll reveals the Home tabs of the feed walk captured at 1080 x 2340,
+    because the capture has no such screen.
     """
 
-    def __init__(self, size):
+    def __init__(self, size, image_growth=0, same_next_post=False, previous_post=False):
         self.height = size[1]
         self.root = etree.fromstring(
             resumed_home_document("short-anchor", size).encode()
         )
         post = captured_post(self.root)
         self.list = post.getparent()
-        following = deepcopy(post)
-        for node in following.iter("node"):
-            for name in ("text", "content-desc"):
-                node.set(
-                    name, node.get(name, "").replace("ixture_author", "ixture_next")
-                )
-                node.set(name, node.get(name).replace("Fixture body", "Fixture next"))
         self.items = [post, *post.itersiblings()]
+        if previous_post:
+            previous = self.renamed(deepcopy(post), "prior")
+            move(previous, bounds(post)[1] - bounds(post)[3])
+            self.items.insert(0, previous)
+        image = post.xpath('.//node[@content-desc="Image"]')[0].getparent()
+        for later in [*image.itersiblings(), *post.itersiblings()]:
+            move(later, image_growth)
+        for node in (post, *image.iter("node")):
+            left, top, right, bottom = bounds(node)
+            node.set("bounds", f"[{left},{top}][{right},{bottom + image_growth}]")
+        following = deepcopy(post)
+        if not same_next_post:
+            self.renamed(following, "next")
         move(following, bounds(self.items[-1])[3] - bounds(post)[1])
         self.items.append(following)
+        self.tabs = etree.fromstring(later_feed_document(2, size).encode())
+        self.tabs_list = captured_post(self.tabs).getparent()
 
-    def after(self, travel):
-        for item in list(self.list):
-            self.list.remove(item)
+    @staticmethod
+    def renamed(post, role):
+        for node in post.iter("node"):
+            for name in ("text", "content-desc"):
+                value = node.get(name, "").replace("ixture_author", f"ixture_{role}")
+                node.set(name, value.replace("Fixture body", f"Fixture {role}"))
+        return post
+
+    def after(self, travel, tabs=False):
+        root, feed = (self.tabs, self.tabs_list) if tabs else (self.root, self.list)
+        for item in list(feed):
+            feed.remove(item)
         for item in self.items:
             moved = deepcopy(item)
             move(moved, -round(travel))
             if cut_to_screen(moved, self.height) is not None:
-                self.list.append(moved)
-        return etree.tostring(self.root, encoding="unicode")
+                feed.append(moved)
+        return etree.tostring(root, encoding="unicode")
 
 
 class FeedPhone(TimelinePhone):
     """Reports the resumed feed after the travel of every requested scroll."""
 
-    def __init__(self, size, travel=0):
+    def __init__(self, size, travel=0, **feed):
         super().__init__(size)
-        self.feed, self.travel = ResumedFeed(size), travel
+        self.feed, self.travel = ResumedFeed(size, **feed), travel
+        self.reveal = self.feed.after
         self.document = (
             self.feed.after(travel)
-            if travel
+            if travel or feed
             else resumed_home_document("short-anchor", size)
         )
 
     def gesture(self, intent, direction, region, *, distance, exclude=()):
         self.travel += distance if direction == "up" else -distance
-        self.document = self.feed.after(self.travel)
+        self.document = (
+            self.feed.after(self.travel)
+            if direction == "up"
+            else self.reveal(self.travel, tabs=True)
+        )
         return Result(Status.SUCCESS)
 
 
@@ -912,6 +939,69 @@ def test_startup_still_resets_home_when_scrolling_on_uses_up_the_framing_limit()
         }
     ]
     replay.phone.close().require()
+
+
+def advance_from_the_text_above_a_tall_image(size, **feed):
+    device = FeedPhone(size, travel=-0.25 * size[1], image_growth=size[1] // 2, **feed)
+    app = X(device.phone)
+    app.timeline, app.verified_account = "for_you", "@fixture_owner"
+    screen = read_screen(device.document, size)
+    (selected,) = screen.posts
+    assert selected.observable and not selected.actions
+    assert selected.media[0].visibility.bounds[3] == size[1]
+    app._select(screen, 0)
+    return device, app
+
+
+@pytest.mark.parametrize("size", RESUMED_HOME_SIZES)
+def test_advance_scrolls_on_unanchored_when_no_anchor_allows_a_controlled_drag(size):
+    device, app = advance_from_the_text_above_a_tall_image(size)
+    post = app.advance()
+    assert post.author == "@fixture_next" and post.observable
+    assert app.navigation_gaps == [
+        {"basis": "unanchored_scroll", "post_continuity": "not_established"}
+    ]
+    assert app.observe() == post
+    gestures = device.phone.gesture.call_args_list
+    directions = [call.args[1] for call in gestures]
+    assert directions.count("down") == 1 and directions.index("down") >= 3
+    assert min(scroll_distances(device)) >= _minimum_controlled_travel(size[1])
+    assert len(gestures) <= ADVANCE_MAX_SCROLLS
+
+
+@pytest.mark.parametrize("size", RESUMED_HOME_SIZES)
+def test_unanchored_advance_never_selects_a_post_with_the_content_it_left(size):
+    device, app = advance_from_the_text_above_a_tall_image(size, same_next_post=True)
+    with pytest.raises(XError, match="scrolling limit"):
+        app.advance()
+    assert app.verified_account is None
+    assert len(device.phone.gesture.call_args_list) <= ADVANCE_MAX_SCROLLS
+
+
+@pytest.mark.parametrize("size", RESUMED_HOME_SIZES)
+def test_unanchored_advance_selects_nothing_on_another_timeline(size):
+    device, app = advance_from_the_text_above_a_tall_image(size)
+    device.reveal = lambda travel, tabs: device.feed.after(travel, tabs).replace(
+        'text="For you"', 'text="Following"'
+    )
+    with pytest.raises(XError, match="verify the X timeline"):
+        app.advance()
+    assert app.verified_account is None
+
+
+@pytest.mark.parametrize("size", RESUMED_HOME_SIZES)
+def test_unanchored_advance_selects_nothing_when_the_reveal_shows_an_earlier_post(
+    size,
+):
+    device, app = advance_from_the_text_above_a_tall_image(size, previous_post=True)
+    previous_top = bounds(device.feed.items[0])[1]
+    earlier = device.feed.after(previous_top - 0.25 * size[1], tabs=True)
+    first = read_screen(earlier, size).posts[0]
+    assert (first.author, first.observable) == ("@fixture_prior", True)
+    device.reveal = lambda travel, tabs: earlier
+    with pytest.raises(XError, match="next X post on the verified timeline"):
+        app.advance()
+    assert app.verified_account is None
 
 
 TAGGED_SIZE = (720, 1600)

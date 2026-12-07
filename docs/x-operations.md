@@ -60,8 +60,12 @@ An album, an image grid, a quoted image, and an image whose bottom edge or actio
 When no anchor allows the shared minimum controlled drag (3.2% of the screen height), no anchored scroll is requested from the phone.
 Startup framing has no selected post at that point, so it sends one ordinary controlled scroll without an anchor and verifies the timeline again before it selects a post; this records no navigation gap.
 The Home reset remains the last fallback, after the four framing attempts.
-`advance()` refuses in that remaining case with an `XError` and a known outcome, before any gesture.
-The image anchor and the unanchored framing scroll are covered by replaying Galaxy A06 captures (Android 16, 720 × 1600) at three screen sizes.
+`advance()` in that remaining case also scrolls on without an anchor, for example past an image taller than the viewport once its text is about to leave.
+It sends only upward scrolls until an observable post appears whose content key differs from the selected post and from every post above it, so it cannot select the post it left or an earlier one.
+It then reveals the Home tabs, verifies the timeline, and requires that same post on the verified screen before it continues with verified scrolls and selects it.
+The observation carries the navigation gap `{"basis": "unanchored_scroll", "post_continuity": "not_established"}`, because a post may have been passed unseen.
+The walk is bounded by eight unanchored scrolls and the limit of one `advance()`; a missing timeline, a post that is not found again, or the limit ends it with an `XError`.
+The image anchor and both unanchored paths are covered by replaying Galaxy A06 captures (Android 16, 720 × 1600) at three screen sizes.
 Search selects Taktik Keyboard before it taps the query field, so the start works whatever keyboard the phone has selected.
 Search query entry verifies exact text and context before submission; the lower-level `X` also accepts `result_tab="latest"`.
 After submission, X can show the results page with the submitted query in its header but no tab row or list while the results load on a slow network.
