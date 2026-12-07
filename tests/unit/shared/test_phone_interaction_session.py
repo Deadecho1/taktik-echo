@@ -8,6 +8,10 @@ from loguru import logger
 from lxml import etree
 from unit.paths import CORE
 from unit.shared.phone_interaction.focused_activity import FOCUS_QUERY, focused_dump
+from unit.social_media.instagram.home_feed_capture import (
+    HOME_FEED_WINDOW,
+    home_feed_xml,
+)
 
 from taktik.core.shared.input import taktik_keyboard as keyboard
 from taktik.core.shared.input.taktik_keyboard import (
@@ -637,12 +641,9 @@ def test_home_framing_integration_uses_the_session_and_propagates_uncertain_gest
     from taktik.core.social_media.instagram.services.browsing.framing import HomeScroll
 
     phone, raw, _ = session()
-    raw.window_size.return_value = (1080, 2400)
+    raw.window_size.return_value = HOME_FEED_WINDOW
     # The framed post's button row is below the screen, so showing it takes a gesture.
-    home_feed = (
-        CORE / "tests/unit/social_media/instagram/fixtures/ig447_fr_home_feed.xml"
-    )
-    raw.dump_hierarchy = Mock(return_value=home_feed.read_text(encoding="utf-8"))
+    raw.dump_hierarchy = Mock(return_value=home_feed_xml())
     scroll = HomeScroll(phone)
     identity = scroll.framed_post_identity()
     assert identity
