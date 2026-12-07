@@ -203,43 +203,45 @@ def is_taktik_keyboard_active(device_id: str) -> bool:
 _BIND_TIMEOUT_SECONDS = 3.0
 _BIND_POLL_SECONDS = 0.1
 
-#: The connection flag of the `mCurId=` line: `mHaveConnection=` on a Pixel 4a (Android 13),
-#: `mHaveConnect=` on a Blackview A80 Pro (Android 9).
-_CONNECTED_FLAGS = ("mHaveConnection=true", "mHaveConnect=true")
+#: The `dumpsys input_method` fields that say which keyboard Android has bound, with what connection.
+#: Android 13 (Pixel 4a) writes them on one line: `mCurId=... mHaveConnection=true mBoundToMethod=true`;
+#: Android 9 (Blackview A80 Pro) says `mHaveConnect=`. Android 16 writes one field per line, as
+#: `mCurImeId=` with `mHasMainConnection=` on a Pixel 6a, and as `mCurId=` alone on its line on a
+#: Galaxy A06, which a one-line read took as never bound.
+_BOUND_IME_FIELDS = ("mCurId", "mCurImeId")
+_CONNECTION_FIELDS = ("mHaveConnection", "mHaveConnect", "mHasMainConnection")
+_BINDING_FIELDS = (*_BOUND_IME_FIELDS, *_CONNECTION_FIELDS, "mBoundToMethod")
+
+
+def _binding_fields(dump: str) -> Dict[str, set]:
+    """Every value each binding field takes in the dump, wherever its line puts it."""
+    values: Dict[str, set] = {}
+    for token in dump.split():
+        name, sep, value = token.partition("=")
+        if sep and name in _BINDING_FIELDS:
+            values.setdefault(name, set()).add(value)
+    return values
 
 
 def _taktik_keyboard_bound(device_id: str) -> Optional[bool]:
     """Is the ADB keyboard the input method Android has bound, with a live connection?
 
-    Up to Android 15 one line says it (`mCurId=... mHaveConnection=true ... mBoundToMethod=true`,
-    `mHaveConnect=true` on Android 9).
-    Android 16 writes one field per line (`mCurImeId=`, `mHasMainConnection=`, `mBoundToMethod=`)
-    and has no `mCurId=`: read as "unknown", a switch there was never waited on.
-
-    None when `dumpsys input_method` does not say (another Android version, an adb error): the
-    caller then cannot wait on it and goes on as before.
+    None when `dumpsys input_method` names no bound keyboard (another Android version, an adb
+    error): the caller then cannot wait on it and goes on as before.
     """
-    out = run_adb_shell(device_id, "dumpsys input_method") or ""
-    if "mCurId=" in out:
-        marker = f"mCurId={TAKTIK_KEYBOARD_IME} "
-        for line in out.splitlines():
-            if marker in line:
-                return any(flag in line for flag in _CONNECTED_FLAGS) and "mBoundToMethod=true" in line
-        return False
-    values: Dict[str, set] = {}
-    for token in out.split():
-        name, sep, value = token.partition("=")
-        if sep and name in ("mCurImeId", "mHasMainConnection", "mBoundToMethod"):
-            values.setdefault(name, set()).add(value)
-    if "mCurImeId" not in values:
+    values = _binding_fields(run_adb_shell(device_id, "dumpsys input_method") or "")
+    bound_imes = set().union(*(values.get(name, set()) for name in _BOUND_IME_FIELDS))
+    if not bound_imes:
         return None
-    return (TAKTIK_KEYBOARD_IME in values["mCurImeId"]
-            and "true" in values.get("mHasMainConnection", ())
-            and "true" in values.get("mBoundToMethod", ()))
+    connected = any("true" in values.get(name, ()) for name in _CONNECTION_FIELDS)
+    return TAKTIK_KEYBOARD_IME in bound_imes and connected and "true" in values.get("mBoundToMethod", ())
 
 
-def _wait_until_bound(device_id: str) -> None:
-    """Wait until Android has bound the ADB keyboard to the focused field.
+def wait_until_bound(device_id: str) -> None:
+    """Wait until Android has bound the ADB keyboard to the focused field, before its first text.
+
+    Call it only once a field is focused: Android binds a keyboard to a focused field and to
+    nothing else, so with no field focused the wait can only time out.
 
     `ime set` answers as soon as the setting is written, before the keyboard service runs: a text
     broadcast sent in that gap reaches no receiver and is lost, with nothing to say so. Since the
@@ -258,28 +260,44 @@ def _wait_until_bound(device_id: str) -> None:
         time.sleep(_BIND_POLL_SECONDS)
 
 
-def activate_taktik_keyboard(device_id: str) -> bool:
-    """Activate Taktik Keyboard as the default IME (the ONE place the bot switches keyboards).
-
-    The phone's own keyboard is remembered first and given back at the end of the session
-    (`restore_original_keyboard`). Returns once Android has bound the keyboard, so the first
-    text sent after a switch is not lost (`_wait_until_bound`).
-
-    False when the phone is not on Taktik Keyboard afterwards (`_switch_input_method`): no text
-    may be sent to it then.
-    """
+def _switch_to_taktik_keyboard(device_id: str) -> bool:
+    """The ONE place the bot switches keyboards; the phone's own is remembered first."""
     try:
         remember_original_keyboard(device_id)
         run_adb_shell(device_id, f"ime enable {TAKTIK_KEYBOARD_IME}")
         if not _switch_input_method(device_id, TAKTIK_KEYBOARD_IME):
             logger.error(f"Taktik Keyboard not activated on {device_id}: nothing can be typed")
             return False
-        _wait_until_bound(device_id)
         logger.debug("Taktik Keyboard activated")
         return True
     except Exception as exc:
         logger.error(f"Error activating Taktik Keyboard: {exc}")
         return False
+
+
+def activate_taktik_keyboard(device_id: str) -> bool:
+    """Switch to Taktik Keyboard and wait until Android binds it to the focused field.
+
+    The phone's own keyboard is given back at the end of the session
+    (`restore_original_keyboard`). Returns once Android has bound the keyboard, so the first
+    text sent after a switch is not lost (`wait_until_bound`).
+
+    False when the phone is not on Taktik Keyboard afterwards (`_switch_input_method`): no text
+    may be sent to it then.
+    """
+    if not _switch_to_taktik_keyboard(device_id):
+        return False
+    wait_until_bound(device_id)
+    return True
+
+
+def select_taktik_keyboard(device_id: str) -> bool:
+    """Make Taktik Keyboard the phone's keyboard before any field is focused, without waiting.
+
+    The caller focuses the field next and calls `wait_until_bound` before its first text.
+    False when the phone is not on Taktik Keyboard afterwards.
+    """
+    return is_taktik_keyboard_active(device_id) or _switch_to_taktik_keyboard(device_id)
 
 
 def ensure_taktik_keyboard(device_id: str) -> bool:
@@ -289,6 +307,10 @@ def ensure_taktik_keyboard(device_id: str) -> bool:
     composer (47.0.3, Android 16) folds when its keyboard goes and drops the focus: every text
     and backspace sent after the switch lands nowhere, and the field keeps its hint. Switched
     before the tap, the field is focused with this keyboard already there and keeps the text.
+
+    Still waits for binding after a switch, as its callers always have, although with no field
+    focused yet that wait can only time out. New callers use `select_taktik_keyboard`, then
+    `wait_until_bound` once the field is focused.
     """
     return is_taktik_keyboard_active(device_id) or activate_taktik_keyboard(device_id)
 
@@ -363,7 +385,7 @@ def type_with_taktik_keyboard(
                 f"Taktik Keyboard typing {len(text)} chars "
                 f"({typing_time:.1f}s, ack {ack_duration:.1f}s)"
             )
-            # Telemetry: never the text itself (passwords/2FA) — only length + cadence.
+            # Telemetry: never the text itself (passwords/2FA) - only length + cadence.
             emit_step(
                 "keystroke", action="type",
                 length=len(text), delay_mean=delay_mean, delay_deviation=delay_deviation,
@@ -394,7 +416,7 @@ def clear_text_with_taktik_keyboard(device_id: str) -> bool:
 
 
 def _press_backspace(device_id: str, count: int = 1) -> bool:
-    """Delete `count` characters (KEYCODE_DEL = 67) — used to correct a typo."""
+    """Delete `count` characters (KEYCODE_DEL = 67) - used to correct a typo."""
     ok = True
     for _ in range(max(0, count)):
         try:
@@ -420,7 +442,7 @@ def type_text_human(
     think-pauses, on top of the per-character cadence the keyboard already applies.
 
     Set `typos=False` for fields where a mistake must never be committed even briefly
-    (passwords, 2FA codes, login usernames) — that types the exact string, cadence only.
+    (passwords, 2FA codes, login usernames) - that types the exact string, cadence only.
     """
     if not text:
         return True

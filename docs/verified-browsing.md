@@ -33,6 +33,8 @@ Pass deadlines and cancellation to the same Phone object and close it before rel
 The device lock retains the established cross-process path under the system temporary directory.
 Current text entry requires Taktik Keyboard and preserves its bounded typing and restoration behavior.
 `Phone.select_keyboard()` selects Taktik Keyboard before a platform tap focuses a text field, and `Phone.close()` restores the user's keyboard afterwards.
+Selection does not wait for Android to bind the keyboard, because Android binds a keyboard only to a focused field.
+`Phone.enter_text()` waits for that binding once the field is focused, before it sends the first text.
 A platform calls it before the tap that opens or focuses its search input, because the phone's own keyboard would otherwise open over the screen and hide the verified field.
 `Phone.enter_text` accepts a resource ID or `TextField(package, scope_resource_id)` for a native field without a resource ID.
 The latter requires exactly one editable field in the foreground package and screen scope, checks its bounds through every ancestor, excludes nested controls from the focus tap, and rereads the hierarchy throughout typing.

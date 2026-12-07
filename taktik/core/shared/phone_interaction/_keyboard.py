@@ -30,7 +30,7 @@ class Keyboard:
             ime=keyboard.TAKTIK_KEYBOARD_IME,
         )
         self.restore_needed = True
-        if not keyboard.ensure_taktik_keyboard(self.backend.serial):
+        if not keyboard.select_taktik_keyboard(self.backend.serial):
             raise InteractionError("Taktik Keyboard could not be selected.")
 
     def _field(self, resource_id):
@@ -115,6 +115,7 @@ class Keyboard:
             else:
                 self._require_prefix(info, expected_prefix)
                 if info.get("focused"):
+                    keyboard.wait_until_bound(self.backend.serial)
                     return
             if expected_prefix is None or attempt + 1 < attempts:
                 phone.wait(
