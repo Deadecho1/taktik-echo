@@ -145,10 +145,7 @@ def test_missing_window_startup_preserves_interruption_and_foreground_checks(
             elif interruption == "deadline":
                 replay.phone.configure(deadline=replay.now)
             else:
-                replay.app_current = lambda: {
-                    "package": "com.android.launcher3",
-                    "activity": ".Launcher",
-                }
+                replay.foreground = lambda: "com.android.launcher3"
         return '<hierarchy rotation="0" />'
 
     replay.dump_hierarchy = read

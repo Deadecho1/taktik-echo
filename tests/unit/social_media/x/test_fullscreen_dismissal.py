@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 from lxml import etree
+from unit.shared.phone_interaction.focused_activity import FocusedShell
 
 from taktik.core.shared.phone_interaction import (
     InteractionCancelled,
@@ -28,7 +29,7 @@ def document(number):
     return (FIXTURES / f"fullscreen-dismissal-{number}.xml").read_text()
 
 
-class RawReplay:
+class RawReplay(FocusedShell):
     def __init__(self):
         self.documents = [document(i) for i in range(12)]
         self.stage = 0
@@ -36,8 +37,8 @@ class RawReplay:
         self.actions = []
         self.reads = []
 
-    def app_current(self):
-        return {"package": PACKAGE, "activity": "com.twitter.app.main.MainActivity"}
+    def foreground(self):
+        return PACKAGE
 
     def window_size(self):
         return SIZE
@@ -305,10 +306,7 @@ def test_fullscreen_wait_preserves_phone_interruption_and_foreground_checks(
         raw.dump_hierarchy = fail_read
         error = InteractionError
     else:
-        raw.app_current = lambda: {
-            "package": "example.other" if raw.now else PACKAGE,
-            "activity": ".MainActivity",
-        }
+        raw.foreground = lambda: "example.other" if raw.now else PACKAGE
         error = XError
     with pytest.raises(error):
         browser.observe(previous=source)

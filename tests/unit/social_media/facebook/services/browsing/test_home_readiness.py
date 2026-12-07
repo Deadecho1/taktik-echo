@@ -121,10 +121,7 @@ def test_home_return_readiness_preserves_interruptions(reels, interruption):
             elif interruption == "deadline":
                 replay.phone.configure(deadline=replay.now)
             else:
-                replay.app_current = lambda: {
-                    "package": "com.android.launcher3",
-                    "activity": ".Launcher",
-                }
+                replay.foreground = lambda: "com.android.launcher3"
         return raw
 
     replay.dump_hierarchy = read

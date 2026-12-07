@@ -655,9 +655,12 @@ def test_gathering_more_observations_compares_content_not_occurrence():
 def test_an_action_outside_the_registry_is_unsupported_and_not_attempted():
     replay, browser = search_browser()
     source = browser.observe()
-    with pytest.raises(XError, match="downvote") as refused:
+    with pytest.raises(XError) as refused:
         browser.act("downvote", source)
+    message = "Unsupported X action: downvote."
+    assert str(refused.value) == message
     assert refused.value.result.status == Status.UNSUPPORTED
+    assert refused.value.result.detail == message
     assert not any(event[0] == "engage" for event in replay.events)
     assert browser.browsing_valid
 

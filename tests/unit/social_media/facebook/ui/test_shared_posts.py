@@ -654,10 +654,7 @@ def test_shared_inspection_preserves_lifecycle_guards_and_clears_reports(
     if failure == "version":
         replay.version_code += 1
     elif failure == "foreground":
-        replay.app_current = lambda: {
-            "package": "com.example.foreign",
-            "activity": ".MainActivity",
-        }
+        replay.foreground = lambda: "com.example.foreign"
     elif failure == "deadline":
         replay.phone.configure(deadline=replay.now)
     elif failure == "cancellation":

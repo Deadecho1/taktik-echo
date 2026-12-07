@@ -119,10 +119,7 @@ def test_initial_notification_wait_keeps_lifecycle_guards(monkeypatch, interrupt
             elif interruption == "deadline":
                 replay.phone.configure(deadline=replay.now)
             elif interruption == "foreground":
-                replay.app_current = lambda: {
-                    "package": "com.example.other",
-                    "activity": ".MainActivity",
-                }
+                replay.foreground = lambda: "com.example.other"
             else:
                 replay.version_code += 1
         return original(*args, **kwargs)

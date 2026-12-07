@@ -10,6 +10,7 @@ from unittest.mock import Mock
 import pytest
 from lxml import etree
 from unit.paths import CORE
+from unit.shared.phone_interaction.focused_activity import FocusedShell
 
 from taktik.core.shared.phone_interaction import (
     ForegroundApp,
@@ -147,15 +148,15 @@ def synthetic_continuation():
     return etree.tostring(root, encoding="unicode")
 
 
-class RawReplay:
+class RawReplay(FocusedShell):
     def __init__(self, documents):
         self.documents = documents
         self.stage = 0
         self.paths = []
         self.now = 0
 
-    def app_current(self):
-        return {"package": PACKAGE, "activity": "com.twitter.app.main.MainActivity"}
+    def foreground(self):
+        return PACKAGE
 
     def window_size(self):
         return SIZE
@@ -304,7 +305,7 @@ def test_complete_sequence_reaches_successor_then_continues_with_explicit_gaps(r
     browser.advance()
     assert browser.observe().username == "writer_65"
     assert len(raw.paths) == 10
-    with pytest.raises(XError, match="additional observations"):
+    with pytest.raises(XError, match="changed while gathering"):
         browser.observe(previous=source)
 
 
@@ -443,7 +444,7 @@ def test_forward_source_approach_reaches_only_an_unobscured_successor(successor_
         for x, y in path:
             assert region[0] <= x <= region[2] and region[1] <= y <= region[3]
             assert not any(a <= x <= c and b <= y <= d for a, b, c, d in exclusions)
-    with pytest.raises(XError, match="additional observations"):
+    with pytest.raises(XError, match="changed while gathering"):
         browser.observe(previous=source)
 
 

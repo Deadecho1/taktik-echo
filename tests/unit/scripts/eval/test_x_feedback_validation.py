@@ -7,6 +7,7 @@ from copy import deepcopy
 import pytest
 from lxml import etree
 from unit.paths import CORE
+from unit.shared.phone_interaction.focused_activity import FocusedShell
 
 from scripts.eval.x_feedback_validation import check_feedback_roundtrip
 from taktik.core.shared.phone_interaction import (
@@ -43,7 +44,7 @@ def test_synthetic_feedback_fixture_integrity():
         )
 
 
-class FeedbackReplay:
+class FeedbackReplay(FocusedShell):
     def __init__(self):
         self.documents = {
             name: document(name)
@@ -60,8 +61,8 @@ class FeedbackReplay:
             sleep=self.sleep,
         )
 
-    def app_current(self):
-        return {"package": PACKAGE, "activity": "com.twitter.app.main.MainActivity"}
+    def foreground(self):
+        return PACKAGE
 
     def window_size(self):
         return SIZE

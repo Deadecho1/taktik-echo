@@ -110,10 +110,7 @@ def test_short_scroll_retains_pre_input_lifecycle_guards(
     elif interruption == "version":
         replay.version_code += 1
     else:
-        replay.app_current = lambda: {
-            "package": "com.google.android.apps.nexuslauncher",
-            "activity": ".NexusLauncherActivity",
-        }
+        replay.foreground = lambda: "com.google.android.apps.nexuslauncher"
 
     with pytest.raises((InteractionError, InteractionCancelled)):
         browser.advance()

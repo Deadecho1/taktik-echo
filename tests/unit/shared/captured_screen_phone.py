@@ -8,6 +8,7 @@ assert that a refused action touched nothing.
 from types import SimpleNamespace
 
 from PIL import Image
+from unit.shared.phone_interaction.focused_activity import FOCUS_QUERY, focused_dump
 
 from taktik.core.shared.phone_interaction import Phone
 from taktik.core.shared.phone_interaction._device import TaktikDevice
@@ -40,14 +41,12 @@ class CapturedScreenPhone:
         self.reads += 1
         return self.screens[self.screen]
 
-    def app_current(self):
-        return {"package": self.package, "activity": ".MainActivity"}
-
     def screenshot(self):
         return Image.new("RGB", self.size)
 
     def shell(self, args, **kwargs):
-        return SimpleNamespace(output="", exit_code=0)
+        output = focused_dump(self.package) if args == FOCUS_QUERY else ""
+        return SimpleNamespace(output=output, exit_code=0)
 
     def click(self, x, y):
         self.inputs.append(("tap", x, y))

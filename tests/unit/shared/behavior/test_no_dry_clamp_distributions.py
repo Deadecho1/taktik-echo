@@ -16,7 +16,6 @@ their draws first spends the full budget of redraws.
 import math
 import os
 import random
-import time
 import types
 from collections import Counter
 
@@ -254,6 +253,7 @@ def test_micro_delay_has_no_edge_spike():
     )
 
     human = HumanBehavior()
-    human.session_start = time.time()          # no fatigue on top of the draw
+    # Fatigue grows with the wall clock, so a slow run would stretch the last draws past the bound.
+    human.get_fatigue_multiplier = lambda: 1.0
     values = [human.gaussian_delay(0.3, 0.8) for _ in range(DRAWS)]
-    _assert_bounded_without_peak(values, 0.24, 0.96 * 1.001)
+    _assert_bounded_without_peak(values, 0.24, 0.96)

@@ -99,10 +99,7 @@ def test_clipped_card_startup_retains_lifecycle_guards(monkeypatch, interruption
     elif interruption == "version":
         replay.version_code += 1
     else:
-        replay.app_current = lambda: {
-            "package": "com.google.android.apps.nexuslauncher",
-            "activity": ".NexusLauncherActivity",
-        }
+        replay.foreground = lambda: "com.google.android.apps.nexuslauncher"
     browser = FacebookBrowser(replay.phone, {"home"})
     try:
         with pytest.raises((InteractionError, InteractionCancelled)):

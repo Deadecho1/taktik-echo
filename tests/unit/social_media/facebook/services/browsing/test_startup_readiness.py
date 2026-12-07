@@ -12,11 +12,6 @@ HERE = FIXTURES
 def test_native_blank_startup_reaches_home_without_relaunch(monkeypatch):
     monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)
     replay = Replay()
-    replay.app_current = lambda: {
-        "package": "com.facebook.katana",
-        "activity": ".LoginActivity",
-        "pid": 14471,
-    }
     blank = (HERE / "startup-blank-shell.xml").read_text()
     home = (HERE / "startup-home-settled.xml").read_text()
     original = replay.dump_hierarchy
@@ -175,10 +170,7 @@ def test_pending_startup_honors_session_boundaries(pending, interruption):
             elif interruption == "deadline":
                 replay.phone.configure(deadline=replay.now)
             else:
-                replay.app_current = lambda: {
-                    "package": "android",
-                    "activity": ".MainActivity",
-                }
+                replay.foreground = lambda: "android"
         return original(seconds, **kwargs)
 
     replay.phone.wait = wait

@@ -368,15 +368,11 @@ def test_repost_undo_needs_independent_original_restoration(problem, monkeypatch
             )
         xml = etree.tostring(root, encoding="unicode")
     else:
-        app_current = replay.app_current
+        foreground = replay.foreground
         monkeypatch.setattr(
             replay,
-            "app_current",
-            lambda: (
-                {"package": "other.app", "activity": ".MainActivity"}
-                if replay.stage == "restored"
-                else app_current()
-            ),
+            "foreground",
+            lambda: "other.app" if replay.stage == "restored" else foreground(),
         )
     replay.documents["restored"] = xml
     with pytest.raises(InteractionError) as raised:

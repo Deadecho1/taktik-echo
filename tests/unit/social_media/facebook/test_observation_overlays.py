@@ -111,10 +111,7 @@ def test_notification_wait_preserves_interruption_and_foreground_checks(
         elif interruption == "deadline":
             replay.phone.configure(deadline=replay.now)
         else:
-            replay.app_current = lambda: {
-                "package": "com.android.launcher3",
-                "activity": ".Launcher",
-            }
+            replay.foreground = lambda: "com.android.launcher3"
         return xml("reel-with-notification")
 
     replay.dump_hierarchy = read

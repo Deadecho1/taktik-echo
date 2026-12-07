@@ -258,10 +258,7 @@ def test_prompt_wait_keeps_lifecycle_guards(active, monkeypatch, stage, failure)
             elif failure == "version":
                 replay.version_code += 1
             else:
-                replay.app_current = lambda: {
-                    "package": "com.example.other",
-                    "activity": ".MainActivity",
-                }
+                replay.foreground = lambda: "com.example.other"
         return original(*args, **kwargs)
 
     monkeypatch.setattr(replay.phone, "wait", wait)

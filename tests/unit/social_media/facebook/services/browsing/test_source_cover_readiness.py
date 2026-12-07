@@ -265,10 +265,7 @@ def test_cover_wait_preserves_interruptions_and_permanent_version_refusal(
         elif event == "deadline":
             replay.phone.configure(deadline=replay.now)
         elif event == "foreground":
-            replay.app_current = lambda: {
-                "package": "com.android.launcher3",
-                "activity": ".Launcher",
-            }
+            replay.foreground = lambda: "com.android.launcher3"
         else:
             replay.version_code += 1
         return original(*args, **kwargs)

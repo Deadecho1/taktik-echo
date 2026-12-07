@@ -50,13 +50,10 @@ def settings_replay(monkeypatch):
         return original_press(key)
 
     replay.press = press
-    replay.app_current = lambda: (
-        {
-            "package": "com.google.android.apps.nexuslauncher",
-            "activity": ".NexusLauncherActivity",
-        }
+    replay.foreground = lambda: (
+        "com.google.android.apps.nexuslauncher"
         if replay.screen == "launcher"
-        else {"package": "com.facebook.katana", "activity": ".LoginActivity"}
+        else "com.facebook.katana"
     )
     yield replay, keys
     replay.phone.close().require()
@@ -202,7 +199,7 @@ def test_settings_return_rechecks_profile_name_before_home_input(settings_replay
 
 def test_native_settings_back_rechecks_version(settings_replay):
     replay, keys = settings_replay
-    original = replay.app_current
+    original = replay.foreground
     reads = 0
 
     def app():
@@ -213,7 +210,7 @@ def test_native_settings_back_rechecks_version(settings_replay):
                 replay.version_code += 1
         return original()
 
-    replay.app_current = app
+    replay.foreground = app
     browser = FacebookBrowser(replay.phone, {"home"})
     with pytest.raises(InteractionError, match="Facebook requires"):
         browser.start(ACCOUNT, "home")

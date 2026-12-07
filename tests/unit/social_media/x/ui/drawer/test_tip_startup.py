@@ -7,6 +7,7 @@ from copy import deepcopy
 import pytest
 from lxml import etree
 from unit.paths import CORE
+from unit.shared.phone_interaction.focused_activity import FocusedShell
 
 from taktik.core.shared.phone_interaction import (
     InteractionCancelled,
@@ -29,7 +30,7 @@ def document(name):
     return (FIXTURES / f"drawer-tip{name}.xml").read_text()
 
 
-class RawStartup:
+class RawStartup(FocusedShell):
     def __init__(self):
         self.home, self.drawer = document("-home"), document("")
         self.stage = "home"
@@ -37,10 +38,9 @@ class RawStartup:
         self.now = 0
         self.close_error = None
         self.close_stuck = False
-        self.foreground = PACKAGE
 
-    def app_current(self):
-        return {"package": self.foreground, "activity": ".MainActivity"}
+    def foreground(self):
+        return PACKAGE
 
     def window_size(self):
         return SIZE
@@ -281,10 +281,7 @@ def test_interruption_during_tip_wait_invalidates_startup(replay, interruption):
         phone.configure(deadline=0.1)
         expected = SessionExpired
     else:
-        raw.app_current = lambda: {
-            "package": "example.other" if raw.now else PACKAGE,
-            "activity": ".MainActivity",
-        }
+        raw.foreground = lambda: "example.other" if raw.now else PACKAGE
         expected = XError
     with pytest.raises(expected):
         browser.start("fixture_owner", "for_you")

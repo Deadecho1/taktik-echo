@@ -34,7 +34,7 @@ def search_replay(monkeypatch):
 
 def interrupt_account_return(replay, monkeypatch):
     """Replay one captured foreground gap after a checked Profile Settings Back."""
-    click, current = replay.click, replay.app_current
+    click, current = replay.click, replay.foreground
     returned = False
     checks = 0
 
@@ -50,14 +50,11 @@ def interrupt_account_return(replay, monkeypatch):
         if returned:
             checks += 1
             if checks == 2:
-                return {
-                    "package": "com.google.android.apps.nexuslauncher",
-                    "activity": ".NexusLauncherActivity",
-                }
+                return "com.google.android.apps.nexuslauncher"
         return current()
 
     monkeypatch.setattr(replay, "click", tap)
-    monkeypatch.setattr(replay, "app_current", app)
+    monkeypatch.setattr(replay, "foreground", app)
 
 
 @pytest.mark.parametrize("workflow", ["home", "reels"])
@@ -219,11 +216,7 @@ def test_failed_recovery_does_not_commit_the_pending_public_context(
     elif failure == "version":
         replay.version_code += 1
     else:
-        monkeypatch.setattr(
-            replay,
-            "app_current",
-            lambda: {"package": "com.example.other", "activity": ".MainActivity"},
-        )
+        monkeypatch.setattr(replay, "foreground", lambda: "com.example.other")
     expected = {
         "cancel": InteractionCancelled,
         "deadline": SessionExpired,

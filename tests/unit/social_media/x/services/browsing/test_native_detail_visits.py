@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 from lxml import etree
+from unit.shared.phone_interaction.focused_activity import FOCUS_QUERY
 from unit.social_media.x.services.browsing.test_inspection_visits import (
     InspectionReplay,
 )
@@ -278,6 +279,8 @@ class BadgeReplay(RawStartup):
         self._process = object()
 
     def shell(self, command, *, timeout):
+        if command == FOCUS_QUERY:
+            return super().shell(command)
         if command == ["dumpsys", "accessibility"]:
             return SimpleNamespace(exit_code=0, output="")
         if isinstance(command, str):
@@ -805,7 +808,7 @@ def test_missing_header_restoration_stops_safely(badge_visit, failure):
         raw.native = etree.tostring(root, encoding="unicode")
         gestures = 0
     elif failure == "foreground":
-        raw.after_native = lambda: setattr(raw, "foreground", "example.other")
+        raw.after_native = lambda: setattr(raw, "foreground", lambda: "example.other")
         gestures = 0
     elif failure == "uncertain":
 

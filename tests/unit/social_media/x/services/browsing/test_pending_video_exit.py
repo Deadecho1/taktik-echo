@@ -7,6 +7,7 @@ from unittest.mock import Mock
 
 import pytest
 from unit.paths import CORE
+from unit.shared.phone_interaction.focused_activity import FocusedShell
 
 from taktik.core.shared.phone_interaction import (
     ForegroundApp,
@@ -219,7 +220,7 @@ def caption_document(number):
     return (CAPTION_FIXTURES / f"caption-gif-{number}.xml").read_text()
 
 
-class CaptionReplay:
+class CaptionReplay(FocusedShell):
     def __init__(self, documents=None):
         self.documents = documents or [caption_document(n) for n in range(240, 245)]
         self.stage = 0
@@ -249,8 +250,8 @@ class CaptionReplay:
 
         app._advance_alignment = recorded
 
-    def app_current(self):
-        return {"package": PACKAGE, "activity": "com.twitter.app.main.MainActivity"}
+    def foreground(self):
+        return PACKAGE
 
     def window_size(self):
         return SIZE
@@ -327,7 +328,7 @@ def test_physical_caption_gif_exit_reverifies_movement_before_selecting_successo
             )
             < -2
         )
-        with pytest.raises(XError, match="additional observations"):
+        with pytest.raises(XError, match="changed while gathering"):
             replay.browser.observe(previous=source)
     finally:
         replay.phone.close(home=False).require()
