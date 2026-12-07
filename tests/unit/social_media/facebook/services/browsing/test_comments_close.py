@@ -162,7 +162,7 @@ def test_changed_context_before_close_stops_without_input(comments_running):
 
 def test_close_rechecks_version_before_input(comments_running):
     replay, browser, source = comments_running
-    original = replay.app_current
+    original = replay.foreground
     reads = 0
 
     def app():
@@ -173,7 +173,7 @@ def test_close_rechecks_version_before_input(comments_running):
                 replay.version_code += 1
         return original()
 
-    replay.app_current = app
+    replay.foreground = app
     with pytest.raises(InteractionError, match="Facebook requires"):
         browser.inspect_thread(source, max_posts=8, max_scrolls=0)
     assert replay.taps == ["4 comments"] and not browser.browsing_valid
@@ -188,11 +188,11 @@ def test_close_return_preserves_lifecycle_guards(comments_running, interruption)
         replay.phone.configure(cancelled=lambda: stopped)
     elif interruption == "deadline":
         replay.phone.configure(deadline=deadline)
-    original = replay.app_current
+    original = replay.foreground
 
     def app():
         if stopped and interruption == "foreground":
-            return {"package": "com.google.android.apps.nexuslauncher"}
+            return "com.google.android.apps.nexuslauncher"
         return original()
 
     def close():
@@ -202,7 +202,7 @@ def test_close_return_preserves_lifecycle_guards(comments_running, interruption)
         if interruption == "deadline":
             replay.now = deadline + 1
 
-    replay.app_current = app
+    replay.foreground = app
     replay.transitions["comments-close-entry", "Close"] = close
     expected = {
         "cancel": InteractionCancelled,

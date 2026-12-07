@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
+from unit.shared.phone_interaction.focused_activity import focused_dump
 
 from taktik.core.shared.phone_interaction import Phone
 from taktik.core.shared.phone_interaction._device import TaktikDevice
@@ -174,3 +175,10 @@ def test_a_device_without_a_shell_uses_the_library_answer():
     raw = Mock(spec=["app_current"])
     raw.app_current.return_value = LAUNCHER
     assert Phone(TaktikDevice(raw, "fixture")).read("app") == LAUNCHER
+
+
+def test_the_fake_phones_focus_answer_names_its_package():
+    assert focused_app(focused_dump("com.example.app")) == {
+        "package": "com.example.app",
+        "activity": ".MainActivity",
+    }

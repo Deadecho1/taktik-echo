@@ -10,6 +10,7 @@ from unittest.mock import Mock
 import pytest
 from lxml import etree
 from unit.paths import CORE
+from unit.shared.phone_interaction.focused_activity import FocusedShell
 
 from taktik.core.shared.phone_interaction import (
     InteractionCancelled,
@@ -144,15 +145,15 @@ def synthetic_continuation():
     return etree.tostring(root, encoding="unicode")
 
 
-class RawReplay:
+class RawReplay(FocusedShell):
     def __init__(self, documents):
         self.documents = documents
         self.stage = 0
         self.paths = []
         self.now = 0
 
-    def app_current(self):
-        return {"package": PACKAGE}
+    def foreground(self):
+        return PACKAGE
 
     def window_size(self):
         return SIZE

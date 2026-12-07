@@ -154,7 +154,7 @@ def test_close_recovery_preserves_lifecycle_guards(
             elif failure == "version":
                 replay.version_code += 1
             else:
-                replay.app_current = lambda: {"package": "com.example.other"}
+                replay.foreground = lambda: "com.example.other"
         return wait(*args, **kwargs)
 
     monkeypatch.setattr(replay.phone, "wait", interrupted)

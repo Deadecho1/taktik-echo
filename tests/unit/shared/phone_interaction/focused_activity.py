@@ -1,0 +1,28 @@
+"""The `dumpsys window displays` answer a fake phone gives for the app in front.
+
+`Phone.read("app")` names the app that owns display 0's focused activity, so a fake phone answers
+`FOCUS_QUERY` with `focused_dump(package)`. A fake that answered nothing would only test the
+`app_current` fallback, a path production takes only when Android names no focused activity.
+"""
+
+from types import SimpleNamespace
+
+FOCUS_QUERY = ["dumpsys", "window", "displays"]
+
+
+def focused_dump(package, activity=".MainActivity"):
+    """Display 0 focused on `package`, in the Android 16 layout."""
+    return (
+        "WINDOW MANAGER DISPLAY CONTENTS (dumpsys window displays)\n"
+        "  Display: mDisplayId=0 (organized)\n"
+        f"  mCurrentFocus=Window{{3a62399 u0 {package}/{activity}}}\n"
+        f"  mFocusedApp=ActivityRecord{{125749387 u0 {package}/{activity} t117}}\n"
+    )
+
+
+class FocusedShell:
+    """A fake phone's shell that runs only the focus query, focused on `foreground()`."""
+
+    def shell(self, args, **kwargs):
+        assert args == FOCUS_QUERY, f"Unexpected Android command: {args}"
+        return SimpleNamespace(output=focused_dump(self.foreground()), exit_code=0)
