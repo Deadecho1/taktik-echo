@@ -249,29 +249,19 @@ def test_a_session_that_ends_mid_run_still_leaves_its_log(sample, tmp_path):
     assert guard_run.steps[2]["screenshot"] == "unavailable: SessionExpired"
 
 
-def test_an_interrupted_start_is_recovered_once_and_logged(sample, tmp_path):
+def test_a_failed_start_fails_the_run_without_recovering(sample, tmp_path):
     browser = sample()
-    browser.start = lambda *args, **options: (_ for _ in ()).throw(
-        PlatformError("The app lost the foreground while reading.")
-    )
-    guard_run = run(browser, tmp_path)
-    assert guard_run.outcome == "passed"
-    assert guard_run.steps[0]["interrupted_start"] == (
-        "The app lost the foreground while reading."
-    )
-
-
-def test_a_start_that_recovery_cannot_complete_fails_the_run(sample, tmp_path):
-    browser = sample()
+    recoveries = []
 
     def refuse(*args, **options):
-        raise PlatformError("Another account is logged in.")
+        raise PlatformError("The app lost the foreground while reading.")
 
-    browser.start = browser.recover = refuse
+    browser.start = refuse
+    browser.recover = lambda: recoveries.append("recover")
     guard_run = run(browser, tmp_path)
     assert guard_run.outcome == "failed"
     assert outcomes(guard_run) == {"start": "failed"}
-    assert guard_run.steps[0]["interrupted_start"] == "Another account is logged in."
+    assert recoveries == []
 
 
 def reacted(reaction):

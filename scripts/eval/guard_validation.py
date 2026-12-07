@@ -100,7 +100,7 @@ class GuardRun:
         try:
             self._step(
                 "start",
-                lambda: self._started(account, workflow, target, start_options),
+                lambda: self.browser.start(account, workflow, target, **start_options),
             )
             source = self._step("observe", self._unliked_post)
             current = self._step("new_occurrence", lambda: self._recovered(source))
@@ -112,14 +112,6 @@ class GuardRun:
         except BaseException as error:  # noqa: BLE001 - the run log must name any stop
             self.failure = f"{type(error).__name__}: {error}"
             self._keep_failure_screen()
-
-    def _started(self, account, workflow, target, start_options):
-        """Start; an interrupted start gets the one explicit recovery its browser documents."""
-        try:
-            self.browser.start(account, workflow, target, **start_options)
-        except PlatformError as error:
-            self._detail = {"interrupted_start": str(error)}
-            self.browser.recover()
 
     @property
     def outcome(self):
