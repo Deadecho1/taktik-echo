@@ -53,6 +53,11 @@ The second framing search has the same bound; failed or uncertain reset actions 
 The resulting `home_reset` navigation gap does not establish continuity through the abandoned content.
 Search selects Taktik Keyboard before it taps the query field, so the start works whatever keyboard the phone has selected.
 Search query entry verifies exact text and context before submission; the lower-level `X` also accepts `result_tab="latest"`.
+After submission, X can show the results page with the submitted query in its header but no tab row or list while the results load on a slow network.
+The reader reports that page as unsupported with `waiting_for="search_results"` and the displayed query, never as search results.
+The start rereads that page for the submitted query only, up to 15 times with one second between reads through the phone session's clock.
+If the tabs and list never draw, the start fails with "X search results did not load within the waiting limit."
+A loading page for another query, or any other unrecognized page, is refused by the ordinary bounded rereads as before.
 Only a recognized native empty state produces `FeedEmpty`; a missing or unsupported post does not establish an empty feed.
 Each action requires an observation of the selected post, and engagement may itself select a successor.
 The browser rereads the screen and compares the post's content key with the observation's `source_key`; the occurrence in `identity` is not compared.

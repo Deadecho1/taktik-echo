@@ -15,6 +15,9 @@ from taktik.core.shared.phone_interaction import (
 from taktik.core.shared.ui.geometry import bounds
 from taktik.core.social_media.x.services.browsing.browser import XBrowser
 from taktik.core.social_media.x.services.browsing.navigation import (
+    READ_ATTEMPTS,
+    SEARCH_LOADING_INTERVAL,
+    SEARCH_LOADING_READS,
     X,
     XError,
     XNetworkUnavailable,
@@ -24,6 +27,8 @@ from taktik.core.social_media.x.ui.screen import PACKAGE, read_screen
 
 FIXTURES = CORE / "tests/unit/social_media/x/fixtures/search"
 SIZE = (1080, 2340)
+LOADING_SIZE = (720, 1600)
+LOADING_QUERY = "from:NASA -filter:replies"
 
 
 def document(name):
@@ -68,6 +73,8 @@ class SearchReplay:
         self.tab_stuck = False
         self.now = 0
         self.closed = False
+        self.loading_reads_after_submit = 0
+        self.loading_reads = 0
         self.keyboard_selected = False
         self.phone = Phone(self, clock=lambda: self.now, sleep=self.sleep)
 
@@ -78,7 +85,15 @@ class SearchReplay:
         self.now += seconds
 
     def read(self, what):
+        if self.loading_reads and what in {"size", "hierarchy"}:
+            return self._loading_read(what)
         return {"hierarchy": self.xml, "size": SIZE, "app": {"package": PACKAGE}}[what]
+
+    def _loading_read(self, what):
+        if what == "size":
+            return LOADING_SIZE
+        self.loading_reads -= 1
+        return document("results-loading")
 
     def tap(self, target, exclude, kind):
         screen = read_screen(self.xml, SIZE)
@@ -116,6 +131,7 @@ class SearchReplay:
         self.events.append((name, value))
         if name == "enter":
             self.xml = self.results
+            self.loading_reads = self.loading_reads_after_submit
             if self.enter_error:
                 raise self.enter_error
         elif name == "back":
@@ -226,6 +242,50 @@ def test_unverified_results_never_become_browsing_context(problem):
     assert replay.events.count(("enter", None)) == 1
     assert [e[0] for e in replay.events].count("type") == 1
     assert not any(e[0] == "gesture" for e in replay.events)
+
+
+def loading_search(loading_reads):
+    replay = SearchReplay()
+    replay.results = changed_query(replay.results, LOADING_QUERY)
+    replay.loading_reads_after_submit = loading_reads
+    return replay, X(replay.phone)
+
+
+def test_search_start_waits_while_the_submitted_results_page_is_still_blank():
+    replay, app = loading_search(READ_ATTEMPTS + 2)
+    post = app.start("fixture_owner", "search", query=LOADING_QUERY)
+    assert post is not None
+    assert app.query == LOADING_QUERY and app._screen.tab == "Top"
+    assert replay.loading_reads == 0
+    assert replay.events.count(("enter", None)) == 1
+
+
+def test_search_start_refuses_results_that_never_load_within_a_bound():
+    replay, app = loading_search(10**6)
+    started = None
+
+    def submitted(name, value, command=replay.command):
+        nonlocal started
+        started = replay.now
+        command(name, value)
+
+    replay.command = submitted
+    with pytest.raises(XError, match="X search results did not load"):
+        app.start("fixture_owner", "search", query=LOADING_QUERY)
+    assert app.verified_account is None and app._screen is None
+    assert replay.loading_reads == 10**6 - SEARCH_LOADING_READS
+    assert replay.now - started == pytest.approx(
+        (SEARCH_LOADING_READS - 1) * SEARCH_LOADING_INTERVAL
+    )
+    assert replay.events.count(("enter", None)) == 1
+
+
+def test_blank_results_page_for_another_query_is_not_waited_for():
+    replay, app = loading_search(10**6)
+    replay.results = changed_query(document("search-top"), "astronomy")
+    with pytest.raises(XError, match="Cannot verify X search results"):
+        app.start("fixture_owner", "search", query="astronomy")
+    assert replay.loading_reads == 10**6 - READ_ATTEMPTS
 
 
 @pytest.mark.parametrize("problem", ["focus", "scope", "query"])
