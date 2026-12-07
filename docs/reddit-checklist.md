@@ -192,12 +192,14 @@ Tests:
 - [x] `passing` After Close recovery from a post detail, a decision about the abandoned post is discarded and browsing stays valid.
 - [x] `passing` After recovery from an abandoned expanded caption, `read_more` for the abandoned post is discarded and browsing stays valid.
 - [x] `passing` With an inline source binding, a decision about another post is discarded and the binding survives.
+- [x] `passing` With an inline source binding, an `observe(previous=...)` mismatch keeps the binding and browsing stays valid.
+- [x] `passing` A dispatched action reads the selected post once before its input.
 - [x] `passing` A discarded decision about another post keeps the link copied for the selected post.
 
 ### Behavior that must not change (these tests pass before and after)
 
 - [x] `passing` With an inline source binding, the observation made before `read_more` still names the post.
-- [x] `passing` With an inline source binding, every failed operation except a discarded decision, an unsupported action included, discards the binding and requires recovery.
+- [x] `passing` With an inline source binding, any failed operation other than a refusal about another post, an unsupported action included, discards the binding and requires recovery.
 - [x] `passing` A changed bound native source is refused before the next input.
 - [x] `passing` An action outside the registry is unsupported and not attempted.
 - [x] `passing` No workflow, or one outside the registry, is refused.
@@ -224,7 +226,9 @@ All three runs passed every step below and show the same result.
 - [x] `validated on device` The session closes clean and the phone gets its own keyboard back.
 - [ ] `not encountered` After `recover()` onto the same post, the decision made before it likes that post once.
   Replay tests cover it.
-  No workflow on either account returned to the observed post, so runs 04, 10 and 13 end as `incomplete`: every step passed, but only the discard path after recovery was shown.
+  Search budget: `--seek 4` advances after `recover()`, on Reels.
+  In runs 04, 10 and 13 Reels never showed the observed reel again within that budget, so they end as `incomplete`: every step passed, but only the discard path after recovery was shown.
+  The Home and Search runs stopped at start or observe and never reached recovery.
 
 Runs that did not pass, kept as failed:
 
@@ -251,7 +255,7 @@ No Like was left behind by any run, and each run gave the phone its own keyboard
   Fixed by #50.
 - Not filed yet: Facebook search with the default Posts tab cannot start on an account whose results screen shows no Posts tab (run 05).
 - Not filed yet: Facebook start cannot verify the account on a phone set to English (United Kingdom) (run 08).
-- Not filed yet: on the Galaxy A06 the splash screen of a freshly started app can outlast the startup wait (run 07); run 09 needed the one recovery after a start interrupted at the own profile, and run 10 started without one.
+- Not filed yet: on the Galaxy A06 the splash screen of a freshly started app can outlast the startup wait (run 07); run 09 started only through a retry after a start interrupted at the own profile, which the run script no longer makes, and run 10 started without one.
 - Not filed yet: on the Galaxy A06 Home showed no post with a readable Like state within 8 posts (run 09).
 - Not filed yet: Facebook Search entry with a Recent list and People you may know is not recognized (run 11).
 - Not filed yet: a Reels reel posted in a group, with a Join button, is not recognized as dedicated Reels (run 12).
