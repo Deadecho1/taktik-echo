@@ -207,8 +207,13 @@ Tests:
 ### Device run
 
 The run is `scripts/eval/guard_validation.py --platform facebook`, covered by `tests/unit/scripts/eval/test_guard_validation.py`.
-It ran on a Pixel 4a, Android 13, 1080 x 2340, Facebook `587.0.0.39.55`, Reels workflow, from a freshly started app.
-Screenshots and the run log are local, under `tests/smoke/reddit-plan/0c-facebook-guard/run-04/`; runs 01 to 06 are kept next to it, failed ones included.
+It ran on two phones with Facebook `587.0.0.39.55`, each on the Reels workflow from a freshly started app, each on its own test account:
+
+- Run 04 on a Pixel 4a, Android 13, 1080 x 2340.
+- Run 10 on a Galaxy A06, Android 16, 720 x 1600, system language English (United States).
+
+Screenshots and the run logs are local, under `tests/smoke/reddit-plan/0c-facebook-guard/run-04/` and `run-10/`; runs 01 to 11 are kept next to them, failed ones included.
+Both runs passed every step below and show the same result.
 
 - [x] `validated on device` One bounded run on Facebook: start, observe, a Like that is then restored, advance, clean close.
 - [x] `validated on device` Start verifies the account and opens Reels.
@@ -219,7 +224,7 @@ Screenshots and the run log are local, under `tests/smoke/reddit-plan/0c-faceboo
 - [x] `validated on device` The session closes clean and the phone gets its own keyboard back.
 - [ ] `not encountered` After `recover()` onto the same post, the decision made before it likes that post once.
   Replay tests cover it.
-  No workflow on this account returned to the observed post, so run 04 ends as `incomplete`: every step passed, but only the discard path after recovery was shown.
+  No workflow on either account returned to the observed post, so runs 04 and 10 end as `incomplete`: every step passed, but only the discard path after recovery was shown.
 
 Runs that did not pass, kept as failed:
 
@@ -227,6 +232,11 @@ Runs that did not pass, kept as failed:
 - Runs 02 and 03 stopped at start with `Facebook is not foreground.` while Facebook had focus (#49, fixed by #50).
 - Run 05 (search, Posts tab) stopped at start with `Missing or ambiguous native control: Posts`: the results screen of this account shows the tabs All, Reels, People, Groups, Pages and Events.
 - Run 06 (search, Reels tab) started, then found no post with a readable Like state within 8 posts: the result cards show a Like count and no reaction state.
+- Runs 07 and 08 (Galaxy A06, Home) stopped at start: the phone was set to English (United Kingdom), where Facebook titles Profile Settings "Profile settings", and the reader accepts US English only.
+  Run 07 also outlasted the startup wait on the splash screen of a freshly started app.
+  The user approved switching the phone to English (United States) for the later runs.
+- Run 09 (Galaxy A06, Home) started, then found no Home post with a readable Like state within 8 posts.
+- Run 11 (Galaxy A06, search, Posts tab) stopped at start with `Cannot verify global Search.`: the Search entry screen showed a Recent list and People you may know.
 
 No Like was left behind by any run, and each run gave the phone its own keyboard back.
 
@@ -239,6 +249,10 @@ No Like was left behind by any run, and each run gave the phone its own keyboard
 - #49: the foreground app read followed task order and not focus on Android 13 and 16, so Facebook startup stopped after account verification.
   Fixed by #50.
 - Not filed yet: Facebook search with the default Posts tab cannot start on an account whose results screen shows no Posts tab (run 05).
+- Not filed yet: Facebook start cannot verify the account on a phone set to English (United Kingdom) (run 08).
+- Not filed yet: on the Galaxy A06 the splash screen of a freshly started app can outlast the startup wait (run 07); run 09 needed the one recovery after a start interrupted at the own profile, and run 10 started without one.
+- Not filed yet: on the Galaxy A06 Home showed no post with a readable Like state within 8 posts (run 09).
+- Not filed yet: Facebook Search entry with a Recent list and People you may know is not recognized (run 11).
 
 ### Known limits accepted with this guard
 
