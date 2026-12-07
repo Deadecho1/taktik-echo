@@ -113,7 +113,8 @@ def prefix(monkeypatch):
     monkeypatch.setattr(
         keyboard, "run_adb_shell", lambda *a: keyboard.TAKTIK_KEYBOARD_IME
     )
-    monkeypatch.setattr(keyboard, "ensure_taktik_keyboard", lambda *a: True)
+    monkeypatch.setattr(keyboard, "select_taktik_keyboard", lambda *a: True)
+    monkeypatch.setattr(keyboard, "wait_until_bound", lambda *a: None)
     monkeypatch.setattr(keyboard, "clear_text_with_taktik_keyboard", replay.clear)
     monkeypatch.setattr(keyboard, "type_text_human", replay.type_text)
     monkeypatch.setattr(keyboard, "restore_original_keyboard", lambda *a: True)

@@ -56,6 +56,8 @@ TIKTOK_COMPLETION_REASON = OneOf(
         # a cap reached
         "max_profiles_reached", "max_likes_reached", "max_follows_reached", "max_scrolls_reached",
         "max_duration_reached", "max_consecutive_known_usernames",
+        # a cap of the verified feed viewing (`services/browsing/viewing.py`)
+        "video_limit", "session_duration",
         # nothing left to process
         "no_more_followers", "list_exhausted", "known_reached",
         # done, or the workflow cannot say
@@ -63,6 +65,8 @@ TIKTOK_COMPLETION_REASON = OneOf(
         # failed
         "navigation_failed", "list_unreachable", "no_targets", "no_account", "feed_stuck",
         "unfollow_unconfirmed", "error",
+        # the verified feed viewing stopped: a screen it must not act on, or an action it could not do
+        "suggestion_needs_manual_input", "screen_needs_manual_input", "stuck_video", "interaction_failed",
         # the stop latch
         *RUN_HALT_CODE.values,
         # manual

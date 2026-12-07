@@ -27,6 +27,17 @@ def _dumpsys_android16(cur, connected):
             "  mActive=false mRestartOnNextWindowFocus=true mBindSequence=-1 mCurImeId=null\n")
 
 
+def _dumpsys_galaxy_a06(cur, connected):
+    """Galaxy A06 (Android 16): `mCurId=` alone on its line, the flags on lines of their own."""
+    flag = "true" if connected else "false"
+    return ("    mBindingController:\n"
+            f"      mSelectedMethodId={cur}\n      mCurId={cur}\n"
+            f"      mHasMainConnection={flag}\n      mVisibleBound=false\n"
+            "    mCurClient=ClientState{d51d573 mUid=10123 mPid=2871 mSelfReportedDisplayId=0}\n"
+            f"    mBoundToMethod={flag}\n"
+            f"  mActive=true mRestartOnNextWindowFocus=false mBindSequence=216 mCurImeId={cur}\n")
+
+
 class Phone:
     """Switches to the ADB keyboard at `ime set`, and binds it `bind_after` dumpsys reads later."""
 
@@ -112,3 +123,37 @@ def test_a_keyboard_never_bound_gives_up_after_the_timeout(monkeypatch):
 
     assert kb.activate_taktik_keyboard("slow") is True
     assert phone.reads <= kb._BIND_TIMEOUT_SECONDS + 2
+
+
+def test_ensuring_the_keyboard_waits_until_it_is_bound(monkeypatch):
+    phone = Phone(bind_after=3)
+    monkeypatch.setattr(kb, "run_adb_shell", phone)
+
+    assert kb.ensure_taktik_keyboard("4a") is True
+    assert phone.reads == 4
+
+
+def test_selecting_the_keyboard_does_not_wait_for_binding(monkeypatch):
+    """No field is focused yet: Android cannot bind the keyboard, so waiting would only time out."""
+    phone = Phone(bind_after=10 ** 9)
+    monkeypatch.setattr(kb, "run_adb_shell", phone)
+
+    assert kb.select_taktik_keyboard("a06") is True
+    assert phone.default == ADB
+    assert phone.reads == 0
+
+
+def test_waiting_for_binding_returns_once_the_focused_field_is_bound(monkeypatch):
+    phone = Phone(bind_after=2)
+    phone.default = ADB
+    monkeypatch.setattr(kb, "run_adb_shell", phone)
+
+    kb.wait_until_bound("a06")
+    assert phone.reads == 3
+
+
+@pytest.mark.parametrize("cur, connected, bound", [
+    (ADB, True, True), (ADB, False, False), (kb.GBOARD_IME, True, False)])
+def test_the_galaxy_a06_dumpsys_is_read(monkeypatch, cur, connected, bound):
+    monkeypatch.setattr(kb, "run_adb_shell", lambda _id, _cmd: _dumpsys_galaxy_a06(cur, connected))
+    assert kb._taktik_keyboard_bound("a06") is bound

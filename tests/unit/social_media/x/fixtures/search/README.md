@@ -46,6 +46,11 @@ Tests require independently measured post movement before retaining the previous
 The noninteractive pair belongs to the single native ScrollView in the result surface.
 Tests require the exact displayed query, explanation, structure, and unobscured labels; absent posts alone never establish emptiness.
 
+`results-loading.xml` is the blank results page from device run `0b-x-guard/run-10` on X `12.42.0-prod.01`, Android 16, at 720 × 1600, captured on 6 December 2026.
+It shows the standalone `Search` scope with Back, the submitted public query `from:NASA -filter:replies`, Filters and the floating composer, and no tab row or list.
+The status-bar window keeps its root geometry without notification contents; the Android navigation bar and every X node are unchanged.
+Tests replay it as the page X shows while results load, and derive malformed variants from it.
+
 `results-offline.xml` is the search result page from a read-only device run on X `12.42.0-prod.01`, Android 16, at 720 × 1600, captured on 6 December 2026 with Wi-Fi enabled but not connected.
 X shows its native `ConnectivityStatusBar` with the label `No connection` over the place of the floating composer.
 The status-bar window keeps its root geometry without notification contents, and the result list keeps its own node without posts.

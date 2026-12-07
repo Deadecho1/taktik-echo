@@ -32,6 +32,8 @@ Pass deadlines and cancellation to the same Phone object and close it before rel
 The device lock retains the established cross-process path under the system temporary directory.
 Current text entry requires Taktik Keyboard and preserves its bounded typing and restoration behavior.
 `Phone.select_keyboard()` selects Taktik Keyboard before a platform tap focuses a text field, and `Phone.close()` restores the user's keyboard afterwards.
+Selection does not wait for Android to bind the keyboard, because Android binds a keyboard only to a focused field.
+`Phone.enter_text()` waits for that binding once the field is focused, before it sends the first text.
 A platform calls it before the tap that opens or focuses its search input, because the phone's own keyboard would otherwise open over the screen and hide the verified field.
 `Phone.enter_text` accepts a resource ID or `TextField(package, scope_resource_id)` for a native field without a resource ID.
 The latter requires exactly one editable field in the foreground package and screen scope, checks its bounds through every ancestor, excludes nested controls from the focus tap, and rereads the hierarchy throughout typing.
@@ -231,6 +233,8 @@ Other clipping, changed content, or uncertain execution retains its existing fai
 `XBrowser.recover()` rechecks the saved account, timeline, query, and result tab through the same Phone, clears retained caption/link/media state, and creates a new occurrence.
 If Home startup exhausts its four initial framing attempts, it can reveal the verified timeline controls, tap Home once, and repeat the same bounded framing search.
 The returned observation records `home_reset` in `navigation_gaps`, with post continuity explicitly unestablished.
+A framing scroll that no text or media anchor can verify within the shared minimum controlled drag is sent without an anchor instead; no post is selected yet, the timeline is verified again before one is, and no gap is recorded.
+`advance()` in the same situation also scrolls on without an anchor, selects the next observable post only after it verified the timeline and found that post on it again, and records `unanchored_scroll` in `navigation_gaps`, with post continuity explicitly unestablished, because a post may have been passed unseen.
 This can abandon a retained expanded caption; it does not complete that caption or restore its original occurrence.
 Search startup, engagement successor selection, and unexpected framing errors do not use this reset.
 An ineffective reset, uncertain tap, cancellation, or deadline still terminates the operation without another reset attempt.

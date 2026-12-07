@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
+from loguru import logger
 from lxml import etree
 from unit.paths import CORE
 
@@ -88,6 +89,8 @@ class Device:
         self.enabled = [self.ime]
         self.lost_text = False
         self.clear_works = True
+        # None: dumpsys says nothing about binding, as before the bind-wait tests.
+        self.binds_when_focused = None
         self.edits = []
         self.field_reads = 0
         self.info = {
@@ -133,7 +136,23 @@ class Device:
             answer = "Broadcast completed: result=-1"
         elif args[:2] == ["input", "keyevent"]:
             self.info["text"] = self.info["text"][:-1]
+        elif args[:2] == ["dumpsys", "input_method"]:
+            answer = self._input_method_dump()
         return SimpleNamespace(output=answer, exit_code=0)
+
+    def _input_method_dump(self):
+        """Android 16 layout: Android binds a keyboard only to a focused field."""
+        if self.binds_when_focused is None:
+            return ""
+        bound = self.binds_when_focused and self.info["focused"]
+        flag = str(bound).lower()
+        return (
+            f"  mCurImeId={self.ime}\n  mHasMainConnection={flag}\n"
+            f"  mBoundToMethod={flag}\n"
+        )
+
+    def commands(self):
+        return [" ".join(call.args[0][:2]) for call in self.shell.call_args_list]
 
 
 def session(seed=17):
@@ -805,6 +824,46 @@ def test_text_entry_after_keyboard_selection_still_restores_the_user_keyboard():
     assert raw.info["text"] == "cats"
     phone.close().require()
     assert raw.ime == "user/.Keyboard"
+
+
+@pytest.fixture
+def warnings():
+    messages = []
+    sink = logger.add(messages.append, level="WARNING", format="{message}")
+    yield messages
+    logger.remove(sink)
+
+
+def test_keyboard_selection_with_no_focused_field_neither_waits_nor_warns(warnings):
+    phone, raw, clock = session()
+    raw.binds_when_focused = True
+    phone.select_keyboard().require()
+    assert raw.ime == TAKTIK_KEYBOARD_IME
+    assert "dumpsys input_method" not in raw.commands()
+    assert clock.now == 0
+    assert warnings == []
+
+
+def test_text_entry_after_selection_waits_for_binding_before_the_first_text(warnings):
+    phone, raw, _ = session()
+    raw.binds_when_focused = True
+    phone.select_keyboard().require()
+    phone.enter_text("search", "cats").require()
+    commands = raw.commands()
+    first_text = commands.index("am broadcast")
+    assert "dumpsys input_method" in commands[:first_text]
+    assert raw.info["text"] == "cats"
+    assert warnings == []
+
+
+def test_a_keyboard_that_never_binds_to_the_focused_field_warns_once(warnings):
+    phone, raw, _ = session()
+    raw.binds_when_focused = False
+    phone.select_keyboard().require()
+    assert warnings == []
+    phone.enter_text("search", "cats").require()
+    assert [m for m in warnings if "not bound" in m] and len(warnings) == 1
+    assert raw.info["text"] == "cats"
 
 
 @pytest.mark.parametrize("available", [[], [UIAUTOMATOR_IME]])
