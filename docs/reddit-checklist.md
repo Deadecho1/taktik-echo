@@ -210,10 +210,10 @@ The run is `scripts/eval/guard_validation.py --platform facebook`, covered by `t
 It ran on two phones with Facebook `587.0.0.39.55`, each on the Reels workflow from a freshly started app, each on its own test account:
 
 - Run 04 on a Pixel 4a, Android 13, 1080 x 2340.
-- Run 10 on a Galaxy A06, Android 16, 720 x 1600, system language English (United States).
+- Runs 10 and 13 on a Galaxy A06, Android 16, 720 x 1600, system language English (United States); run 13 after the latest #50 commits were merged in.
 
-Screenshots and the run logs are local, under `tests/smoke/reddit-plan/0c-facebook-guard/run-04/` and `run-10/`; runs 01 to 11 are kept next to them, failed ones included.
-Both runs passed every step below and show the same result.
+Screenshots and the run logs are local, under `tests/smoke/reddit-plan/0c-facebook-guard/run-04/`, `run-10/` and `run-13/`; runs 01 to 13 are kept next to them, failed ones included.
+All three runs passed every step below and show the same result.
 
 - [x] `validated on device` One bounded run on Facebook: start, observe, a Like that is then restored, advance, clean close.
 - [x] `validated on device` Start verifies the account and opens Reels.
@@ -224,7 +224,7 @@ Both runs passed every step below and show the same result.
 - [x] `validated on device` The session closes clean and the phone gets its own keyboard back.
 - [ ] `not encountered` After `recover()` onto the same post, the decision made before it likes that post once.
   Replay tests cover it.
-  No workflow on either account returned to the observed post, so runs 04 and 10 end as `incomplete`: every step passed, but only the discard path after recovery was shown.
+  No workflow on either account returned to the observed post, so runs 04, 10 and 13 end as `incomplete`: every step passed, but only the discard path after recovery was shown.
 
 Runs that did not pass, kept as failed:
 
@@ -237,6 +237,7 @@ Runs that did not pass, kept as failed:
   The user approved switching the phone to English (United States) for the later runs.
 - Run 09 (Galaxy A06, Home) started, then found no Home post with a readable Like state within 8 posts.
 - Run 11 (Galaxy A06, search, Posts tab) stopped at start with `Cannot verify global Search.`: the Search entry screen showed a Recent list and People you may know.
+- Run 12 (Galaxy A06, Reels) stopped at `recover()` with `Cannot verify dedicated Reels.`: recovery landed on a reel posted in a group, shown with a Join button and an anonymous participant.
 
 No Like was left behind by any run, and each run gave the phone its own keyboard back.
 
@@ -253,6 +254,7 @@ No Like was left behind by any run, and each run gave the phone its own keyboard
 - Not filed yet: on the Galaxy A06 the splash screen of a freshly started app can outlast the startup wait (run 07); run 09 needed the one recovery after a start interrupted at the own profile, and run 10 started without one.
 - Not filed yet: on the Galaxy A06 Home showed no post with a readable Like state within 8 posts (run 09).
 - Not filed yet: Facebook Search entry with a Recent list and People you may know is not recognized (run 11).
+- Not filed yet: a Reels reel posted in a group, with a Join button, is not recognized as dedicated Reels (run 12).
 
 ### Known limits accepted with this guard
 

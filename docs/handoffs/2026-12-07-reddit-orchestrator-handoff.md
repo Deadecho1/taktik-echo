@@ -34,7 +34,7 @@ The checklist section "Milestone 0c" in `docs/reddit-checklist.md` lists what wa
 
 Run 04, on the Reels workflow, passed every step: start, observe, recovery, a Like that was then removed, advance, a discarded decision about another post, a decision about the selected post, clean close, keyboard given back.
 It ends as `incomplete`, because Reels did not show the observed reel again after recovery.
-Run 10, on the Galaxy A06 with another test account, repeated it with the same result.
+Runs 10 and 13, on the Galaxy A06 with another test account, repeated it with the same result; run 13 ran after the latest #50 commits were merged in.
 So one path has replay tests only and is recorded as `not encountered`: a decision made before `recover()` applied to the same post after it.
 Showing it needs a Facebook workflow that returns to the same post, and search could not provide one on the test account (runs 05 and 06, see the checklist).
 
@@ -43,12 +43,12 @@ Run 01 was started with a display name, and Facebook accepts only a canonical pr
 Runs 02 and 03 stopped with `Facebook is not foreground.` although Facebook had focus.
 The cause was in the shared phone layer and is fixed by #50: the library call that names the foreground app follows task order on Android 13 and 16.
 
-Runs 07 to 11 were on the Galaxy A06.
+Runs 07 to 13 were on the Galaxy A06.
 Runs 07 and 08 could not start while the phone was set to English (United Kingdom), and the user approved switching it to English (United States).
-Runs 09 (Home) and 11 (Search) failed for reasons listed under "Found on devices and not filed".
+Runs 09 (Home), 11 (Search) and 12 (Reels) failed for reasons listed under "Found on devices and not filed".
 
-The user has not yet looked at the run 04 and run 10 screenshots.
-The plan asks the user to confirm a sample, so point them to `tests/smoke/reddit-plan/0c-facebook-guard/run-04/` and `run-10/` in the main checkout.
+The user has not yet looked at the run 04, 10 and 13 screenshots.
+The plan asks the user to confirm a sample, so point them to `tests/smoke/reddit-plan/0c-facebook-guard/run-04/`, `run-10/` and `run-13/` in the main checkout.
 
 ## Open pull requests and issues
 
@@ -74,6 +74,7 @@ File each one before working on it.
 - On the Galaxy A06 the splash screen of a freshly started Facebook can outlast the startup wait of 8 short reads (run 07).
 - On the Galaxy A06, Home showed no post with a readable Like state within 8 posts (run 09).
 - Facebook Search entry with a Recent list and People you may know is not recognized, and start stops with `Cannot verify global Search.` (run 11).
+- A Reels reel posted in a group, with a Join button, is not recognized as dedicated Reels, and recovery onto it stops with `Cannot verify dedicated Reels.` (run 12).
 - X: under heavy load of the controlling machine a scroll gesture was delivered as a tap once.
 - X: a heads-up notification that arrives during Copy link ends browsing with `Expected one Android clipboard receipt; found 0.`
 - A phone with auto-rotate on can rotate during a start, which breaks text entry.
@@ -124,7 +125,7 @@ File each one before working on it.
 
 ## Next steps
 
-1. Ask the user to confirm the run 04 and run 10 screenshots of milestone 0c.
+1. Ask the user to confirm the run 04, 10 and 13 screenshots of milestone 0c.
 2. Fix #28 and #43 and add both audits to CI, so the Reddit code starts under them.
 3. Start milestone 1 (issue #20) with the capture and test design phase of the plan.
    The Reddit app must be installed and logged in on a test phone first, which is the user's step.
