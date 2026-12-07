@@ -7,7 +7,7 @@ from taktik.core.shared.browsing import (
     PLATFORM_WORKFLOWS,
     PlatformError,
 )
-from taktik.core.shared.phone_interaction._session import Phone, Result, Status
+from taktik.core.shared.phone_interaction._session import Phone
 
 
 class PlatformBrowser(ABC):
@@ -66,9 +66,8 @@ class PlatformBrowser(ABC):
             raise self._unsupported_action_error(action)
 
     def _unsupported_action_error(self, action):
-        message = f"Unsupported {self.display_name} action: {action}."
-        return self.error_type(
-            message, result=Result(Status.UNSUPPORTED, detail=message)
+        return self.error_type.unsupported(
+            f"Unsupported {self.display_name} action: {action}."
         )
 
     def _current(self, observation, *, expanded=False):

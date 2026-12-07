@@ -8,7 +8,7 @@ from taktik.core.social_media.facebook.services.browsing.version import Facebook
 
 from .inline_checkpoint import InlineCaptionLimit
 from .inline_return import revealed_photo_return
-from .navigation import header_clearance, motion, unsupported
+from .navigation import header_clearance, motion
 
 
 def same_inline_header(source, candidate):
@@ -104,7 +104,9 @@ def read_inline(app, source, screen, max_scrolls, *, pause_at_inline_limit=False
     target = controls[0]
     region = current.context.get("caption_collapse_target")
     if region is None:
-        raise unsupported("No safe native expanded-caption collapse target.")
+        raise FacebookError.unsupported(
+            "No safe native expanded-caption collapse target."
+        )
     if intersection(region, target.bounds) != region:
         raise FacebookError("No safe native expanded-caption collapse target.")
     exclusions = [*fresh.overlays]
