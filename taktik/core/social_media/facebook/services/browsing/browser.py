@@ -9,7 +9,7 @@ from taktik.core.social_media.facebook.services.browsing.version import Facebook
 from taktik.core.social_media.facebook.ui.account import FacebookAccount
 
 from .engagement import available_actions
-from .navigation import Facebook, unsupported
+from .navigation import Facebook
 
 
 class AnotherPost(FacebookError):
@@ -18,7 +18,12 @@ class AnotherPost(FacebookError):
 
 class FacebookBrowser(PlatformBrowser):
     name = "facebook"
+    display_name = "Facebook"
     unavailable_workflows = "Facebook supports Home, search and Reels."
+    # The shared guard applies as is: an inline binding keeps publishing the original key,
+    # so an expanded caption needs no extra accepted key.
+    error_type = FacebookError
+    post_changed_error_type = AnotherPost
 
     def __init__(self, phone, enabled_workflows):
         self.enabled = self.checked_workflows(enabled_workflows)
@@ -202,24 +207,6 @@ class FacebookBrowser(PlatformBrowser):
             post_url=link.url if link else None,
             native_post_id=link.native_post_id if link else None,
         )
-
-    def _view(self):
-        return self.observe()
-
-    def _same_post(self, current, observation, *, expanded):
-        # `expanded` needs no allowance: an inline binding keeps publishing the original key.
-        return self._refers_to(observation, current.source_key)
-
-    def _refers_to(self, observation, source_key):
-        return (
-            observation.platform == self.name and observation.source_key == source_key
-        )
-
-    def _post_changed_error(self):
-        return AnotherPost("The Facebook decision does not refer to the current post.")
-
-    def _unsupported_action_error(self, action):
-        return unsupported("Unsupported Facebook action: " + action)
 
     def advance(self):
         self._invoke(self.browser.advance)

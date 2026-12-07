@@ -5,6 +5,7 @@ observation it was decided on, however the feed got there, and is discarded othe
 ending the browsing session.
 """
 
+from dataclasses import replace
 from unittest.mock import Mock
 
 import pytest
@@ -20,6 +21,14 @@ from taktik.core.shared.phone_interaction import InteractionError, Phone, Status
 from taktik.core.shared.platform_browser import PlatformBrowser
 
 
+class SampleError(InteractionError):
+    """The sample platform's refusals."""
+
+
+class AnotherSamplePost(SampleError):
+    """A sample refusal about a post the screen does not select."""
+
+
 @pytest.fixture
 def sample(monkeypatch):
     """A registered platform whose feed shows one named post at a time."""
@@ -28,24 +37,16 @@ def sample(monkeypatch):
 
     class SampleBrowser(PlatformBrowser):
         name = "sample"
+        display_name = "Sample"
         unavailable_workflows = "Sample supports feed and search."
+        error_type = SampleError
+        post_changed_error_type = AnotherSamplePost
 
         def __init__(self, phone, enabled_workflows):
             self.phone = phone
             self.enabled = self.checked_workflows(enabled_workflows)
             self.on_screen = "first post"
             self.performed = []
-
-        def _view(self):
-            return self.on_screen
-
-        def _same_post(self, view, observation, *, expanded):
-            if expanded:
-                return view.startswith(observation.source_key)
-            return view == observation.source_key
-
-        def _post_changed_error(self):
-            return PlatformError("The sample post changed.")
 
         def start(self, account, workflow, target=""):
             pass
@@ -54,6 +55,8 @@ def sample(monkeypatch):
             pass
 
         def observe(self, frame_count=1, interval=1.0, previous=None):
+            if previous is not None and not self._refers_to(previous, self.on_screen):
+                raise SampleError("Sample changed while gathering observations.")
             return PostObservation(
                 "", "", "", "feed", platform=self.name, source_key=self.on_screen
             )
@@ -71,6 +74,25 @@ def sample(monkeypatch):
             pass
 
     return SampleBrowser
+
+
+@pytest.fixture
+def prefixed(sample):
+    """A platform with its own guard, whose expanded caption extends the observed text."""
+
+    class PrefixedBrowser(sample):
+        def _view(self):
+            return self.on_screen
+
+        def _same_post(self, view, observation, *, expanded):
+            if expanded:
+                return view.startswith(observation.source_key)
+            return view == observation.source_key
+
+        def _post_changed_error(self):
+            return PlatformError("The sample post changed.")
+
+    return PrefixedBrowser
 
 
 @pytest.mark.parametrize(
@@ -122,9 +144,12 @@ def test_an_action_on_the_observed_post_runs(sample):
 
 def test_an_action_outside_the_registry_is_unsupported_and_not_performed(sample):
     browser = sample(Mock(), {"feed"})
-    with pytest.raises(InteractionError, match="downvote") as refused:
+    with pytest.raises(SampleError) as refused:
         browser.act("downvote", browser.observe())
+    message = "Unsupported Sample action: downvote."
+    assert str(refused.value) == message
     assert refused.value.result.status == Status.UNSUPPORTED
+    assert refused.value.result.detail == message
     assert browser.performed == []
 
 
@@ -132,8 +157,19 @@ def test_an_action_on_another_post_is_discarded_with_the_platform_error(sample):
     browser = sample(Mock(), {"feed"})
     observation = browser.observe()
     browser.on_screen = "second post"
-    with pytest.raises(PlatformError, match="The sample post changed."):
+    with pytest.raises(AnotherSamplePost) as refused:
         browser.act("like", observation)
+    assert str(refused.value) == (
+        "The Sample decision does not refer to the current post."
+    )
+    assert browser.performed == []
+
+
+def test_an_observation_of_another_platform_is_another_post(sample):
+    browser = sample(Mock(), {"feed"})
+    foreign = replace(browser.observe(), platform="other")
+    with pytest.raises(AnotherSamplePost):
+        browser.act("like", foreign)
     assert browser.performed == []
 
 
@@ -159,8 +195,39 @@ def test_an_earlier_decision_applies_once_its_post_is_back_on_screen(sample):
     assert browser.performed == ["like"]
 
 
-def test_the_expanded_allowance_reaches_the_platform_comparison(sample):
+def test_gathering_more_frames_uses_the_same_comparison(sample):
     browser = sample(Mock(), {"feed"})
+    observation = browser.observe()
+    assert browser.observe(previous=observation) == observation
+    browser.on_screen = "second post"
+    with pytest.raises(SampleError, match="changed while gathering"):
+        browser.observe(previous=observation)
+
+
+def test_a_key_the_platform_still_accepts_names_the_post(sample):
+    class Renaming(sample):
+        def _accepted_keys(self, source_key):
+            return {source_key, "first post"}
+
+    browser = Renaming(Mock(), {"feed"})
+    observation = browser.observe()
+    browser.on_screen = "first post, read in full"
+    assert browser.observe(previous=observation).source_key == browser.on_screen
+    browser.act("like", observation)
+    assert browser.performed == ["like"]
+
+
+def test_a_platform_guard_replaces_the_shared_comparison(prefixed):
+    browser = prefixed(Mock(), {"feed"})
+    observation = browser.observe()
+    browser.on_screen = "second post"
+    with pytest.raises(PlatformError, match="The sample post changed."):
+        browser.act("like", observation)
+    assert browser.performed == []
+
+
+def test_the_expanded_allowance_reaches_the_platform_comparison(prefixed):
+    browser = prefixed(Mock(), {"feed"})
     observation = browser.observe()
     browser.on_screen = "first post, read in full"
     with pytest.raises(PlatformError):

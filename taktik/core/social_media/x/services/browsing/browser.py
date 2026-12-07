@@ -138,7 +138,9 @@ def _related_post(post):
 
 class XBrowser(PlatformBrowser):
     name = "x"
+    display_name = "X"
     unavailable_workflows = "X supports for_you, following, and search browsing."
+    error_type = post_changed_error_type = XError
 
     def __init__(self, phone, enabled_workflows):
         self.enabled = self.checked_workflows(enabled_workflows)
@@ -329,25 +331,9 @@ class XBrowser(PlatformBrowser):
                 return ActionResult(advanced=result.advanced)
         return ActionResult()
 
-    def _view(self):
-        return self.observe()
-
-    def _same_post(self, view, observation, *, expanded):
-        return self._refers_to(observation, view.source_key)
-
-    def _refers_to(self, observation, content_key):
+    def _accepted_keys(self, source_key):
         # read_more changes the content key; the earlier key still names the post.
-        keys = {content_key, self._expanded_source_key} - {None}
-        return observation.platform == self.name and observation.source_key in keys
-
-    def _post_changed_error(self):
-        return XError("The X decision does not refer to the current post.")
-
-    def _unsupported_action_error(self, action):
-        return XError(
-            f"Unsupported X action: {action}.",
-            result=Result(Status.UNSUPPORTED),
-        )
+        return {source_key, self._expanded_source_key} - {None}
 
     def visit_profile(self, observation):
         self._current(observation)
