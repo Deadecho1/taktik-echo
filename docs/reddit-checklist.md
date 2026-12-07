@@ -206,12 +206,39 @@ Tests:
 
 ### Device run
 
-- [ ] `pending` One bounded run on Facebook: start, observe, a Like that is then restored, advance, clean close.
+The run is `scripts/eval/guard_validation.py --platform facebook`, covered by `tests/unit/scripts/eval/test_guard_validation.py`.
+It ran on a Pixel 4a, Android 13, 1080 x 2340, Facebook `587.0.0.39.55`, Reels workflow, from a freshly started app.
+Screenshots and the run log are local, under `tests/smoke/reddit-plan/0c-facebook-guard/run-04/`; runs 01 to 06 are kept next to it, failed ones included.
 
-### Documents to update with the implementation
+- [x] `validated on device` One bounded run on Facebook: start, observe, a Like that is then restored, advance, clean close.
+- [x] `validated on device` Start verifies the account and opens Reels.
+- [x] `validated on device` After `recover()` onto another reel, the decision made before it is discarded, no Like appears, and browsing stays valid.
+- [x] `validated on device` A Like on the selected reel shows, is removed again, and the reel shows no Like.
+- [x] `validated on device` After `advance()`, a decision about the earlier reel is discarded, no Like appears, and browsing stays valid.
+- [x] `validated on device` A decision about the selected reel still runs.
+- [x] `validated on device` The session closes clean and the phone gets its own keyboard back.
+- [ ] `not encountered` After `recover()` onto the same post, the decision made before it likes that post once.
+  Replay tests cover it.
+  No workflow on this account returned to the observed post, so run 04 ends as `incomplete`: every step passed, but only the discard path after recovery was shown.
 
-- `docs/facebook-operations.md`, where it says observations from earlier occurrences remain stale or unusable.
-- `docs/verified-browsing.md`, where it says X and Facebook still gate actions by occurrence identity.
+Runs that did not pass, kept as failed:
+
+- Run 01 was started with a display name; Facebook accepts only a canonical profile URL as the account, and no device input was sent.
+- Runs 02 and 03 stopped at start with `Facebook is not foreground.` while Facebook had focus (#49, fixed by #50).
+- Run 05 (search, Posts tab) stopped at start with `Missing or ambiguous native control: Posts`: the results screen of this account shows the tabs All, Reels, People, Groups, Pages and Events.
+- Run 06 (search, Reels tab) started, then found no post with a readable Like state within 8 posts: the result cards show a Like count and no reaction state.
+
+No Like was left behind by any run, and each run gave the phone its own keyboard back.
+
+### Documents updated
+
+- `docs/facebook-operations.md` and `docs/verified-browsing.md` state the content comparison rule.
+
+### Found on the device, outside this milestone
+
+- #49: the foreground app read followed task order and not focus on Android 13 and 16, so Facebook startup stopped after account verification.
+  Fixed by #50.
+- Not filed yet: Facebook search with the default Posts tab cannot start on an account whose results screen shows no Posts tab (run 05).
 
 ### Known limits accepted with this guard
 
