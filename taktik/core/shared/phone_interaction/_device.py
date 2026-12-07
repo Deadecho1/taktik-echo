@@ -10,6 +10,7 @@ from taktik.core.shared.behavior.tap import (
 )
 from taktik.core.shared.device.facade import BaseDeviceFacade
 
+from ._foreground import focused_app
 from ._session import InteractionError, Result, Status, _ExecutionAborted
 
 
@@ -77,7 +78,7 @@ class TaktikDevice:
                 return screenshot(self._raw, self.phone)
             return self._call("screenshot")
         if what == "app":
-            return self._call("app_current")
+            return self._foreground_app()
         if what == "clipboard":
             try:
                 return self._raw.clipboard or ""
@@ -86,6 +87,18 @@ class TaktikDevice:
                     "Android clipboard read is unavailable."
                 ) from error
         raise NotImplementedError(f"Unknown phone read: {what}")
+
+    def _foreground_app(self):
+        # The library falls back to task order on Android 13 and later, which
+        # can name an app that is behind the focused one.
+        return focused_app(self._window_displays()) or self._call("app_current")
+
+    def _window_displays(self):
+        try:
+            return self.shell(["dumpsys", "window", "displays"])
+        except InteractionError:
+            # The library read that follows raises again for an ended session.
+            return ""
 
     def command(self, name, value):
         if name == "home":
