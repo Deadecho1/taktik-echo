@@ -790,6 +790,7 @@ class Facebook:
     def _search(self, screen, query, tab):
         from .search_input import enter_query
 
+        self.phone.select_keyboard().require()
         self._tap(screen, "Search Facebook")
         self._wait(lambda s: s.kind == "search_entry", "global Search")
         enter_query(self, query)

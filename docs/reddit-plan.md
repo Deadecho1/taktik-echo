@@ -306,14 +306,16 @@ Each milestone follows these steps in order.
 
 ### Evidence in each PR
 
-- Run artifacts are written under `tests/smoke/reddit/<milestone>/` (and `tests/smoke/x/`, `tests/smoke/facebook/` for 0b and 0c), next to the existing X and Facebook evidence.
-- Open decision, to settle before 0b: `tests/smoke/` is ignored by git, so existing evidence is local only, and this repository is public.
-  How screenshots of real posts reach the pull request (force-added to the public repository, redacted first, or hosted elsewhere) is the user's choice.
-- The PR description has an "Evidence on device" section with one row per acceptance item: the screenshot shown inline, the matching run-log entry, and the result.
+- Run artifacts are written under `tests/smoke/reddit-plan/<milestone>/run-<n>/` in the main checkout, next to the existing X and Facebook evidence.
+- Screenshots stay local, because `tests/smoke/` is ignored by git and this repository is public.
+  Decided by the user on 2026-12-06: the pull request names the local path of each screenshot, so the reviewer knows which file to open for which step.
+- The PR description has an "Evidence on device" section with one row per acceptance item: the local path of its screenshot, the matching run-log entry, and the result.
+- The run log names posts by a hash of their key and holds no post text and no account name.
 - Each mutation shows a before, an after, and a restored screenshot.
 - The section states the pinned build, device, commit hash, run duration, and cleanup result.
 - Items not found within their search budget are listed as "not encountered", with no screenshot claimed.
-- Screenshots are kept as captured, without redaction, subject to the open decision above; XML fixtures stay anonymized as on Facebook.
+- Screenshots are kept as captured, without redaction; XML fixtures stay anonymized as on Facebook.
+- A run selects Taktik Keyboard before the session starts and gives the phone its own keyboard back at the end.
 - Step 0a has no device behavior, so its PR carries test results only.
 
 ### Needed from the user
@@ -411,4 +413,4 @@ Steps 0a to 0c have no new device behavior to capture, so item 5 means the rewri
 - `ruff check --isolated` and `ruff format --isolated --check` on the Reddit paths and the new base module.
 - `python scripts/audits/audit_tree_layout.py`.
 - `python -m build --no-isolation`, then `python scripts/build/verify_browsing_distribution.py dist/*.whl dist/*.tar.gz`.
-- Physical runs on the pinned build (Pixel 4a, Android 13, 1080 x 2340, English) through `scripts/eval/reddit_validation.py`: bounded browsing per workflow, one restoration round trip per mutation, cleanup and keyboard restoration checked.
+- Physical runs on the connected test phone (since 0b a Galaxy A06, Android 16, 720 x 1600, English; earlier X and Facebook evidence is from a Pixel 4a, Android 13, 1080 x 2340) through `scripts/eval/reddit_validation.py`: bounded browsing per workflow, one restoration round trip per mutation, cleanup and keyboard restoration checked.

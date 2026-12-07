@@ -88,8 +88,10 @@ class TaktikDevice:
         raise NotImplementedError(f"Unknown phone read: {what}")
 
     def command(self, name, value):
-        if name in {"back", "home"}:
-            return getattr(self._facade(), "press_" + name)()
+        if name == "home":
+            return self._press_home()
+        if name == "back":
+            return self._facade().press_back()
         if name == "enter":
             return self._call("press", name)
         if name in {"launch", "stop"}:
@@ -109,6 +111,31 @@ class TaktikDevice:
                 ]
             )
         raise NotImplementedError(f"Unknown Android command: {name}")
+
+    def _press_home(self):
+        try:
+            self._facade().press_home()
+        except _ExecutionAborted:
+            # uiautomator rejects a Home press that changes no window, which is
+            # what happens when the launcher is already in front.
+            if not self._home_app_in_front():
+                raise
+
+    def _home_app_in_front(self):
+        home_activity = self.shell(
+            [
+                "cmd",
+                "package",
+                "resolve-activity",
+                "--brief",
+                "-a",
+                "android.intent.action.MAIN",
+                "-c",
+                "android.intent.category.HOME",
+            ]
+        )
+        home_package = home_activity.strip().splitlines()[-1].split("/")[0]
+        return self.read("app").get("package") == home_package
 
     def app_info(self, package):
         from ._apps import app_info
@@ -219,12 +246,18 @@ class TaktikDevice:
     def drag(self, start, end, region):
         return self._gestures.drag(start, end, self.zone(region))
 
-    def enter_text(self, field, text, submit, **options):
+    def keyboard(self):
         from ._keyboard import Keyboard
 
         if self._keyboard is None:
             self._keyboard = Keyboard(self)
-        return self._keyboard.enter(field, text, submit, **options)
+        return self._keyboard
+
+    def select_keyboard(self):
+        self.keyboard().prepare()
+
+    def enter_text(self, field, text, submit, **options):
+        return self.keyboard().enter(field, text, submit, **options)
 
     def field(self, resource_id):
         from ._fields import TextField, resolve_field

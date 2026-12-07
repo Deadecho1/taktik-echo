@@ -6,6 +6,8 @@ import json
 
 import pytest
 from lxml import etree
+from unit.paths import CORE
+
 from taktik.core.shared.behavior.tap import free_tap_zone
 from taktik.core.shared.ui.geometry import bounds
 from taktik.core.social_media.x.services.browsing.navigation import (
@@ -13,7 +15,6 @@ from taktik.core.social_media.x.services.browsing.navigation import (
     _scroll_motion,
 )
 from taktik.core.social_media.x.ui.screen import PACKAGE, read_screen
-from unit.paths import CORE
 
 FIXTURES = CORE / "tests/unit/social_media/x/fixtures/inspection"
 SIZE = (1080, 2340)

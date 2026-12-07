@@ -478,6 +478,34 @@
         "status": "agent_only",
         "reviewed_on": "2026-12-06"
       }
+    },
+    {
+      "file": "results-offline.xml",
+      "sha256": "8e72b2425b5e1ecaa120e7400150171dab3752363054bae6d6db5be1caad4af3",
+      "source": {
+        "directory": "tests/smoke/reddit-plan/issue-38",
+        "hierarchy": "01-search-before.xml",
+        "sha256": "8a640b983a654b40aa27f4459c3cb3a732710999ddd742c3b7fcae2f7e38f2e8",
+        "screenshot_sha256": "2ffeae92653155770f9ce23933348369a23b9e39a55f1115d1379d54b33ad24a"
+      },
+      "environment": {
+        "app_version": "12.42.0-prod.01",
+        "android_version": "16",
+        "size": [
+          720,
+          1600
+        ],
+        "verified_on": "2026-12-06"
+      },
+      "transformations": "Clear the status-bar window root and remove its descendants; remove every post from the result list; keep the tab row, header, connectivity bar, Android navigation bar and their geometry unchanged.",
+      "expected": {
+        "screen": "unsupported",
+        "waiting_for": "network_connection"
+      },
+      "visual_review": {
+        "status": "agent_only",
+        "reviewed_on": "2026-12-06"
+      }
     }
   ]
 }

@@ -50,4 +50,10 @@ Tests require the exact displayed query, explanation, structure, and unobscured 
 It shows the standalone `Search` scope with Back, the submitted public query `from:NASA -filter:replies`, Filters and the floating composer, and no tab row or list.
 The status-bar window keeps its root geometry without notification contents; the Android navigation bar and every X node are unchanged.
 Tests replay it as the page X shows while results load, and derive malformed variants from it.
+
+`results-offline.xml` is the search result page from a read-only device run on X `12.42.0-prod.01`, Android 16, at 720 × 1600, captured on 6 December 2026 with Wi-Fi enabled but not connected.
+X shows its native `ConnectivityStatusBar` with the label `No connection` over the place of the floating composer.
+The status-bar window keeps its root geometry without notification contents, and the result list keeps its own node without posts.
+Back, the submitted public query `from:NASA -filter:replies`, Filters, the tab row, the bar and the Android navigation bar are unchanged.
+Tests replay it as the offline state, remove the bar to show the earlier composer error, and lay the captured bar over other captures.
 The screenshot was reviewed by the coding agent only.

@@ -271,6 +271,9 @@ class Screen:
     waiting_for: str | None = None
     # Native timeline text is movement evidence, never attributed post content.
     scroll_anchors: tuple[TextSpan, ...] = ()
+    # Described images are kept apart: gesture planning retains the bottom edge of a
+    # scroll anchor, and a tall image keeps that edge while its measured top leaves.
+    media_anchors: tuple[TextSpan, ...] = ()
     navigation_areas: tuple[ScrollArea, ...] = ()
     query_field: TextField | None = None
     profile: "Profile | None" = None
@@ -663,6 +666,13 @@ def _native_video_overlays(video):
     ):
         raise _Unsupported("Unrecognized native video play overlay.")
     return {picture, overlay, glyph}
+
+
+def _image_description(node):
+    """Alternative text of an image; the bare native label describes nothing."""
+    label = node.get("content-desc", "")
+    described = label.startswith("Image:") and label.removeprefix("Image:").strip()
+    return label if described else None
 
 
 def _media(root, viewport, overlaps, excluded=()):
@@ -3653,6 +3663,12 @@ def _read(root, area):
         window = _one(windows, "X window")
     if any(n.get("package") != PACKAGE for n in window.iter()):
         raise _Unsupported("Unexpected package inside X window.")
+    if _shows_no_connection_bar(window):
+        return Screen(
+            "unsupported",
+            reason="X has no network connection.",
+            waiting_for="network_connection",
+        )
     keyboard, system_bars, receipts, clipboard_overlays = [], [], [], []
     navigation_bars = []
     android_back = None
@@ -3711,6 +3727,16 @@ def _read(root, area):
             waiting_for="fullscreen_system_window" if fullscreen_window else None,
         )
     return screen
+
+
+def _shows_no_connection_bar(window):
+    # X lays this transient bar over whatever screen is open, hiding parts of it
+    # (on search results, the floating composer), so it decides the reading.
+    return any(
+        bar.get("visible-to-user") != "false"
+        and [n.get("text") for n in bar.iter() if n.get("text")] == ["No connection"]
+        for bar in window.xpath('.//*[@resource-id="ConnectivityStatusBar"]')
+    )
 
 
 def _read_window(window, area, external, keyboard, system_bars):
@@ -3962,6 +3988,7 @@ def _read_window(window, area, external, keyboard, system_bars):
         raise _Unsupported("System overlay covers X content.")
     posts, rejected, scroll_areas, fragments = [], [], [], []
     scroll_anchors = []
+    media_anchors = []
     navigation_areas = []
     if kind in ("home", "search_results", "profile"):
         for header in scope.xpath('.//*[@resource-id="timeline_post"]'):
@@ -4015,7 +4042,8 @@ def _read_window(window, area, external, keyboard, system_bars):
             navigation_areas.append(scroll_area)
             for node in container.iterdescendants():
                 text = node.get("text", "")
-                if (
+                description = _image_description(node)
+                if description or (
                     node.get("class") == "android.widget.TextView"
                     and len(text) >= 4
                     and sum(c.isalpha() for c in text) >= 3
@@ -4025,7 +4053,10 @@ def _read_window(window, area, external, keyboard, system_bars):
                     except _Unsupported:
                         continue
                     if visibility.accessible and visibility.visible_bounds is not None:
-                        scroll_anchors.append(TextSpan(text, visibility))
+                        if description:
+                            media_anchors.append(TextSpan(description, visibility))
+                        else:
+                            scroll_anchors.append(TextSpan(text, visibility))
         if (
             containers
             and containers[0].get("clickable") == "true"
@@ -4088,6 +4119,7 @@ def _read_window(window, area, external, keyboard, system_bars):
         collapsed=collapsed,
         fragments=tuple(fragments),
         scroll_anchors=tuple(scroll_anchors),
+        media_anchors=tuple(media_anchors),
         navigation_areas=tuple(navigation_areas),
         query_field=query_field,
         profile=profile_evidence,

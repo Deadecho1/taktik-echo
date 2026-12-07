@@ -52,6 +52,14 @@ class XError(InteractionError):
     """X could not establish a navigation or browsing outcome."""
 
 
+class XNetworkUnavailable(XError):
+    """X shows its "No connection" bar; nothing was sent and the app is fine."""
+
+
+class _UnverifiedAlignment(XError):
+    """One read could not align the posts; a later read of a settling list may."""
+
+
 class _FramingLimit(XError):
     def __init__(self, screen):
         super().__init__("No observable X post within the framing limit.")
@@ -113,6 +121,8 @@ def _scroll_motion(before, after):
     """Measure native list movement without asserting post identity or content.
 
     Unique exact text and horizontal geometry must agree on vertical motion.
+    The description of an image is such text, so a post that is one tall image
+    still supplies an anchor where every result repeats the same author row.
     Clamped edges, repeated text and numeric counts cannot supply a match.
     This permits navigation past an unsupported post, never its observation.
     """
@@ -157,11 +167,13 @@ def _scroll_motion(before, after):
             for rect in visibility.overlaps
         )
 
-    old_counts = Counter(key(a) for a in before.scroll_anchors)
-    new_counts = Counter(key(a) for a in after.scroll_anchors)
-    old = {key(a): a for a in before.scroll_anchors if old_counts[key(a)] == 1}
+    old_anchors = (*before.scroll_anchors, *before.media_anchors)
+    new_anchors = (*after.scroll_anchors, *after.media_anchors)
+    old_counts = Counter(key(a) for a in old_anchors)
+    new_counts = Counter(key(a) for a in new_anchors)
+    old = {key(a): a for a in old_anchors if old_counts[key(a)] == 1}
     measurements = []
-    for b in after.scroll_anchors:
+    for b in new_anchors:
         a = old.get(key(b))
         if a is None or new_counts[key(b)] != 1:
             continue
@@ -2052,7 +2064,9 @@ def _alignment(before, after, *, scrolling=False, refresh_index=None):
     """Align overlapping ordered occurrences; repeated keys must be unambiguous."""
     old, new = (*before.fragments, *before.posts), (*after.fragments, *after.posts)
     if not old or not new:
-        raise XError("Lost X post continuity: no overlapping candidates.")
+        raise _UnverifiedAlignment(
+            "Lost X post continuity: no overlapping candidates."
+        )
     jitter = _jitter(after)
 
     def matches(a, b):
@@ -2173,7 +2187,7 @@ def _alignment(before, after, *, scrolling=False, refresh_index=None):
             (offset + len(after.fragments) - len(before.fragments), moved)
         )
     if len(alignments) != 1:
-        raise XError(
+        raise _UnverifiedAlignment(
             "Cannot uniquely verify X advancement from ordered posts and movement."
         )
     return alignments[0]
@@ -2340,6 +2354,8 @@ class X:
         size = self.phone.read("size")
         xml = self.phone.read("hierarchy")
         result = read_screen(xml, size)
+        if result.waiting_for == "network_connection":
+            raise XNetworkUnavailable(result.reason)
         if result.kind == "detail" and result.detail.main_post is None:
             from ...ui.detail import combine_hierarchies
             from ...ui.screen import _Unsupported
@@ -2524,6 +2540,7 @@ class X:
         screen = self._wait_for(
             lambda s: s.kind in {"explore", "search_results"}, "X Explore"
         )
+        self.phone.select_keyboard().require()
         self._tap(screen, "Search")
         screen = self._wait_for(lambda s: s.kind == "search_input", "X query field")
         screen = self.clear_search_query()
@@ -2669,12 +2686,20 @@ class X:
 
     def _advance_snapshot(self, before, pending):
         for attempt in range(ADVANCE_READ_ATTEMPTS):
+            last = attempt == ADVANCE_READ_ATTEMPTS - 1
             screen = self._snapshot()
             if self.timeline == "search" or screen.waiting_for != "home_composer":
-                result = self._advance_alignment(before, screen, pending)
-                if result[2] is not False or attempt == ADVANCE_READ_ATTEMPTS - 1:
-                    return result
-            elif attempt == ADVANCE_READ_ATTEMPTS - 1:
+                try:
+                    result = self._advance_alignment(before, screen, pending)
+                except _UnverifiedAlignment:
+                    # No gesture is repeated: only a later read of the same list
+                    # can still verify, and the last one refuses as before.
+                    if last:
+                        raise
+                else:
+                    if result[2] is not False or last:
+                        return result
+            elif last:
                 self._check_timeline(screen, before, scrolling=True)
             self.phone.wait(0.3, purpose="readiness")
 
