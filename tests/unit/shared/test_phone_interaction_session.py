@@ -624,15 +624,15 @@ def test_excluded_region_cannot_shorten_a_pager_below_its_advancement_threshold(
 
 
 def test_home_framing_integration_uses_the_session_and_propagates_uncertain_gesture():
-    from pathlib import Path
-
     from taktik.core.social_media.instagram.services.browsing.framing import HomeScroll
 
     phone, raw, _ = session()
-    xml = (
-        Path(__file__).parent / "fixtures/framed-buttons-below-screen.xml"
-    ).read_text()
-    raw.dump_hierarchy = Mock(return_value=xml)
+    raw.window_size.return_value = (1080, 2400)
+    # The framed post's button row is below the screen, so showing it takes a gesture.
+    home_feed = (
+        CORE / "tests/unit/social_media/instagram/fixtures/ig447_fr_home_feed.xml"
+    )
+    raw.dump_hierarchy = Mock(return_value=home_feed.read_text(encoding="utf-8"))
     scroll = HomeScroll(phone)
     identity = scroll.framed_post_identity()
     assert identity
