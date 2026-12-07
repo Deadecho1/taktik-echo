@@ -44,7 +44,7 @@ from __future__ import annotations
 import ast
 import re
 import sys
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 
 from lxml import etree
@@ -64,63 +64,63 @@ DUMP_ATTRIBUTES = (
 HAND_WRITTEN: dict[str, tuple[int, str]] = {
     "tests/unit/social_media/instagram/workflows/agent/test_autopilot_block_stop.py":
         (1,
-         "Instagram's Try again later dialog, invented: none in the corpus, and it only shows once "
-         "Instagram refuses a gesture. The ordinary screen is a real feed."),
+         ("Instagram's Try again later dialog, invented: none in the corpus, and it only shows once "
+          "Instagram refuses a gesture. The ordinary screen is a real feed.")),
     "tests/unit/social_media/instagram/actions/base/base_business/test_action_blocked_stops_the_run.py":
         (8,
-         "the rate-limit dialog and the contacts request, invented: neither is in the corpus; "
-         "capture both (410, French)."),
+         ("the rate-limit dialog and the contacts request, invented: neither is in the corpus; "
+          "capture both (410, French).")),
     "tests/unit/social_media/instagram/ui/selectors/test_profile_header_447.py":
         (9,
-         "447 and 410 profile headers in the real shapes: no 447 professional profile in the "
-         "corpus; capture one (447, French). 447 personal and 410 headers are in the corpus."),
+         ("447 and 410 profile headers in the real shapes: no 447 professional profile in the "
+          "corpus; capture one (447, French). 447 personal and 410 headers are in the corpus.")),
     "tests/unit/social_media/instagram/actions/atomic/detection/test_verified_and_business_signals.py":
         (7,
-         "two verified signals no capture shows: a profile title whose description carries the "
-         "word Verified, and a certified card in the suggestions of a profile. A certified 410 FR "
-         "profile (Pixel 4a) shows neither: its title's description is the handle, and the "
-         "certified accounts of its suggestions carry no mark. Every other case reads a real "
-         "profile (410 FR and EN, 447 FR)."),
+         ("two verified signals no capture shows: a profile title whose description carries the "
+          "word Verified, and a certified card in the suggestions of a profile. A certified 410 FR "
+          "profile (Pixel 4a) shows neither: its title's description is the handle, and the "
+          "certified accounts of its suggestions carry no mark. Every other case reads a real "
+          "profile (410 FR and EN, 447 FR).")),
     "tests/unit/social_media/instagram/ui/selectors/test_unfollow_selector_catalogs.py":
         (2,
-         "the private account's unfollow confirmation, invented: it only shows once a followed "
-         "account's button is tapped, which is the unfollow itself; tabs, categories and the sort "
-         "button read real lists (447 FR, 410 EN and FR)."),
+         ("the private account's unfollow confirmation, invented: it only shows once a followed "
+          "account's button is tapped, which is the unfollow itself; tabs, categories and the sort "
+          "button read real lists (447 FR, 410 EN and FR).")),
     "tests/unit/social_media/instagram/workflows/notifications/test_notifications_dump_parsing.py":
         (2,
-         "the follow-requests screen (with and without its row containers), invented: the Pixel 4a "
-         "account is public and the 3a shows the entry but no capture opened it; capture it on a "
-         "private account with a pending request (410, French). The activity rows are real (410 "
-         "FR and EN)."),
+         ("the follow-requests screen (with and without its row containers), invented: the Pixel 4a "
+          "account is public and the 3a shows the entry but no capture opened it; capture it on a "
+          "private account with a pending request (410, French). The activity rows are real (410 "
+          "FR and EN).")),
     "tests/unit/social_media/instagram/workflows/notifications/test_notifications_suggestions_parsing.py":
         (14,
-         "the suggestions zone at the bottom of the activity screen, rebuilt by helpers from an "
-         "old capture: no capture reaches it (Pixel 4a, 410 FR: 220 scrolls without it); capture "
-         "it on an account with few notifications. The list above it is real."),
+         ("the suggestions zone at the bottom of the activity screen, rebuilt by helpers from an "
+          "old capture: no capture reaches it (Pixel 4a, 410 FR: 220 scrolls without it); capture "
+          "it on an account with few notifications. The list above it is real.")),
     "tests/unit/social_media/instagram/services/comment/test_like_comment_in_thread.py":
         (1,
-         "a comment WE already liked and a like control with an unknown label, written by hand: "
-         "capture a comments sheet after a like (410, French and English); the like lands on a "
-         "real sheet."),
+         ("a comment WE already liked and a like control with an unknown label, written by hand: "
+          "capture a comments sheet after a like (410, French and English); the like lands on a "
+          "real sheet.")),
     "tests/unit/social_media/instagram/workflows/automation/unfollow/fake_follow_list.py":
         (17,
-         "follow lists of 410 and 447 rendered by a helper for the engine's scripted runs: the 410 "
-         "lists are in fixtures/ (ig410_*_followers_list*); no unfollow dialog in the corpus: "
-         "capture it (410, French) and a 447 list."),
+         ("follow lists of 410 and 447 rendered by a helper for the engine's scripted runs: the 410 "
+          "lists are in fixtures/ (ig410_*_followers_list*); no unfollow dialog in the corpus: "
+          "capture it (410, French) and a 447 list.")),
     "tests/unit/social_media/instagram/workflows/automation/unfollow/test_unfollow_list_proof.py":
         (1, "one extra follow-list row, invented."),
     "tests/unit/social_media/instagram/workflows/automation/unfollow/test_unfollow_list_rows.py":
         (2,
-         "unfollow dialog and rows, invented: capture the unfollow dialog (410, French); rows are "
-         "in fixtures/."),
+         ("unfollow dialog and rows, invented: capture the unfollow dialog (410, French); rows are "
+          "in fixtures/.")),
     "tests/unit/social_media/instagram/workflows/automation/unfollow/test_unfollow_verification.py":
         (2,
-         "unfollow dialog and rows, invented: capture the unfollow dialog (410, French); rows are "
-         "in fixtures/."),
+         ("unfollow dialog and rows, invented: capture the unfollow dialog (410, French); rows are "
+          "in fixtures/.")),
     "tests/unit/social_media/tiktok/actions/test_screen_reading.py":
         (1,
-         "TikTok's GDPR notice, invented: it shows once and no capture holds it. Every other "
-         "screen is a real capture (43.1.4 and 46.9.3)."),
+         ("TikTok's GDPR notice, invented: it shows once and no capture holds it. Every other "
+          "screen is a real capture (43.1.4 and 46.9.3).")),
     "tests/unit/social_media/tiktok/actions/test_tiktok_dm_send_confirmation.py":
         (6, "DM conversation and composer, invented."),
     "tests/unit/social_media/tiktok/actions/test_tiktok_dm_sends_the_asked_text.py":
@@ -131,40 +131,40 @@ HAND_WRITTEN: dict[str, tuple[int, str]] = {
         (34, "Activity rows (suggestion, wave) invented in the 43.1.4 shape."),
     "tests/unit/social_media/tiktok/ui/test_tiktok_comment_sheet_label_route.py":
         (6,
-         "the 46.6.3 sheets (full, empty, with typed text) rebuilt by a helper after their "
-         "captures: no phone runs 46.6.3, and typing is a gesture. The 43.1.4 sheets (full, "
-         "empty), the 43.1.4 and 47.0.3 video pages and the 47.0.3 sheet are real."),
+         ("the 46.6.3 sheets (full, empty, with typed text) rebuilt by a helper after their "
+          "captures: no phone runs 46.6.3, and typing is a gesture. The 43.1.4 sheets (full, "
+          "empty), the 43.1.4 and 47.0.3 video pages and the 47.0.3 sheet are real.")),
     "tests/unit/social_media/tiktok/ui/test_tiktok_dm_anchors.py":
         (4, "conversation and inbox rows, invented in the captured shapes."),
     "tests/unit/social_media/tiktok/workflows/publish/test_tiktok_publish_hashtag_suggestions.py":
         (3,
-         "hashtag suggestion list, invented: not in the publish runs of the corpus; capture it "
-         "while typing a caption (43.1.4, French)."),
+         ("hashtag suggestion list, invented: not in the publish runs of the corpus; capture it "
+          "while typing a caption (43.1.4, French).")),
     "tests/unit/social_media/tiktok/workflows/publish/test_tiktok_publish_screen_detector.py":
         (6,
-         "publish screens as markers: gallery, camera and post screens are in the publish runs "
-         "(43.1.4); the one video editor captured is English and is not detected (French markers "
-         "only): capture the French editor."),
+         ("publish screens as markers: gallery, camera and post screens are in the publish runs "
+          "(43.1.4); the one video editor captured is English and is not detected (French markers "
+          "only): capture the French editor.")),
     "tests/unit/social_media/tiktok/workflows/publish/test_tiktok_publish_selectors.py":
         (5,
-         "publish screen markers, invented: the post screen is in the publish runs (43.1.4); "
-         "capture the French video editor."),
+         ("publish screen markers, invented: the post screen is in the publish runs (43.1.4); "
+          "capture the French video editor.")),
     "tests/unit/social_media/tiktok/workflows/publish/test_tiktok_publish_upload_picker.py":
         (3,
-         "upload picker: the button is in the publish runs (43.1.4); no hidden, disabled or tiny "
-         "candidate in the corpus: capture the picker while it loads."),
+         ("upload picker: the button is in the publish runs (43.1.4); no hidden, disabled or tiny "
+          "candidate in the corpus: capture the picker while it loads.")),
     "tests/unit/social_media/tiktok/workflows/common/test_tiktok_block_stop.py":
         (4,
-         "TikTok refusal toasts and dialogs, invented: none in the corpus; capture one (43.1.4, "
-         "French)."),
+         ("TikTok refusal toasts and dialogs, invented: none in the corpus; capture one (43.1.4, "
+          "French).")),
     "tests/unit/social_media/tiktok/workflows/automation/unfollow/conftest.py":
         (4, "following list of 46.6.3 rendered by a helper."),
     "tests/unit/social_media/instagram/actions/account/switch/test_switch_account.py":
         (4,
-         "account rows by a helper: a sheet of several accounts with the notifications suffix, and "
-         "the logged-out picker (no phone of the bench holds several accounts; the picker needs a "
-         "log out). The one-account sheet, the own profile and the home feed are real (410, "
-         "English)."),
+         ("account rows by a helper: a sheet of several accounts with the notifications suffix, and "
+          "the logged-out picker (no phone of the bench holds several accounts; the picker needs a "
+          "log out). The one-account sheet, the own profile and the home feed are real (410, "
+          "English).")),
 }
 
 #: (a) A fixture laid out by hand, its nodes lacking attributes the device writes: the capture
@@ -217,19 +217,19 @@ MINIMAL_TREES: dict[str, tuple[int, str]] = {
         (5, "the language scoring rules shared by both platforms."),
     "tests/unit/social_media/instagram/workflows/automation/feed/test_feed_suggestions_carousel_framing.py":
         (1,
-         "a carousel with no visible band (no feed list, no tab bar): the framing guard; every "
-         "real dump carries the list, and the carousel itself is read on real feeds."),
+         ("a carousel with no visible band (no feed list, no tab bar): the framing guard; every "
+          "real dump carries the list, and the carousel itself is read on real feeds.")),
     "tests/unit/social_media/instagram/actions/atomic/detection/test_one_dump_readers_on_photo.py":
         (1,
-         "an empty hierarchy, what the device answers when it cannot read a screen: the guard of "
-         "every reader. The screens read are real (a professional profile, a cut bio, the "
-         "activity list) or their clone (the package renamed)."),
+         ("an empty hierarchy, what the device answers when it cannot read a screen: the guard of "
+          "every reader. The screens read are real (a professional profile, a cut bio, the "
+          "activity list) or their clone (the package renamed).")),
     "tests/unit/social_media/instagram/workflows/automation/feed/test_feed_suggestions_follow_loop.py":
         (15, "which bounds the finger starts from and what is booked; the parsing is proven elsewhere."),
     "tests/unit/social_media/instagram/actions/atomic/scroll/test_post_reading_caption.py":
         (2,
-         "a caption below the screen: the off-screen guard is geometry, and uiautomator clips its "
-         "dump to the screen (no capture holds one); the other readings run on real feeds."),
+         ("a caption below the screen: the off-screen guard is geometry, and uiautomator clips its "
+          "dump to the screen (no capture holds one); the other readings run on real feeds.")),
     "tests/unit/social_media/instagram/actions/atomic/scroll/test_post_reading_reframe.py":
         (16, "the reframe scroll computed from a caption's bounds."),
     "tests/unit/social_media/tiktok/actions/test_probes_on_one_photo.py":
@@ -244,26 +244,26 @@ MINIMAL_TREES: dict[str, tuple[int, str]] = {
         (2, "apostrophe folding of the selectors, on one row."),
     "tests/unit/shared/phone_interaction/test_accessibility.py":
         (2,
-         "the native reader's payload: its base64 framing and its root and DOCTYPE guards; the "
-         "tree is carried, never read."),
+         ("the native reader's payload: its base64 framing and its root and DOCTYPE guards; the "
+          "tree is carried, never read.")),
     "tests/unit/shared/phone_interaction/test_native_entrypoint.py":
         (1, "the Java stub of the native entry point: its dump is carried, never read."),
     "tests/unit/shared/test_phone_interaction_session.py":
         (2,
-         "the session's tap resolves one node's bounds, and the viewing wait never reads its empty "
-         "hierarchy; the framing integration reads a real home feed (447, French)."),
+         ("the session's tap resolves one node's bounds, and the viewing wait never reads its empty "
+          "hierarchy; the framing integration reads a real home feed (447, French).")),
     "tests/unit/social_media/facebook/services/browsing/test_lifecycle.py":
         (2,
-         "an empty hierarchy, what the device answers when Facebook's window is missing: "
-         "observation and startup refuse it without tapping."),
+         ("an empty hierarchy, what the device answers when Facebook's window is missing: "
+          "observation and startup refuse it without tapping.")),
     "tests/unit/social_media/facebook/services/browsing/test_source_cover_readiness.py":
         (2,
-         "a malformed and an empty hierarchy: the readiness guard refuses both; every other "
-         "variant mutates a real capture."),
+         ("a malformed and an empty hierarchy: the readiness guard refuses both; every other "
+          "variant mutates a real capture.")),
     "tests/unit/social_media/facebook/test_browser.py":
         (1,
-         "an empty hierarchy, what the device answers when Facebook's window is missing: startup "
-         "refuses it without tapping."),
+         ("an empty hierarchy, what the device answers when Facebook's window is missing: startup "
+          "refuses it without tapping.")),
     "tests/unit/social_media/facebook/test_screen.py":
         (2, "a malformed and an entity-declaring hierarchy: the reader's parse guard."),
 }
@@ -278,24 +278,24 @@ DUMP_EXCERPTS: dict[str, tuple[int, str]] = {
         (3, "Users tab of TikTok 43.1.4 (Pixel 3a, French), anonymized, ids and bounds kept."),
     "tests/unit/social_media/tiktok/ui/test_tiktok_47_0_3_screens.py":
         (5,
-         "search row, profile counters and Message entry of TikTok 47.0.3 (Pixel 6a, French), "
-         "anonymized."),
+         ("search row, profile counters and Message entry of TikTok 47.0.3 (Pixel 6a, French), "
+          "anonymized.")),
     "tests/unit/social_media/facebook/test_menu_readiness.py":
         (2,
-         "one foreign overlay node appended to a real menu capture: the readiness guard refuses "
-         "an unknown window."),
+         ("one foreign overlay node appended to a real menu capture: the readiness guard refuses "
+          "an unknown window.")),
     "tests/unit/social_media/facebook/test_reel_readiness.py":
         (1,
-         "one foreign overlay node appended to a real reel capture: the author guard refuses an "
-         "unknown window."),
+         ("one foreign overlay node appended to a real reel capture: the author guard refuses an "
+          "unknown window.")),
     "tests/unit/social_media/facebook/ui/menus/test_menu_tail.py":
         (1,
-         "one foreign overlay node appended to a real menu capture: the menu tail refuses an "
-         "unknown window."),
+         ("one foreign overlay node appended to a real menu capture: the menu tail refuses an "
+          "unknown window.")),
     "tests/unit/social_media/x/ui/test_quoted_reply_annotation.py":
         (1,
-         "one unknown child nested in the real reply annotation label: the reader refuses a "
-         "structure the device never writes there."),
+         ("one unknown child nested in the real reply annotation label: the reader refuses a "
+          "structure the device never writes there.")),
 }
 
 
@@ -309,7 +309,7 @@ def _docstrings(tree: ast.AST) -> set[int]:
     return ids
 
 
-@lru_cache(maxsize=None)
+@cache
 def markup_literals(source: str) -> int:
     """How many string literals of a Python source carry screen markup (docstrings aside)."""
     tree = ast.parse(source)
@@ -424,11 +424,11 @@ def fixture_failures(fixtures: dict[str, bytes], problems: dict[str, str],
 
 def ceiling_failures(hand_written_count: int, hand_written_ceiling: int) -> list[str]:
     if hand_written_count > hand_written_ceiling:
-        return [f"HAND_WRITTEN and HAND_WRITTEN_FIXTURES hold {hand_written_count} entries, ceiling "
-                f"{hand_written_ceiling}: the lists only shrink"]
+        return [(f"HAND_WRITTEN and HAND_WRITTEN_FIXTURES hold {hand_written_count} entries, ceiling "
+                f"{hand_written_ceiling}: the lists only shrink")]
     if hand_written_count < hand_written_ceiling:
-        return [f"HAND_WRITTEN and HAND_WRITTEN_FIXTURES went down to {hand_written_count}: set "
-                f"HAND_WRITTEN_CEILING to it"]
+        return [(f"HAND_WRITTEN and HAND_WRITTEN_FIXTURES went down to {hand_written_count}: set "
+                f"HAND_WRITTEN_CEILING to it")]
     return []
 
 

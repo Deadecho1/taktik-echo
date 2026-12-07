@@ -11,7 +11,7 @@ from unit.paths import CORE
 
 sys.path.insert(0, str(CORE / "scripts/audits"))
 
-import audit_screen_test_fixtures as audit  # noqa: E402
+import audit_screen_test_fixtures as audit
 
 SOURCES, FIXTURES = audit.read_tree()
 CASES = audit.self_test_cases(SOURCES, FIXTURES)
