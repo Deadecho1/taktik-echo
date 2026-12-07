@@ -620,13 +620,17 @@ class ResumedFeed:
 
     def __init__(self, size):
         self.height = size[1]
-        self.root = etree.fromstring(resumed_home_document("short-anchor", size).encode())
+        self.root = etree.fromstring(
+            resumed_home_document("short-anchor", size).encode()
+        )
         post = captured_post(self.root)
         self.list = post.getparent()
         following = deepcopy(post)
         for node in following.iter("node"):
             for name in ("text", "content-desc"):
-                node.set(name, node.get(name, "").replace("ixture_author", "ixture_next"))
+                node.set(
+                    name, node.get(name, "").replace("ixture_author", "ixture_next")
+                )
                 node.set(name, node.get(name).replace("Fixture body", "Fixture next"))
         self.items = [post, *post.itersiblings()]
         move(following, bounds(self.items[-1])[3] - bounds(post)[1])
