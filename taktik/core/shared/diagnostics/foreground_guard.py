@@ -13,8 +13,9 @@ Ce module ne repond qu'a la question « suis-je encore chez moi ? », et seuleme
 recherche vient d'echouer. Il ne decide rien : il rend le paquet etranger, l'appelant en fait ce
 qu'il veut.
 
-**Pourquoi un intervalle plutot qu'un plafond.** Lire le premier plan coute cher -- `app_current()`
-mesure ~440 ms sur un Pixel, soit environ DEUX `dump_hierarchy`. Un plafond par run (le choix de
+**Pourquoi un intervalle plutot qu'un plafond.** Lire le premier plan coute -- `dumpsys window
+displays` mesure ~90 ms sur un Pixel, et le repli `app_current()` ~440 ms, soit environ DEUX
+`dump_hierarchy`. Un plafond par run (le choix de
 `miss_capture`, pour une autre raison : le cout d'ecriture) rendrait le garde aveugle apres ses
 premieres utilisations, or une sortie d'application arrive quand elle arrive. Un intervalle
 minimum garde la detection vivante pendant tout le run en bornant le cout : au pire une lecture
