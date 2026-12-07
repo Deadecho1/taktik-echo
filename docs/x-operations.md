@@ -51,6 +51,7 @@ A persistent tip or uncertain close outcome does not trigger another tap.
 Home startup may reset its timeline once after exhausting four initial framing attempts, using only revealed native Home controls and independently reverified timeline/post evidence.
 The second framing search has the same bound; failed or uncertain reset actions are not repeated.
 The resulting `home_reset` navigation gap does not establish continuity through the abandoned content.
+Search selects Taktik Keyboard before it taps the query field, so the start works whatever keyboard the phone has selected.
 Search query entry verifies exact text and context before submission; the lower-level `X` also accepts `result_tab="latest"`.
 Only a recognized native empty state produces `FeedEmpty`; a missing or unsupported post does not establish an empty feed.
 Each action requires an observation of the selected post, and engagement may itself select a successor.
@@ -128,6 +129,15 @@ It rejects missing files, outdated archives, and native assets that disagree wit
 Before consumer adoption, publish the tested complete fork revision and pin that revision in the consumer's own plan.
 The open native-ad and human-review requirements remain explicit merge/release considerations even when automated checks pass.
 Preparing or publishing the extension branch does not update consumer pins or establish those missing evidence claims.
+
+## No network connection
+
+When the phone has no network, X lays its native "No connection" bar over the open screen.
+The reader recognizes that visible `ConnectivityStatusBar` with its `No connection` label in the X window, and reads the screen as offline instead of trying to read its partly covered layout.
+Every read through the session raises `XNetworkUnavailable` ("X has no network connection.") before any further input, so a start, an observe or an advance fails the same way.
+Browsing does not stay valid: like every other failed operation, the failure invalidates the browsing context.
+The failure is a known outcome, not an uncertain one, so once the network is back `resume()` can continue from the same selected post, and `recover()` remains available otherwise.
+A start that fails this way left no verified context, so the caller simply starts again.
 
 ## Resuming after a refusal
 

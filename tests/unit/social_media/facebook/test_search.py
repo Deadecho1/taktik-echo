@@ -265,3 +265,20 @@ def test_verified_creators_remain_separate_observable_search_results(search):
     assert len(set(seen)) == 4
     replay.phone.close().require()
     assert replay.restored
+
+
+def test_search_selects_taktik_keyboard_before_opening_the_focused_search_field(
+    search, monkeypatch
+):
+    replay, browser = search
+    screens_at_selection = []
+
+    def ensure(serial):
+        screens_at_selection.append(replay.screen)
+        return True
+
+    monkeypatch.setattr(keyboard, "ensure_taktik_keyboard", ensure)
+    browser.start(ACCOUNT, "search", "astronomy", search_tab="reels")
+    assert screens_at_selection[0] == "home"
+    replay.phone.close().require()
+    assert replay.restored

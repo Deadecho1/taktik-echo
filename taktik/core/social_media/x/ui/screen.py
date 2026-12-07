@@ -3643,6 +3643,12 @@ def _read(root, area):
         window = _one(windows, "X window")
     if any(n.get("package") != PACKAGE for n in window.iter()):
         raise _Unsupported("Unexpected package inside X window.")
+    if _shows_no_connection_bar(window):
+        return Screen(
+            "unsupported",
+            reason="X has no network connection.",
+            waiting_for="network_connection",
+        )
     keyboard, system_bars, receipts, clipboard_overlays = [], [], [], []
     navigation_bars = []
     android_back = None
@@ -3701,6 +3707,16 @@ def _read(root, area):
             waiting_for="fullscreen_system_window" if fullscreen_window else None,
         )
     return screen
+
+
+def _shows_no_connection_bar(window):
+    # X lays this transient bar over whatever screen is open, hiding parts of it
+    # (on search results, the floating composer), so it decides the reading.
+    return any(
+        bar.get("visible-to-user") != "false"
+        and [n.get("text") for n in bar.iter() if n.get("text")] == ["No connection"]
+        for bar in window.xpath('.//*[@resource-id="ConnectivityStatusBar"]')
+    )
 
 
 def _read_window(window, area, external, keyboard, system_bars):

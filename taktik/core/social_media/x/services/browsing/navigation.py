@@ -48,6 +48,10 @@ class XError(InteractionError):
     """X could not establish a navigation or browsing outcome."""
 
 
+class XNetworkUnavailable(XError):
+    """X shows its "No connection" bar; nothing was sent and the app is fine."""
+
+
 class _UnverifiedAlignment(XError):
     """One read could not align the posts; a later read of a settling list may."""
 
@@ -2346,6 +2350,8 @@ class X:
         size = self.phone.read("size")
         xml = self.phone.read("hierarchy")
         result = read_screen(xml, size)
+        if result.waiting_for == "network_connection":
+            raise XNetworkUnavailable(result.reason)
         if result.kind == "detail" and result.detail.main_post is None:
             from ...ui.detail import combine_hierarchies
             from ...ui.screen import _Unsupported
@@ -2530,6 +2536,7 @@ class X:
         screen = self._wait_for(
             lambda s: s.kind in {"explore", "search_results"}, "X Explore"
         )
+        self.phone.select_keyboard().require()
         self._tap(screen, "Search")
         screen = self._wait_for(lambda s: s.kind == "search_input", "X query field")
         screen = self.clear_search_query()
