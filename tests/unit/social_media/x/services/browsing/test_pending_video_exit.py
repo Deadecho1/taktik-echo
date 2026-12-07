@@ -322,7 +322,7 @@ def test_physical_caption_gif_exit_reverifies_movement_before_selecting_successo
             )
             < -2
         )
-        with pytest.raises(XError, match="additional observations"):
+        with pytest.raises(XError, match="changed while gathering"):
             replay.browser.observe(previous=source)
     finally:
         replay.phone.close(home=False).require()

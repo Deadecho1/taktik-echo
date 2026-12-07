@@ -301,7 +301,7 @@ def test_complete_sequence_reaches_successor_then_continues_with_explicit_gaps(r
     browser.advance()
     assert browser.observe().username == "writer_65"
     assert len(raw.paths) == 10
-    with pytest.raises(XError, match="additional observations"):
+    with pytest.raises(XError, match="changed while gathering"):
         browser.observe(previous=source)
 
 
@@ -440,7 +440,7 @@ def test_forward_source_approach_reaches_only_an_unobscured_successor(successor_
         for x, y in path:
             assert region[0] <= x <= region[2] and region[1] <= y <= region[3]
             assert not any(a <= x <= c and b <= y <= d for a, b, c, d in exclusions)
-    with pytest.raises(XError, match="additional observations"):
+    with pytest.raises(XError, match="changed while gathering"):
         browser.observe(previous=source)
 
 

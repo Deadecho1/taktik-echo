@@ -33,7 +33,9 @@ def sample(monkeypatch):
 
     class SampleBrowser(PlatformBrowser):
         name = "sample"
+        display_name = "Sample"
         unavailable_workflows = "Sample supports feed."
+        error_type = PlatformError
         recovers_onto = 0
         browsing_valid = True
 
