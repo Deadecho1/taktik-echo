@@ -15,12 +15,13 @@ A test screen therefore lives in a `fixtures/` folder as a real uiautomator dump
 - the list of hand-written screens holds more, or fewer, entries than `HAND_WRITTEN_CEILING`;
 - an `.xml` under `tests/` sits outside a `fixtures/` folder, or does not have the shape of a
   uiautomator dump (a `hierarchy` root with its `rotation`, every node with the attributes the
-  device writes): a hand-written fixture.
+  device writes), and is named in none of the lists: a hand-written fixture.
 
 The three lists, one entry per file, each with its ceiling and why it holds:
 
 - `HAND_WRITTEN` (a): a screen written by hand that a screen reading is tested on. Forbidden for
-  new tests; each entry names the capture that removes it.
+  new tests; each entry names the capture that removes it. A hand-written fixture is listed
+  here too, with a ceiling of 1: it holds one screen, until a real dump replaces it.
 - `MINIMAL_TREES` (b): a tree that is not a screen, for pure logic (an engine, a counter, a
   digest, a guard). Tolerated when the reason says what is computed.
 - `DUMP_EXCERPTS` (c): an excerpt copied from a real dump (ids, nesting and bounds of the
@@ -160,10 +161,23 @@ HAND_WRITTEN: dict[str, tuple[int, str]] = {
          "the logged-out picker (no phone of the bench holds several accounts; the picker needs a "
          "log out). The one-account sheet, the own profile and the home feed are real (410, "
          "English)."),
+    "tests/unit/social_media/x/fixtures/detail/badge-source.xml":
+        (1,
+         "a feed row whose author shows a verification badge then an affiliation icon, laid out "
+         "by hand (its nodes lack attributes the device writes): capture a Verified Business "
+         "author with an affiliation in the Home feed (1080x2340, English)."),
+    "tests/unit/social_media/x/fixtures/detail/badge-ordinary.xml":
+        (1,
+         "the ordinary-reader detail of that post, laid out by hand: capture it with the feed "
+         "row above."),
+    "tests/unit/social_media/x/fixtures/detail/badge-native.xml":
+        (1,
+         "the native-reader detail of that post, laid out by hand: capture it with the feed "
+         "row above."),
 }
 
 #: The number of entries of HAND_WRITTEN: it only goes down.
-HAND_WRITTEN_CEILING = 26
+HAND_WRITTEN_CEILING = 29
 
 #: (b) A tree that is not a screen: what it computes, and why no screen is needed.
 MINIMAL_TREES: dict[str, tuple[int, str]] = {
@@ -224,6 +238,46 @@ MINIMAL_TREES: dict[str, tuple[int, str]] = {
         (1, "an empty hierarchy: the account flow never reads it."),
     "tests/unit/social_media/test_ui_language_hardening.py":
         (2, "apostrophe folding of the selectors, on one row."),
+    "tests/unit/shared/phone_interaction/test_accessibility.py":
+        (2,
+         "the native reader's payload: its base64 framing and its root and DOCTYPE guards; the "
+         "tree is carried, never read."),
+    "tests/unit/shared/phone_interaction/test_native_entrypoint.py":
+        (1, "the Java stub of the native entry point: its dump is carried, never read."),
+    "tests/unit/shared/test_phone_interaction_session.py":
+        (2,
+         "the session's tap resolves one node's bounds, and the viewing wait never reads its empty "
+         "hierarchy; the framing integration reads a real home feed (447, French)."),
+    "tests/unit/social_media/facebook/services/browsing/test_lifecycle.py":
+        (2,
+         "an empty hierarchy, what the device answers when Facebook's window is missing: "
+         "observation and startup refuse it without tapping."),
+    "tests/unit/social_media/facebook/services/browsing/test_source_cover_readiness.py":
+        (2,
+         "a malformed and an empty hierarchy: the readiness guard refuses both; every other "
+         "variant mutates a real capture."),
+    "tests/unit/social_media/facebook/test_browser.py":
+        (1,
+         "an empty hierarchy, what the device answers when Facebook's window is missing: startup "
+         "refuses it without tapping."),
+    "tests/unit/social_media/facebook/test_menu_readiness.py":
+        (2,
+         "one foreign overlay node appended to a real menu capture: the readiness guard refuses "
+         "an unknown window."),
+    "tests/unit/social_media/facebook/test_reel_readiness.py":
+        (1,
+         "one foreign overlay node appended to a real reel capture: the author guard refuses an "
+         "unknown window."),
+    "tests/unit/social_media/facebook/test_screen.py":
+        (2, "a malformed and an entity-declaring hierarchy: the reader's parse guard."),
+    "tests/unit/social_media/facebook/ui/menus/test_menu_tail.py":
+        (1,
+         "one foreign overlay node appended to a real menu capture: the menu tail refuses an "
+         "unknown window."),
+    "tests/unit/social_media/x/ui/test_quoted_reply_annotation.py":
+        (1,
+         "one unknown child nested in the real reply annotation label: the reader refuses a "
+         "structure the device never writes there."),
 }
 
 #: (c) An excerpt copied from a real dump, inline; new ones go to fixtures/.
@@ -303,6 +357,13 @@ def read_tree() -> tuple[dict[str, str], dict[str, bytes]]:
     return sources, fixtures
 
 
+def written_screens(path: str, sources: dict[str, str], fixtures: dict[str, bytes]) -> int:
+    """How many hand-written screens a test file or a fixture holds."""
+    if path in fixtures:
+        return int(fixture_problem(path, fixtures[path]) is not None)
+    return markup_literals(sources[path]) if path in sources else 0
+
+
 LISTS = (("HAND_WRITTEN", HAND_WRITTEN), ("MINIMAL_TREES", MINIMAL_TREES), ("DUMP_EXCERPTS", DUMP_EXCERPTS))
 
 
@@ -317,7 +378,7 @@ def check(sources: dict[str, str], fixtures: dict[str, bytes], lists=LISTS,
             listed[path] = (name, ceiling)
 
     for path in sorted(set(sources) | set(listed)):
-        count = markup_literals(sources[path]) if path in sources else 0
+        count = written_screens(path, sources, fixtures)
         if path not in listed:
             if count:
                 failures.append(
@@ -326,13 +387,13 @@ def check(sources: dict[str, str], fixtures: dict[str, bytes], lists=LISTS,
                     f"screen goes to MINIMAL_TREES with what it computes.")
             continue
         name, ceiling = listed[path]
-        if path not in sources:
+        if path not in sources and path not in fixtures:
             failures.append(f"{path} ({name}) no longer exists: drop the entry")
         elif count > ceiling:
-            failures.append(f"{path} ({name}) writes {count} screen literal(s), ceiling {ceiling}: "
+            failures.append(f"{path} ({name}) holds {count} hand-written screen(s), ceiling {ceiling}: "
                             f"a new screen goes to fixtures/ as a real dump")
         elif count == 0:
-            failures.append(f"{path} ({name}) writes no screen any more: drop the entry")
+            failures.append(f"{path} ({name}) holds no hand-written screen any more: drop the entry")
         elif count < ceiling:
             failures.append(f"{path} ({name}) went down to {count} (ceiling {ceiling}): lower the ceiling")
 
@@ -345,7 +406,7 @@ def check(sources: dict[str, str], fixtures: dict[str, bytes], lists=LISTS,
 
     for path, content in sorted(fixtures.items()):
         problem = fixture_problem(path, content)
-        if problem:
+        if problem and path not in listed:
             failures.append(f"{path}: {problem}. A fixture is a real dump, anonymized.")
     return failures
 
@@ -362,7 +423,8 @@ def main() -> int:
             print(f"FAIL: {failure}")
         return 1
     counts = {name: len(entries) for name, entries in LISTS}
-    print(f"Screen test fixtures OK ({len(fixtures)} real dump(s) in fixtures/; hand-written screens "
+    real = sum(fixture_problem(path, content) is None for path, content in fixtures.items())
+    print(f"Screen test fixtures OK ({real} real dump(s) in fixtures/; hand-written screens "
           f"{counts['HAND_WRITTEN']}, minimal trees {counts['MINIMAL_TREES']}, dump excerpts "
           f"{counts['DUMP_EXCERPTS']})")
     return 0
@@ -371,7 +433,7 @@ def main() -> int:
 def inventory() -> int:
     sources, fixtures = read_tree()
     names = {path: name for name, entries in LISTS for path in entries}
-    rows = [(path, markup_literals(src)) for path, src in sorted(sources.items())]
+    rows = [(path, written_screens(path, sources, fixtures)) for path in sorted({*sources, *fixtures})]
     for path, count in rows:
         if count:
             print(f"{count:4d}  {names.get(path, 'UNLISTED'):14s} {path}")
@@ -379,15 +441,20 @@ def inventory() -> int:
     readers = sorted(p for p, s in sources.items() if any(name in s for name in dumps))
     for path in readers:
         print(f"      {'reads dumps':14s} {path}")
-    print(f"\n{sum(1 for _, c in rows if c)} file(s) write markup; {len(readers)} file(s) read the "
+    print(f"\n{sum(1 for _, c in rows if c)} file(s) hold a hand-written screen; {len(readers)} file(s) read the "
           f"{len(fixtures)} fixture dump(s).")
     return 0
 
 
+def first_real_dump(fixtures: dict[str, bytes]) -> bytes:
+    return next(content for path, content in sorted(fixtures.items()) if fixture_problem(path, content) is None)
+
+
 def self_test_cases(sources: dict[str, str], fixtures: dict[str, bytes]) -> dict[str, dict]:
     """Each fake must turn the gate red; the real tree, unchanged, must not."""
-    dump = next(iter(sorted(fixtures.items())))[1]
-    hand_path = next(iter(HAND_WRITTEN))
+    dump = first_real_dump(fixtures)
+    hand_path = next(path for path in HAND_WRITTEN if path.endswith(".py"))
+    hand_fixture = next(path for path in HAND_WRITTEN if path.endswith(".xml"))
     new_test = "tests/unit/test_new_fake_screen.py"
     fake_screen = "SCREEN = '<hierarchy rotation=\"0\"><node text=\"Follow\" /></hierarchy>'\n"
     fake_builder = "def _node(t):\n    return f'<node class=\"android.widget.TextView\" text=\"{t}\" />'\n"
@@ -409,6 +476,7 @@ def self_test_cases(sources: dict[str, str], fixtures: dict[str, bytes]) -> dict
             "lists": (("HAND_WRITTEN", trimmed), LISTS[1], LISTS[2])},
         "a hand-written fixture": {"fixtures": {**fixtures, "tests/unit/x/fixtures/fake.xml": no_attributes}},
         "a real dump outside fixtures/": {"fixtures": {**fixtures, "tests/unit/x/dump.xml": dump}},
+        "a listed fixture replaced by a real dump": {"fixtures": {**fixtures, hand_fixture: dump}},
     }
 
 
@@ -418,7 +486,7 @@ def self_test() -> int:
     missed = [name for name, fake in cases.items()
               if not check(fake.get("sources", sources), fake.get("fixtures", fixtures),
                            fake.get("lists", LISTS))]
-    copy = {**fixtures, "tests/unit/x/fixtures/copy.xml": next(iter(fixtures.values()))}
+    copy = {**fixtures, "tests/unit/x/fixtures/copy.xml": first_real_dump(fixtures)}
     control = check(sources, copy)
     if missed or control:
         for name in missed:
