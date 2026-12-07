@@ -103,7 +103,10 @@ def test_refocus_preserves_lifecycle_guards(interruption):
         elif interruption == "deadline":
             phone.configure(deadline=clock())
         else:
-            raw.app_current.return_value = {"package": "other.app"}
+            raw.app_current.return_value = {
+                "package": "other.app",
+                "activity": ".MainActivity",
+            }
 
     raw.long_click.side_effect = click
     if interruption == "foreground":

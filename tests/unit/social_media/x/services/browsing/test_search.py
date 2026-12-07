@@ -6,6 +6,7 @@ from unit.paths import CORE
 
 from taktik.core.shared.browsing import FeedEmpty
 from taktik.core.shared.phone_interaction import (
+    ForegroundApp,
     InteractionCancelled,
     InteractionError,
     Phone,
@@ -87,7 +88,11 @@ class SearchReplay:
     def read(self, what):
         if self.loading_reads and what in {"size", "hierarchy"}:
             return self._loading_read(what)
-        return {"hierarchy": self.xml, "size": SIZE, "app": {"package": PACKAGE}}[what]
+        return {
+            "hierarchy": self.xml,
+            "size": SIZE,
+            "app": ForegroundApp(PACKAGE, "com.twitter.app.main.MainActivity"),
+        }[what]
 
     def _loading_read(self, what):
         if what == "size":

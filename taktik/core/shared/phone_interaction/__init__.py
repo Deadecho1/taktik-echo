@@ -2,6 +2,7 @@
 
 from ._apps import AppInfo
 from ._fields import TextField
+from ._foreground import ForegroundApp
 from ._session import (
     InteractionCancelled,
     InteractionError,
@@ -13,6 +14,7 @@ from ._session import (
 
 __all__ = [
     "AppInfo",
+    "ForegroundApp",
     "InteractionCancelled",
     "InteractionError",
     "Phone",

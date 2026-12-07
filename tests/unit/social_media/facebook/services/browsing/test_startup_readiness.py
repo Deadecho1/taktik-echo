@@ -175,7 +175,10 @@ def test_pending_startup_honors_session_boundaries(pending, interruption):
             elif interruption == "deadline":
                 replay.phone.configure(deadline=replay.now)
             else:
-                replay.app_current = lambda: {"package": "android"}
+                replay.app_current = lambda: {
+                    "package": "android",
+                    "activity": ".MainActivity",
+                }
         return original(seconds, **kwargs)
 
     replay.phone.wait = wait

@@ -5,7 +5,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from taktik.core.shared.phone_interaction import Phone
+from taktik.core.shared.phone_interaction import ForegroundApp, InteractionError, Phone
 from taktik.core.shared.phone_interaction._device import TaktikDevice
 from taktik.core.shared.phone_interaction._foreground import focused_app
 
@@ -74,32 +74,25 @@ WINDOW MANAGER DISPLAY CONTENTS (EXT)
 NOTHING_FOCUSED = DISPLAY_0 + "  mCurrentFocus=null\n  mFocusedApp=null\n"
 NO_DISPLAY_HEADER = "  mFocusedApp=ActivityRecord{ed8f81a u0 com.facebook.katana/.LoginActivity} t249}\n"
 
-LAUNCHER = {"package": "example.home", "activity": ".HomeActivity"}
+# What the library's `app_current()` returns: Android's short activity form plus a pid.
+LAUNCHER = {"package": "example.home", "activity": ".HomeActivity", "pid": 1203}
+FACEBOOK = ForegroundApp("com.facebook.katana", "com.facebook.katana.LoginActivity")
 
 
 @pytest.mark.parametrize(
     "dump,app",
     [
-        (ANDROID_13, {"package": "com.facebook.katana", "activity": ".LoginActivity"}),
+        (ANDROID_13, FACEBOOK),
         (
             ANDROID_16,
-            {
-                "package": "com.twitter.android",
-                "activity": "com.twitter.app.main.MainActivity",
-            },
+            ForegroundApp("com.twitter.android", "com.twitter.app.main.MainActivity"),
         ),
         (
             UNINDENTED_WRAP,
-            {"package": "com.android.launcher", "activity": ".Launcher"},
+            ForegroundApp("com.android.launcher", "com.android.launcher.Launcher"),
         ),
-        (
-            SHADE_OVER_APP,
-            {"package": "com.facebook.katana", "activity": ".LoginActivity"},
-        ),
-        (
-            SECONDARY_DISPLAY_FIRST,
-            {"package": "com.facebook.katana", "activity": ".LoginActivity"},
-        ),
+        (SHADE_OVER_APP, FACEBOOK),
+        (SECONDARY_DISPLAY_FIRST, FACEBOOK),
         (SECONDARY_DISPLAY_ONLY_FOCUSED, None),
         (EXTRA_SECTION_AFTER_DISPLAY_0, None),
         (NOTHING_FOCUSED, None),
@@ -140,10 +133,7 @@ def phone_reporting(dump=None, exit_code=0):
 
 def test_the_focused_app_wins_over_an_app_that_is_only_last_in_task_order():
     phone, raw = phone_reporting(ANDROID_13)
-    assert phone.read("app") == {
-        "package": "com.facebook.katana",
-        "activity": ".LoginActivity",
-    }
+    assert phone.read("app") == FACEBOOK
     raw.app_current.assert_not_called()
 
 
@@ -166,11 +156,31 @@ def test_the_focused_app_wins_over_an_app_that_is_only_last_in_task_order():
 )
 def test_without_a_focused_activity_the_library_answer_is_used(dump, exit_code):
     phone, raw = phone_reporting(dump, exit_code)
-    assert phone.read("app") == LAUNCHER
+    assert phone.read("app") == ForegroundApp(
+        "example.home", "example.home.HomeActivity"
+    )
     raw.app_current.assert_called_once_with()
 
 
 def test_a_device_without_a_shell_uses_the_library_answer():
     raw = Mock(spec=["app_current"])
     raw.app_current.return_value = LAUNCHER
-    assert Phone(TaktikDevice(raw, "fixture")).read("app") == LAUNCHER
+    assert Phone(TaktikDevice(raw, "fixture")).read("app") == ForegroundApp(
+        "example.home", "example.home.HomeActivity"
+    )
+
+
+def test_a_library_answer_that_names_no_activity_is_an_interaction_error():
+    raw = Mock(spec=["app_current"])
+    raw.app_current.return_value = {"package": "example.home"}
+    with pytest.raises(InteractionError, match="foreground app"):
+        Phone(TaktikDevice(raw, "fixture")).read("app")
+
+
+@pytest.mark.parametrize(
+    "activity",
+    ["com.twitter.app.main.MainActivity", "example.other.Activity"],
+    ids=["same-package", "another-package"],
+)
+def test_a_fully_qualified_activity_is_kept_as_android_printed_it(activity):
+    assert ForegroundApp.named("com.twitter.android", activity).activity == activity

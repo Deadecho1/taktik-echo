@@ -373,7 +373,7 @@ def test_repost_undo_needs_independent_original_restoration(problem, monkeypatch
             replay,
             "app_current",
             lambda: (
-                {"package": "other.app"}
+                {"package": "other.app", "activity": ".MainActivity"}
                 if replay.stage == "restored"
                 else app_current()
             ),

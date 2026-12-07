@@ -111,7 +111,8 @@ def test_short_scroll_retains_pre_input_lifecycle_guards(
         replay.version_code += 1
     else:
         replay.app_current = lambda: {
-            "package": "com.google.android.apps.nexuslauncher"
+            "package": "com.google.android.apps.nexuslauncher",
+            "activity": ".NexusLauncherActivity",
         }
 
     with pytest.raises((InteractionError, InteractionCancelled)):

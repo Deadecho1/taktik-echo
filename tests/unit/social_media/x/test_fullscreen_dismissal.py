@@ -37,7 +37,7 @@ class RawReplay:
         self.reads = []
 
     def app_current(self):
-        return {"package": PACKAGE}
+        return {"package": PACKAGE, "activity": "com.twitter.app.main.MainActivity"}
 
     def window_size(self):
         return SIZE
@@ -305,7 +305,10 @@ def test_fullscreen_wait_preserves_phone_interruption_and_foreground_checks(
         raw.dump_hierarchy = fail_read
         error = InteractionError
     else:
-        raw.app_current = lambda: {"package": "example.other" if raw.now else PACKAGE}
+        raw.app_current = lambda: {
+            "package": "example.other" if raw.now else PACKAGE,
+            "activity": ".MainActivity",
+        }
         error = XError
     with pytest.raises(error):
         browser.observe(previous=source)

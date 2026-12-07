@@ -192,7 +192,10 @@ def test_close_return_preserves_lifecycle_guards(comments_running, interruption)
 
     def app():
         if stopped and interruption == "foreground":
-            return {"package": "com.google.android.apps.nexuslauncher"}
+            return {
+                "package": "com.google.android.apps.nexuslauncher",
+                "activity": ".NexusLauncherActivity",
+            }
         return original()
 
     def close():

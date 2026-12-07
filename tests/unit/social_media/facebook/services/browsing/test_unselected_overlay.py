@@ -158,7 +158,10 @@ def test_selected_obstruction_and_real_content_changes_remain_refused(running, c
 def test_foreground_loss_still_refuses_before_reading_native_hierarchy(running):
     replay, browser, source = running
     reads = captured_sequence(replay, [xml(AFTER)])
-    replay.app_current = lambda: {"package": "com.example.other"}
+    replay.app_current = lambda: {
+        "package": "com.example.other",
+        "activity": ".MainActivity",
+    }
     with pytest.raises(InteractionError, match="Facebook is not foreground"):
         browser.observe(previous=source)
     assert not reads and not browser.browsing_valid

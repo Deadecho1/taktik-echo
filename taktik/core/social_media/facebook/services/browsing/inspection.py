@@ -597,11 +597,11 @@ def _frame_comment_entry(app, source):
 
 def _fresh_comment_entry(app, source):
     app.guard.check()
-    if app.phone.read("app").get("package") != PACKAGE:
+    if app.phone.read("app").package != PACKAGE:
         raise FacebookError("Facebook is not foreground before comments entry.")
     raw = app.phone.read("hierarchy")
     screen = read_screen(raw, app.phone.read("size"))
-    if app.phone.read("app").get("package") != PACKAGE:
+    if app.phone.read("app").package != PACKAGE:
         raise FacebookError("Facebook lost foreground before comments entry.")
     screen = app._context(screen)
     matches = [

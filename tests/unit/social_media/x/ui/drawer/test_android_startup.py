@@ -36,7 +36,7 @@ class RawStartup:
         self.change_account = False
 
     def app_current(self):
-        return {"package": PACKAGE}
+        return {"package": PACKAGE, "activity": "com.twitter.app.main.MainActivity"}
 
     def window_size(self):
         return SIZE

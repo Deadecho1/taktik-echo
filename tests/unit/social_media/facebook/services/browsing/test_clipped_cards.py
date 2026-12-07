@@ -100,7 +100,8 @@ def test_clipped_card_startup_retains_lifecycle_guards(monkeypatch, interruption
         replay.version_code += 1
     else:
         replay.app_current = lambda: {
-            "package": "com.google.android.apps.nexuslauncher"
+            "package": "com.google.android.apps.nexuslauncher",
+            "activity": ".NexusLauncherActivity",
         }
     browser = FacebookBrowser(replay.phone, {"home"})
     try:

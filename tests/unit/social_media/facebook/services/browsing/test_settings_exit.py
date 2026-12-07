@@ -50,11 +50,14 @@ def settings_replay(monkeypatch):
         return original_press(key)
 
     replay.press = press
-    replay.app_current = lambda: {
-        "package": "com.google.android.apps.nexuslauncher"
+    replay.app_current = lambda: (
+        {
+            "package": "com.google.android.apps.nexuslauncher",
+            "activity": ".NexusLauncherActivity",
+        }
         if replay.screen == "launcher"
-        else "com.facebook.katana"
-    }
+        else {"package": "com.facebook.katana", "activity": ".LoginActivity"}
+    )
     yield replay, keys
     replay.phone.close().require()
 

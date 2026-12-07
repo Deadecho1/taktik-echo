@@ -9,6 +9,7 @@ import pytest
 from unit.paths import CORE
 
 from taktik.core.shared.phone_interaction import (
+    ForegroundApp,
     InteractionCancelled,
     InteractionError,
     Phone,
@@ -39,7 +40,9 @@ def captured_app(name):
 
     def read(what):
         return {
-            "app": {"package": "com.twitter.android"},
+            "app": ForegroundApp(
+                "com.twitter.android", "com.twitter.app.main.MainActivity"
+            ),
             "size": (1080, 2340),
             "hierarchy": device.document,
         }[what]
@@ -160,7 +163,9 @@ class PassageReplay:
 
     def read(self, what):
         return {
-            "app": {"package": "com.twitter.android"},
+            "app": ForegroundApp(
+                "com.twitter.android", "com.twitter.app.main.MainActivity"
+            ),
             "size": (1080, 2340),
             "hierarchy": self.documents[self.index],
         }[what]
@@ -245,7 +250,7 @@ class CaptionReplay:
         app._advance_alignment = recorded
 
     def app_current(self):
-        return {"package": PACKAGE}
+        return {"package": PACKAGE, "activity": "com.twitter.app.main.MainActivity"}
 
     def window_size(self):
         return SIZE

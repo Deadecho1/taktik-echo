@@ -259,7 +259,10 @@ def test_framing_keeps_phone_lifecycle_gates(entry, mode):
         elif mode == "pin":
             replay.version_code += 1
         else:
-            replay.app_current = lambda: {"package": "com.other"}
+            replay.app_current = lambda: {
+                "package": "com.other",
+                "activity": ".MainActivity",
+            }
 
     replay.swipe_points = interrupt
     with pytest.raises((InteractionError, InteractionCancelled)):

@@ -73,7 +73,7 @@ class Replay:
         )
 
     def app_current(self):
-        return {"package": "com.facebook.katana"}
+        return {"package": "com.facebook.katana", "activity": ".LoginActivity"}
 
     def app_start(self, package):
         self.launches.append(package)

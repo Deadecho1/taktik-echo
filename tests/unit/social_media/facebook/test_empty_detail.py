@@ -147,7 +147,10 @@ def test_failed_recovery_does_not_validate_the_unavailable_caption(selected, fai
     elif failure == "deadline":
         replay.phone.configure(deadline=replay.now)
     elif failure == "foreground":
-        replay.app_current = lambda: {"package": "com.example.other"}
+        replay.app_current = lambda: {
+            "package": "com.example.other",
+            "activity": ".MainActivity",
+        }
     else:
         replay.version_code += 1
     expected = {"cancel": InteractionCancelled, "deadline": SessionExpired}.get(

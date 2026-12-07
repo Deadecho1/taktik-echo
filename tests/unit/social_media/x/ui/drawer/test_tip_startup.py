@@ -40,7 +40,7 @@ class RawStartup:
         self.foreground = PACKAGE
 
     def app_current(self):
-        return {"package": self.foreground}
+        return {"package": self.foreground, "activity": ".MainActivity"}
 
     def window_size(self):
         return SIZE
@@ -281,7 +281,10 @@ def test_interruption_during_tip_wait_invalidates_startup(replay, interruption):
         phone.configure(deadline=0.1)
         expected = SessionExpired
     else:
-        raw.app_current = lambda: {"package": "example.other" if raw.now else PACKAGE}
+        raw.app_current = lambda: {
+            "package": "example.other" if raw.now else PACKAGE,
+            "activity": ".MainActivity",
+        }
         expected = XError
     with pytest.raises(expected):
         browser.start("fixture_owner", "for_you")

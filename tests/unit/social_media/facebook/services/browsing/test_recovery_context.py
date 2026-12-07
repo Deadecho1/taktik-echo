@@ -50,7 +50,10 @@ def interrupt_account_return(replay, monkeypatch):
         if returned:
             checks += 1
             if checks == 2:
-                return {"package": "com.google.android.apps.nexuslauncher"}
+                return {
+                    "package": "com.google.android.apps.nexuslauncher",
+                    "activity": ".NexusLauncherActivity",
+                }
         return current()
 
     monkeypatch.setattr(replay, "click", tap)
@@ -217,7 +220,9 @@ def test_failed_recovery_does_not_commit_the_pending_public_context(
         replay.version_code += 1
     else:
         monkeypatch.setattr(
-            replay, "app_current", lambda: {"package": "com.example.other"}
+            replay,
+            "app_current",
+            lambda: {"package": "com.example.other", "activity": ".MainActivity"},
         )
     expected = {
         "cancel": InteractionCancelled,

@@ -220,7 +220,10 @@ def test_pending_label_preserves_lifecycle(selected, monkeypatch, interruption):
             elif interruption == "deadline":
                 replay.phone.configure(deadline=replay.now)
             elif interruption == "foreground":
-                replay.app_current = lambda: {"package": "com.example.other"}
+                replay.app_current = lambda: {
+                    "package": "com.example.other",
+                    "activity": ".MainActivity",
+                }
             else:
                 replay.version_code += 1
         return original(*args, **kwargs)

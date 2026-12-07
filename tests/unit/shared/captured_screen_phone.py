@@ -41,7 +41,7 @@ class CapturedScreenPhone:
         return self.screens[self.screen]
 
     def app_current(self):
-        return {"package": self.package}
+        return {"package": self.package, "activity": ".MainActivity"}
 
     def screenshot(self):
         return Image.new("RGB", self.size)

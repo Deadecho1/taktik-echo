@@ -172,7 +172,9 @@ def session(seed=17):
 
 def scoped_session():
     phone, raw, clock = session()
-    raw.app_current = Mock(return_value={"package": "example.app"})
+    raw.app_current = Mock(
+        return_value={"package": "example.app", "activity": ".MainActivity"}
+    )
     root = etree.fromstring(b"""<hierarchy>
       <node package="example.app" enabled="true" bounds="[0,0][1080,2340]">
         <node package="example.app" enabled="true" resource-id="SearchQuery" bounds="[0,0][1080,2340]">
@@ -235,7 +237,10 @@ def test_scoped_field_rejects_ambiguity_and_unsafe_targets_before_mutation(probl
     elif problem == "missing_scope":
         field.getparent().set("resource-id", "DifferentScreen")
     elif problem == "wrong_package":
-        raw.app_current.return_value = {"package": "other.app"}
+        raw.app_current.return_value = {
+            "package": "other.app",
+            "activity": ".MainActivity",
+        }
     elif problem == "foreign_child":
         field.set("package", "other.app")
     elif problem == "disabled":
@@ -283,7 +288,10 @@ def test_scoped_field_change_during_typing_prevents_submission_and_restores(prob
             elif problem == "scope":
                 field.getparent().set("resource-id", "DifferentScreen")
             elif problem == "foreground":
-                raw.app_current.return_value = {"package": "other.app"}
+                raw.app_current.return_value = {
+                    "package": "other.app",
+                    "activity": ".MainActivity",
+                }
             elif problem == "lost_text":
                 raw.lost_text = True
 
@@ -309,7 +317,9 @@ def test_captured_field_ancestor_clipping_prevents_input_and_submission(
     )
     field = root.xpath('.//*[@class="android.widget.EditText"]')[0]
     package = field.get("package")
-    raw.app_current = Mock(return_value={"package": package})
+    raw.app_current = Mock(
+        return_value={"package": package, "activity": ".MainActivity"}
+    )
 
     def hierarchy():
         field.set("text", raw.info["text"])
@@ -369,7 +379,10 @@ def test_scoped_field_transport_uncertainty_is_not_retried():
 
 def test_foreground_change_during_scoped_field_read_prevents_keyboard_preparation():
     phone, raw, _, _, _, locator = scoped_session()
-    raw.app_current.side_effect = [{"package": "example.app"}, {"package": "other.app"}]
+    raw.app_current.side_effect = [
+        {"package": "example.app", "activity": ".MainActivity"},
+        {"package": "other.app", "activity": ".MainActivity"},
+    ]
     result = phone.enter_text(locator, "astronomy", submit="enter")
     assert result.status == Status.FAILED
     raw.long_click.assert_not_called()
@@ -787,7 +800,9 @@ def home_screen_session(foreground):
     phone, raw, _ = session()
     # uiautomator answers False to a Home press that causes no window update.
     raw.press = Mock(return_value=False)
-    raw.app_current = Mock(return_value={"package": foreground})
+    raw.app_current = Mock(
+        return_value={"package": foreground, "activity": ".MainActivity"}
+    )
     answer_settings = raw.shell.side_effect
 
     def shell(args, **kwargs):

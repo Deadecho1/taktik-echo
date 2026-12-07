@@ -179,7 +179,10 @@ def test_native_exit_stops_if_lifecycle_changes_before_account_verification(
 
     def app():
         if stopped and interruption == "foreground":
-            return {"package": "com.google.android.apps.nexuslauncher"}
+            return {
+                "package": "com.google.android.apps.nexuslauncher",
+                "activity": ".NexusLauncherActivity",
+            }
         return original()
 
     def exit_search():

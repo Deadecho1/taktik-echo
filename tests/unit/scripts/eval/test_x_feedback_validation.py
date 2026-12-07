@@ -61,7 +61,7 @@ class FeedbackReplay:
         )
 
     def app_current(self):
-        return {"package": PACKAGE}
+        return {"package": PACKAGE, "activity": "com.twitter.app.main.MainActivity"}
 
     def window_size(self):
         return SIZE
