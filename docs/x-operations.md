@@ -89,6 +89,13 @@ The temporary native accessibility reader preserves these interruptions and prio
 Restoration still attempts removal of its temporary asset, and a new interruption during restoration remains an interruption.
 The eight-attempt pending/no-progress bounds and 32-gesture advance limit also remain subject to the Phone deadline.
 
+An advance credits a move only when ordered posts or unique native text verify it.
+When the read after a gesture cannot align the posts, the advance rereads the screen within its three read attempts before it refuses; it never repeats the gesture.
+A post that cannot be read is passed by measured list movement, and the next observation lists it in `navigation_gaps` with `basis` `native_timeline_text` and `post_continuity` `not_established`.
+The description of an image counts as unique native text for that measurement.
+This covers a captionless post that is one tall image: it is rejected once its tagged-account label enters the screen, and in a `from:` search its author row repeats in every result.
+An image without a description gives no such anchor, so that advance is still refused with "Cannot uniquely verify X advancement from ordered posts and movement." and needs `recover()`.
+
 ## Caption validation
 
 The maintained caption-validation workflow is `scripts/eval/x_caption_validation.py`.
