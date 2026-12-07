@@ -102,9 +102,10 @@ def test_recovery_after_interrupted_transition_commits_the_verified_destination(
     inputs = len(replay.taps), len(replay.gestures), len(replay.launches)
     browser.transition(workflow)
     assert inputs == (len(replay.taps), len(replay.gestures), len(replay.launches))
-    with pytest.raises(InteractionError, match="stale occurrence"):
+    with pytest.raises(InteractionError, match="does not refer to the current post"):
         browser.copy_link(previous)
     assert inputs == (len(replay.taps), len(replay.gestures), len(replay.launches))
+    assert browser.browsing_valid
 
 
 @pytest.mark.parametrize("previous_query", [None, "astronomy"])
@@ -232,7 +233,9 @@ def test_failed_recovery_does_not_commit_the_pending_public_context(
     assert before == (len(replay.taps), len(replay.gestures))
 
 
-def test_same_workflow_recovery_rejects_the_old_occurrence(browser_replay, monkeypatch):
+def test_same_workflow_recovery_keeps_the_earlier_decision_usable(
+    browser_replay, monkeypatch
+):
     replay, browser = browser_replay
     browser.start(ACCOUNT, "home")
     previous = browser.observe()
@@ -245,5 +248,24 @@ def test_same_workflow_recovery_rejects_the_old_occurrence(browser_replay, monke
     recovered = browser.observe()
     assert recovered.source_key == previous.source_key
     assert recovered.identity != previous.identity
-    with pytest.raises(InteractionError, match="stale occurrence"):
-        browser.copy_link(previous)
+    menu = next(
+        label
+        for label in previous.post_context["available_actions"]
+        if label.startswith("More options for ")
+    )
+    replay.screens["saved-quick-menu"] = xml("home-saved-quick-menu")
+    replay.transitions["home", menu] = "home-quick-menu"
+
+    def save():
+        replay.transitions["home", menu] = "saved-quick-menu"
+        replay.screen = "saved-sheet"
+
+    replay.transitions["home-quick-menu", "Save post "] = save
+    replay.returns.update(
+        {"home-quick-menu": "home", "saved-quick-menu": "home", "saved-sheet": "home"}
+    )
+
+    browser.set_saved(previous, True)
+
+    assert replay.taps.count("Save post ") == 1
+    assert browser.saved_state(browser.observe()) is True

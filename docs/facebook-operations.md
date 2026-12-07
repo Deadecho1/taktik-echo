@@ -13,7 +13,8 @@ Step 41 supplies actual prefix/refocus followed by exact astronomy readback, sup
 
 After an interrupted startup or workflow transition, explicit recovery retries the last accepted account and destination request through full native verification.
 Only successful verification updates the public account, workflow, query, and search tab and starts a new occurrence.
-Failed attempts remain invalid, and observations from earlier occurrences remain stale.
+Failed attempts remain invalid.
+An observation from an earlier occurrence still authorizes an action when the same post is selected again; the occurrence in `identity` is bookkeeping for the consumer and gates nothing.
 The production guard accepts only `com.facebook.katana` versionName `587.0.0.39.55` and versionCode `707414324`.
 It reads current-user installation and both version fields through the existing Phone backend before launch, at operation boundaries, and before touches.
 A refused build invalidates the browser for the rest of that Phone session.
@@ -105,6 +106,7 @@ browser.transition("search", target="astronomy", search_tab="reels")
 `resume()` continues after a refusal without repeating account verification.
 It is available only when the failed operation reported a known outcome, and it succeeds only by observing the same selected post, unmoved, in the expected context.
 That observation proves the screen is where verified browsing left it, so the account stays verified and a new occurrence begins.
+The observation made before the refusal still names that post and can be acted on.
 An unknown outcome, a moved or missing post, or any other context refuses, and `recover()` remains the only way forward.
 
 Posts is the default search category in the interface.
@@ -136,7 +138,13 @@ Native links never replace the local occurrence key.
 Opaque Share links can populate `post_url` while leaving `native_post_id` unknown.
 
 Stationary observation cannot silently select another post.
-An action requires the current observation from the same browser session.
+An action requires an observation of the selected post.
+The browser rereads the screen and compares the post's public content key with the observation's `source_key`; neither the occurrence nor the browser session that made the observation is compared.
+An observation of another post discards that one action with "The Facebook decision does not refer to the current post.", sends no input, and leaves browsing valid.
+Two posts with the same content key cannot be told apart.
+After `read_more` reveals an inline photo, the browser keeps publishing the original key, so the observation made before it still names the post.
+While that binding exists, any failed operation discards it and requires recovery, an unsupported action included.
+The one exception is a refusal about another post, either a discarded decision or an `observe(previous=...)` mismatch: it sends no input and keeps the binding.
 Recovery rechecks the account and establishes a new occurrence.
 Incomplete cards may supply navigation evidence without supplying an observable author or post.
 Captured Reels suggestion trays are separate navigation modules: their native creator labels and geometry can prove movement, while the tray never becomes a post observation.
@@ -244,7 +252,7 @@ Caption descendants must retain contained, exposed, enabled geometry; unknown ge
 The final expanded post must remain identical, and source return must be verified before the inspection receives credit.
 A newly revealed full-width link can leave no safe collapse column even when expansion was eligible.
 When the unchanged expanded post has no safe collapse target, `read_more` raises `Status.UNSUPPORTED`, invalidates browsing, and returns no inspection report or source-return credit.
-Callers may explicitly recover through account verification to begin a new occurrence; retained observations remain unusable.
+Callers may explicitly recover through account verification to begin a new occurrence; an observation of the abandoned post authorizes nothing unless that post is selected again.
 Changed source evidence and a computed collapse region outside its target remain failures.
 Stable layouts with unknown descendant geometry can also lack a safe region and remain unsupported.
 A clipped expanded body remains incomplete even when accessibility exposes its full string.

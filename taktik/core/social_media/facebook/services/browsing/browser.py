@@ -1,16 +1,10 @@
-"""Shared observations with local occurrence identity and explicit inspection."""
+"""Shared observations guarded by content comparison, with explicit inspection."""
 
 from dataclasses import replace
 from uuid import uuid4
 
-from taktik.core.shared.browsing import (
-    PLATFORM_ACTIONS,
-    PLATFORM_WORKFLOWS,
-    ActionResult,
-    FeedEmpty,
-    PostObservation,
-)
-from taktik.core.shared.phone_interaction import Phone
+from taktik.core.shared.browsing import ActionResult, FeedEmpty, PostObservation
+from taktik.core.shared.platform_browser import PlatformBrowser
 from taktik.core.social_media.facebook.services.browsing.version import FacebookError
 from taktik.core.social_media.facebook.ui.account import FacebookAccount
 
@@ -18,18 +12,16 @@ from .engagement import available_actions
 from .navigation import Facebook, unsupported
 
 
-def _workflows(enabled_workflows):
-    enabled = set(enabled_workflows)
-    if not enabled or not enabled <= set(PLATFORM_WORKFLOWS["facebook"]):
-        raise ValueError("Facebook supports Home, search and Reels.")
-    return enabled
+class AnotherPost(FacebookError):
+    """A refusal about a post the screen does not select, made before any input."""
 
 
-class FacebookBrowser:
+class FacebookBrowser(PlatformBrowser):
     name = "facebook"
+    unavailable_workflows = "Facebook supports Home, search and Reels."
 
     def __init__(self, phone, enabled_workflows):
-        self.enabled = _workflows(enabled_workflows)
+        self.enabled = self.checked_workflows(enabled_workflows)
         self.phone = phone
         self.browser = Facebook(phone)
         self.workflow = None
@@ -40,11 +32,6 @@ class FacebookBrowser:
         self._account = None
         self._retained = {}
         self._source_binding = None
-
-    @classmethod
-    def connect(cls, serial, enabled_workflows):
-        enabled = _workflows(enabled_workflows)
-        return cls(Phone.connect(serial), enabled)
 
     @property
     def browsing_valid(self):
@@ -69,8 +56,11 @@ class FacebookBrowser:
         raise FacebookError(reason)
 
     def _invoke(self, operation, *args, **kwargs):
+        """Any failure discards the inline source binding, except a refusal about another post."""
         try:
             return operation(*args, **kwargs)
+        except AnotherPost:
+            raise
         except BaseException:
             self._invalidate_source()
             raise
@@ -161,8 +151,8 @@ class FacebookBrowser:
             raise FeedEmpty("Facebook has a recognized empty result.")
         source_key = self._public_source_key(post.content_key)
         identity = f"facebook:{self._session_id}:{self._occurrence}:{source_key}"
-        if previous is not None and previous.identity != identity:
-            self._refuse_source("Facebook changed while gathering observations.")
+        if previous is not None and not self._refers_to(previous, source_key):
+            raise AnotherPost("Facebook changed while gathering observations.")
         context = {
             **post.context,
             "caption_complete": post.caption_complete,
@@ -213,25 +203,43 @@ class FacebookBrowser:
             native_post_id=link.native_post_id if link else None,
         )
 
-    def _selected(self, observation):
-        current = self.observe()
-        if (
-            observation.platform != self.name
-            or observation.identity != current.identity
-        ):
-            self._refuse_source("The Facebook action refers to a stale occurrence.")
-        return current
+    def _view(self):
+        return self.observe()
+
+    def _same_post(self, current, observation, *, expanded):
+        # `expanded` needs no allowance: an inline binding keeps publishing the original key.
+        return self._refers_to(observation, current.source_key)
+
+    def _refers_to(self, observation, source_key):
+        return (
+            observation.platform == self.name and observation.source_key == source_key
+        )
+
+    def _post_changed_error(self):
+        return AnotherPost("The Facebook decision does not refer to the current post.")
+
+    def _unsupported_action_error(self, action):
+        return unsupported("Unsupported Facebook action: " + action)
 
     def advance(self):
         self._invoke(self.browser.advance)
         self._new_occurrence()
 
     def act(self, action, observation):
-        if action not in PLATFORM_ACTIONS[self.name]:
-            self._invalidate_source()
-            raise unsupported("Unsupported Facebook action: " + action)
-        self._selected(observation)
-        actions = {
+        return self._invoke(self._act, action, observation)
+
+    def _act(self, action, observation):
+        self._require_action(action)
+        operation = self._operations().get(action)
+        if operation is None:
+            self._current(observation)
+            return ActionResult()
+        result = operation(observation)
+        return result if isinstance(result, ActionResult) else ActionResult()
+
+    def _operations(self):
+        """Registered actions with an operation of their own; each guards its post."""
+        return {
             "like": self.set_liked,
             "save": self.set_saved,
             "follow": self.follow,
@@ -242,44 +250,40 @@ class FacebookBrowser:
             "inspect_profile": self.visit_profile,
             "inspect_thread": self.inspect_thread,
         }
-        if action in actions:
-            result = actions[action](observation)
-            return result if isinstance(result, ActionResult) else ActionResult()
-        return ActionResult()
 
     def set_liked(self, observation, selected=True):
-        self._selected(observation)
+        self._current(observation)
         return self._invoke(self.browser.set_liked, selected)
 
     def set_saved(self, observation, selected=True):
-        self._selected(observation)
+        self._current(observation)
         return self._invoke(self.browser.set_saved, selected)
 
     def saved_state(self, observation):
-        self._selected(observation)
+        self._current(observation)
         return self._invoke(self.browser.saved_state)
 
     def follow(self, observation):
-        self._selected(observation)
+        self._current(observation)
         return self._invoke(self.browser.set_following, True)
 
     def following_state(self, observation):
-        self._selected(observation)
+        self._current(observation)
         return self._invoke(self.browser.following_state)
 
     def unfollow(self, observation):
-        self._selected(observation)
+        self._current(observation)
         return self._invoke(self.browser.set_following, False)
 
     def not_interested(self, observation):
-        self._selected(observation)
+        self._current(observation)
         result = self._invoke(self.browser.not_interested)
         if result.advanced:
             self._new_occurrence()
         return result
 
     def undo_feedback(self, observation):
-        self._selected(observation)
+        self._current(observation)
         result = self._invoke(self.browser.undo_feedback)
         self._new_occurrence()
         return result
@@ -287,7 +291,7 @@ class FacebookBrowser:
     def read_more(self, observation, *, max_scrolls=4, pause_at_inline_limit=False):
         if type(pause_at_inline_limit) is not bool:
             raise ValueError("Inline diagnostic checkpoint flag must be a bool.")
-        current = self._selected(observation)
+        current = self._current(observation)
         options = {"pause_at_inline_limit": True} if pause_at_inline_limit else {}
         from .inline_checkpoint import InlineCaptionLimit
 
@@ -314,14 +318,14 @@ class FacebookBrowser:
         self._retained.setdefault("reports", {})[name] = report
 
     def copy_link(self, observation):
-        self._selected(observation)
+        self._current(observation)
         link = self._invoke(self.browser.copy_link)
         link = replace(link, source_key=self._public_source_key(link.source_key))
         self._retained.update(source_key=observation.source_key, link=link)
         return link
 
     def frame_media(self, observation, *, index=0):
-        self._selected(observation)
+        self._current(observation)
         self._retained.clear()
         report = self._public_source_report(
             self._invoke(self.browser.frame_media, index=index)
@@ -332,7 +336,7 @@ class FacebookBrowser:
     def inspect(
         self, observation, *, index=0, frame_count=1, interval=1.0, max_scrolls=0
     ):
-        self._selected(observation)
+        self._current(observation)
         if max_scrolls:
             self._retained.clear()
         report = self._invoke(
@@ -352,7 +356,7 @@ class FacebookBrowser:
         return report
 
     def visit_profile(self, observation):
-        self._selected(observation)
+        self._current(observation)
         report = self._invoke(self.browser.visit_profile)
         self._retain(observation, "profile_inspection", report)
         return report
@@ -361,7 +365,7 @@ class FacebookBrowser:
         self, observation, *, max_posts=10, max_scrolls=4, max_entry_scrolls=0
     ):
         """Inspect comments; opt-in entry scrolls frame a retained Home photo first."""
-        self._selected(observation)
+        self._current(observation)
         if max_entry_scrolls:
             self._retained.clear()
         report = self._invoke(

@@ -54,12 +54,23 @@ def _x_unlike(browser, observation):
     browser.browser.set_liked(False)
 
 
+def _facebook_liked(observation):
+    # Any other reaction is neither: the run passes over a post it could not restore.
+    return {"none": False, "like": True}.get(observation.post_context.get("reaction"))
+
+
 PLATFORMS = {
     "x": Platform(
         browser="taktik.core.social_media.x.services.browsing:XBrowser",
         package="com.twitter.android",
         liked=lambda observation: observation.post_context["engagement"]["liked"],
         unlike=_x_unlike,
+    ),
+    "facebook": Platform(
+        browser="taktik.core.social_media.facebook.services.browsing:FacebookBrowser",
+        package="com.facebook.katana",
+        liked=_facebook_liked,
+        unlike=lambda browser, observation: browser.set_liked(observation, False),
     ),
 }
 

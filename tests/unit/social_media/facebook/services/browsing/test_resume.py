@@ -9,6 +9,7 @@ from taktik.core.social_media.facebook.services.browsing import FacebookBrowser
 
 LIKE = "Like button. Double tap and hold to react."
 LOVE = "Love button, pressed. Double tap and hold to change reaction."
+SAVE = "Save reel Add this to your saved reels."
 
 
 @pytest.fixture
@@ -27,7 +28,7 @@ def refused(monkeypatch):
     return replay, browser, source
 
 
-def test_resume_keeps_the_account_and_starts_a_new_occurrence(refused):
+def test_resume_keeps_the_account_and_the_decision_made_before_the_refusal(refused):
     replay, browser, source = refused
     launches, taps = len(replay.launches), len(replay.taps)
     browser.resume()
@@ -36,8 +37,18 @@ def test_resume_keeps_the_account_and_starts_a_new_occurrence(refused):
     current = browser.observe()
     assert current.source_key == source.source_key
     assert current.identity != source.identity
-    with pytest.raises(InteractionError):
-        browser.set_saved(source)
+    replay.screens["saved-source"] = replay.screens["reels"]
+    replay.transitions["reels", "More options"] = "reel-menu"
+    replay.transitions["reel-menu", SAVE] = "saved-sheet"
+    replay.returns["saved-sheet"] = "saved-source"
+    replay.transitions["saved-source", "More options"] = "saved-menu"
+    replay.returns["saved-menu"] = "saved-source"
+
+    browser.set_saved(source, True)
+
+    assert replay.taps.count(SAVE) == 1
+    assert browser.saved_state(browser.observe()) is True
+    assert len(replay.launches) == launches
 
 
 def test_resumed_browsing_advances_past_the_refused_post(refused):

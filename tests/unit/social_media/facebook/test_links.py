@@ -1,5 +1,7 @@
 """Synthetic Facebook/Android combinations test native clipboard provenance."""
 
+from dataclasses import replace
+
 import pytest
 from lxml import etree
 from unit.social_media.facebook.replay import FIXTURES, Replay, xml
@@ -60,6 +62,16 @@ def test_fresh_native_receipt_and_return_preserve_local_identity(
     restored = browser.observe()
     assert restored.identity == observation.identity
     assert restored.post_url == reference.url
+
+
+def test_discarded_decision_about_another_post_keeps_the_copied_link(running):
+    replay, browser, observation = running
+    replay.screens["copied"] = copied("https://www.facebook.com/reel/123456789/")
+    reference = browser.copy_link(observation)
+    with pytest.raises(InteractionError, match="does not refer to the current post"):
+        browser.act("like", replace(observation, source_key="another post"))
+    assert browser.browsing_valid
+    assert browser.observe().post_url == reference.url
 
 
 def test_stale_receipt_refuses_before_copy(running):

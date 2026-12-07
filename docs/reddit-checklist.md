@@ -163,7 +163,107 @@ Run 06 found the post again and shows the accepted path.
 
 ## Milestone 0c: Facebook content comparison
 
-Not started.
+`FacebookBrowser` adopts `PlatformBrowser`.
+An action is gated by the content of the post on screen, and no longer by the occurrence in its identity.
+The `identity` string keeps its format.
+
+Tests:
+
+- `tests/unit/social_media/facebook/services/browsing/test_content_guard.py` (new)
+- `tests/unit/social_media/facebook/services/browsing/test_lifecycle.py`
+- `tests/unit/social_media/facebook/services/browsing/test_recovery_context.py`
+- `tests/unit/social_media/facebook/services/browsing/test_resume.py`
+- `tests/unit/social_media/facebook/services/browsing/test_detail_close.py`
+- `tests/unit/social_media/facebook/test_caption_columns.py`
+- `tests/unit/social_media/facebook/test_inline_media_return.py`
+- `tests/unit/social_media/facebook/test_links.py`
+
+### New behavior
+
+- [x] `passing` `FacebookBrowser` is a `PlatformBrowser`.
+- [x] `passing` A decision from an earlier occurrence applies to the same content: a Like decided before `recover()` runs once after it.
+- [x] `passing` A decision about another post, or for another platform, is discarded without input and browsing stays valid.
+- [x] `passing` After `advance()`, the old decision is discarded and a new one runs.
+- [x] `passing` `observe(previous=...)` compares content, and a mismatch leaves browsing valid.
+- [x] `passing` An observation made by another browser session applies to the same content.
+- [x] `passing` After recovery onto the same post, the earlier decision is usable.
+- [x] `passing` After recovery onto another workflow, the earlier decision is discarded without input and browsing stays valid.
+- [x] `passing` After `resume()`, the decision made before the refusal is usable.
+- [x] `passing` After Close recovery from a post detail, a decision about the abandoned post is discarded and browsing stays valid.
+- [x] `passing` After recovery from an abandoned expanded caption, `read_more` for the abandoned post is discarded and browsing stays valid.
+- [x] `passing` With an inline source binding, a decision about another post is discarded and the binding survives.
+- [x] `passing` With an inline source binding, an `observe(previous=...)` mismatch keeps the binding and browsing stays valid.
+- [x] `passing` A dispatched action reads the selected post once before its input.
+- [x] `passing` A discarded decision about another post keeps the link copied for the selected post.
+
+### Behavior that must not change (these tests pass before and after)
+
+- [x] `passing` With an inline source binding, the observation made before `read_more` still names the post.
+- [x] `passing` With an inline source binding, any failed operation other than a refusal about another post, an unsupported action included, discards the binding and requires recovery.
+- [x] `passing` A changed bound native source is refused before the next input.
+- [x] `passing` An action outside the registry is unsupported and not attempted.
+- [x] `passing` No workflow, or one outside the registry, is refused.
+- [x] `passing` `connect` refuses unavailable workflows before it reaches the device.
+- [x] `passing` Every other Facebook test, unedited.
+
+### Device run
+
+The run is `scripts/eval/guard_validation.py --platform facebook`, covered by `tests/unit/scripts/eval/test_guard_validation.py`.
+It ran on two phones with Facebook `587.0.0.39.55`, each on the Reels workflow from a freshly started app, each on its own test account:
+
+- Run 04 on a Pixel 4a, Android 13, 1080 x 2340.
+- Runs 10 and 13 on a Galaxy A06, Android 16, 720 x 1600, system language English (United States); run 13 after the latest #50 commits were merged in.
+
+Screenshots and the run logs are local, under `tests/smoke/reddit-plan/0c-facebook-guard/run-04/`, `run-10/` and `run-13/`; runs 01 to 13 are kept next to them, failed ones included.
+All three runs passed every step below and show the same result.
+
+- [x] `validated on device` One bounded run on Facebook: start, observe, a Like that is then restored, advance, clean close.
+- [x] `validated on device` Start verifies the account and opens Reels.
+- [x] `validated on device` After `recover()` onto another reel, the decision made before it is discarded, no Like appears, and browsing stays valid.
+- [x] `validated on device` A Like on the selected reel shows, is removed again, and the reel shows no Like.
+- [x] `validated on device` After `advance()`, a decision about the earlier reel is discarded, no Like appears, and browsing stays valid.
+- [x] `validated on device` A decision about the selected reel still runs.
+- [x] `validated on device` The session closes clean and the phone gets its own keyboard back.
+- [ ] `not encountered` After `recover()` onto the same post, the decision made before it likes that post once.
+  Replay tests cover it.
+  Search budget: `--seek 4` advances after `recover()`, on Reels.
+  In runs 04, 10 and 13 Reels never showed the observed reel again within that budget, so they end as `incomplete`: every step passed, but only the discard path after recovery was shown.
+  The Home and Search runs stopped at start or observe and never reached recovery.
+
+Runs that did not pass, kept as failed:
+
+- Run 01 was started with a display name; Facebook accepts only a canonical profile URL as the account, and no device input was sent.
+- Runs 02 and 03 stopped at start with `Facebook is not foreground.` while Facebook had focus (#49, fixed by #50).
+- Run 05 (search, Posts tab) stopped at start with `Missing or ambiguous native control: Posts`: the results screen of this account shows the tabs All, Reels, People, Groups, Pages and Events.
+- Run 06 (search, Reels tab) started, then found no post with a readable Like state within 8 posts: the result cards show a Like count and no reaction state.
+- Runs 07 and 08 (Galaxy A06, Home) stopped at start: the phone was set to English (United Kingdom), where Facebook titles Profile Settings "Profile settings", and the reader accepts US English only.
+  Run 07 also outlasted the startup wait on the splash screen of a freshly started app.
+  The user approved switching the phone to English (United States) for the later runs.
+- Run 09 (Galaxy A06, Home) started, then found no Home post with a readable Like state within 8 posts.
+- Run 11 (Galaxy A06, search, Posts tab) stopped at start with `Cannot verify global Search.`: the Search entry screen showed a Recent list and People you may know.
+- Run 12 (Galaxy A06, Reels) stopped at `recover()` with `Cannot verify dedicated Reels.`: recovery landed on a reel posted in a group, shown with a Join button and an anonymous participant.
+
+No Like was left behind by any run, and each run gave the phone its own keyboard back.
+
+### Documents updated
+
+- `docs/facebook-operations.md` and `docs/verified-browsing.md` state the content comparison rule.
+
+### Found on the device, outside this milestone
+
+- #49: the foreground app read followed task order and not focus on Android 13 and 16, so Facebook startup stopped after account verification.
+  Fixed by #50.
+- Not filed yet: Facebook search with the default Posts tab cannot start on an account whose results screen shows no Posts tab (run 05).
+- Not filed yet: Facebook start cannot verify the account on a phone set to English (United Kingdom) (run 08).
+- Not filed yet: on the Galaxy A06 the splash screen of a freshly started app can outlast the startup wait (run 07); run 09 started only through a retry after a start interrupted at the own profile, which the run script no longer makes, and run 10 started without one.
+- Not filed yet: on the Galaxy A06 Home showed no post with a readable Like state within 8 posts (run 09).
+- Not filed yet: Facebook Search entry with a Recent list and People you may know is not recognized (run 11).
+- Not filed yet: a Reels reel posted in a group, with a Join button, is not recognized as dedicated Reels (run 12).
+
+### Known limits accepted with this guard
+
+Two posts with the same content key cannot be told apart, so a decision about one applies to the other.
+An inspection that ends on another post still invalidates browsing, because that is a failed return and not a decision about another post.
 
 ## Milestone 1: Foundation
 

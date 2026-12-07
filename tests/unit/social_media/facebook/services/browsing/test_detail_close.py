@@ -60,8 +60,9 @@ def test_public_empty_detail_recovers_with_close_and_reverifies_account(detail_r
     ]
     assert browser.browsing_valid
     assert browser.observe().identity != source.identity
-    with pytest.raises(InteractionError):
+    with pytest.raises(InteractionError, match="does not refer to the current post"):
         browser.copy_link(source)
+    assert browser.browsing_valid
 
 
 @pytest.mark.parametrize("change", UNSAFE)

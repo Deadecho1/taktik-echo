@@ -1,11 +1,14 @@
 """A captured inline return reveals a Photo absent from the initial hierarchy."""
 
+from dataclasses import replace
+
 import pytest
 from lxml import etree
 from unit.social_media.facebook.replay import Replay, with_home_chrome, xml
 from unit.social_media.facebook.test_browser import ACCOUNT
 
 from scripts.eval.facebook_validation import Coverage, check_caption
+from taktik.core.shared.phone_interaction import InteractionError
 from taktik.core.social_media.facebook.services.browsing import FacebookBrowser
 from taktik.core.social_media.facebook.ui.screen import read_screen
 
@@ -372,6 +375,36 @@ def test_failed_operation_discards_binding_and_requires_recovery(running, action
     assert browser._source_binding is None
     assert browser._retained == {}
     assert len(replay.taps) == 2
+
+
+@pytest.mark.parametrize(
+    "refuse,message",
+    [
+        (
+            lambda browser, other: browser.act("like", other),
+            "does not refer to the current post",
+        ),
+        (
+            lambda browser, other: browser.observe(previous=other),
+            "changed while gathering observations",
+        ),
+    ],
+    ids=["decision", "gathering"],
+)
+def test_a_refusal_about_another_post_keeps_the_binding(running, refuse, message):
+    replay, browser, original = running
+    browser.read_more(original, max_scrolls=8)
+    binding = browser._source_binding
+    assert binding is not None
+    taps = len(replay.taps)
+    with pytest.raises(InteractionError, match=message):
+        refuse(browser, replace(original, source_key="another post"))
+    assert browser.browsing_valid
+    assert browser._source_binding == binding
+    assert len(replay.taps) == taps
+    again = browser.observe(previous=original)
+    assert again.source_key == original.source_key
+    assert "text_inspection" in again.post_context
 
 
 def successor_xml(captured):
