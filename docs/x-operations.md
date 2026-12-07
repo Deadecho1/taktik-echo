@@ -49,15 +49,19 @@ The tip remains an exclusion for underlying visibility and tap geometry; unknown
 Startup verifies the unobscured account, uses the current native drawer-close target, and requires a verified return to Home before source selection.
 A persistent tip or uncertain close outcome does not trigger another tap.
 Home startup may reset its timeline once after exhausting four initial framing attempts, using only revealed native Home controls and independently reverified timeline/post evidence.
-The same reset starts earlier when the next framing scroll would be shorter than the shared minimum controlled drag.
-That happens when X returns to the foreground in the middle of Home and the only retained text anchor ends just below the viewport top, for example a one-line body above tall media that is followed by a "Who to follow" module while the "New posts" pill covers the header.
-Each framing scroll may travel at most three quarters of the retained anchor, so such a scroll is never requested from the phone.
 The second framing search has the same bound; failed or uncertain reset actions are not repeated.
 The resulting `home_reset` navigation gap does not establish continuity through the abandoned content.
-Its `reason` is `initial_framing_limit` after four attempts and `initial_scroll_too_short` when the verified travel fell below the minimum drag.
-The short-scroll case is covered by replaying one Galaxy A06 capture (Android 16, 720 × 1600); the reset on that phone still lacks a physical run.
-`advance()` and the other verified scrolls refuse in the same condition with an `XError` and a known outcome, before any gesture.
-`resume()` then returns to the same post, and `recover()` frames again from the same feed position, so it resets Home only when that position shows no observable post.
+A verified scroll keeps one anchor of a read post on screen: it travels at most three quarters of the distance from the viewport top to the lowest anchor.
+An anchor is the bottom edge of a text, or the bottom edge of a single video, GIF or image whose complete action row is inside the viewport.
+After the scroll the same post is recognized from that media edge and its action row, which must have moved by the same amount, so a post with a one-line body above a tall image stays verified while its text leaves the screen.
+The media label and its left and right edges must be unchanged, and the media must overlap its earlier position.
+Two different posts that agree in all of this could not be told apart; the three-quarter limit keeps the first post's media on screen, so that position can only show the same post.
+An album, an image grid, a quoted image, and an image whose bottom edge or action row is outside the viewport give no such anchor.
+When no anchor allows the shared minimum controlled drag (3.2% of the screen height), no anchored scroll is requested from the phone.
+Startup framing has no selected post at that point, so it sends one ordinary controlled scroll without an anchor and verifies the timeline again before it selects a post; this records no navigation gap.
+The Home reset remains the last fallback, after the four framing attempts.
+`advance()` refuses in that remaining case with an `XError` and a known outcome, before any gesture.
+The image anchor and the unanchored framing scroll are covered by replaying Galaxy A06 captures (Android 16, 720 × 1600) at three screen sizes.
 Search selects Taktik Keyboard before it taps the query field, so the start works whatever keyboard the phone has selected.
 Search query entry verifies exact text and context before submission; the lower-level `X` also accepts `result_tab="latest"`.
 Only a recognized native empty state produces `FeedEmpty`; a missing or unsupported post does not establish an empty feed.

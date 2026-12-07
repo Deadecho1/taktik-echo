@@ -3351,9 +3351,11 @@ def _fragment(container, viewport, overlays, *, collapsed=False):
             m.kind not in {"video", "gif"}
             and not (
                 m.kind == "image"
-                and body is not None
                 and quote is None
-                and viewport[1] < _rect(body)[3] <= m.visibility.bounds[1]
+                and (
+                    body is None
+                    or viewport[1] < _rect(body)[3] <= m.visibility.bounds[1]
+                )
             )
             for m in media
         )

@@ -9,6 +9,14 @@
     {
       "file": "resumed-home-short-anchor.xml",
       "sha256": "ca5d6d3b7ecb1627629993ab6b3fa69f915cee20ddce312e8b6955180853b2af"
+    },
+    {
+      "file": "resumed-home-image-tail-before.xml",
+      "sha256": "be8428037b384e64a5574c0f8bbaaf269a1848f06de727064863c6e9a56c5c4c"
+    },
+    {
+      "file": "resumed-home-image-tail-after.xml",
+      "sha256": "b8514fb961678464d5b9db8ba2fddf0afb4bf0f3c07f984985759d21c26074f6"
     }
   ]
 }
