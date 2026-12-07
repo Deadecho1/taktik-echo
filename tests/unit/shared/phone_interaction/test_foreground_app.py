@@ -4,15 +4,17 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
-from unit.shared.phone_interaction.focused_activity import focused_dump
+from unit.shared.phone_interaction.focused_activity import (
+    DISPLAY_0,
+    HEADER,
+    focused_dump,
+)
 
 from taktik.core.shared.phone_interaction import Phone
 from taktik.core.shared.phone_interaction._device import TaktikDevice
 from taktik.core.shared.phone_interaction._foreground import focused_app
 
 # Focus lines as `dumpsys window displays` prints them on the two layouts seen.
-HEADER = "WINDOW MANAGER DISPLAY CONTENTS (dumpsys window displays)\n"
-DISPLAY_0 = "  Display: mDisplayId=0 (organized)\n"
 ANDROID_13 = (
     HEADER
     + DISPLAY_0

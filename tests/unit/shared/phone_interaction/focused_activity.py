@@ -8,15 +8,17 @@
 from types import SimpleNamespace
 
 FOCUS_QUERY = ["dumpsys", "window", "displays"]
+HEADER = "WINDOW MANAGER DISPLAY CONTENTS (dumpsys window displays)\n"
+DISPLAY_0 = "  Display: mDisplayId=0 (organized)\n"
 
 
 def focused_dump(package, activity=".MainActivity"):
     """Display 0 focused on `package`, in the Android 16 layout."""
     return (
-        "WINDOW MANAGER DISPLAY CONTENTS (dumpsys window displays)\n"
-        "  Display: mDisplayId=0 (organized)\n"
-        f"  mCurrentFocus=Window{{3a62399 u0 {package}/{activity}}}\n"
-        f"  mFocusedApp=ActivityRecord{{125749387 u0 {package}/{activity} t117}}\n"
+        HEADER
+        + DISPLAY_0
+        + f"  mCurrentFocus=Window{{3a62399 u0 {package}/{activity}}}\n"
+        + f"  mFocusedApp=ActivityRecord{{125749387 u0 {package}/{activity} t117}}\n"
     )
 
 
