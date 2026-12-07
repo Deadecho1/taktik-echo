@@ -1,0 +1,111 @@
+"""Captured Reddit screens over the real Phone and a simulated Android transport.
+
+The build, the launcher activity and the screen size come from the fixture manifest, so the
+replay answers what the capture phone answered. A test changes `version_name`, `version_code` or
+`installed` to play another build, sets `screen` to play another capture, and lists in
+`after_swipe` the capture a swipe leads to. With `size`, every capture is replayed rescaled to
+that screen, geometry only.
+"""
+
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+from PIL import Image
+from unit.shared.rescaled_screens import rescale
+
+from taktik.core.shared.phone_interaction import Phone
+from taktik.core.shared.phone_interaction._device import TaktikDevice
+
+FIXTURES = Path(__file__).parent / "fixtures"
+MANIFEST = json.loads((FIXTURES / "manifest.json").read_text(encoding="utf-8"))
+CAPTURED_SIZE = tuple(MANIFEST["size"])
+LAUNCHER = "com.sec.android.app.launcher"
+
+
+def xml(name):
+    return (FIXTURES / (name + ".xml")).read_text(encoding="utf-8")
+
+
+class Replay:
+    def __init__(self, screen="home", *, size=CAPTURED_SIZE, seed=1):
+        self.screen = screen
+        self.size = tuple(size)
+        self.package = MANIFEST["package"]
+        self.activity = MANIFEST["activity"]
+        self.version_name = MANIFEST["version_name"]
+        self.version_code = MANIFEST["version_code"]
+        self.installed = True
+        self.after_swipe = {"home": "home-scrolled"}
+        self.launches = []
+        self.taps = []
+        self.gestures = []
+        self.keys = []
+        self.now = 0
+        self.phone = Phone(
+            TaktikDevice(self, "reddit-replay"),
+            seed=seed,
+            clock=lambda: self.now,
+            sleep=self.sleep,
+        )
+
+    def sleep(self, seconds):
+        self.now += seconds
+
+    def shell(self, args, **kwargs):
+        return SimpleNamespace(output=self._shell_output(args), exit_code=0)
+
+    def _shell_output(self, args):
+        if args[:2] == ["am", "get-current-user"]:
+            return "0"
+        if args[:3] == ["pm", "list", "packages"]:
+            return f"package:{self.package}" if self.installed else ""
+        if args[:2] == ["dumpsys", "package"]:
+            return (
+                f"Packages:\n  Package [{self.package}] (fixture):\n"
+                f"    versionName={self.version_name}\n"
+                f"    versionCode={self.version_code} minSdk=32\n"
+                "    User 0: installed=true hidden=false\n"
+            )
+        if args == ["dumpsys", "window", "displays"]:
+            return (
+                "  Display: mDisplayId=0 (organized)\n"
+                f"  mFocusedApp=ActivityRecord{{1 u0 {self.package}/{self.activity} t1}}\n"
+            )
+        if args[:3] == ["cmd", "package", "resolve-activity"]:
+            return f"{LAUNCHER}/.activities.LauncherActivity"
+        raise AssertionError(args)
+
+    def window_size(self):
+        return self.size
+
+    def dump_hierarchy(self):
+        captured = xml(self.screen)
+        if self.size == CAPTURED_SIZE:
+            return captured
+        return rescale(captured, CAPTURED_SIZE, self.size)
+
+    def app_current(self):
+        return {"package": self.package, "activity": self.activity}
+
+    def app_start(self, package, *args, **kwargs):
+        self.launches.append(package)
+
+    def screenshot(self):
+        return Image.new("RGB", self.size)
+
+    def click(self, x, y):
+        self.taps.append((x, y))
+
+    def long_click(self, x, y, duration=0):
+        self.click(x, y)
+
+    def press(self, key):
+        self.keys.append(key)
+
+    def swipe_points(self, points, duration):
+        self.gestures.append(points)
+        self.screen = self.after_swipe.get(self.screen, self.screen)
+
+    def swipe(self, *args, **kwargs):
+        self.swipe_points(args, kwargs.get("duration", 0))
