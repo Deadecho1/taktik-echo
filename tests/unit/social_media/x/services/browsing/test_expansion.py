@@ -243,12 +243,28 @@ def test_clipped_expansion_remains_unavailable_as_an_observation(monkeypatch):
     assert app.verified_account is None
 
 
-def test_browser_uses_verified_source_key_when_observation_metadata_is_stale(
+def test_read_more_for_another_post_is_discarded_and_browsing_stays_valid(
+    monkeypatch,
+):
+    replay, app = started(monkeypatch, wrapper=True)
+    before = app.observe()
+    events = list(replay.events)
+    with pytest.raises(XError, match="current post"):
+        app.read_more(replace(before, source_key="another post"))
+    assert replay.events == events
+    assert app.browsing_valid
+
+
+def test_the_observation_made_before_read_more_still_names_the_expanded_post(
     monkeypatch,
 ):
     _replay, app = started(monkeypatch, wrapper=True)
     before = app.observe()
-    app.read_more(replace(before, source_key="incorrect source metadata"))
+    app.read_more(before)
+    expanded = app.observe(previous=before)
+    assert expanded.caption_expanded
+    assert expanded.source_key != before.source_key
+    app.read_more(before)
     assert app.observe().identity == before.identity
 
 
