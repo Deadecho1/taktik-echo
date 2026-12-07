@@ -97,8 +97,9 @@ class TaktikDevice:
     def _window_displays(self):
         try:
             return self.shell(WINDOW_DISPLAYS_COMMAND)
-        except (InteractionError, NotImplementedError):
-            # The library read that follows raises again for an ended session.
+        except InteractionError:
+            # A refused or failed dump leaves the library read to answer; an ended
+            # session still surfaces, because that read raises again.
             return ""
 
     def command(self, name, value):

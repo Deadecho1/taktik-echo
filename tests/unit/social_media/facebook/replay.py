@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 from lxml import etree
 from PIL import Image
+from unit.shared.phone_interaction.focused_activity import FOCUS_QUERY, focused_dump
 
 from taktik.core.shared.phone_interaction import Phone
 from taktik.core.shared.phone_interaction._device import TaktikDevice
@@ -52,7 +53,9 @@ class Replay:
         self.now += seconds
 
     def shell(self, args, **kwargs):
-        if args[:2] == ["am", "get-current-user"]:
+        if args == FOCUS_QUERY:
+            output = focused_dump(self.foreground())
+        elif args[:2] == ["am", "get-current-user"]:
             output = "0"
         elif args[:3] == ["pm", "list", "packages"]:
             output = "package:com.facebook.katana" if self.installed else ""
@@ -72,8 +75,9 @@ class Replay:
             else xml(self.screen)
         )
 
-    def app_current(self):
-        return {"package": "com.facebook.katana"}
+    def foreground(self):
+        """The package whose activity has focus; a test swaps it to put another app in front."""
+        return "com.facebook.katana"
 
     def app_start(self, package):
         self.launches.append(package)

@@ -144,7 +144,7 @@ def test_single_parent_wait_keeps_lifecycle_guards(running, monkeypatch, interru
         if interruption == "version":
             replay.version_code += 1
         elif interruption == "foreground":
-            replay.app_current = lambda: {"package": "com.example.other"}
+            replay.foreground = lambda: "com.example.other"
         elif interruption == "cancel":
             replay.phone.configure(cancelled=lambda: True)
         else:

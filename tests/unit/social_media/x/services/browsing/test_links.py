@@ -7,6 +7,7 @@ from dataclasses import replace
 
 import pytest
 from lxml import etree
+from unit.shared.phone_interaction.focused_activity import FocusedShell
 from unit.social_media.x.services.browsing.test_search import SearchReplay
 from unit.social_media.x.ui.test_inspection_screen import (
     LINK_FIXTURES,
@@ -36,7 +37,7 @@ from taktik.core.social_media.x.services.browsing.selection import _control
 from taktik.core.social_media.x.ui.screen import read_screen
 
 
-class GlyphLinkReplay:
+class GlyphLinkReplay(FocusedShell):
     def __init__(self):
         self.state = "source"
         self.now = 0
@@ -49,8 +50,8 @@ class GlyphLinkReplay:
             "receipt": document("share-glyph-receipt"),
         }
 
-    def app_current(self):
-        return {"package": "com.twitter.android"}
+    def foreground(self):
+        return "com.twitter.android"
 
     def window_size(self):
         return SIZE

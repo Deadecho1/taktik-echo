@@ -10,7 +10,9 @@ from unit.shared.device.window_displays import (
     NOTHING_FOCUSED,
     WindowDisplaysPhone,
 )
+from unit.shared.phone_interaction.focused_activity import FocusedShell, focused_dump
 
+from taktik.core.shared.device.app_inspection import focused_app
 from taktik.core.shared.phone_interaction import InteractionError, Phone, Status
 from taktik.core.shared.phone_interaction._device import TaktikDevice
 
@@ -32,13 +34,6 @@ def test_without_a_focused_activity_the_library_answer_is_used(dump):
     assert raw.app_current_calls == 1
 
 
-def test_a_device_without_a_shell_uses_the_library_answer():
-    raw = Mock(spec=["app_current"])
-    raw.app_current.return_value = LAUNCHER
-
-    assert Phone(TaktikDevice(raw, "fixture")).read("app") == LAUNCHER
-
-
 def test_a_device_without_an_app_read_answers_from_the_dump():
     raw = Mock(spec=["shell"])
     raw.shell.side_effect = WindowDisplaysPhone(ANDROID_13).shell
@@ -56,8 +51,30 @@ def test_a_library_failure_is_an_uncertain_read():
     assert raised.value.result.status == Status.UNCERTAIN
 
 
-def test_a_device_without_an_app_read_is_unsupported():
+def test_a_device_without_an_app_read_or_a_focused_activity_is_unsupported():
+    raw = Mock(spec=["shell"])
+    raw.shell.side_effect = WindowDisplaysPhone(NOTHING_FOCUSED).shell
+
     with pytest.raises(InteractionError) as raised:
-        Phone(TaktikDevice(Mock(spec=[]), "fixture")).read("app")
+        Phone(TaktikDevice(raw, "fixture")).read("app")
 
     assert raised.value.result.status == Status.UNSUPPORTED
+
+
+def test_the_fake_phones_focus_answer_names_its_package():
+    assert focused_app(focused_dump("com.example.app")) == {
+        "package": "com.example.app",
+        "activity": "com.example.app.MainActivity",
+    }
+
+
+class FocusedOnly(FocusedShell):
+    def foreground(self):
+        return "com.example.app"
+
+
+def test_the_fake_phones_shell_fails_the_test_on_any_other_command():
+    device = TaktikDevice(FocusedOnly(), "fixture")
+    assert Phone(device).read("app")["package"] == "com.example.app"
+    with pytest.raises(pytest.fail.Exception, match="Unexpected Android command"):
+        device.shell(["input", "keyevent", "BACK"])
