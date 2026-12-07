@@ -7,6 +7,7 @@ import pytest
 from unit.shared.phone_interaction.focused_activity import (
     DISPLAY_0,
     HEADER,
+    FocusedShell,
     focused_dump,
 )
 
@@ -178,3 +179,15 @@ def test_the_fake_phones_focus_answer_names_its_package():
         "package": "com.example.app",
         "activity": ".MainActivity",
     }
+
+
+class FocusedOnly(FocusedShell):
+    def foreground(self):
+        return "com.example.app"
+
+
+def test_the_fake_phones_shell_fails_the_test_on_any_other_command():
+    device = TaktikDevice(FocusedOnly(), "fixture")
+    assert Phone(device).read("app")["package"] == "com.example.app"
+    with pytest.raises(pytest.fail.Exception, match="Unexpected Android command"):
+        device.shell(["input", "keyevent", "BACK"])

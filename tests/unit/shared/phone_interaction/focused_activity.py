@@ -7,6 +7,8 @@
 
 from types import SimpleNamespace
 
+import pytest
+
 FOCUS_QUERY = ["dumpsys", "window", "displays"]
 HEADER = "WINDOW MANAGER DISPLAY CONTENTS (dumpsys window displays)\n"
 DISPLAY_0 = "  Display: mDisplayId=0 (organized)\n"
@@ -26,5 +28,8 @@ class FocusedShell:
     """A fake phone's shell that runs only the focus query, focused on `foreground()`."""
 
     def shell(self, args, **kwargs):
-        assert args == FOCUS_QUERY, f"Unexpected Android command: {args}"
+        if args != FOCUS_QUERY:
+            # TaktikDevice turns any Exception from the device into the InteractionError
+            # many tests expect, so only a BaseException like pytest's failure stays loud.
+            pytest.fail(f"Unexpected Android command: {args}")
         return SimpleNamespace(output=focused_dump(self.foreground()), exit_code=0)
