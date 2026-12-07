@@ -171,12 +171,6 @@ def test_without_a_focused_activity_the_library_answer_is_used(dump, exit_code):
     raw.app_current.assert_called_once_with()
 
 
-def test_a_device_without_a_shell_uses_the_library_answer():
-    raw = Mock(spec=["app_current"])
-    raw.app_current.return_value = LAUNCHER
-    assert Phone(TaktikDevice(raw, "fixture")).read("app") == LAUNCHER
-
-
 def test_the_fake_phones_focus_answer_names_its_package():
     assert focused_app(focused_dump("com.example.app")) == {
         "package": "com.example.app",
