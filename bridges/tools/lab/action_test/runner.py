@@ -188,7 +188,7 @@ def _execute_action(
     tracer.set_action_context(action_id)
     run_id = _build_run_id(action_id)
     # Resolve currentAppBefore first so the artifact context can reuse it for
-    # package resolution instead of issuing a third app_current() round-trip.
+    # package resolution instead of issuing a third foreground app round-trip.
     current_app_before = _time_phase(phase_timings, "currentAppBeforeMs", lambda: _get_current_app(bundle))
     artifact_context = (
         _time_phase(
@@ -410,9 +410,9 @@ def _resolve_artifact_context(
 
     For a persistent session (``session_context_cache`` provided) the device/app
     context is resolved once on the first capturing run and reused afterwards, so
-    later runs pay no ADB / uiautomator / app_current cost for it. The single-shot
+    later runs pay no ADB / uiautomator / foreground app cost for it. The single-shot
     bridge passes no cache and recomputes per run, but still reuses ``current_app``
-    to avoid a redundant app_current() round-trip.
+    to avoid a redundant foreground app round-trip.
     """
     session_context = None
     if session_context_cache is not None:

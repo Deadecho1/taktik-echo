@@ -70,7 +70,7 @@ class ActionArtifactContext:
 class SessionInvariantContext:
     """Device/app context that stays constant for a whole Cartography Lab session.
 
-    Resolved once (ADB / uiautomator / app_current) and reused across every run of
+    Resolved once (ADB / uiautomator / foreground app) and reused across every run of
     the same persistent session instead of being rebuilt at each action. Holds only
     session-stable fields: no run_id/action_id/mode (per-run) and no current_app
     before/after (those must stay real, see runner).
@@ -95,7 +95,7 @@ def resolve_session_invariant_context(
 ) -> SessionInvariantContext:
     """Resolve the session-stable device/app context (one ADB/uiautomator pass).
 
-    ``current_app`` lets the caller reuse an ``app_current()`` value already obtained
+    ``current_app`` lets the caller reuse a foreground app read already obtained
     (e.g. ``currentAppBefore``) so package resolution does not trigger an extra
     device round-trip.
     """
@@ -129,7 +129,7 @@ def build_artifact_context(
     """Create the filesystem context before writing XML/PNG/report files.
 
     When ``session_context`` is provided, the session-stable device/app fields are
-    reused as-is (no ADB / uiautomator / app_current call). Otherwise they are
+    reused as-is (no ADB / uiautomator / foreground app call). Otherwise they are
     resolved on the spot, reusing ``current_app`` for package resolution when given.
     """
     invariant = session_context or resolve_session_invariant_context(
