@@ -5,7 +5,7 @@ import json
 import pytest
 from PIL import Image
 
-from scripts.eval.guard_validation import GuardRun, Platform, post_key
+from scripts.eval.guard_validation import PLATFORMS, GuardRun, Platform, post_key
 from taktik.core.shared.browsing import (
     PLATFORM_ACTIONS,
     PLATFORM_WORKFLOWS,
@@ -247,6 +247,63 @@ def test_a_session_that_ends_mid_run_still_leaves_its_log(sample, tmp_path):
         "new_occurrence": "failed",
     }
     assert guard_run.steps[2]["screenshot"] == "unavailable: SessionExpired"
+
+
+def test_an_interrupted_start_is_recovered_once_and_logged(sample, tmp_path):
+    browser = sample()
+    browser.start = lambda *args, **options: (_ for _ in ()).throw(
+        PlatformError("The app lost the foreground while reading.")
+    )
+    guard_run = run(browser, tmp_path)
+    assert guard_run.outcome == "passed"
+    assert guard_run.steps[0]["interrupted_start"] == (
+        "The app lost the foreground while reading."
+    )
+
+
+def test_a_start_that_recovery_cannot_complete_fails_the_run(sample, tmp_path):
+    browser = sample()
+
+    def refuse(*args, **options):
+        raise PlatformError("Another account is logged in.")
+
+    browser.start = browser.recover = refuse
+    guard_run = run(browser, tmp_path)
+    assert guard_run.outcome == "failed"
+    assert outcomes(guard_run) == {"start": "failed"}
+    assert guard_run.steps[0]["interrupted_start"] == "Another account is logged in."
+
+
+def reacted(reaction):
+    return PostObservation(
+        "", "", "", "", platform="facebook", source_key="post", post_context=reaction
+    )
+
+
+@pytest.mark.parametrize(
+    "context,liked",
+    [
+        ({"reaction": "none"}, False),
+        ({"reaction": "like"}, True),
+        ({"reaction": "love"}, None),
+        ({"reaction": None}, None),
+        ({}, None),
+    ],
+)
+def test_facebook_reads_a_like_only_from_no_reaction_or_a_like(context, liked):
+    assert PLATFORMS["facebook"].liked(reacted(context)) is liked
+
+
+def test_facebook_removes_the_like_through_the_guarded_public_setter():
+    calls = []
+
+    class Browser:
+        def set_liked(self, observation, selected):
+            calls.append((observation, selected))
+
+    observation = reacted({"reaction": "like"})
+    PLATFORMS["facebook"].unlike(Browser(), observation)
+    assert calls == [(observation, False)]
 
 
 def test_the_log_names_posts_by_hash_only(sample, tmp_path):

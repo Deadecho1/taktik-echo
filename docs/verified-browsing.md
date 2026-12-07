@@ -16,9 +16,8 @@ It declares the shared operations (`connect`, `start`, `transition`, `observe`, 
 Enabled workflows must come from `PLATFORM_WORKFLOWS`, and `connect` checks them before it opens the phone.
 An action outside `PLATFORM_ACTIONS` is refused before the screen is read.
 An action runs only while the post on screen has the content of the observation it was decided on; otherwise that one action is discarded and browsing continues.
-Instagram, TikTok and X use this base today.
+Instagram, TikTok, X and Facebook use this base.
 Instagram and TikTok still accept an empty workflow set, which is how the logged-in account is read.
-Facebook still gates actions by occurrence identity until it moves to the same guard.
 
 `taktik.core.shared.phone_interaction.Phone` owns a single device session and uses the existing Taktik device, gesture, and keyboard helpers.
 Mutations return a result that must be checked, and uncertain execution must not be blindly retried.

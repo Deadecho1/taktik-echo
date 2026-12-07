@@ -54,12 +54,23 @@ def _x_unlike(browser, observation):
     browser.browser.set_liked(False)
 
 
+def _facebook_liked(observation):
+    # Any other reaction is neither: the run passes over a post it could not restore.
+    return {"none": False, "like": True}.get(observation.post_context.get("reaction"))
+
+
 PLATFORMS = {
     "x": Platform(
         browser="taktik.core.social_media.x.services.browsing:XBrowser",
         package="com.twitter.android",
         liked=lambda observation: observation.post_context["engagement"]["liked"],
         unlike=_x_unlike,
+    ),
+    "facebook": Platform(
+        browser="taktik.core.social_media.facebook.services.browsing:FacebookBrowser",
+        package="com.facebook.katana",
+        liked=_facebook_liked,
+        unlike=lambda browser, observation: browser.set_liked(observation, False),
     ),
 }
 
@@ -89,7 +100,7 @@ class GuardRun:
         try:
             self._step(
                 "start",
-                lambda: self.browser.start(account, workflow, target, **start_options),
+                lambda: self._started(account, workflow, target, start_options),
             )
             source = self._step("observe", self._unliked_post)
             current = self._step("new_occurrence", lambda: self._recovered(source))
@@ -101,6 +112,14 @@ class GuardRun:
         except BaseException as error:  # noqa: BLE001 - the run log must name any stop
             self.failure = f"{type(error).__name__}: {error}"
             self._keep_failure_screen()
+
+    def _started(self, account, workflow, target, start_options):
+        """Start; an interrupted start gets the one explicit recovery its browser documents."""
+        try:
+            self.browser.start(account, workflow, target, **start_options)
+        except PlatformError as error:
+            self._detail = {"interrupted_start": str(error)}
+            self.browser.recover()
 
     @property
     def outcome(self):
