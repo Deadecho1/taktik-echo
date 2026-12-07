@@ -179,7 +179,11 @@ def test_a_library_answer_that_names_no_activity_is_an_interaction_error():
     ids=["same-package", "another-package"],
 )
 def test_a_fully_qualified_activity_is_kept_as_android_printed_it(activity):
-    assert ForegroundApp.named("com.twitter.android", activity).activity == activity
+    assert ForegroundApp("com.twitter.android", activity).activity == activity
+
+
+def test_a_short_activity_name_is_expanded_against_the_package():
+    assert ForegroundApp("com.facebook.katana", ".LoginActivity") == FACEBOOK
 
 
 def test_the_fake_phones_focus_answer_names_its_package():

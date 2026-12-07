@@ -42,7 +42,7 @@ class InspectionReplay(SearchReplay):
         if what == "screen_reader_hierarchy":
             return self.xml
         if what == "app":
-            return ForegroundApp.named(self.package, ".MainActivity")
+            return ForegroundApp(self.package, ".MainActivity")
         if what == "screenshot":
             self.capture_count += 1
             if self.capture_error:

@@ -30,12 +30,9 @@ class ForegroundApp:
     package: str
     activity: str
 
-    @classmethod
-    def named(cls, package, activity):
-        """The app as Android names it, with a short activity name expanded."""
-        if activity.startswith("."):
-            activity = package + activity
-        return cls(package, activity)
+    def __post_init__(self):
+        if self.activity.startswith("."):
+            object.__setattr__(self, "activity", self.package + self.activity)
 
 
 def focused_app(window_displays):
@@ -45,4 +42,4 @@ def focused_app(window_displays):
     """
     display = _DEFAULT_DISPLAY.search(window_displays)
     focused = display and _FOCUSED_ACTIVITY.search(display.group())
-    return ForegroundApp.named(**focused.groupdict()) if focused else None
+    return ForegroundApp(**focused.groupdict()) if focused else None

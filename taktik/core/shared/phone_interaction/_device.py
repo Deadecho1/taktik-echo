@@ -96,7 +96,7 @@ class TaktikDevice:
     def _library_app(self):
         answer = self._call("app_current")
         try:
-            return ForegroundApp.named(answer["package"], answer["activity"])
+            return ForegroundApp(answer["package"], answer["activity"])
         except (KeyError, TypeError) as error:
             raise InteractionError(
                 f"The library named no foreground app: {answer!r}"
