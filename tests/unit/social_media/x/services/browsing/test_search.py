@@ -629,6 +629,21 @@ def test_browser_rejects_invalid_tab_before_touching_phone(workflow, tab):
     assert not replay.events
 
 
+@pytest.mark.parametrize("workflow,target", [("following", ""), ("for_you", "stars")])
+def test_unavailable_workflow_transition_is_an_unsupported_refusal(workflow, target):
+    replay = SearchReplay()
+    browser = XBrowser(replay.phone, {"for_you", "search"})
+    browser.start("fixture_owner", "for_you")
+    events = list(replay.events)
+    with pytest.raises(XError) as refused:
+        browser.transition(workflow, target)
+    assert type(refused.value) is XError
+    assert str(refused.value) == "Unavailable X workflow."
+    assert refused.value.result.status == Status.UNSUPPORTED
+    assert refused.value.result.detail == "Unavailable X workflow."
+    assert replay.events == events
+
+
 def test_recovery_labels_the_verified_context_after_invalid_search():
     replay = SearchReplay()
     browser = XBrowser(replay.phone, {"for_you", "search"})

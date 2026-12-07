@@ -3,7 +3,6 @@
 import re
 
 from taktik.core.shared.browsing import ActionResult, FeedEmpty, PostObservation
-from taktik.core.shared.phone_interaction._session import Result, Status
 from taktik.core.shared.platform_browser import PlatformBrowser
 
 from .engagement import available_actions
@@ -193,7 +192,7 @@ class XBrowser(PlatformBrowser):
         if not self.browsing_valid:
             raise XError("X browsing context was lost; restart account verification.")
         if workflow not in self.enabled or (workflow != "search" and target):
-            raise XError("Unavailable X workflow.", result=Result(Status.UNSUPPORTED))
+            raise XError.unsupported("Unavailable X workflow.")
         if (workflow, target, search_tab) != (
             self.workflow,
             self.target,

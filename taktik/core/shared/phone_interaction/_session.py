@@ -37,6 +37,11 @@ class InteractionError(RuntimeError):
         super().__init__(message)
         self.result = result or Result(Status.FAILED, detail=message)
 
+    @classmethod
+    def unsupported(cls, message):
+        """Refuse an operation that is unsupported here, with the message as detail."""
+        return cls(message, result=Result(Status.UNSUPPORTED, detail=message))
+
 
 class InteractionCancelled(KeyboardInterrupt):
     """Escapes upstream recovery loops that catch Exception and retry."""
