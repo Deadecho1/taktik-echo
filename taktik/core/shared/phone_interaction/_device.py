@@ -8,9 +8,9 @@ from taktik.core.shared.behavior.tap import (
     free_tap_zone,
     sample_tap_point,
 )
+from taktik.core.shared.device.app_inspection import current_app
 from taktik.core.shared.device.facade import BaseDeviceFacade
 
-from ._foreground import focused_app
 from ._session import InteractionError, Result, Status, _ExecutionAborted
 
 
@@ -48,9 +48,16 @@ class TaktikDevice:
 
     def _call(self, method, *args, **kwargs):
         self.phone._check()
-        function = getattr(self._raw, method, None)
-        if not callable(function):
+        self._require_support(method)
+        return self._uncertain_on_error(
+            method, getattr(self._raw, method), *args, **kwargs
+        )
+
+    def _require_support(self, method):
+        if not callable(getattr(self._raw, method, None)):
             raise NotImplementedError(f"Device does not support {method}.")
+
+    def _uncertain_on_error(self, method, function, *args, **kwargs):
         try:
             value = function(*args, **kwargs)
             if value is False:
@@ -89,16 +96,9 @@ class TaktikDevice:
         raise NotImplementedError(f"Unknown phone read: {what}")
 
     def _foreground_app(self):
-        # The library falls back to task order on Android 13 and later, which
-        # can name an app that is behind the focused one.
-        return focused_app(self._window_displays()) or self._call("app_current")
-
-    def _window_displays(self):
-        try:
-            return self.shell(["dumpsys", "window", "displays"])
-        except (InteractionError, NotImplementedError):
-            # The library read that follows raises again for an ended session.
-            return ""
+        self.phone._check()
+        self._require_support("app_current")
+        return self._uncertain_on_error("app_current", current_app, self._raw)
 
     def command(self, name, value):
         if name == "home":
