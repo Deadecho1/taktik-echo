@@ -1,4 +1,3 @@
-import io
 import re
 
 from taktik.core.shared.browsing import (
@@ -7,18 +6,28 @@ from taktik.core.shared.browsing import (
     PlatformError,
     PostObservation,
 )
+from taktik.core.shared.native_browser_steps import capture_frames, launch
 from taktik.core.shared.phone_interaction._session import Result, Status
 from taktik.core.shared.platform_browser import PlatformBrowser
 from taktik.core.shared.ui.geometry import bounds, nodes, text_of
 from taktik.core.social_media.tiktok.ui.posts import (
+    CAPTION_COLLAPSE,
+    FAVORITE_STATE_BUTTON,
+    HEADER_SEARCH_ICON,
     PACKAGE,
+    PHOTO_CAPTION_SHEET,
+    SURVEY_PANELS,
+    UNFOLLOW_CONFIRMATION,
     caption_prefix,
     catalogs,
+    engaged,
     excluded_content,
     photo_layout,
+    profile_button_selectors,
     read_photo_caption,
     read_post,
     same_post,
+    survey_button,
     unlabeled_for_you_card_bounds,
 )
 
@@ -117,7 +126,7 @@ class TikTok(PlatformBrowser):
         if (
             reference
             and reference.media_type == "photo"
-            and nodes(root, ['//*[@resource-id="com.zhiliaoapp.musically:id/snd"]'])
+            and nodes(root, [PHOTO_CAPTION_SHEET])
         ):
             return read_photo_caption(root, reference, self.width, self.height)
         return self._position(read_post(root, self.width, self.height))
@@ -210,15 +219,7 @@ class TikTok(PlatformBrowser):
 
     def start(self, username, workflow, target=""):
         try:
-            self.phone.command("launch", PACKAGE).require()
-            for attempt in range(10):
-                try:
-                    self.snapshot()
-                    break
-                except PlatformError:
-                    if attempt == 9:
-                        raise
-                    self.sleep(0.3)
+            launch(self, PACKAGE)
             self.go_tab("profile_tab")
             if self._profile_handle().casefold() != username.casefold():
                 raise PlatformError(
@@ -312,10 +313,7 @@ class TikTok(PlatformBrowser):
         if not query.strip():
             raise PlatformError("Search needs a nonempty query.")
         self.go_tab("home_tab")
-        # The English 47.0.3 header magnifier has no accessibility label.
-        search = NAVIGATION_SELECTORS.search_button + [
-            '//*[@resource-id="com.zhiliaoapp.musically:id/k_8"]'
-        ]
+        search = NAVIGATION_SELECTORS.search_button + [HEADER_SEARCH_ICON]
         self.tap(self._one(self.snapshot(), search))
         field = self._one(self.snapshot(), SEARCH_SELECTORS.search_input)
         resource_id = field.get("resource-id")
@@ -387,17 +385,7 @@ class TikTok(PlatformBrowser):
             "It's because this video is": "reason",
         }
         panels = []
-        for panel in nodes(
-            root,
-            [
-                (
-                    f'//*[@package="{PACKAGE}"]'
-                    '[@class="androidx.compose.ui.platform.ComposeView"'
-                    " or self::androidx.compose.ui.platform.ComposeView]/*"
-                )
-            ],
-            (0, 0, self.width, self.height),
-        ):
+        for panel in nodes(root, [SURVEY_PANELS], (0, 0, self.width, self.height)):
             for child in panel:
                 if text_of(child) in headings:
                     panels.append((headings[text_of(child)], panel))
@@ -408,16 +396,7 @@ class TikTok(PlatformBrowser):
     def _survey_buttons(self, panel, label):
         if panel is None:
             return []
-        return nodes(
-            panel,
-            [
-                (
-                    f'.//*[@text="{label}"]/parent::*'
-                    f'[@package="{PACKAGE}"][@clickable="true"]'
-                )
-            ],
-            bounds(panel),
-        )
+        return nodes(panel, [survey_button(label)], bounds(panel))
 
     def _survey_click(self, panel, label, ready):
         buttons = self._survey_buttons(panel, label)
@@ -498,16 +477,8 @@ class TikTok(PlatformBrowser):
                 )
                 self.photo_position = view
             frames = list(previous.frames) if previous else []
-            for index in range(
-                1 if view.media_type == "photo" else min(frame_count, 6)
-            ):
-                if index:
-                    self.phone.wait(interval, purpose="frame")
-                image = self.phone.read("screenshot").crop(view.crop).convert("RGB")
-                image.thumbnail((1024, 1024))
-                buffer = io.BytesIO()
-                image.save(buffer, format="JPEG", quality=80)
-                frames.append(buffer.getvalue())
+            count = 1 if view.media_type == "photo" else min(frame_count, 6)
+            frames += capture_frames(self.phone, view.crop, count, interval)
             after = self._view()
             if after.identity != view.identity or after.slide_index != view.slide_index:
                 raise PlatformError("The TikTok post changed during frame capture.")
@@ -613,10 +584,7 @@ class TikTok(PlatformBrowser):
     def _close_caption(self):
         if self.caption_open:
             try:
-                collapse = nodes(
-                    self.snapshot(),
-                    ['//*[contains(@resource-id, ":id/tv_toggle")][@text="less"]'],
-                )
+                collapse = nodes(self.snapshot(), [CAPTION_COLLAPSE])
                 if len(collapse) == 1:
                     self.tap(collapse[0])
                 else:
@@ -661,36 +629,6 @@ class TikTok(PlatformBrowser):
                 f"Could not advance TikTok ({type(error).__name__})."
             ) from error
 
-    @staticmethod
-    def _engaged(button, action):
-        label = button.get("content-desc", "").casefold()
-        if action == "like" and (label.startswith(("unlike", "liked"))):
-            return True
-        if action == "save" and label.startswith("remove from favour"):
-            return True
-        if action == "save" and label.startswith("remove from favor"):
-            return True
-        if any(
-            n.get("selected") == "true" or n.get("checked") == "true"
-            for n in button.iter()
-        ):
-            return True
-        invitation = (
-            label.startswith("like video")
-            if action == "like"
-            else label.startswith(
-                (
-                    "add to favor",
-                    "add to favour",
-                    "add or remove this video from favor",
-                    "add or remove this video from favour",
-                )
-            )
-        )
-        if invitation and any(n.get("selected") == "false" for n in button.iter()):
-            return False
-        raise PlatformError("TikTok's current engagement state is not verifiable.")
-
     def _toggle(self, action, observation):
         _, engagement, _, _, state = catalogs()
         selectors = (
@@ -700,50 +638,30 @@ class TikTok(PlatformBrowser):
                 + state.video_already_liked
             )
             if action == "like"
-            else (
-                engagement.favorite_button
-                + [
-                    '//*[starts-with(@content-desc, "Add or remove this video from Favorites") or starts-with(@content-desc, "Remove from Favorites") or starts-with(@content-desc, "Remove from Favourites")]'
-                ]
-            )
+            else engagement.favorite_button + [FAVORITE_STATE_BUTTON]
         )
         view = self._current(observation, expanded=True)
         button = self._one(view.root, selectors)
-        if self._engaged(button, action):
+        if engaged(button, action):
             return
         self.tap(button)
         for _ in range(3):
             current = self._current(observation, expanded=True)
-            if self._engaged(self._one(current.root, selectors), action):
+            if engaged(self._one(current.root, selectors), action):
                 return
             self.sleep(0.4)
         message = "TikTok did not confirm the engagement action."
         raise PlatformError(message, result=Result(Status.UNCERTAIN, detail=message))
-
-    @staticmethod
-    def _profile_button_selectors(selectors, labels):
-        predicate = " or ".join(
-            f'normalize-space(@text)="{label}" or normalize-space(@content-desc)="{label}"'
-            for label in labels
-        )
-        return [
-            selector + f"[{predicate}]"
-            for selector in [
-                *selectors,
-                '//*[@resource-id="com.zhiliaoapp.musically:id/fmp"]',
-                '//*[@clickable="true"]',
-            ]
-        ]
 
     def _follow(self, action, observation):
         from taktik.core.social_media.tiktok.ui.selectors.surfaces.profile import (
             PROFILE_SELECTORS,
         )
 
-        follow_selectors = self._profile_button_selectors(
+        follow_selectors = profile_button_selectors(
             PROFILE_SELECTORS.follow_button, ("Follow", "Follow back")
         )
-        following_selectors = self._profile_button_selectors(
+        following_selectors = profile_button_selectors(
             PROFILE_SELECTORS.following_button, ("Following", "Friends")
         )
         handle = self._open_author(observation)
@@ -755,17 +673,8 @@ class TikTok(PlatformBrowser):
                 if action == "follow":
                     return
                 self.tap(self._one(root, following_selectors))
-                confirmation = nodes(
-                    self.snapshot(),
-                    ['//*[@text="Unfollow"]', '//*[@content-desc="Unfollow"]'],
-                )
-                if confirmation:
-                    self.tap(
-                        self._one(
-                            self.snapshot(),
-                            ['//*[@text="Unfollow"]', '//*[@content-desc="Unfollow"]'],
-                        )
-                    )
+                if nodes(self.snapshot(), UNFOLLOW_CONFIRMATION):
+                    self.tap(self._one(self.snapshot(), UNFOLLOW_CONFIRMATION))
             else:
                 if len(follow) != 1 or text_of(follow[0]).strip() not in (
                     "Follow",

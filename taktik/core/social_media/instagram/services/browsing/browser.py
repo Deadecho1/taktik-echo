@@ -1,16 +1,22 @@
 import hashlib
-import io
 import re
 from contextlib import suppress
 from datetime import datetime, timezone
 
 from taktik.core.shared.browsing import PlatformError, PostObservation
+from taktik.core.shared.native_browser_steps import capture_frames, launch
 from taktik.core.shared.phone_interaction._session import Result, Status
 from taktik.core.shared.platform_browser import PlatformBrowser
 from taktik.core.shared.ui.geometry import bounds, nodes, text_of
 from taktik.core.social_media.instagram.services.browsing.framing import HomeScroll
 from taktik.core.social_media.instagram.ui.posts import (
+    FOLLOWING_LABEL,
+    GRID_CARD_MEDIA,
+    NOT_FOLLOWING_LABELS,
     PACKAGE,
+    POST_MENU_CONTROLS,
+    UNFOLLOW_CONFIRMATION,
+    menu_choice,
     read_post,
     read_scrolled_post_time,
     resource,
@@ -126,14 +132,7 @@ class SearchWorkflow(GridWorkflow):
         ).require()
 
     def _tiles(self, app, root):
-        cards = nodes(
-            root,
-            [
-                resource("grid_card_layout_container")
-                + f'//*[@resource-id="{PACKAGE}:id/media_container"]'
-            ],
-            (0, 0, app.width, app.height),
-        )
+        cards = nodes(root, [GRID_CARD_MEDIA], (0, 0, app.width, app.height))
         return cards or super()._tiles(app, root)
 
     def enter(self, app, target):
@@ -285,15 +284,7 @@ class Instagram(PlatformBrowser):
         )
 
     def start(self, username, workflow, target=""):
-        self.phone.command("launch", PACKAGE).require()
-        for attempt in range(10):
-            try:
-                self.snapshot()
-                break
-            except PlatformError:
-                if attempt == 9:
-                    raise
-                self.sleep(0.3)
+        launch(self, PACKAGE)
         self.go_tab("profile_tab")
         if self._active_username().casefold() != username.casefold():
             raise PlatformError(
@@ -337,14 +328,7 @@ class Instagram(PlatformBrowser):
                     "The post changed while gathering additional observations."
                 )
             frames = list(previous.frames) if previous else []
-            for index in range(frame_count):
-                if index:
-                    self.phone.wait(interval, purpose="frame")
-                image = self.phone.read("screenshot").crop(view.crop).convert("RGB")
-                image.thumbnail((1024, 1024))
-                buffer = io.BytesIO()
-                image.save(buffer, format="JPEG", quality=80)
-                frames.append(buffer.getvalue())
+            frames += capture_frames(self.phone, view.crop, frame_count, interval)
             after = self._view()
             baseline = PostObservation(
                 view.username, view.caption, view.identity, self.workflow
@@ -458,21 +442,7 @@ class Instagram(PlatformBrowser):
         self.expanded = True
 
     def _open_post_menu(self, view):
-        controls = nodes(
-            view.root,
-            [
-                resource(name)
-                for name in (
-                    "media_option_button",
-                    "row_feed_button_more",
-                    "clips_more_action",
-                    "clips_ufi_more_button_component",
-                    "more_button",
-                )
-            ]
-            + ['//*[@content-desc="More options"]'],
-            view.crop,
-        )
+        controls = nodes(view.root, POST_MENU_CONTROLS, view.crop)
         if len(controls) != 1:
             raise PlatformError("No unambiguous menu control for the observed post.")
         self.tap(controls[0])
@@ -528,13 +498,7 @@ class Instagram(PlatformBrowser):
         submitted = False
         try:
             sheet = self._open_post_menu(view)
-            choices = nodes(
-                sheet,
-                [
-                    f'.//*[@text="{label}" or @content-desc="{label}"]'
-                    for label in labels
-                ],
-            )
+            choices = nodes(sheet, [menu_choice(label) for label in labels])
             choices = [
                 n
                 for n in choices
@@ -556,9 +520,7 @@ class Instagram(PlatformBrowser):
             self.tap(choices[0])
             self.sleep(0.5)
             if name == "unfollow":
-                confirm = nodes(
-                    self.snapshot(), ['//*[@text="Unfollow" and @clickable="true"]']
-                )
+                confirm = nodes(self.snapshot(), [UNFOLLOW_CONFIRMATION])
                 if len(confirm) == 1:
                     self.tap(confirm[0])
             if name == "not_interested":
@@ -739,9 +701,9 @@ class Instagram(PlatformBrowser):
             if len(buttons) != 1:
                 raise PlatformError("The profile's following control is unavailable.")
             label = text_of(buttons[0]).strip().lower()
-            if label in ("follow", "follow back"):
+            if label in NOT_FOLLOWING_LABELS:
                 return
-            if label != "following":
+            if label != FOLLOWING_LABEL:
                 raise PlatformError(
                     "The profile is not in a confirmed following state."
                 )

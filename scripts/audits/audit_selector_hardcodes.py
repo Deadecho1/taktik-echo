@@ -2,7 +2,8 @@
 
 The rule is intentionally conservative: selectors belong in
 ``social_media/<platform>/ui/selectors/**`` or ``ui/language.py`` (``threads/ui``
-for Threads). This script flags new literal XPath/uiautomator selector signatures
+for Threads), or in the verified browsing readers ``ui/posts.py`` of Instagram and
+TikTok. This script flags new literal XPath/uiautomator selector signatures
 in runtime code while allowlisting the legacy hotspots that still need dedicated
 cleanup lots.
 
@@ -162,6 +163,12 @@ NON_RUNTIME_SIGNATURES = (
 )
 
 
+#: The verified browsing readers (docs/verified-browsing.md) parse the dump of the post on screen
+#: with their own XPath and read English labels only, like the X and Facebook readers this audit
+#: does not scan. Their browsers under `services/browsing/` hold no selector.
+VERIFIED_READERS = ("instagram/ui/posts.py", "tiktok/ui/posts.py")
+
+
 def iter_python_files() -> Iterable[Path]:
     for scan_root in SCAN_ROOTS:
         for path in scan_root.rglob("*.py"):
@@ -173,6 +180,8 @@ def iter_python_files() -> Iterable[Path]:
             if path.name == "language.py" and "ui" in relative_parts:
                 continue
             if "ui" in relative_parts and "selectors" in relative_parts:
+                continue
+            if f"{scan_root.name}/{'/'.join(relative_parts)}" in VERIFIED_READERS:
                 continue
             # Threads keeps its whole catalog in `threads/ui/` (no `selectors/` subpackage).
             if scan_root.name == "threads" and relative_parts[0] == "ui":
