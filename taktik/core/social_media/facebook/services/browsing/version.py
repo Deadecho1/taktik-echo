@@ -1,8 +1,12 @@
 """The production build boundary, shared by capture and navigation."""
 
-from taktik.core.shared.phone_interaction import AppInfo, InteractionError
-
-from ...ui.constants import PACKAGE, VERSION_CODE, VERSION_NAME
+from taktik.core.shared.phone_interaction._apps import AppInfo
+from taktik.core.shared.phone_interaction._session import InteractionError
+from taktik.core.social_media.facebook.ui.constants import (
+    PACKAGE,
+    VERSION_CODE,
+    VERSION_NAME,
+)
 
 
 class FacebookError(InteractionError):

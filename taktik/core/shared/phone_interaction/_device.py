@@ -32,11 +32,9 @@ class TaktikDevice:
         Keyboard.require_installed(serial)
 
         from taktik.cli.hosts.selector_platforms import register_selector_platforms
-        from taktik.cli.support.language import set_language
         from taktik.core.shared.device.manager import DeviceManager
 
         register_selector_platforms()
-        set_language("en")
         manager = DeviceManager(serial)
         if not manager.connect():
             raise InteractionError(

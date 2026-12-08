@@ -163,3 +163,31 @@ def reel_tail(row, body, viewport, overlays):
         ),
         owner=owner,
     )
+
+
+def retained_modules(before, after, kind, span_count):
+    """Yield the key and span pairs of each `kind` module shown once on both screens.
+
+    Every span stays visible and keeps its columns, so only its vertical move is left to verify.
+    """
+    if (
+        before.viewport is None
+        or before.viewport != after.viewport
+        or before.overlays != after.overlays
+        or before.size != after.size
+    ):
+        return
+    for previous in before.navigation_modules:
+        if previous.key[0] != kind:
+            continue
+        matches = [m for m in after.navigation_modules if m.key == previous.key]
+        if len(matches) != 1:
+            continue
+        if len(previous.spans) != span_count or len(matches[0].spans) != span_count:
+            continue
+        pairs = list(zip(previous.spans, matches[0].spans))
+        if all(
+            old.visible and new.visible and old.bounds[0::2] == new.bounds[0::2]
+            for old, new in pairs
+        ):
+            yield previous.key, pairs

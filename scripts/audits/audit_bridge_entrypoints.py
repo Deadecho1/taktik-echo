@@ -16,6 +16,8 @@ Refused:
 - the app's `PLATFORM_BRIDGES` (`electron/utils/paths.ts`) differing from the manifest, platform
   by platform.
 
+The app's files are read only when its checkout is found (`app_checkout.py`).
+
     python scripts/audits/audit_bridge_entrypoints.py
 """
 
@@ -24,12 +26,10 @@ from __future__ import annotations
 import ast
 import json
 import re
-import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-CORE = Path(__file__).resolve().parents[2]
-APP = CORE.parent / "app"
+from app_checkout import APP, CORE, not_checked, read_app_file
 
 MANIFEST_NAME = "bridges.manifest.json"
 MANIFEST_PATH = CORE / "bridges" / MANIFEST_NAME
@@ -66,12 +66,17 @@ def load_sources() -> Sources:
         if "__pycache__" not in path.parts
     }
     build_files = {
-        (path.relative_to(CORE.parent).as_posix()): path.read_text(encoding="utf-8-sig")
+        _build_label(path): path.read_text(encoding="utf-8-sig")
         for path in BUILD_FILES
         if path.is_file()
     }
-    app_paths = APP_PATHS.read_text(encoding="utf-8-sig") if APP_PATHS.is_file() else None
-    return Sources(manifest, bridge_files, build_files, app_paths)
+    return Sources(manifest, bridge_files, build_files, read_app_file(APP_PATHS))
+
+
+def _build_label(path: Path) -> str:
+    if path.is_relative_to(CORE):
+        return f"core/{path.relative_to(CORE).as_posix()}"
+    return f"app/{path.relative_to(APP).as_posix()}"
 
 
 def module_file(module: str) -> str:
@@ -170,7 +175,7 @@ def app_platform_bridges(text: str) -> dict[str, list[str]] | None:
 
 def check_app_list(sources: Sources) -> list[str]:
     if sources.app_paths is None:
-        return [f"{APP_PATHS} not found: the app list is not checked"]
+        return []
     groups = app_platform_bridges(sources.app_paths)
     if groups is None:
         return ["PLATFORM_BRIDGES not found in electron/utils/paths.ts"]
@@ -206,7 +211,8 @@ def main() -> int:
         for finding in findings:
             print(f" - {finding}")
         return 1
-    print(f"Bridge entrypoints OK ({count} bridges on {ENTRY_HELPER}, lists = manifest)")
+    app_list = "lists = manifest" if sources.app_paths is not None else not_checked("its list")
+    print(f"Bridge entrypoints OK ({count} bridges on {ENTRY_HELPER}, {app_list})")
     return 0
 
 

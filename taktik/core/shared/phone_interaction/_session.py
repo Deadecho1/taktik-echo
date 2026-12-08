@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from taktik.core.shared.behavior.session_state import BehaviorSessionState
-from taktik.core.shared.telemetry import emit_step
+from taktik.core.shared.telemetry.sink import emit_step
 
 
 class Status(str, Enum):

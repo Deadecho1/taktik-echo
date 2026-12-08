@@ -26,11 +26,10 @@ from __future__ import annotations
 import json
 import re
 import sys
-from pathlib import Path
 
-CORE = Path(__file__).resolve().parents[2]
+from app_checkout import APP, CORE
+
 ROOT = CORE.parent
-APP = ROOT / "app"
 
 sys.path.insert(0, str(CORE))
 sys.path.insert(0, str(CORE / "scripts" / "audits"))

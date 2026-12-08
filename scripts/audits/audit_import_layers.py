@@ -237,6 +237,11 @@ EXCEPTIONS: dict[tuple[str, str], tuple[int, str]] = {
     ("shared-below-transverse", "taktik/core/shared/diagnostics/foreground_guard.py"): (
         1, "The foreground guard asks the clone package map whether the app in front is still the "
            "run's platform: the same data as `app_inspection.py`, the same way out."),
+    ("core-no-host", "taktik/core/shared/phone_interaction/_device.py"): (
+        1, "`TaktikDevice.connect` is the entry of the verified browsing consumers, which run neither the CLI "
+           "nor a bridge: like those hosts, it registers the Instagram and TikTok selector catalogues before "
+           "the device manager applies their version overrides, and it borrows the CLI's registration to do so. "
+           "A registration the consumer hands to `Phone.connect` removes the entry."),
     ("actions-no-workflows", "taktik/core/social_media/instagram/actions/__init__.py"): (
         1, "The package's deprecated `InstagramActions` (a public name of `taktik.core.social_media.instagram`) "
            "wraps `ModernInstagramActions`, which lives with the automation it serves "

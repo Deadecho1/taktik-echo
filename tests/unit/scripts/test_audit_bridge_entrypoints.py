@@ -1,5 +1,7 @@
 """The bridge entry audit: every bridge on `run_bridge_main`, one config source, lists = manifest."""
 import sys
+
+import pytest
 from unit.paths import CORE
 
 sys.path.insert(0, str(CORE / "scripts/audits"))
@@ -28,8 +30,15 @@ def _sources(**files):
     )
 
 
-def test_the_real_tree_is_clean():
-    assert audit.audit(audit.load_sources()) == []
+def test_the_real_engine_is_clean():
+    sources = audit.load_sources()
+    sources.app_paths = None
+    assert audit.audit(sources) == []
+
+
+@pytest.mark.requires_app
+def test_the_app_list_is_the_manifest():
+    assert audit.check_app_list(audit.load_sources()) == []
 
 
 def test_a_clean_fake_tree_is_clean():
@@ -67,6 +76,12 @@ def test_a_build_list_written_by_hand_is_refused():
     findings = audit.audit(sources)
     assert "core/taktik_launcher.spec does not read bridges.manifest.json" in findings
     assert any("names bridges by hand: ['bridges.tiktok.x']" in f for f in findings)
+
+
+def test_without_the_app_its_list_is_left_out():
+    sources = _sources()
+    sources.app_paths = None
+    assert audit.audit(sources) == []
 
 
 def test_the_app_list_is_compared_platform_by_platform():
