@@ -267,7 +267,124 @@ An inspection that ends on another post still invalidates browsing, because that
 
 ## Milestone 1: Foundation
 
-Not started.
+The pinned build is Reddit `2026.48.2` (`2648040`), read on 2026-12-07 from the Galaxy A06 (SM-A065F), Android 16, 720 x 1600, three-button navigation, English (United States).
+The phone reports the launcher entry `launcher.default`, an alias of `com.reddit.launch.main.MainActivity`, both when it resolves the launcher and as the focused activity while Reddit runs.
+No item of this milestone depends on rare content, so none needs a search budget.
+
+Tests:
+
+- `tests/unit/social_media/reddit/test_fixtures.py`
+- `tests/unit/social_media/reddit/test_replay.py`
+- `tests/unit/social_media/reddit/test_rescaling.py`
+- `tests/unit/social_media/reddit/ui/test_constants.py`
+- `tests/unit/social_media/reddit/services/browsing/test_version.py`
+- `tests/unit/social_media/reddit/test_app_catalog.py`
+- `tests/unit/shared/device/test_app_primitives.py`
+- `tests/unit/scripts/lab/test_reddit_capture.py`
+- `tests/unit/social_media/reddit/test_device_independence.py`
+- `tests/unit/scripts/build/test_verify_browsing_distribution.py`
+- `tests/unit/social_media/reddit/test_ci_wiring.py`
+
+Only the device run below needs the phone; every other item has no device behavior of its own, so `passing` is its final status.
+
+### Fixtures and their manifest
+
+- [x] `passing` The manifest pins the package, the launcher activity, the build and the screen size read from the capture phone.
+- [x] `passing` The manifest lists exactly the fixture files, and each file matches its SHA-256.
+- [x] `passing` Each fixture records the hash of its raw capture in local storage and is marked anonymized and not synthetic.
+- [x] `passing` Each fixture shows only Reddit and the system bars, and spans the captured screen.
+- [x] `passing` The account name and every community name are fixture values.
+- [x] `passing` The status bar shows no notification and no real time.
+
+### Replay harness
+
+The harness is test code: `tests/unit/social_media/reddit/replay.py`.
+
+- [x] `passing` At the captured size, a capture is read through the real `Phone` unchanged.
+- [x] `passing` The foreground app is the captured package and launcher activity.
+- [x] `passing` The installed build is the captured build, read without launching anything.
+- [x] `passing` Another version name, another version code, or a missing app is answered as such.
+- [x] `passing` A scroll over the feed plays the capture it leads to, at every replayed size.
+- [x] `passing` Every read reports the replayed screen size: the hierarchy, the size and the screenshot.
+- [x] `passing` Closing the session sends only the Home key.
+
+### Rescaling transform
+
+The transform is test code: `tests/unit/shared/rescaled_screens.py`.
+The replayed sizes are the captured 720 x 1600 (20:9), a smaller 540 x 1170 and a larger 1440 x 3120 (both 19.5:9).
+
+- [x] `passing` Rescaling to the captured size changes nothing.
+- [x] `passing` Text, classes, resource IDs, flags and nesting stay as captured.
+- [x] `passing` Every bound is scaled on its own axis, to the nearest pixel.
+- [x] `passing` The full screen and the system bars stay on the screen edges.
+- [x] `passing` Shared edges stay shared, and no two edges swap order.
+
+### Pinned build and version guard
+
+- [x] `passing` `ui/constants.py` pins the package, the launcher activity and the build of the fixtures.
+- [x] `passing` `RedditError` is an `InteractionError`.
+- [x] `passing` The pinned build is accepted, and the check sends no input.
+- [x] `passing` Another version name, another version code, or a missing app is refused with an error that names the required build, and the check sends no input.
+- [x] `passing` After a refusal, every later check of that guard is refused with "close the session", even when the pinned build is back.
+- [x] `passing` An interrupted check also ends verification for that guard.
+- [x] `passing` A new guard checks the build again.
+
+### App catalog
+
+- [x] `passing` The catalog entry `reddit` names the captured package and launcher activity, with the launch and stop waits of Facebook.
+- [x] `passing` Reddit has one package and no variant, and the catalog lists it after Facebook.
+
+### Capture script
+
+`scripts/lab/reddit_capture.py`, on the capture session `scripts/lab/pinned_capture.py` that it shares with `scripts/lab/facebook_capture.py`.
+
+- [x] `passing` A session checks the reservation, records its cleanup, and releases the account and device locks, also after an interruption.
+- [x] `passing` A cleanup failure does not hide the interruption that ended the session.
+- [x] `passing` A snapshot stores the hierarchy and the screenshot, and records the label, the size and the build.
+- [x] `passing` The record names the Git revision and hashes the Reddit sources and the capture script.
+- [x] `passing` A wrong build is refused before the session is handed over, and nothing is stored.
+- [x] `passing` A build change mid-capture refuses the snapshot, stores nothing, and refuses every later snapshot.
+- [x] `passing` A label that is not a plain file stem is refused.
+- [x] `passing` A session without a finite deadline or an account lock is refused before it connects.
+
+### Device independence
+
+- [x] `passing` The check finds a captured dimension written as a number or inside text.
+- [x] `passing` The foundation modules exist, so the check never passes on missing code.
+- [x] `passing` No production Reddit code holds the captured width or height.
+
+### Distribution and CI
+
+- [x] `passing` Both distributions carry the Reddit code, and a missing or stale Reddit file fails the distribution gate.
+- [x] `passing` The browsing workflow runs the Reddit tests on Python 3.10 and 3.14.
+- [x] `passing` Ruff checks and formats the Reddit code, the capture script, the Reddit tests and the rescaling transform.
+
+### Device run
+
+The physical run is one capture session through `scripts/lab/reddit_capture.py` on the Galaxy A06, from a freshly started app.
+A local script stops Reddit, opens the session, launches Reddit through the catalog entry `launcher.default`, waits until the Home feed is in the hierarchy, and takes one snapshot.
+It sends no tap and no gesture.
+It enters no text, so it never selects Taktik Keyboard, and the cleanup still restores the phone's own keyboard (the `keyboard_restore` event in `result.json`).
+Screenshots and run logs are local, under `tests/smoke/reddit-plan/1-foundation/run-04/`; runs 01 to 03 are kept next to it.
+
+- [x] `validated on device` The session accepts the pinned build, records Home, closes clean and releases its locks.
+  Run 04, on 2026-12-08, commit 87a42396: the build check passed, Reddit opened through `launcher.default` and was named as the focused activity, Home showed posts, cleanup succeeded, its keyboard restore included, and both locks were free afterwards; 18.6 s.
+
+Runs that did not pass, kept as failed:
+
+- Runs 01 and 03: the phone had no internet, so Home never loaded within the wait and the snapshot shows the loading screen.
+  Every other step passed.
+- Run 02: the phone was being connected to Wi-Fi while the run waited, so Settings was in front and the snapshot shows the Wi-Fi password screen.
+  The run sent no input there; its cleanup pressed Home.
+
+### What the captures showed
+
+- Reddit is Jetpack Compose, and the plain hierarchy exposes its test tags as resource IDs, such as `post_unit`, `post_header`, `post_join_button`, `post_overflow`, `feed_lazy_column` and `bottom_nav_button`.
+- The visible title, body, score and comment count of a post are not separate text nodes; they are merged into one content description on the post.
+- The screen-reader hierarchy of Home holds the same nodes and values as the plain one, in another window order.
+- When the feed scrolls, the top bar and the bottom navigation scroll away, and the navigation bar covers the bottom of the feed.
+- On 2026-12-08 the same build and account showed Home with For You and Following tabs and a Suggested communities carousel, which the 2026-12-07 captures did not have; milestone 2 captures need both layouts.
+- The clipboard format of "Copy link" (full comments URL or short `/s/` link), a risk the plan gives to this milestone, is still open: no capture used Share, so it moves to milestone 4, where `copy_link` is captured and tested.
 
 ## Milestone 2: Home read-only
 
