@@ -120,7 +120,7 @@ class DeviceManager:
 
     @staticmethod
     def _apply_selector_overrides(device_id: str, platforms_required: bool) -> None:
-        """Match the selector catalogs the host registered to the apps installed on this phone.
+        """Match the registered selector catalogs to the apps installed on this phone.
 
         Reading the versions is best-effort (`apply_overrides_for_device` keeps the baseline and says
         so). A host that registered no platform, or a catalogue that does not load, raises: the
