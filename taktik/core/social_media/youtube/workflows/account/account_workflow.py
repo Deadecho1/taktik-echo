@@ -13,6 +13,7 @@ from typing import Any, Callable, Protocol
 
 from loguru import logger
 
+from taktik.core.shared.device.app_inspection import foreground_package, is_app_running
 from taktik.core.social_media.youtube.ui.selectors.account import (
     ACCOUNT_SELECTORS,
     YOUTUBE_HOME_ACTIVITY,
@@ -152,22 +153,23 @@ class YouTubeAccountWorkflow:
 
     def _is_youtube_installed(self) -> bool:
         try:
-            pkg_check = self.device.shell(f"pm list packages {YOUTUBE_PACKAGE}").strip()
+            packages = self._shell_output(f"pm list packages {YOUTUBE_PACKAGE}")
         except Exception as exc:  # noqa: BLE001
             self._log("warning", f"Could not verify YouTube installation: {exc}")
             return True
-        return YOUTUBE_PACKAGE in pkg_check
+        # `pm list packages` filters by substring, so YouTube for TV alone would match a bare `in`.
+        return f"package:{YOUTUBE_PACKAGE}" in packages.splitlines()
 
     def _launch_youtube(self) -> bool:
         try:
-            launch_out = self.device.shell(
+            launch_out = self._shell_output(
                 f"monkey -p {YOUTUBE_PACKAGE} -c android.intent.category.LAUNCHER 1"
-            ).strip()
+            )
             self._log("debug", f"Launch output: {launch_out}")
             if "error" not in launch_out.lower() and "events injected: 0" not in launch_out.lower():
                 return True
 
-            am_out = self.device.shell(f"am start -n {YOUTUBE_HOME_ACTIVITY}").strip()
+            am_out = self._shell_output(f"am start -n {YOUTUBE_HOME_ACTIVITY}")
             self._log("debug", f"am start output: {am_out}")
             return "error" not in am_out.lower()
         except Exception as exc:  # noqa: BLE001
@@ -175,26 +177,20 @@ class YouTubeAccountWorkflow:
             return False
 
     def _wait_until_youtube_open(self) -> bool:
-        for attempt in range(6):
+        for _ in range(6):
             self._sleep(1)
-            try:
-                current_app = self.device.shell("dumpsys window windows | grep mCurrentFocus").strip()
-                self._log("debug", f"Current focus ({attempt + 1}): {current_app}")
-                if YOUTUBE_PACKAGE in current_app:
-                    self._log("info", "YouTube is in foreground")
-                    return True
-            except Exception:
-                continue
-
-        try:
-            top = self.device.shell("dumpsys activity activities | grep mResumedActivity").strip()
-            if YOUTUBE_PACKAGE in top:
-                self._log("info", "YouTube is active (mResumedActivity)")
+            if is_app_running(self.device, YOUTUBE_PACKAGE, "youtube"):
+                self._log("info", "YouTube is in foreground")
                 return True
-            self._log("warning", f"YouTube does not appear to be in foreground. Current: {top}")
-        except Exception:
-            pass
+        self._log(
+            "warning",
+            f"YouTube does not appear to be in foreground. Current: {foreground_package(self.device)}",
+        )
         return False
+
+    def _shell_output(self, command: str) -> str:
+        """What `command` printed on the phone, stripped. uiautomator2 answers a `ShellResponse`."""
+        return self.device.shell(command).output.strip()
 
     def _dismiss_popups(self) -> None:
         for _round in range(3):

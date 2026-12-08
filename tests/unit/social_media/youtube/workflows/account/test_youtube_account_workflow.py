@@ -1,5 +1,36 @@
+from uiautomator2.abstract import ShellResponse
+from unit.shared.device.window_displays import (
+    DISPLAY_0,
+    HEADER,
+    LAUNCHER,
+    WindowDisplaysPhone,
+)
+
 from taktik.core.social_media.youtube.workflows.account.account_workflow import (
     YouTubeAccountWorkflow,
+)
+
+YOUTUBE_FOCUSED = (
+    HEADER
+    + DISPLAY_0
+    + """  mCurrentFocus=Window{4c1a2e u0 com.google.android.youtube/com.google.android.apps.youtube.app.watchwhile.MainActivity}
+  mFocusedApp=ActivityRecord{125749387 u0 com.google.android.youtube/com.google.android.apps.youtube.app.watchwhile.MainActivity t118}
+"""
+)
+SHADE_OVER_YOUTUBE = (
+    HEADER
+    + DISPLAY_0
+    + """  mCurrentFocus=Window{71a2c0 u0 NotificationShade}
+  mFocusedApp=ActivityRecord{125749387 u0 com.google.android.youtube/com.google.android.apps.youtube.app.watchwhile.MainActivity t118}
+"""
+)
+LAUNCHER_FOCUSED = (
+    HEADER
+    + DISPLAY_0
+    + """  mFocusedApp=ActivityRecord{169631791 u0 example.home/.HomeActivity t5}
+  Display: mDisplayId=2
+  mFocusedApp=ActivityRecord{4b7e0a1 u0 com.google.android.youtube/com.google.android.apps.youtube.app.watchwhile.MainActivity t9}
+"""
 )
 
 
@@ -15,19 +46,26 @@ class FakeElement:
         self.clicked = True
 
 
-class FakeDevice:
-    def __init__(self):
+class FakeDevice(WindowDisplaysPhone):
+    """A uiautomator2 device whose `app_current()` names the launcher, as it does on Android 13 and
+    later, while `dump` says which activity display 0 focuses."""
+
+    def __init__(self, dump=YOUTUBE_FOCUSED):
+        super().__init__(dump)
         self.shell_calls = []
         self.query_calls = []
 
-    def shell(self, command):
+    def shell(self, command, timeout=60):
+        if isinstance(command, list):
+            return super().shell(command, timeout)
         self.shell_calls.append(command)
+        return ShellResponse(self.shell_output(command), 0)
+
+    def shell_output(self, command):
         if command.startswith("pm list packages"):
-            return "package:com.google.android.youtube"
+            return "package:com.google.android.youtube\n"
         if command.startswith("monkey -p"):
-            return "Events injected: 1"
-        if "mCurrentFocus" in command:
-            return "mCurrentFocus=com.google.android.youtube/.Home"
+            return "  bash arg: -p\nEvents injected: 1\n"
         if "ACCOUNT_SYNC_SETTINGS" in command:
             return "Starting"
         return ""
@@ -122,11 +160,10 @@ def test_youtube_account_login_rejects_missing_email_without_device_effects():
 
 def test_youtube_account_login_reports_missing_youtube():
     class MissingYouTubeDevice(FakeDevice):
-        def shell(self, command):
-            self.shell_calls.append(command)
+        def shell_output(self, command):
             if command.startswith("pm list packages"):
-                return ""
-            return super().shell(command)
+                return "package:com.google.android.youtube.tv\n"
+            return super().shell_output(command)
 
     workflow = YouTubeAccountWorkflow(
         MissingYouTubeDevice(),
@@ -154,3 +191,38 @@ def test_youtube_account_logout_opens_android_account_settings():
         "message": "Manage your account in Android Settings",
     }
     assert "am start -a android.settings.ACCOUNT_SYNC_SETTINGS" in device.shell_calls
+
+
+def _login(device):
+    sleeps = []
+    workflow = YouTubeAccountWorkflow(
+        device,
+        "device-1",
+        account_repository=FakeRepository(),
+        sleeper=sleeps.append,
+    )
+    return workflow.login(email="user@example.com"), sleeps
+
+
+def test_youtube_opens_when_display_0_focuses_it_while_app_current_names_the_launcher():
+    device = FakeDevice(YOUTUBE_FOCUSED)
+    assert device.app_current() == LAUNCHER
+
+    result, _sleeps = _login(device)
+
+    assert result["success"] is True
+
+
+def test_youtube_opens_under_the_notification_shade():
+    result, _sleeps = _login(FakeDevice(SHADE_OVER_YOUTUBE))
+
+    assert result["success"] is True
+
+
+def test_youtube_on_another_display_is_not_open_after_six_one_second_reads():
+    result, sleeps = _login(FakeDevice(LAUNCHER_FOCUSED))
+
+    assert result["success"] is False
+    assert result["error_type"] == "launch_failed"
+    assert result["message"].startswith("YouTube did not open")
+    assert sleeps.count(1) == 6
