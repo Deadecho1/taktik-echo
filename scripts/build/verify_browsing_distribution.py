@@ -14,6 +14,7 @@ def browsing_files(root):
     for package in (
         "social_media/x",
         "social_media/facebook",
+        "social_media/reddit",
         "shared/phone_interaction",
     ):
         paths.update((root / "taktik/core" / package).rglob("*.py"))
