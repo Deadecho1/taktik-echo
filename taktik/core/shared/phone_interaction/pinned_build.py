@@ -1,9 +1,9 @@
 """The production build boundary of a platform, shared by its capture and navigation."""
 
 from ._apps import AppInfo
-from ._session import InteractionError
+from ._session import InteractionError, Phone
 
-PLATFORM_ATTRIBUTES = ("display_name", "build", "error_type")
+_PLATFORM_ATTRIBUTES = ("display_name", "build", "error_type")
 
 
 class PinnedBuildGuard:
@@ -20,7 +20,7 @@ class PinnedBuildGuard:
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
-        missing = [name for name in PLATFORM_ATTRIBUTES if not hasattr(cls, name)]
+        missing = [name for name in _PLATFORM_ATTRIBUTES if not hasattr(cls, name)]
         if missing:
             raise TypeError(f"{cls.__name__} must set " + " and ".join(missing) + ".")
 
