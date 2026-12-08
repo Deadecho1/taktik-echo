@@ -16,7 +16,7 @@ concurrency:
 jobs:
   browsing:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -38,11 +38,11 @@ jobs:
           tests/unit/social_media/facebook
           tests/unit/social_media/instagram/services
           tests/unit/social_media/tiktok/services
-          tests/unit/scripts/build
-          tests/unit/scripts/eval
-          tests/unit/scripts/lab/test_facebook_capture.py
           tests/unit/test_package_metadata.py
           tests/unit/test_package_requirements.py
+      # The audits and their baselines; without the desktop app beside the engine, its checks are left out.
+      - name: Check scripts and audits
+        run: python -m pytest -o addopts='' -q tests/unit/scripts
       - name: Check repository layout
         run: python scripts/audits/audit_tree_layout.py
       - name: Check screen test fixtures
