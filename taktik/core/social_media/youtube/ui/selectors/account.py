@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal, NamedTuple
 
+from taktik.core.shared.ui.selectors.system.permission_prompt import CONTROLLER_PACKAGES
 from taktik.core.social_media.youtube.ui.selectors.upload import YOUTUBE_PACKAGE
 
 
@@ -21,16 +22,23 @@ class UiSelector(NamedTuple):
     value: str
 
 
+# On first launch YouTube asks to send notifications, and the login declines.
+# The prompt's ids carry either controller package depending on the phone.
+_PERMISSION_PROMPT_DENY = tuple(
+    UiSelector("resourceId", f"{owner}:id/permission_deny_button")
+    for owner in CONTROLLER_PACKAGES
+)
+
+
 @dataclass(frozen=True)
 class AccountSelectors:
     """Selectors for YouTube account switcher and launch popups."""
 
+    permission_prompt_deny: tuple[UiSelector, ...] = _PERMISSION_PROMPT_DENY
+
     launch_popup_close: tuple[UiSelector, ...] = field(
         default_factory=lambda: (
-            UiSelector(
-                "resourceId",
-                "com.android.permissioncontroller:id/permission_deny_button",
-            ),
+            *_PERMISSION_PROMPT_DENY,
             UiSelector(
                 "resourceId",
                 f"{YOUTUBE_PACKAGE}:id/custom_confirm_dialog_cancel_button",

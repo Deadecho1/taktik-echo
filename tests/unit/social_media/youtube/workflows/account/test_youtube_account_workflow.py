@@ -31,6 +31,15 @@ SHADE_OVER_YOUTUBE = (
   mFocusedApp=ActivityRecord{125749387 u0 com.google.android.youtube/com.google.android.apps.youtube.app.watchwhile.MainActivity t118}
 """
 )
+NOTIFICATION_PROMPT_OVER_YOUTUBE = (
+    HEADER
+    + DISPLAY_0
+    + """  mCurrentFocus=Window{8e3b51f u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+  mFocusedApp=ActivityRecord{230887113 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t118}
+"""
+)
+DENY_BUTTON = "com.android.permissioncontroller:id/permission_deny_button"
+GOOGLE_DENY_BUTTON = "com.google.android.permissioncontroller:id/permission_deny_button"
 YOUTUBE_ON_SECONDARY_DISPLAY = (
     HEADER
     + DISPLAY_0
@@ -89,6 +98,29 @@ class FakeDevice(WindowDisplaysPhone):
     def __call__(self, *args, **kwargs):
         self.query_calls.append((args, kwargs))
         return FakeElement(False)
+
+
+class NotificationPromptPhone(FakeDevice):
+    """Opens YouTube behind Android's notification prompt; tapping `deny_button` closes it."""
+
+    def __init__(self, deny_button=DENY_BUTTON, *, closes_on_tap=True):
+        super().__init__(NOTIFICATION_PROMPT_OVER_YOUTUBE)
+        self.deny_button = deny_button
+        self.closes_on_tap = closes_on_tap
+        self.tapped = []
+
+    def __call__(self, *args, **kwargs):
+        resource_id = kwargs.get("resourceId")
+        if resource_id != self.deny_button or self.dump != NOTIFICATION_PROMPT_OVER_YOUTUBE:
+            return super().__call__(*args, **kwargs)
+        button = FakeElement(True)
+        button.click = lambda: self._tap(resource_id)
+        return button
+
+    def _tap(self, resource_id):
+        self.tapped.append(resource_id)
+        if self.closes_on_tap:
+            self.dump = YOUTUBE_FOCUSED
 
 
 class FakeNotifier:
@@ -232,4 +264,26 @@ def test_youtube_on_another_display_is_not_open_after_six_one_second_reads():
     assert result["success"] is False
     assert result["error_type"] == "launch_failed"
     assert result["message"].startswith("YouTube did not open")
+    assert sleeps.count(1) == 6
+
+
+@pytest.mark.parametrize("deny_button", [DENY_BUTTON, GOOGLE_DENY_BUTTON])
+def test_youtube_opens_after_declining_the_notification_prompt_in_front_of_it(deny_button):
+    device = NotificationPromptPhone(deny_button)
+
+    result, sleeps = _login(device)
+
+    assert result["success"] is True
+    assert device.tapped == [deny_button]
+    assert sleeps.count(1) == 1
+
+
+def test_youtube_is_not_open_while_the_notification_prompt_stays_in_front():
+    device = NotificationPromptPhone(closes_on_tap=False)
+
+    result, sleeps = _login(device)
+
+    assert result["error_type"] == "launch_failed"
+    assert result["message"].startswith("YouTube did not open")
+    assert device.tapped == [DENY_BUTTON] * 6
     assert sleeps.count(1) == 6
