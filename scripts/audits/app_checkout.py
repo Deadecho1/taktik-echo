@@ -23,7 +23,7 @@ APP = app_root()
 
 
 class MissingAppFile(FileNotFoundError):
-    """A file an audit reads is missing from the app checkout; the message names it."""
+    """A file an audit reads is missing from a present app checkout."""
 
 
 def app_present(app: Path = APP) -> bool:
