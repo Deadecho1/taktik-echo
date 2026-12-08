@@ -181,10 +181,9 @@ def retained_modules(before, after, kind, span_count):
         if previous.key[0] != kind:
             continue
         matches = [m for m in after.navigation_modules if m.key == previous.key]
-        if (
-            len(matches) != 1
-            or not len(previous.spans) == len(matches[0].spans) == span_count
-        ):
+        if len(matches) != 1:
+            continue
+        if len(previous.spans) != span_count or len(matches[0].spans) != span_count:
             continue
         pairs = list(zip(previous.spans, matches[0].spans))
         if all(

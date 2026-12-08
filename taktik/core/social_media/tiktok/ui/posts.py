@@ -31,7 +31,10 @@ FAVORITE_STATE_BUTTON = (
     ' or starts-with(@content-desc, "Remove from Favourites")]'
 )
 UNFOLLOW_CONFIRMATION = ['//*[@text="Unfollow"]', '//*[@content-desc="Unfollow"]']
-PROFILE_BUTTON_FALLBACKS = (f'//*[@resource-id="{PACKAGE}:id/fmp"]', '//*[@clickable="true"]')
+PROFILE_BUTTON_FALLBACKS = (
+    f'//*[@resource-id="{PACKAGE}:id/fmp"]',
+    '//*[@clickable="true"]',
+)
 
 
 def survey_button(label):
@@ -44,19 +47,23 @@ def profile_button_selectors(selectors, labels):
         f'normalize-space(@text)="{label}" or normalize-space(@content-desc)="{label}"'
         for label in labels
     )
-    return [selector + f"[{predicate}]" for selector in (*selectors, *PROFILE_BUTTON_FALLBACKS)]
+    return [
+        selector + f"[{predicate}]"
+        for selector in (*selectors, *PROFILE_BUTTON_FALLBACKS)
+    ]
 
 
 def engaged(button, action):
     """Whether the like or save button already shows the action done; raises when unreadable."""
     label = button.get("content-desc", "").casefold()
-    if action == "like" and (label.startswith(("unlike", "liked"))):
+    if action == "like" and label.startswith(("unlike", "liked")):
         return True
-    if action == "save" and label.startswith(("remove from favour", "remove from favor")):
+    if action == "save" and label.startswith(
+        ("remove from favour", "remove from favor")
+    ):
         return True
     if any(
-        n.get("selected") == "true" or n.get("checked") == "true"
-        for n in button.iter()
+        n.get("selected") == "true" or n.get("checked") == "true" for n in button.iter()
     ):
         return True
     invitation = (
