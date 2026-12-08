@@ -5,7 +5,11 @@ from types import SimpleNamespace
 import pytest
 
 from taktik.core.shared.browsing_evidence import clipboard
-from taktik.core.shared.phone_interaction._session import InteractionError, Result, Status
+from taktik.core.shared.phone_interaction._session import (
+    InteractionError,
+    Result,
+    Status,
+)
 
 
 def app_whose_clipboard_read(outcome):
