@@ -12,6 +12,7 @@ from loguru import logger
 from bridges.tools.lab.actions.instagram import action
 from bridges.tools.lab.action_test.action_bundle import bundle_device_id
 from taktik.core.clone import get_active_package
+from taktik.core.shared.device.app_inspection import current_app
 from taktik.core.shared.device.manager import DeviceManager
 
 
@@ -43,7 +44,7 @@ def launch(a, p):
     for _ in range(16):
         time.sleep(0.6)
         try:
-            if a.device.app_current().get("package") == pkg:
+            if current_app(a.device).get("package") == pkg:
                 return True
         except Exception as exc:
             logger.debug(f"app.launch: foreground not readable yet ({exc})")

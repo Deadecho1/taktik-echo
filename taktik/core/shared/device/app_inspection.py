@@ -1,20 +1,97 @@
-"""ADB app-inspection primitives: is it installed, is it foreground, which version.
+"""App-inspection primitives: is it installed, which app is in front, which version.
 
-Pure ADB shell primitives (`run_adb_shell_process` + parsing), next to the app
-lifecycle that reads them (`app_manager.py`); the standalone CLI reads the version
-here to apply the selector version overrides.
+The app in front is read through the connected device (its `shell` and uiautomator2's
+`app_current`); the install and version checks run adb by serial (`run_adb_shell_process`).
+They sit next to the app lifecycle that reads them (`app_manager.py`); the standalone CLI
+reads the version here to apply the selector version overrides.
 """
 
-from typing import Any, Dict, Optional
+import re
+from typing import Any
 
 from loguru import logger
+
 from taktik.core.shared.device.adb import run_adb_shell_process
 
 #: The version of each platform's app this process last read on its phone, by platform ("instagram").
-_versions_read: Dict[str, str] = {}
+_versions_read: dict[str, str] = {}
+
+WINDOW_DISPLAYS_COMMAND = ["dumpsys", "window", "displays"]
+_WINDOW_DISPLAYS_TIMEOUT_S = 10
+
+# Every display prints its own focused activity, and Taktik acts on display 0.
+# Its section ends at the next display or the next window manager section. Some
+# vendors wrap long display lines without indent, so indentation cannot end it.
+_DEFAULT_DISPLAY = re.compile(
+    r"^[ \t]*Display: mDisplayId=0\b.*?"
+    r"(?=^[ \t]*Display: mDisplayId=|^WINDOW MANAGER |\Z)",
+    re.MULTILINE | re.DOTALL,
+)
+# Android 13 closes the record's brace before the task id and Android 16 after
+# it, so the activity name ends at whichever comes first.
+_FOCUSED_ACTIVITY = re.compile(
+    r"^\s*mFocusedApp=ActivityRecord\{\S+ \S+ (?P<package>[^\s/}]+)/(?P<activity>[^\s}]+)",
+    re.MULTILINE,
+)
 
 
-def foreground_package(device: Any) -> Optional[str]:
+def current_app(device: Any) -> dict[str, Any]:
+    """`package` and `activity` (its full class name) of the app that owns the focused activity.
+
+    uiautomator2's `app_current()` answers only when `dumpsys window displays` names no focused
+    activity on display 0, or cannot be read. On Android 13 and later it follows task order and can
+    name the launcher while another app has focus. Raises what `app_current()` raises.
+
+    Cost on a Pixel: ~90 ms for the dump, ~530 ms when it falls back (the dump, then ~440 ms for
+    `app_current()`, about twice a `dump_hierarchy`).
+    """
+    return focused_app(_window_displays(device)) or device.app_current()
+
+
+def focused_app(window_displays: str) -> dict[str, str] | None:
+    """`package` and `activity` of display 0's focused activity in `dumpsys window displays`.
+
+    None when the dump has no display 0 or it prints `mFocusedApp=null`.
+    """
+    display = _DEFAULT_DISPLAY.search(window_displays)
+    focused = display and _FOCUSED_ACTIVITY.search(display.group())
+    if not focused:
+        return None
+    package, activity = focused["package"], focused["activity"]
+    # The record shortens an activity inside its own package; `app_current()` never does.
+    if activity.startswith("."):
+        activity = package + activity
+    return {"package": package, "activity": activity}
+
+
+def _window_displays(device: Any) -> str:
+    """The text of `dumpsys window displays`, or "" when the device cannot give it."""
+    shell = getattr(device, "shell", None)
+    if not callable(shell):
+        return ""
+    try:
+        reply = shell(WINDOW_DISPLAYS_COMMAND, timeout=_WINDOW_DISPLAYS_TIMEOUT_S)
+        return reply.output if reply.exit_code == 0 else ""
+    except Exception as exc:  # noqa: BLE001 -- the library read answers instead
+        logger.debug(f"dumpsys window displays unreadable: {exc}")
+        return ""
+
+
+def foreground_app(device: Any) -> dict[str, Any] | None:
+    """The app in front as `current_app` reads it, or None when it cannot be read.
+
+    `None` is "unknown", with the same rule as `foreground_package`.
+    """
+    if device is None:
+        return None
+    try:
+        return current_app(device)
+    except Exception as exc:  # noqa: BLE001 -- a diagnostic must never end a run
+        logger.debug(f"Foreground app unreadable: {exc}")
+        return None
+
+
+def foreground_package(device: Any) -> str | None:
     """Which package is on screen right now, or None when the question cannot be answered.
 
     `None` means "unknown", never "another app": the device may be disconnected, asleep, or the
@@ -25,7 +102,7 @@ def foreground_package(device: Any) -> Optional[str]:
     return _foreground(device, "package")
 
 
-def foreground_activity(device: Any) -> Optional[str]:
+def foreground_activity(device: Any) -> str | None:
     """Which activity (its class name) is on screen right now, or None when it cannot be read.
 
     The same reading as `foreground_package`, the same rule: `None` is "unknown", never "another
@@ -35,15 +112,9 @@ def foreground_activity(device: Any) -> Optional[str]:
     return _foreground(device, "activity")
 
 
-def _foreground(device: Any, key: str) -> Optional[str]:
-    """One field of `app_current()` (`package`, `activity`), or None when it cannot be read."""
-    if device is None:
-        return None
-    try:
-        return (device.app_current() or {}).get(key) or None
-    except Exception as exc:  # noqa: BLE001 -- a diagnostic must never end a run
-        logger.debug(f"Foreground {key} unreadable: {exc}")
-        return None
+def _foreground(device: Any, key: str) -> str | None:
+    app = foreground_app(device)
+    return (app.get(key) or None) if app else None
 
 
 def is_app_running(device: Any, package_name: str, platform: str) -> bool:
@@ -55,9 +126,8 @@ def is_app_running(device: Any, package_name: str, platform: str) -> bool:
     if device is None:
         return False
     try:
-        current_app = device.app_current()
-        return current_app.get("package") == package_name
-    except Exception as exc:
+        return current_app(device).get("package") == package_name
+    except Exception as exc:  # noqa: BLE001 -- an unreadable phone is not running the app
         logger.warning(f"Could not check if {platform} is running: {exc}")
         return False
 
@@ -99,8 +169,10 @@ def is_package_installed(device_id: str, package_name: str) -> bool:
             for line in (result.stdout or "").splitlines()
         }
         return package_name in installed
-    except Exception as exc:
-        logger.warning(f"[AppService] Failed to check if {package_name} is installed: {exc}")
+    except Exception as exc:  # noqa: BLE001 -- an unanswered check reads as not installed
+        logger.warning(
+            f"[AppService] Failed to check if {package_name} is installed: {exc}"
+        )
         return False
 
 
@@ -110,7 +182,9 @@ def app_version_read(platform: str) -> str:
     return _versions_read.get(platform.lower(), "")
 
 
-def get_installed_app_version(device_id: str, package_name: str, platform: str) -> Optional[str]:
+def get_installed_app_version(
+    device_id: str, package_name: str, platform: str
+) -> str | None:
     """Detect the installed app version via ADB dumpsys.
 
     Returns None when the app is not installed — the version alone cannot answer that (see
@@ -133,8 +207,10 @@ def get_installed_app_version(device_id: str, package_name: str, platform: str) 
                 logger.info(f"[AppService] {platform} installed version: {version}")
                 _versions_read[platform.lower()] = version
                 return version
-        logger.warning(f"[AppService] versionName not found in dumpsys output for {package_name}")
+        logger.warning(
+            f"[AppService] versionName not found in dumpsys output for {package_name}"
+        )
         return None
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 -- an unread version is unknown, never guessed
         logger.warning(f"[AppService] Failed to detect app version: {exc}")
         return None

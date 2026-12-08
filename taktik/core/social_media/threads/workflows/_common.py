@@ -13,6 +13,7 @@ import random
 import time
 from typing import Callable, Optional, Sequence, Tuple
 
+from taktik.core.shared.device.app_inspection import current_app
 from taktik.core.social_media.threads import ThreadsManager
 from taktik.core.social_media.threads import ui as tui
 
@@ -115,14 +116,14 @@ def threads_startup(
 def _diagnose_missing_anchor(device, log: LogFn) -> None:
     """Emit a diagnostic dump when no expected anchor appears."""
     try:
-        current = device.app_current() or {}
+        current = current_app(device)
         log(
             "error",
             "Threads UI did not appear after restart — "
             f"foreground package={current.get('package')!r} activity={current.get('activity')!r}",
         )
     except Exception as exc:  # noqa: BLE001
-        log("error", f"Threads UI did not appear after restart (app_current failed: {exc})")
+        log("error", f"Threads UI did not appear after restart (foreground app read failed: {exc})")
 
     # Sample visible resource-ids so we know what screen we are stuck on.
     try:

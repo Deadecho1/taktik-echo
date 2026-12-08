@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from bridges.common.entrypoint import send_run_error
 from bridges.instagram.common.ipc import send_error, send_log, send_message
+from taktik.core.shared.device.app_inspection import current_app
 
 
 def connect_debug_device(device_id: str):
@@ -65,8 +66,7 @@ def analyze_current_screen(device) -> int:
 def detect_problematic_pages(device) -> int:
     """Detect and handle problematic pages for the foreground app."""
     try:
-        current_app = device.app_current()
-        package = current_app.get("package", "")
+        package = current_app(device).get("package", "")
         send_log("info", f"Current app: {package}")
     except Exception as exc:  # noqa: BLE001
         send_log("warning", f"Could not detect current app: {exc}")

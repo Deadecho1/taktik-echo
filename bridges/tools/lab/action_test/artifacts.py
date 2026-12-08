@@ -11,6 +11,7 @@ from typing import Any
 
 from loguru import logger
 
+from taktik.core.shared.device.app_inspection import foreground_app
 from taktik.core.shared.device.screen import screen_size_of
 from taktik.core.shared.diagnostics.layout_fingerprint import layout_fingerprint
 
@@ -69,7 +70,7 @@ class ActionArtifactContext:
 class SessionInvariantContext:
     """Device/app context that stays constant for a whole Cartography Lab session.
 
-    Resolved once (ADB / uiautomator / app_current) and reused across every run of
+    Resolved once (ADB / uiautomator / foreground app) and reused across every run of
     the same persistent session instead of being rebuilt at each action. Holds only
     session-stable fields: no run_id/action_id/mode (per-run) and no current_app
     before/after (those must stay real, see runner).
@@ -94,7 +95,7 @@ def resolve_session_invariant_context(
 ) -> SessionInvariantContext:
     """Resolve the session-stable device/app context (one ADB/uiautomator pass).
 
-    ``current_app`` lets the caller reuse an ``app_current()`` value already obtained
+    ``current_app`` lets the caller reuse a foreground app read already obtained
     (e.g. ``currentAppBefore``) so package resolution does not trigger an extra
     device round-trip.
     """
@@ -128,7 +129,7 @@ def build_artifact_context(
     """Create the filesystem context before writing XML/PNG/report files.
 
     When ``session_context`` is provided, the session-stable device/app fields are
-    reused as-is (no ADB / uiautomator / app_current call). Otherwise they are
+    reused as-is (no ADB / uiautomator / foreground app call). Otherwise they are
     resolved on the spot, reusing ``current_app`` for package resolution when given.
     """
     invariant = session_context or resolve_session_invariant_context(
@@ -326,7 +327,7 @@ def _resolve_package_name(bundle: Any, platform: str, *, current_app: dict | Non
     The foreground package still wins when it belongs to the platform, so clones
     (``com.instagram.android.c1``) keep stamping their own version.
     """
-    current = current_app if current_app is not None else _get_current_app(bundle)
+    current = current_app if current_app is not None else bundle_foreground_app(bundle)
     foreground = current.get("package") if current else None
 
     try:
@@ -501,17 +502,10 @@ def _safe_screenshot(bundle: Any, path: Path) -> bool:
         return False
 
 
-def _get_current_app(bundle: Any) -> dict | None:
-    try:
-        device = getattr(bundle, "device", None)
-        raw_device = getattr(device, "_device", None)
-        if raw_device is not None and hasattr(raw_device, "app_current"):
-            app = raw_device.app_current()
-            return app if isinstance(app, dict) else None
-    except Exception:
-        return None
-
-    return None
+def bundle_foreground_app(bundle: Any) -> dict | None:
+    """The app in front of the bundle's raw device, or None when it cannot be read."""
+    raw_device = getattr(getattr(bundle, "device", None), "_device", None)
+    return foreground_app(raw_device)
 
 
 def _safe_segment(value: str | None, fallback: str) -> str:

@@ -8,9 +8,12 @@ from taktik.core.shared.behavior.tap import (
     free_tap_zone,
     sample_tap_point,
 )
+from taktik.core.shared.device.app_inspection import (
+    WINDOW_DISPLAYS_COMMAND,
+    focused_app,
+)
 from taktik.core.shared.device.facade import BaseDeviceFacade
 
-from ._foreground import focused_app
 from ._session import InteractionError, Result, Status, _ExecutionAborted
 
 
@@ -89,13 +92,11 @@ class TaktikDevice:
         raise NotImplementedError(f"Unknown phone read: {what}")
 
     def _foreground_app(self):
-        # The library falls back to task order on Android 13 and later, which
-        # can name an app that is behind the focused one.
         return focused_app(self._window_displays()) or self._call("app_current")
 
     def _window_displays(self):
         try:
-            return self.shell(["dumpsys", "window", "displays"])
+            return self.shell(WINDOW_DISPLAYS_COMMAND)
         except InteractionError:
             # A refused or failed dump leaves the library read to answer; an ended
             # session still surfaces, because that read raises again.

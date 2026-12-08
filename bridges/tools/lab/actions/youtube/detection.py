@@ -6,12 +6,13 @@ import time
 
 from bridges.tools.lab.youtube_action_test.events import log
 from bridges.tools.lab.youtube_action_test.registry import action
+from taktik.core.shared.device.app_inspection import current_app
 
 
 @action("yt.detection.is_youtube_open")
 def is_youtube_open(d, p, _S):
     try:
-        app = d.app_current()
+        app = current_app(d)
         pkg = app.get("package", "")
         is_yt = pkg == "com.google.android.youtube"
         log("info", f"Current app: {pkg} -> YouTube open: {is_yt}")
@@ -24,7 +25,7 @@ def is_youtube_open(d, p, _S):
 @action("yt.detection.get_current_screen")
 def get_current_screen(d, p, _S):
     try:
-        app = d.app_current()
+        app = current_app(d)
         log("info", f"Package: {app.get('package')} | Activity: {app.get('activity')}")
         return True
     except Exception as exc:
