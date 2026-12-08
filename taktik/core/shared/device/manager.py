@@ -48,6 +48,7 @@ class DeviceManager:
         self,
         device_id: Optional[str] = None,
         verify_atx: bool = True,
+        *,
         selector_platforms_required: bool = True,
     ) -> bool:
         """Connect to device via uiautomator2.
