@@ -8,7 +8,6 @@ from typing import Literal, NamedTuple
 from taktik.core.shared.ui.selectors.system.permission_prompt import CONTROLLER_PACKAGES
 from taktik.core.social_media.youtube.ui.selectors.upload import YOUTUBE_PACKAGE
 
-
 YOUTUBE_HOME_ACTIVITY = (
     "com.google.android.youtube/"
     ".app.honeycomb.Shell$HomeActivity"
