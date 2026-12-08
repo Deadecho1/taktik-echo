@@ -245,7 +245,9 @@ Rule kept from Facebook: `ui/` has no device access and never imports from `serv
   It accepts `reddit.com/r/{sub}/comments/{id}/...` and yields `native_post_id = id`.
   Short share links (`/s/{token}`) stay opaque with no native ID, because resolving them needs a network call.
 - `scripts/build/verify_browsing_distribution.py`: add `social_media/reddit`.
-- `.github/workflows/browsing.yml`: add the branch, the Reddit test paths, and Reddit to the ruff steps.
+- `.github/workflows/browsing.yml`: add the Reddit test paths and Reddit to the ruff steps.
+  No branch is added, because milestone PRs target `main`, which `push.branches` already lists.
+  If a long-lived Reddit integration branch is ever created, add it to `push.branches` at that point.
 - `docs/verified-browsing.md`: describe the base class and add a short Reddit section.
 
 ### Scripts, tests and docs
