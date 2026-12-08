@@ -34,7 +34,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable, Mapping
 
-from app_checkout import APP, CORE, app_present
+from app_checkout import APP, CORE, app_present, read_app_file
 from python_imports import import_statements
 
 MANIFEST_PATH = CORE / "workflows.manifest.json"
@@ -459,7 +459,6 @@ class Inputs:
 def collect_inputs() -> Inputs:
     pairs = registrars()
     mods = sorted({module for module, _func in pairs})
-    has_app = app_present()
     return Inputs(
         manifest=load_json(MANIFEST_PATH),
         registered=registered_ids(),
@@ -467,8 +466,8 @@ def collect_inputs() -> Inputs:
         launcher_trees=[parse(module_path(m)) for m in mods],
         entry_sources={p.relative_to(CORE).as_posix(): parse(p) for p in entry_point_files()},
         bridges=workflow_bridges(load_json(BRIDGES_MANIFEST_PATH)),
-        electron=electron_sources() if has_app else None,
-        scheduler_text=SCHEDULER_TIKTOK_TYPES_PATH.read_text(encoding="utf-8-sig") if has_app else None,
+        electron=electron_sources() if app_present() else None,
+        scheduler_text=read_app_file(SCHEDULER_TIKTOK_TYPES_PATH),
     )
 
 

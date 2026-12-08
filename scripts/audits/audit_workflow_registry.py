@@ -15,7 +15,7 @@ import json
 import re
 import sys
 
-from app_checkout import APP, CORE
+from app_checkout import APP, CORE, not_checked, read_app_file
 
 MANIFEST_PATH = CORE / "workflows.manifest.json"
 TS_REGISTRY_PATH = APP / "electron" / "services" / "app" / "workflows" / "registry" / "workflow-registry.ts"
@@ -60,25 +60,19 @@ CHECKS = {
 }
 
 
-def load_ts_arrays() -> dict[str, list[str]]:
-    text = TS_REGISTRY_PATH.read_text(encoding="utf-8-sig")
-    arrays: dict[str, list[str]] = {}
-    for match in TS_ARRAY_RE.finditer(text):
-        arrays[match.group("name")] = TS_STRING_RE.findall(
-            strip_ts_comments(match.group("body"))
-        )
-    renderer_text = RENDERER_TYPES_PATH.read_text(encoding="utf-8-sig")
-    for match in TS_ARRAY_RE.finditer(renderer_text):
-        arrays[match.group("name")] = TS_STRING_RE.findall(
-            strip_ts_comments(match.group("body"))
-        )
-    return arrays
+def load_ts_arrays() -> dict[str, list[str]] | None:
+    """The app's typed workflow arrays by name, or None without the app checkout."""
+    texts = [read_app_file(TS_REGISTRY_PATH), read_app_file(RENDERER_TYPES_PATH)]
+    if None in texts:
+        return None
+    return {
+        match.group("name"): TS_STRING_RE.findall(strip_ts_comments(match.group("body")))
+        for text in texts
+        for match in TS_ARRAY_RE.finditer(text)
+    }
 
 
-def main() -> int:
-    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8-sig"))
-    ts_arrays = load_ts_arrays()
-
+def typed_array_errors(manifest: dict, ts_arrays: dict[str, list[str]]) -> list[str]:
     errors: list[str] = []
     for ts_name, path in CHECKS.items():
         expected = manifest[path[0]][path[1]]
@@ -127,9 +121,15 @@ def main() -> int:
             "INSTAGRAM_SCRAPING_WORKFLOW_TYPES differs from manifest instagram.scraping: "
             f"expected={expected_instagram_scraping}, actual={actual_instagram_scraping}"
         )
+    return errors
 
+
+def main() -> int:
     import workflow_launchers
 
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8-sig"))
+    ts_arrays = load_ts_arrays()
+    errors = typed_array_errors(manifest, ts_arrays) if ts_arrays is not None else []
     errors += workflow_launchers.run_checks(workflow_launchers.collect_inputs())
 
     if errors:
@@ -138,8 +138,11 @@ def main() -> int:
             print(f" - {error}")
         return 1
 
-    total = sum(len(ts_arrays[name]) for name in CHECKS if name in ts_arrays)
-    print(f"Workflow registry OK ({total} typed entries checked, one launcher per workflow)")
+    if ts_arrays is None:
+        typed = not_checked("typed arrays")
+    else:
+        typed = f"{sum(len(ts_arrays[name]) for name in CHECKS if name in ts_arrays)} typed entries checked"
+    print(f"Workflow registry OK ({typed}, one launcher per workflow)")
     return 0
 
 

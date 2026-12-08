@@ -32,7 +32,7 @@ for path in (ROOT, ROOT / "scripts" / "audits"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from app_checkout import app_present, app_root  # noqa: E402
+from app_checkout import app_present, app_root, not_checked  # noqa: E402
 
 #: Where the app keeps the generated file, relative to the app's root.
 APP_FILE = Path("src/app/types/contract/workflow-contract.generated.ts")
@@ -135,7 +135,7 @@ def main() -> int:
     from taktik.core.contract import TOOL_CONTRACTS, WORKFLOW_CONTRACTS
 
     app = app_root()
-    checked = "generated file up to date" if app_present(app) else "app not found, generated file not checked"
+    checked = "generated file up to date" if app_present(app) else not_checked("generated file")
     served = sum(len(contract.serves) for contract in WORKFLOW_CONTRACTS)
     tools = len(TOOL_CONTRACTS)
     print(f"[workflow-contract] OK: {served} workflows declared ({len(WORKFLOW_CONTRACTS)} declarations), "

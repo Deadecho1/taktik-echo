@@ -14,7 +14,7 @@ import json
 import re
 import sys
 
-from app_checkout import APP, CORE, app_present
+from app_checkout import APP, CORE, not_checked, read_app_file
 
 MANIFEST_PATH = CORE / "bridges" / "bridges.manifest.json"
 LAUNCHER_PATH = CORE / "bridges" / "launcher.py"
@@ -50,8 +50,10 @@ def load_launcher_modules() -> dict[str, str]:
     return dict(launcher.load_bridge_modules())
 
 
-def load_front_bridges() -> set[str]:
-    text = FRONT_PATHS_PATH.read_text(encoding="utf-8-sig")
+def load_front_bridges() -> set[str] | None:
+    text = read_app_file(FRONT_PATHS_PATH)
+    if text is None:
+        return None
     match = re.search(r"export const PLATFORM_BRIDGES = \{(?P<body>.*?)\} as const", text, re.S)
     if not match:
         raise RuntimeError("PLATFORM_BRIDGES not found in paths.ts")
@@ -70,6 +72,7 @@ def front_differences(manifest_names: set[str], front: set[str]) -> list[str]:
 def main() -> int:
     manifest = load_manifest()
     launcher = load_launcher_modules()
+    front = load_front_bridges()
 
     errors: list[str] = []
 
@@ -90,8 +93,8 @@ def main() -> int:
         if mismatched_modules:
             errors.append(f"Module mismatch in launcher.py: {mismatched_modules}")
 
-    if app_present():
-        errors += front_differences(set(manifest), load_front_bridges())
+    if front is not None:
+        errors += front_differences(set(manifest), front)
 
     missing_modules = sorted(
         module_path
@@ -107,7 +110,7 @@ def main() -> int:
             print(f" - {error}")
         return 1
 
-    front_note = "" if app_present() else ", app not found, front paths.ts not checked"
+    front_note = "" if front is not None else f", {not_checked('front paths.ts')}"
     print(f"Bridge manifest OK ({len(manifest)} bridges{front_note})")
     return 0
 

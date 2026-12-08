@@ -29,7 +29,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from app_checkout import APP, CORE, app_present
+from app_checkout import APP, CORE, not_checked, read_app_file
 
 MANIFEST_NAME = "bridges.manifest.json"
 MANIFEST_PATH = CORE / "bridges" / MANIFEST_NAME
@@ -70,8 +70,7 @@ def load_sources() -> Sources:
         for path in BUILD_FILES
         if path.is_file()
     }
-    app_paths = APP_PATHS.read_text(encoding="utf-8-sig") if app_present() else None
-    return Sources(manifest, bridge_files, build_files, app_paths)
+    return Sources(manifest, bridge_files, build_files, read_app_file(APP_PATHS))
 
 
 def _build_label(path: Path) -> str:
@@ -212,7 +211,7 @@ def main() -> int:
         for finding in findings:
             print(f" - {finding}")
         return 1
-    app_list = "lists = manifest" if sources.app_paths is not None else "app not found, its list not checked"
+    app_list = "lists = manifest" if sources.app_paths is not None else not_checked("its list")
     print(f"Bridge entrypoints OK ({count} bridges on {ENTRY_HELPER}, {app_list})")
     return 0
 

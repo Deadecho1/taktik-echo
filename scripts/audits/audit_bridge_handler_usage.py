@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 
-from app_checkout import APP
+from app_checkout import APP, app_present, not_checked
 
 HANDLERS_DIR = APP / "electron" / "handlers"
 
@@ -21,6 +21,9 @@ FORBIDDEN_PATTERNS = [
 
 
 def main() -> int:
+    if not app_present():
+        print(f"Bridge handler usage OK ({not_checked('handlers')})")
+        return 0
     errors: list[str] = []
 
     # rglob on a missing directory yields nothing and raises nothing, so a wrong
