@@ -18,6 +18,7 @@ from taktik.core.shared.platform_browser import PlatformBrowser
 from taktik.core.social_media.instagram.services.browsing.browser import Instagram
 
 FIXTURES = CORE / "tests/unit/social_media/instagram/fixtures"
+SHARE = 'resource-id="com.instagram.android:id/row_feed_button_share" class="android.widget.Button" package="com.instagram.android" content-desc="Send post"'
 LIKE = 'content-desc="Like" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false"'
 
 
@@ -158,3 +159,23 @@ def test_evidence_capture_finds_the_observed_posts_one_share_control(browser):
     observation = browser.observe(0, 1.0)
     view = verify_current(browser, observation)
     assert len(browser._share_buttons(view, observation)) == 1
+
+
+def test_evidence_capture_reveals_a_share_control_outside_the_frame(feed, browser):
+    post = feed.screens["post"]
+    assert post.count(SHARE) == 1
+    feed.screens["row_hidden"] = post.replace(
+        SHARE,
+        'resource-id="" class="android.widget.Button" package="com.instagram.android" content-desc=""',
+    )
+    feed.screen = "row_hidden"
+    observation = browser.observe(0, 1.0)
+    view = verify_current(browser, observation)
+
+    def reveal_row(identity, row):
+        feed.screen = "post"
+        return True
+
+    browser.scroll.show_framed_post_row_of.side_effect = reveal_row
+    assert len(browser._share_buttons(view, observation)) == 1
+    browser.scroll.show_framed_post_row_of.assert_called_once()
