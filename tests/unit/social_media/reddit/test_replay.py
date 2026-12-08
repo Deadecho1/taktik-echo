@@ -4,7 +4,7 @@ import pytest
 from lxml import etree
 from unit.social_media.reddit.replay import CAPTURED_SIZE, MANIFEST, Replay, xml
 
-from taktik.core.shared.phone_interaction import AppInfo
+from taktik.core.shared.phone_interaction import AppInfo, ForegroundApp
 from taktik.core.shared.ui.geometry import bounds
 
 SIZES = [CAPTURED_SIZE, (540, 1170), (1440, 3120)]
@@ -26,10 +26,9 @@ def test_a_capture_is_read_unchanged_at_the_captured_size():
 
 
 def test_the_foreground_app_is_the_captured_launcher_activity():
-    assert Replay().phone.read("app") == {
-        "package": MANIFEST["package"],
-        "activity": MANIFEST["activity"],
-    }
+    assert Replay().phone.read("app") == ForegroundApp(
+        MANIFEST["package"], MANIFEST["activity"]
+    )
 
 
 def test_the_installed_build_is_the_captured_build():

@@ -6,7 +6,13 @@ from unittest.mock import Mock
 import pytest
 from unit.paths import CORE
 
-from taktik.core.shared.phone_interaction import Phone, Result, SessionExpired, Status
+from taktik.core.shared.phone_interaction import (
+    ForegroundApp,
+    Phone,
+    Result,
+    SessionExpired,
+    Status,
+)
 from taktik.core.social_media.x.services.browsing.navigation import (
     ADVANCE_SCROLL_ATTEMPTS,
     X,
@@ -26,7 +32,9 @@ def captured_app(name):
 
     def read(what):
         return {
-            "app": {"package": "com.twitter.android"},
+            "app": ForegroundApp(
+                "com.twitter.android", "com.twitter.app.main.MainActivity"
+            ),
             "size": (1080, 2340),
             "hierarchy": device.document,
         }[what]

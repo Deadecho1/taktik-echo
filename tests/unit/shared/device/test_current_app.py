@@ -24,6 +24,7 @@ from unit.shared.device.window_displays import (
 )
 
 from taktik.core.shared.device.app_inspection import (
+    ForegroundApp,
     current_app,
     focused_app,
     foreground_activity,
@@ -117,10 +118,9 @@ def test_an_activity_outside_its_package_keeps_its_full_name():
         "  mFocusedApp=ActivityRecord{1 u0 com.example.app/org.lib.ShareActivity t2}\n"
     )
 
-    assert focused_app(dump) == {
-        "package": "com.example.app",
-        "activity": "org.lib.ShareActivity",
-    }
+    assert focused_app(dump) == ForegroundApp(
+        "com.example.app", "org.lib.ShareActivity"
+    )
 
 
 def test_a_library_failure_without_a_focused_activity_is_raised():

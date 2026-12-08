@@ -6,21 +6,29 @@ import pytest
 from unit.shared.device.window_displays import (
     ANDROID_13,
     FACEBOOK_LOGIN,
-    LAUNCHER,
     NOTHING_FOCUSED,
     WindowDisplaysPhone,
 )
 from unit.shared.phone_interaction.focused_activity import FocusedShell, focused_dump
 
 from taktik.core.shared.device.app_inspection import focused_app
-from taktik.core.shared.phone_interaction import InteractionError, Phone, Status
+from taktik.core.shared.phone_interaction import (
+    ForegroundApp,
+    InteractionError,
+    Phone,
+    Status,
+)
 from taktik.core.shared.phone_interaction._device import TaktikDevice
+
+FACEBOOK = ForegroundApp(**FACEBOOK_LOGIN)
+# The launcher as the library names it, in Android's short activity form.
+LAUNCHER = ForegroundApp("example.home", "example.home.HomeActivity")
 
 
 def test_the_focused_app_wins_over_an_app_that_is_only_last_in_task_order():
     raw = WindowDisplaysPhone(ANDROID_13)
 
-    assert Phone(TaktikDevice(raw, "fixture")).read("app") == FACEBOOK_LOGIN
+    assert Phone(TaktikDevice(raw, "fixture")).read("app") == FACEBOOK
     assert raw.app_current_calls == 0
 
 
@@ -38,7 +46,7 @@ def test_a_device_without_an_app_read_answers_from_the_dump():
     raw = Mock(spec=["shell"])
     raw.shell.side_effect = WindowDisplaysPhone(ANDROID_13).shell
 
-    assert Phone(TaktikDevice(raw, "fixture")).read("app") == FACEBOOK_LOGIN
+    assert Phone(TaktikDevice(raw, "fixture")).read("app") == FACEBOOK
 
 
 def test_a_library_failure_is_an_uncertain_read():
@@ -61,11 +69,31 @@ def test_a_device_without_an_app_read_or_a_focused_activity_is_unsupported():
     assert raised.value.result.status == Status.UNSUPPORTED
 
 
+def test_a_library_answer_that_names_no_activity_is_an_interaction_error():
+    raw = WindowDisplaysPhone(NOTHING_FOCUSED)
+    raw.app_current = Mock(return_value={"package": "example.home"})
+
+    with pytest.raises(InteractionError, match="foreground app"):
+        Phone(TaktikDevice(raw, "fixture")).read("app")
+
+
+@pytest.mark.parametrize(
+    "activity",
+    ["com.twitter.app.main.MainActivity", "example.other.Activity"],
+    ids=["same-package", "another-package"],
+)
+def test_a_fully_qualified_activity_is_kept_as_android_printed_it(activity):
+    assert ForegroundApp("com.twitter.android", activity).activity == activity
+
+
+def test_a_short_activity_name_is_expanded_against_the_package():
+    assert ForegroundApp("com.facebook.katana", ".LoginActivity") == FACEBOOK
+
+
 def test_the_fake_phones_focus_answer_names_its_package():
-    assert focused_app(focused_dump("com.example.app")) == {
-        "package": "com.example.app",
-        "activity": "com.example.app.MainActivity",
-    }
+    assert focused_app(focused_dump("com.example.app")) == ForegroundApp(
+        "com.example.app", "com.example.app.MainActivity"
+    )
 
 
 class FocusedOnly(FocusedShell):
@@ -75,6 +103,6 @@ class FocusedOnly(FocusedShell):
 
 def test_the_fake_phones_shell_fails_the_test_on_any_other_command():
     device = TaktikDevice(FocusedOnly(), "fixture")
-    assert Phone(device).read("app")["package"] == "com.example.app"
+    assert Phone(device).read("app").package == "com.example.app"
     with pytest.raises(pytest.fail.Exception, match="Unexpected Android command"):
         device.shell(["input", "keyevent", "BACK"])

@@ -13,6 +13,7 @@ from unit.paths import CORE
 from unit.shared.phone_interaction.focused_activity import FocusedShell
 
 from taktik.core.shared.phone_interaction import (
+    ForegroundApp,
     InteractionCancelled,
     InteractionError,
     Phone,
@@ -45,7 +46,9 @@ def captured_app(name):
 
     def read(what):
         return {
-            "app": {"package": "com.twitter.android"},
+            "app": ForegroundApp(
+                "com.twitter.android", "com.twitter.app.main.MainActivity"
+            ),
             "size": (1080, 2340),
             "hierarchy": device.document,
         }[what]

@@ -2371,7 +2371,7 @@ class X:
             self._resumable = None
 
     def _snapshot(self):
-        if self.phone.read("app").get("package") != PACKAGE:
+        if self.phone.read("app").package != PACKAGE:
             return Screen("unsupported", reason="X is not the foreground app.")
         size = self.phone.read("size")
         xml = self.phone.read("hierarchy")
@@ -2394,7 +2394,7 @@ class X:
                     reason=result.reason
                     or "X left the detail while reading native content.",
                 )
-        if self.phone.read("app").get("package") != PACKAGE:
+        if self.phone.read("app").package != PACKAGE:
             return Screen(
                 "unsupported", reason="Foreground app changed while reading X."
             )
