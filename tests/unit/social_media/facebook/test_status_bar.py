@@ -176,7 +176,7 @@ def test_status_bar_readiness_preserves_refusals(monkeypatch, interruption):
             elif interruption == "deadline":
                 replay.phone.configure(deadline=replay.now)
             elif interruption == "foreground":
-                replay.app_current = lambda: {"package": "com.android.launcher3"}
+                replay.foreground = lambda: "com.android.launcher3"
             else:
                 replay.version_code += 1
         return raw
