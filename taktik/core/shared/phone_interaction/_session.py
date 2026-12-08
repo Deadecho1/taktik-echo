@@ -26,6 +26,10 @@ class Result:
     value: object = None
     detail: str = ""
 
+    @classmethod
+    def unsupported(cls, detail):
+        return cls(Status.UNSUPPORTED, detail=detail)
+
     def require(self):
         if self.status != Status.SUCCESS:
             raise InteractionError(self.detail or self.status, result=self)
@@ -40,7 +44,7 @@ class InteractionError(RuntimeError):
     @classmethod
     def unsupported(cls, message):
         """Refuse an operation that is unsupported here, with the message as detail."""
-        return cls(message, result=Result(Status.UNSUPPORTED, detail=message))
+        return cls(message, result=Result.unsupported(message))
 
 
 class InteractionCancelled(KeyboardInterrupt):
@@ -148,7 +152,7 @@ class Phone:
         except InteractionError as error:
             result = error.result
         except NotImplementedError as error:
-            result = Result(Status.UNSUPPORTED, detail=str(error))
+            result = Result.unsupported(str(error))
         except Exception as error:  # noqa: BLE001 - The interface reports transport uncertainty.
             result = Result(
                 Status.UNCERTAIN, detail=f"{action}: {type(error).__name__}: {error}"
