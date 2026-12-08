@@ -56,8 +56,7 @@ class DeviceManager:
         Args:
             device_id: Optional device ID to connect to
             verify_atx: If True, verify ATX agent is working and repair if needed
-            selector_platforms_required: If False, connect when no host registered a selector
-                catalogue (a phone session, `_apply_selector_overrides`)
+            selector_platforms_required: If False, connect with no selector catalogue registered
         """
         try:
             if device_id:
@@ -124,9 +123,9 @@ class DeviceManager:
         """Match the registered selector catalogs to the apps installed on this phone.
 
         Reading the versions is best-effort (`apply_overrides_for_device` keeps the baseline and says
-        so). A host that registered no platform, or a catalogue that does not load, raises: the
-        connection fails with those words rather than running on tables nobody filled. A phone
-        session does not require a platform: the one it browses registers its own catalogues, if any.
+        so). A registry with no platform (unless `platforms_required` is False), or a catalogue that
+        does not load, raises: the connection fails with those words rather than running on tables
+        nobody filled.
         """
         from taktik.core.compat.selectors.setup import apply_overrides_for_device
 

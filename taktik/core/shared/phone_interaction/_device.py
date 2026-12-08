@@ -34,8 +34,6 @@ class TaktikDevice:
         from taktik.core.shared.device.manager import DeviceManager
 
         manager = DeviceManager(serial)
-        # The browsed platform registers its own selector catalogues before this connection
-        # (`PlatformBrowser.connect`); a platform without catalogues registers none.
         if not manager.connect(selector_platforms_required=False):
             raise InteractionError(
                 "Could not connect to the configured Android device."

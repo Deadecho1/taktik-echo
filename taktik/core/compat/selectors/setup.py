@@ -215,9 +215,7 @@ def apply_overrides_for_device(device_id: str, *, platforms_required: bool = Tru
     registered no platform, or a platform whose catalogue does not load, is no such case: its
     `SelectorRegistryError` (or the loader's error) goes up to the connection.
 
-    `platforms_required=False` is a phone session's connection (`Phone.connect`): the platform it
-    browses registers its own catalogues first (`PlatformBrowser.register_selector_catalogues`), and
-    a platform without any connects with nothing to patch.
+    `platforms_required=False` accepts a registry with no platform: there is nothing to patch.
     """
     from taktik.core.clone.packages.package_map import get_package_variants
     from taktik.core.shared.device.app_inspection import get_installed_app_version
