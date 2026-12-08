@@ -31,7 +31,7 @@ SHADE_OVER_YOUTUBE = (
   mFocusedApp=ActivityRecord{125749387 u0 com.google.android.youtube/com.google.android.apps.youtube.app.watchwhile.MainActivity t118}
 """
 )
-LAUNCHER_FOCUSED = (
+YOUTUBE_ON_SECONDARY_DISPLAY = (
     HEADER
     + DISPLAY_0
     + """  mFocusedApp=ActivityRecord{169631791 u0 example.home/.HomeActivity t5}
@@ -66,8 +66,7 @@ class FakeElement:
 
 
 class FakeDevice(WindowDisplaysPhone):
-    """A uiautomator2 device whose `app_current()` names the launcher, as it does on Android 13 and
-    later, while `dump` says which activity display 0 focuses."""
+    """Records the launches and the workflow's own shell commands."""
 
     def __init__(self, dump=YOUTUBE_FOCUSED):
         super().__init__(dump)
@@ -228,7 +227,7 @@ def test_youtube_opens_under_the_notification_shade():
 
 
 def test_youtube_on_another_display_is_not_open_after_six_one_second_reads():
-    result, sleeps = _login(FakeDevice(LAUNCHER_FOCUSED))
+    result, sleeps = _login(FakeDevice(YOUTUBE_ON_SECONDARY_DISPLAY))
 
     assert result["success"] is False
     assert result["error_type"] == "launch_failed"
