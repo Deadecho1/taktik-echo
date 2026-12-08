@@ -159,4 +159,6 @@ def capture_session(
             if cleanup.status != Status.SUCCESS:
                 if failure is None:
                     cleanup.require()
-                failure.cleanup_result = cleanup
+                else:
+                    # Any exception, even an interruption, carries it; no exception type declares it.
+                    failure.cleanup_result = cleanup  # pyright: ignore[reportAttributeAccessIssue]
