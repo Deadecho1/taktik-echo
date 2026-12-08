@@ -5,9 +5,10 @@ import json
 import pytest
 from unit.social_media.facebook.replay import Replay
 
-from scripts.lab.facebook_capture import capture_session
+from scripts.lab.facebook_capture import Capture, capture_session
 from taktik.core.shared.phone_interaction import InteractionCancelled, Result, Status
 from taktik.core.shared.phone_interaction.locks import exclusive
+from taktik.core.social_media.facebook.services.browsing.version import VersionGuard
 
 FACEBOOK = {
     "package": "com.facebook.katana",
@@ -88,3 +89,9 @@ def test_capture_records_the_foreground_app_read(tmp_path):
         capture.phone.read("app")
     reads = json.loads((output / "result.json").read_text())["reads"]
     assert {"kind": "app", "value": FACEBOOK} in reads
+
+
+def test_a_capture_built_directly_is_bound_to_facebook(tmp_path):
+    capture = Capture(Replay().phone, tmp_path / "capture")
+    assert isinstance(capture.guard, VersionGuard)
+    assert "scripts/lab/facebook_capture.py" in capture.record["source_sha256"]

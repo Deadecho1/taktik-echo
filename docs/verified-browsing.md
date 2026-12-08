@@ -55,6 +55,9 @@ The X extension builds on that shared implementation in `feature/x-platform`.
 Consumers pin a tested complete commit hash; branch names describe the development line.
 The [X operational guide](x-operations.md) records supported device/runtime versions, session ownership, recovery rules, and the reproducible compatibility and distribution checks.
 
+Reddit is in progress under `taktik/core/social_media/reddit`, following [the Reddit plan](reddit-plan.md).
+Its pinned build, version guard, capture session and fixtures are in place, and no Reddit workflow is supported yet; the [Reddit operational guide](reddit-operations.md) states what is.
+
 ## X extension
 
 The `feature/x-platform` branch adds `taktik.core.social_media.x.ui.screen` and `taktik.core.social_media.x.services.browsing.XBrowser`.

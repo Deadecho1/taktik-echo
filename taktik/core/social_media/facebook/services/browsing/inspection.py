@@ -18,7 +18,7 @@ from taktik.core.social_media.facebook.ui.screen import read_screen
 
 from .engagement import source_control, tap_source
 from .inline_text import expanded_post, read_inline
-from .navigation import header_floor, motion, unsupported
+from .navigation import header_floor, motion
 from .text_reading import CaptionReading
 
 
@@ -48,7 +48,9 @@ def _return_from_comments(app, source, close_expected):
     if close_expected or screen.comments_close_present:
         target = screen.control("Close")
         if target is None or not _comments_close_header(screen, target.bounds):
-            raise unsupported("Missing or ambiguous native comments Close.")
+            raise FacebookError.unsupported(
+                "Missing or ambiguous native comments Close."
+            )
         app._tap(screen, "Close")
     else:
         app._back()
@@ -133,7 +135,7 @@ def read_more(app, *, max_scrolls=4, pause_at_inline_limit=False):
     with app._operation():
         source = app.observe()
         if source is None:
-            raise unsupported("Caption inspection requires a post.")
+            raise FacebookError.unsupported("Caption inspection requires a post.")
         if source.caption_complete is True:
             report = {
                 "text": source.caption,
@@ -146,7 +148,7 @@ def read_more(app, *, max_scrolls=4, pause_at_inline_limit=False):
                 report["shared_post"] = read_shared_text(app, source, max_scrolls)
             return report
         if source.shared_identity:
-            raise unsupported(
+            raise FacebookError.unsupported(
                 "Shared-post caption expansion has no captured return layout."
             )
         if source.kind == "reel":
@@ -159,7 +161,9 @@ def read_more(app, *, max_scrolls=4, pause_at_inline_limit=False):
                 or free_tap_zone(target.bounds, (*app._screen.overlays, *excluded))
                 is None
             ):
-                raise unsupported("The Reel caption has no safe expansion target.")
+                raise FacebookError.unsupported(
+                    "The Reel caption has no safe expansion target."
+                )
             tap_source(app, target, exclude=excluded)
             expanded = app._snapshot()
             app._context(expanded)
@@ -184,7 +188,9 @@ def read_more(app, *, max_scrolls=4, pause_at_inline_limit=False):
                 "expanded": True,
             }
         if app.workflow == "home" and source.context.get("caption_expansion_blocked"):
-            raise unsupported("The Home caption has no safe expansion target.")
+            raise FacebookError.unsupported(
+                "The Home caption has no safe expansion target."
+            )
         exact = [c for c in source.controls if c.label in {"more", "See more"}]
         target = (
             exact[0]
@@ -201,7 +207,9 @@ def read_more(app, *, max_scrolls=4, pause_at_inline_limit=False):
         if app.workflow == "home" and len(exact) != 1:
             region = source.context.get("caption_expansion_target")
             if region is None or intersection(region, target.bounds) != region:
-                raise unsupported("The Home caption has no safe expansion target.")
+                raise FacebookError.unsupported(
+                    "The Home caption has no safe expansion target."
+                )
             target = replace(target, bounds=region)
         tap_source(app, target)
         detail = app._wait(
@@ -227,7 +235,7 @@ def read_more(app, *, max_scrolls=4, pause_at_inline_limit=False):
                 and not candidate.navigation_key[2]
                 and candidate.context.get("shared_post") is None
             ):
-                raise unsupported("Native detail caption is unavailable.")
+                raise FacebookError.unsupported("Native detail caption is unavailable.")
         candidates = [
             p
             for p in detail.posts
@@ -306,12 +314,16 @@ def visit_profile(app):
 
 def open_profile(app, source):
     if source is None or source.author is None:
-        raise unsupported("No safe author control; story avatars are excluded.")
+        raise FacebookError.unsupported(
+            "No safe author control; story avatars are excluded."
+        )
     current = app.observe()
     if current is None or current.content_key != source.content_key:
         raise FacebookError("The source changed before opening its author profile.")
     if current.author is None:
-        raise unsupported("The selected author control is no longer available.")
+        raise FacebookError.unsupported(
+            "The selected author control is no longer available."
+        )
     excluded = [
         control.bounds
         for control in current.controls
@@ -322,7 +334,9 @@ def open_profile(app, source):
     covers = (*app._screen.overlays, *excluded)
     minimum = tap_region_minimum(app._screen.size)
     if not list(free_regions(current.author.bounds, covers, minimum)):
-        raise unsupported("The selected author control is covered by other controls.")
+        raise FacebookError.unsupported(
+            "The selected author control is covered by other controls."
+        )
     tap_source(app, current.author, exclude=excluded)
     profile = app._wait(lambda s: s.kind == "profile", "author profile")
     if profile.display_name != source.author_display_name:
@@ -333,17 +347,23 @@ def open_profile(app, source):
 def frame_album(app, source, media):
     screen = app._screen
     if app.workflow != "home" or not source.context.get("album_count"):
-        raise unsupported("Media framing requires a native Home album.")
+        raise FacebookError.unsupported("Media framing requires a native Home album.")
     if source.author is None:
-        raise unsupported("Media framing requires the retained source author.")
+        raise FacebookError.unsupported(
+            "Media framing requires the retained source author."
+        )
     crop = intersection(media.bounds, screen.viewport)
     if crop == media.bounds:
         return source, 0, None
     if crop is None or not media.visible or crop[:3] != media.bounds[:3]:
-        raise unsupported("Media framing requires a bottom-clipped native index.")
+        raise FacebookError.unsupported(
+            "Media framing requires a bottom-clipped native index."
+        )
     margin = source.author.bounds[1] - header_floor(screen)
     if margin < _minimum_controlled_travel(screen.size[1]):
-        raise unsupported("Media framing cannot retain the source header.")
+        raise FacebookError.unsupported(
+            "Media framing cannot retain the source header."
+        )
     app._gesture(screen, distance_limit=margin)
     after = app._context(app._snapshot(), reference=screen, scrolling=True)
     movement = motion(screen, after)
@@ -399,13 +419,15 @@ def indexed_media(source, index):
         else []
     )
     if len(matches) != 1:
-        raise unsupported("The requested native media index is unavailable.")
+        raise FacebookError.unsupported(
+            "The requested native media index is unavailable."
+        )
     if any(
         a.bounds == b.bounds
         for i, a in enumerate(source.media)
         for b in source.media[i + 1 :]
     ):
-        raise unsupported("Album media geometry is ambiguous.")
+        raise FacebookError.unsupported("Album media geometry is ambiguous.")
     return matches[0]
 
 
@@ -419,7 +441,7 @@ def frame_media(app, *, index=0):
         media = indexed_media(source, index)
         crop = intersection(media.bounds, app._screen.viewport)
         if not media.visible or crop is None:
-            raise unsupported("The framed native media is not visible.")
+            raise FacebookError.unsupported("The framed native media is not visible.")
         return {
             "source_key": source.content_key,
             "index": index,
@@ -457,7 +479,7 @@ def inspect_media(app, *, index=0, frame_count=1, interval=1.0, max_scrolls=0):
             media = indexed_media(source, index)
         crop = intersection(media.bounds, app._screen.viewport)
         if not media.visible or crop is None:
-            raise unsupported("The media is not visibly capturable.")
+            raise FacebookError.unsupported("The media is not visibly capturable.")
 
         def verify_media():
             current = app.observe()
@@ -520,7 +542,7 @@ def _entry_header(source, screen):
         or screen.clipboard_text is not None
         or source.author.bounds[1] < header_floor(screen)
     ):
-        raise unsupported(
+        raise FacebookError.unsupported(
             "Comment entry framing requires an uncovered Home photo header."
         )
     labels = (
@@ -539,7 +561,7 @@ def _entry_header(source, screen):
             for s in spans
         )
     ):
-        raise unsupported(
+        raise FacebookError.unsupported(
             "Comment entry framing requires complete source header evidence."
         )
     return tuple(spans)
@@ -548,13 +570,15 @@ def _entry_header(source, screen):
 def _frame_comment_entry(app, source):
     screen = app._screen
     if app.workflow != "home" or source.bounds[3] <= screen.viewport[3]:
-        raise unsupported(
+        raise FacebookError.unsupported(
             "Comment entry framing requires a bottom-clipped Home source."
         )
     header = _entry_header(source, screen)
     margin = source.author.bounds[1] - header_floor(screen)
     if margin < _minimum_controlled_travel(screen.size[1]):
-        raise unsupported("Comment entry framing cannot retain the source header.")
+        raise FacebookError.unsupported(
+            "Comment entry framing cannot retain the source header."
+        )
     app._gesture(screen, distance_limit=margin)
     after = app._context(app._snapshot(), reference=screen, scrolling=True)
     movement = motion(screen, after)
@@ -614,7 +638,9 @@ def _fresh_comment_entry(app, source):
         or any(intersection(source.bounds, cover) for cover in screen.overlays)
         or screen.clipboard_text is not None
     ):
-        raise unsupported("Comments entry source is obscured or ambiguous.")
+        raise FacebookError.unsupported(
+            "Comments entry source is obscured or ambiguous."
+        )
     index, current = matches[0]
     if (
         not current.observable
@@ -642,7 +668,7 @@ def _fresh_comment_entry(app, source):
         else []
     )
     if len(nodes) != 1:
-        raise unsupported(
+        raise FacebookError.unsupported(
             "Comments entry requires one fully exposed native source control."
         )
     owner_path = {nodes[0], *nodes[0].iterancestors("node")}
@@ -656,7 +682,9 @@ def _fresh_comment_entry(app, source):
         and intersection(bounds(node), target.bounds)
         for node in root.iter("node")
     ):
-        raise unsupported("Comments entry is covered by a competing native action.")
+        raise FacebookError.unsupported(
+            "Comments entry is covered by a competing native action."
+        )
     app._select(screen, index)
     return current, target
 
@@ -667,7 +695,9 @@ def _comment_entry_ready(source, screen):
     target = _comment_control(source)
     spans = [span for span in source.spans if span.text == target.label]
     if len(spans) != 1:
-        raise unsupported("Comment entry requires unambiguous native control geometry.")
+        raise FacebookError.unsupported(
+            "Comment entry requires unambiguous native control geometry."
+        )
     span = spans[0]
     if span.visible and span.bounds == target.bounds:
         return True
@@ -678,14 +708,18 @@ def _comment_entry_ready(source, screen):
         and intersection(span.bounds, screen.viewport) == target.bounds
     ):
         return False
-    raise unsupported("Comment entry control is covered or has unsupported clipping.")
+    raise FacebookError.unsupported(
+        "Comment entry control is covered or has unsupported clipping."
+    )
 
 
 def _comments_entry(app, source, max_scrolls):
     movements = []
     while not _comment_entry_ready(source, app._screen):
         if len(movements) == max_scrolls:
-            raise unsupported("No source Comment within the entry framing limit.")
+            raise FacebookError.unsupported(
+                "No source Comment within the entry framing limit."
+            )
         source, movement = _frame_comment_entry(app, source)
         movements.append(movement)
     source, target = _fresh_comment_entry(app, source)
@@ -710,7 +744,7 @@ def inspect_thread(app, *, max_posts=10, max_scrolls=4, max_entry_scrolls=0):
     with app._operation():
         source = app.observe()
         if source is None:
-            raise unsupported("No selected post to inspect.")
+            raise FacebookError.unsupported("No selected post to inspect.")
         movements = []
         if max_entry_scrolls:
             source, target, movements = _comments_entry(app, source, max_entry_scrolls)
