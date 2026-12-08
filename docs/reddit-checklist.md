@@ -384,6 +384,7 @@ Runs that did not pass, kept as failed:
 - The screen-reader hierarchy of Home holds the same nodes and values as the plain one, in another window order.
 - When the feed scrolls, the top bar and the bottom navigation scroll away, and the navigation bar covers the bottom of the feed.
 - On 2026-12-08 the same build and account showed Home with For You and Following tabs and a Suggested communities carousel, which the 2026-12-07 captures did not have; milestone 2 captures need both layouts.
+- The clipboard format of "Copy link" (full comments URL or short `/s/` link), a risk the plan gives to this milestone, is still open: no capture used Share, so it moves to milestone 4, where `copy_link` is captured and tested.
 
 ## Milestone 2: Home read-only
 
