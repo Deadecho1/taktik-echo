@@ -1,7 +1,7 @@
 """Instagram app management — open, check running, debug screen."""
 
 from taktik.core.clone import get_active_package
-from taktik.core.shared.device.app_inspection import is_app_running
+from taktik.core.shared.device.app_inspection import current_app, is_app_running
 
 
 class AppManagementMixin:
@@ -28,8 +28,7 @@ class AppManagementMixin:
     
     def _debug_current_screen(self, description: str = "") -> None:
         try:
-            current_app = self.device.app_current()
-            activity = current_app.get('activity', 'Unknown')
+            activity = current_app(self.device).get('activity', 'Unknown')
             
             self.logger.debug(f"🔍 Debug screen {description}")
             self.logger.debug(f"📱 Activity: {activity}")

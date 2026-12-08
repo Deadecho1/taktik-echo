@@ -11,6 +11,7 @@ from loguru import logger
 
 from bridges.tools.lab.actions.tiktok import action
 from bridges.tools.lab.action_test.action_bundle import bundle_device_id
+from taktik.core.shared.device.app_inspection import current_app
 from taktik.core.social_media.tiktok.manager import TikTokManager, TIKTOK_PACKAGES
 
 
@@ -38,7 +39,7 @@ def launch(a, p):
     for _ in range(16):
         time.sleep(0.6)
         try:
-            if a.device.app_current().get("package") in TIKTOK_PACKAGES:
+            if current_app(a.device).get("package") in TIKTOK_PACKAGES:
                 return True
         except Exception:
             pass
