@@ -2,7 +2,7 @@
 
 from dataclasses import replace
 
-from taktik.core.shared.phone_interaction import Result, Status
+from taktik.core.shared.phone_interaction._session import Result, Status
 
 from .navigation import XError, _free_regions, _intersection
 

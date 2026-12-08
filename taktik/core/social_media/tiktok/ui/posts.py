@@ -93,11 +93,19 @@ def photo_layout(root, area):
 
 
 def catalogs():
-    from taktik.core.social_media.tiktok.ui.selectors.surfaces.video import (
+    from taktik.core.social_media.tiktok.ui.selectors.surfaces.video.creator import (
         VIDEO_CREATOR_SELECTORS,
+    )
+    from taktik.core.social_media.tiktok.ui.selectors.surfaces.video.engagement import (
         VIDEO_ENGAGEMENT_SELECTORS,
+    )
+    from taktik.core.social_media.tiktok.ui.selectors.surfaces.video.media import (
         VIDEO_MEDIA_SELECTORS,
+    )
+    from taktik.core.social_media.tiktok.ui.selectors.surfaces.video.share import (
         VIDEO_SHARE_SELECTORS,
+    )
+    from taktik.core.social_media.tiktok.ui.selectors.surfaces.video.state import (
         VIDEO_STATE_SELECTORS,
     )
 

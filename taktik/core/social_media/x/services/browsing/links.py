@@ -4,8 +4,8 @@ from dataclasses import dataclass, fields, is_dataclass, replace
 from urllib.parse import urlsplit
 
 from taktik.core.shared.post_urls import canonicalize
+from taktik.core.social_media.x.ui.screen import Visibility
 
-from ...ui.screen import Visibility
 from .navigation import READ_ATTEMPTS, XError, _alignment
 from .selection import _control, _post, _source, _tap
 

@@ -12,7 +12,7 @@ from unicodedata import category
 
 from taktik.core.shared.behavior.gesture_primitives import _minimum_controlled_travel
 from taktik.core.shared.browsing import outcome_known
-from taktik.core.shared.phone_interaction import InteractionError, Phone, Result, Status
+from taktik.core.shared.phone_interaction._session import InteractionError, Phone, Result, Status
 from taktik.core.shared.ui.geometry import free_regions as _free_regions
 from taktik.core.shared.ui.geometry import intersection as _intersection
 from taktik.core.shared.ui.geometry import screen_length
@@ -2380,8 +2380,8 @@ class X:
         if result.waiting_for == "network_connection":
             raise XNetworkUnavailable(result.reason)
         if result.kind == "detail" and result.detail.main_post is None:
-            from ...ui.detail import combine_hierarchies
-            from ...ui.screen import _Unsupported
+            from taktik.core.social_media.x.ui.detail import combine_hierarchies
+            from taktik.core.social_media.x.ui.screen import _Unsupported
 
             native = self.phone.read("screen_reader_hierarchy")
             try:

@@ -6,7 +6,7 @@ from dataclasses import replace
 
 from taktik.core.shared.behavior.gesture_primitives import _minimum_controlled_travel
 from taktik.core.shared.browsing import outcome_known
-from taktik.core.shared.phone_interaction import Result, Status
+from taktik.core.shared.phone_interaction._session import Result, Status
 from taktik.core.shared.ui.geometry import free_regions, intersection, screen_length
 from taktik.core.social_media.facebook.services.browsing.version import (
     PACKAGE,

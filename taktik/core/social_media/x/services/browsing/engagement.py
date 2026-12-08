@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from taktik.core.shared.phone_interaction import InteractionError, Result, Status
+from taktik.core.shared.phone_interaction._session import InteractionError, Result, Status
 
 from .navigation import XError
 from .selection import _control, _post, _source, _tap, _unsupported
