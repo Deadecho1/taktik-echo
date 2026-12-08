@@ -3,6 +3,7 @@ import re
 from contextlib import suppress
 from datetime import datetime, timezone
 
+from taktik.core.compat.selectors.platforms import register_platform
 from taktik.core.shared.browsing import PlatformError, PostObservation
 from taktik.core.shared.native_browser_steps import capture_frames, launch
 from taktik.core.shared.phone_interaction._session import Result, Status
@@ -25,7 +26,7 @@ from taktik.core.social_media.instagram.ui.posts import (
     resource,
     same_content,
 )
-from taktik.core.social_media.instagram.ui.selectors.domains import register_catalogues
+from taktik.core.social_media.instagram.ui.selectors.domains import CATALOGUES
 
 UTC = timezone.utc
 
@@ -171,7 +172,7 @@ class Instagram(PlatformBrowser):
 
     @classmethod
     def register_selector_catalogues(cls):
-        register_catalogues()
+        register_platform(cls.name, lambda: CATALOGUES)
 
     def __init__(self, phone, enabled_workflows, *, scroll=None):
         self.phone = phone
