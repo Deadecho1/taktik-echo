@@ -11,7 +11,9 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
 from PIL import Image
+from unit.shared.phone_interaction.focused_activity import FOCUS_QUERY, focused_dump
 from unit.shared.rescaled_screens import rescale
 
 from taktik.core.shared.phone_interaction import Phone
@@ -67,14 +69,13 @@ class Replay:
                 f"    versionCode={self.version_code} minSdk=32\n"
                 "    User 0: installed=true hidden=false\n"
             )
-        if args == ["dumpsys", "window", "displays"]:
-            return (
-                "  Display: mDisplayId=0 (organized)\n"
-                f"  mFocusedApp=ActivityRecord{{1 u0 {self.package}/{self.activity} t1}}\n"
-            )
+        if args == FOCUS_QUERY:
+            return focused_dump(self.package, self.activity)
         if args[:3] == ["cmd", "package", "resolve-activity"]:
             return f"{LAUNCHER}/.activities.LauncherActivity"
-        raise AssertionError(args)
+        # TaktikDevice turns an Exception into an InteractionError, so only a pytest failure
+        # keeps an unexpected command loud.
+        pytest.fail(f"Unexpected Android command: {args}")
 
     def window_size(self):
         return self.size
