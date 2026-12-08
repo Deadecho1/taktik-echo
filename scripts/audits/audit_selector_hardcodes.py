@@ -2,8 +2,7 @@
 
 The rule is intentionally conservative: selectors belong in
 ``social_media/<platform>/ui/selectors/**`` or ``ui/language.py`` (``threads/ui``
-for Threads), or in the verified browsing readers ``ui/posts.py`` of Instagram and
-TikTok. This script flags new literal XPath/uiautomator selector signatures
+for Threads). This script flags new literal XPath/uiautomator selector signatures
 in runtime code while allowlisting the legacy hotspots that still need dedicated
 cleanup lots.
 
@@ -163,10 +162,56 @@ NON_RUNTIME_SIGNATURES = (
 )
 
 
-#: The verified browsing readers (docs/verified-browsing.md) parse the dump of the post on screen
-#: with their own XPath and read English labels only, like the X and Facebook readers this audit
-#: does not scan. Their browsers under `services/browsing/` hold no selector.
-VERIFIED_READERS = ("instagram/ui/posts.py", "tiktok/ui/posts.py")
+#: The selectors and label words the verified browsing readers (docs/verified-browsing.md) still
+#: hold outside the catalogues, each by its exact value so that a new one is flagged. Exit: #77
+#: moves them into `ui/selectors/**` and `ui/language.py`.
+READER_DEBT: dict[str, dict[str, tuple[str, ...]]] = {
+    "taktik/core/social_media/instagram/ui/posts.py": {
+        "selector-string": (
+            '//*[@resource-id="',
+            '//*[@content-desc="More options"]',
+            '//*[@text="Unfollow" and @clickable="true"]',
+            './/*[@text="',
+            '" or @content-desc="',
+            '//*[starts-with(@content-desc, "',
+            ' said ") or starts-with(@content-desc, "',
+            '//*[@resource-id="android:id/list"]',
+        ),
+    },
+    "taktik/core/social_media/tiktok/ui/posts.py": {
+        "selector-string": (
+            '//*[@resource-id="',
+            '//*[@package="',
+            '//*[contains(@resource-id, ":id/tv_toggle")][@text="less"]',
+            '//*[starts-with(@content-desc, "Add or remove this video from Favorites")'
+            ' or starts-with(@content-desc, "Remove from Favorites")'
+            ' or starts-with(@content-desc, "Remove from Favourites")]',
+            '//*[@text="Unfollow"]',
+            '//*[@content-desc="Unfollow"]',
+            '//*[@clickable="true"]',
+            './/*[@text="',
+            'normalize-space(@text)="',
+            '" or normalize-space(@content-desc)="',
+            ':id/view_pager_layout_wrapper"]/*[@resource-id="',
+            '//*[@text="Sponsored" or @text="Shop now" or @text="TikTok Shop"]',
+            '//*[starts-with(@content-desc, "Watch LIVE") or contains(@text, "Tap to watch LIVE")]',
+            '//*[@text="People you may know" or @text="Suggested accounts"]',
+            '//*[contains(@resource-id, ":id/rdt")][@text="Personnes que tu pourrais connaître"]',
+            '[@content-desc!=""]',
+            '[@text!=""]',
+            '//*[@content-desc="Video liked"]/descendant::*[@text!=""][1]',
+            '//*[@resource-id="com.zhiliaoapp.musically:id/tv_toggle"]',
+            '//*[@resource-id="com.zhiliaoapp.musically:id/k35"]',
+            '//*[@resource-id="com.zhiliaoapp.musically:id/snd"]',
+            '//*[@resource-id="com.zhiliaoapp.musically:id/sob"]',
+        ),
+        "ui-text-comparison": (
+            "startswith: 'like video'",
+            "endswith: ':id/title'",
+            "eq: 'more'",
+        ),
+    },
+}
 
 
 def iter_python_files() -> Iterable[Path]:
@@ -180,8 +225,6 @@ def iter_python_files() -> Iterable[Path]:
             if path.name == "language.py" and "ui" in relative_parts:
                 continue
             if "ui" in relative_parts and "selectors" in relative_parts:
-                continue
-            if f"{scan_root.name}/{'/'.join(relative_parts)}" in VERIFIED_READERS:
                 continue
             # Threads keeps its whole catalog in `threads/ui/` (no `selectors/` subpackage).
             if scan_root.name == "threads" and relative_parts[0] == "ui":
@@ -320,7 +363,8 @@ def collect_findings() -> list[Finding]:
 
 
 def is_allowlisted(finding: Finding) -> bool:
-    return any(entry.matches(finding) for entry in KNOWN_SELECTOR_DEBT)
+    reader_debt = READER_DEBT.get(finding.relative_path, {}).get(finding.rule, ())
+    return finding.value in reader_debt or any(entry.matches(finding) for entry in KNOWN_SELECTOR_DEBT)
 
 
 def is_non_runtime_signature(finding: Finding) -> bool:
