@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+from unit.paths import CORE
 from unit.social_media.reddit.replay import CAPTURED_SIZE, MANIFEST, Replay, xml
 
 from taktik.core.shared.phone_interaction import InteractionCancelled, Result, Status
@@ -115,6 +116,19 @@ def test_the_record_names_the_revision_and_hashes_the_reddit_sources(tmp_path):
         "taktik/core/social_media/reddit/services/browsing/version.py",
         "scripts/lab/reddit_capture.py",
     } <= set(captured["source_sha256"])
+
+
+def test_the_record_hashes_all_shared_code(tmp_path):
+    replay = Replay()
+    output = tmp_path / "capture"
+    with session(replay, output, tmp_path / "account"):
+        pass
+    shared = {
+        path.relative_to(CORE).as_posix()
+        for path in (CORE / "taktik/core/shared").rglob("*.py")
+    }
+    assert "taktik/core/shared/ui/geometry.py" in shared
+    assert shared <= set(record(output)["source_sha256"])
 
 
 def test_a_wrong_build_is_refused_before_the_session_is_handed_over(tmp_path):

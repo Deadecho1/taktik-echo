@@ -1,7 +1,8 @@
 """Owned capture sessions of a pinned app build; device-specific orchestration stays local.
 
 A platform names its app once (`PinnedApp`): the version guard that refuses any other build, and
-the sources whose hashes every capture record carries, so a record says which code captured it.
+its own sources. Every capture record carries the hashes of those sources, of all shared code and
+of this module, so an edit to any of them shows in the record.
 """
 
 import hashlib
@@ -18,14 +19,9 @@ from taktik.core.shared.phone_interaction import Phone, Status
 from taktik.core.shared.phone_interaction.locks import device_lock, exclusive
 
 ROOT = Path(__file__).resolve().parents[2]
-#: Shared code every capture depends on, beside the platform's own sources.
-SHARED_SOURCES = (
-    "taktik/core/shared/phone_interaction",
-    "taktik/core/shared/browsing.py",
-    "taktik/core/shared/post_urls.py",
-    "taktik/core/shared/device/apps.py",
-    "scripts/lab/pinned_capture.py",
-)
+#: The whole shared tree rather than a list of the modules in use, which falls behind as soon as a
+#: platform starts to use another shared helper.
+SHARED_SOURCES = ("taktik/core/shared", "scripts/lab/pinned_capture.py")
 
 
 @dataclass(frozen=True)
