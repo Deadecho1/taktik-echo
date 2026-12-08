@@ -13,6 +13,7 @@ import time
 import os
 from loguru import logger
 
+from taktik.core.shared.device.app_inspection import current_app
 from taktik.core.shared.device.screen import read_screen_size
 from taktik.core.shared.telemetry import emit_step
 
@@ -102,8 +103,7 @@ class BaseDeviceFacade:
                 health_info['errors'].append(f"Device info access failed: {e}")
             
             try:
-                current_app = self._device.app_current()
-                health_info['current_app'] = current_app.get('package', 'unknown')
+                health_info['current_app'] = current_app(self._device).get('package', 'unknown')
             except Exception as e:
                 health_info['errors'].append(f"Current app access failed: {e}")
             

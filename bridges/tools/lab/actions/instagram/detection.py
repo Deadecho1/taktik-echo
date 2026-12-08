@@ -7,6 +7,7 @@ import time
 from loguru import logger
 
 from bridges.tools.lab.actions.instagram import action, detection_action
+from taktik.core.shared.device.app_inspection import current_app
 
 
 @detection_action("detection.is_home_screen")
@@ -38,7 +39,7 @@ def account_challenge(a, p):
 @action("detection.get_current_screen")
 def get_current_screen(a, p):
     try:
-        app = a.device._device.app_current()
+        app = current_app(a.device._device)
         logger.info(f"Current app: {app.get('package')} / activity: {app.get('activity')}")
     except Exception as exc:
         logger.error(f"Could not get current app: {exc}")

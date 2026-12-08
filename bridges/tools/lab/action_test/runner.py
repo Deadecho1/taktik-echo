@@ -19,6 +19,7 @@ from bridges.tools.lab.action_test.artifacts import (
     artifact_dir_for,
     build_artifact_context,
     build_report_payload,
+    bundle_foreground_app,
     capture_phase_artifacts,
     resolve_session_invariant_context,
     write_action_report,
@@ -187,8 +188,8 @@ def _execute_action(
     tracer.set_action_context(action_id)
     run_id = _build_run_id(action_id)
     # Resolve currentAppBefore first so the artifact context can reuse it for
-    # package resolution instead of issuing a third app_current() round-trip.
-    current_app_before = _time_phase(phase_timings, "currentAppBeforeMs", lambda: _get_current_app(bundle))
+    # package resolution instead of issuing a third foreground app round-trip.
+    current_app_before = _time_phase(phase_timings, "currentAppBeforeMs", lambda: bundle_foreground_app(bundle))
     artifact_context = (
         _time_phase(
             phase_timings,
@@ -250,7 +251,7 @@ def _execute_action(
             language_optimization = _time_phase(phase_timings, "languageMs", refresh_language)
         screen_probe_start = len(tracer.traces)
         screen_after = _time_phase(phase_timings, "screenAfterMs", lambda: _detect_screen(bundle))
-        current_app_after = _time_phase(phase_timings, "currentAppAfterMs", lambda: _get_current_app(bundle))
+        current_app_after = _time_phase(phase_timings, "currentAppAfterMs", lambda: bundle_foreground_app(bundle))
         tracer.set_screen_for_traces_since(screen_probe_start, screen_after)
         tracer.set_screen(screen_after)
         if capture_media:
@@ -324,7 +325,7 @@ def _execute_action(
         phase_timings["actionMs"] = timing_ms
         screen_probe_start = len(tracer.traces)
         screen_after = _time_phase(phase_timings, "screenAfterMs", lambda: _detect_screen(bundle))
-        current_app_after = _time_phase(phase_timings, "currentAppAfterMs", lambda: _get_current_app(bundle))
+        current_app_after = _time_phase(phase_timings, "currentAppAfterMs", lambda: bundle_foreground_app(bundle))
         tracer.set_screen_for_traces_since(screen_probe_start, screen_after)
         tracer.set_screen(screen_after)
         if capture_media:
@@ -409,9 +410,9 @@ def _resolve_artifact_context(
 
     For a persistent session (``session_context_cache`` provided) the device/app
     context is resolved once on the first capturing run and reused afterwards, so
-    later runs pay no ADB / uiautomator / app_current cost for it. The single-shot
+    later runs pay no ADB / uiautomator / foreground app cost for it. The single-shot
     bridge passes no cache and recomputes per run, but still reuses ``current_app``
-    to avoid a redundant app_current() round-trip.
+    to avoid a redundant foreground app round-trip.
     """
     session_context = None
     if session_context_cache is not None:
@@ -602,26 +603,13 @@ def _detect_screen(bundle) -> str:
             except Exception as exc:
                 logger.debug(f"Screen probe {method_name} failed: {exc}")
 
-    current_app = _get_current_app(bundle)
+    current_app = bundle_foreground_app(bundle)
     if current_app:
         package = current_app.get("package") or "unknown_package"
         activity = current_app.get("activity") or "unknown_activity"
         return f"android.{package}:{activity}"
 
     return "unknown"
-
-
-def _get_current_app(bundle) -> dict | None:
-    try:
-        device = getattr(bundle, "device", None)
-        raw_device = getattr(device, "_device", None)
-        if raw_device is not None and hasattr(raw_device, "app_current"):
-            app = raw_device.app_current()
-            return app if isinstance(app, dict) else None
-    except Exception:
-        return None
-
-    return None
 
 
 __all__ = ["action_test_run", "report_action_test_entry_error", "run_action_test_bridge"]
