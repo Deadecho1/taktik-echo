@@ -383,18 +383,20 @@ Milestone 2 adds its Home workflow to it.
 
 ### Device run
 
-The physical run is one capture session through `scripts/lab/reddit_capture.py` on the Galaxy A06, from a freshly started app.
-A local script stops Reddit, opens the session, launches Reddit through the catalog entry `launcher.default`, waits until the Home feed is in the hierarchy, and takes one snapshot.
+The run is `scripts/eval/reddit_validation.py`, workflow `foundation`, covered by `tests/unit/scripts/eval/test_reddit_validation.py`.
+It is one capture session on the Galaxy A06: it stops Reddit, launches it through the catalog entry `launcher.default`, waits until Reddit's launcher activity is in front and the Home feed shows a post, and takes one snapshot.
 It sends no tap and no gesture.
 It enters no text, so it never selects Taktik Keyboard, and the cleanup still restores the phone's own keyboard (the `keyboard_restore` event in `result.json`).
-Screenshots and run logs are local, under `tests/smoke/reddit-plan/1-foundation/run-04/`; runs 01 to 03 are kept next to it.
+Screenshots and run logs are local, under `tests/smoke/reddit-plan/1-foundation/run-05/`; runs 01 to 04 are kept next to it.
 
 - [x] `validated on device` The session accepts the pinned build, records Home, closes clean and releases its locks.
-  Run 04, on 2026-12-08, commit 87a42396: the build check passed, Reddit opened through `launcher.default` and was named as the focused activity, Home showed posts, cleanup succeeded, its keyboard restore included, and both locks were free afterwards; 18.6 s.
+  Run 05, on 2026-12-08, commit a040f777, through the committed driver: the build check passed, the stop put the launcher in front, Reddit opened through `launcher.default`, Home showed 2 posts on the second poll, the snapshot was taken, cleanup succeeded, its keyboard restore included, the phone kept its own keyboard, and both locks were free afterwards; 15.2 s.
+  Run 04, on 2026-12-08, commit 87a42396, showed the same through a local script that is not in the repository.
 
 Runs that did not pass, kept as failed:
 
-- Runs 01 and 03: the phone had no internet, so Home never loaded within the wait and the snapshot shows the loading screen.
+- Runs 01 and 03: the phone had no internet, so Home never loaded within the wait.
+  The local script of runs 01 to 04 still took the snapshot, which shows the loading screen; the committed driver ends such a run at the wait instead.
   Every other step passed.
 - Run 02: the phone was being connected to Wi-Fi while the run waited, so Settings was in front and the snapshot shows the Wi-Fi password screen.
   The run sent no input there; its cleanup pressed Home.
