@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import time
 import traceback
-from typing import Any, Callable, Protocol
+from collections.abc import Callable
+from typing import Any, Protocol
 
 from loguru import logger
 
@@ -204,8 +205,8 @@ class YouTubeAccountWorkflow:
                         self._sleep(0.8)
                         dismissed = True
                         break
-                except Exception:
-                    continue
+                except Exception as exc:  # noqa: BLE001 -- the next selector may still close it
+                    self.logger.debug(f"Popup selector {selector.value!r} unreadable: {exc}")
             if not dismissed:
                 break
 
@@ -230,8 +231,8 @@ class YouTubeAccountWorkflow:
                         self._sleep(1)
                         return True
                     break
-                except Exception:
-                    continue
+                except Exception as exc:  # noqa: BLE001 -- the next query may still find the button
+                    self.logger.debug(f"Account button query {query!r} unreadable: {exc}")
         except Exception as exc:  # noqa: BLE001
             self.logger.debug(f"YouTube account switch attempt failed: {exc}")
         return False
@@ -250,8 +251,8 @@ class YouTubeAccountWorkflow:
         if callback is not None:
             try:
                 callback(status, message)
-            except Exception:
-                pass
+            except Exception as exc:  # noqa: BLE001 -- a broken notifier must not end the workflow
+                self.logger.debug(f"Notifier status failed: {exc}")
 
     def _log(self, level: str, message: str) -> None:
         getattr(self.logger, level, self.logger.info)(message)
@@ -261,8 +262,8 @@ class YouTubeAccountWorkflow:
         if callback is not None:
             try:
                 callback(level, message)
-            except Exception:
-                pass
+            except Exception as exc:  # noqa: BLE001 -- a broken notifier must not end the workflow
+                self.logger.debug(f"Notifier log failed: {exc}")
 
     def _failure(self, message: str, error_type: str) -> dict[str, Any]:
         return {

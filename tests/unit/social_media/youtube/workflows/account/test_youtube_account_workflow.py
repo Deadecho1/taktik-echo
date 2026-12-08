@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from uiautomator2.abstract import ShellResponse
 from unit.shared.device.window_displays import (
     DISPLAY_0,
@@ -91,7 +93,7 @@ class FakeNotifier:
 
 
 class FakeGmailWorkflow:
-    calls = []
+    calls: ClassVar[list] = []
 
     def __init__(self, device, device_id, notifier=None):
         self.device = device
