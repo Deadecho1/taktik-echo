@@ -1,6 +1,56 @@
+from types import SimpleNamespace
+from typing import ClassVar
+
+import pytest
+from uiautomator2.abstract import ShellResponse
+from unit.shared.device.window_displays import (
+    DISPLAY_0,
+    HEADER,
+    LAUNCHER,
+    WindowDisplaysPhone,
+)
+
+from taktik.core.shared.device import app_inspection
 from taktik.core.social_media.youtube.workflows.account.account_workflow import (
     YouTubeAccountWorkflow,
 )
+
+YOUTUBE_INSTALLED = "package:com.google.android.youtube\n"
+
+YOUTUBE_FOCUSED = (
+    HEADER
+    + DISPLAY_0
+    + """  mCurrentFocus=Window{4c1a2e u0 com.google.android.youtube/com.google.android.apps.youtube.app.watchwhile.MainActivity}
+  mFocusedApp=ActivityRecord{125749387 u0 com.google.android.youtube/com.google.android.apps.youtube.app.watchwhile.MainActivity t118}
+"""
+)
+SHADE_OVER_YOUTUBE = (
+    HEADER
+    + DISPLAY_0
+    + """  mCurrentFocus=Window{71a2c0 u0 NotificationShade}
+  mFocusedApp=ActivityRecord{125749387 u0 com.google.android.youtube/com.google.android.apps.youtube.app.watchwhile.MainActivity t118}
+"""
+)
+YOUTUBE_ON_SECONDARY_DISPLAY = (
+    HEADER
+    + DISPLAY_0
+    + """  mFocusedApp=ActivityRecord{169631791 u0 example.home/.HomeActivity t5}
+  Display: mDisplayId=2
+  mFocusedApp=ActivityRecord{4b7e0a1 u0 com.google.android.youtube/com.google.android.apps.youtube.app.watchwhile.MainActivity t9}
+"""
+)
+
+
+@pytest.fixture(autouse=True)
+def installed_packages(monkeypatch):
+    """What `pm list packages` prints on the phone; a test sets `listing` to change it."""
+    packages = SimpleNamespace(listing=YOUTUBE_INSTALLED)
+    monkeypatch.setattr(
+        app_inspection,
+        "run_adb_shell_process",
+        lambda _device_id, _args, **_kwargs: SimpleNamespace(stdout=packages.listing),
+    )
+    return packages
 
 
 class FakeElement:
@@ -15,22 +65,23 @@ class FakeElement:
         self.clicked = True
 
 
-class FakeDevice:
-    def __init__(self):
+class FakeDevice(WindowDisplaysPhone):
+    """Records the launches and the workflow's own shell commands."""
+
+    def __init__(self, dump=YOUTUBE_FOCUSED):
+        super().__init__(dump)
+        self.app_starts = []
         self.shell_calls = []
         self.query_calls = []
 
-    def shell(self, command):
+    def app_start(self, package_name, activity=None):
+        self.app_starts.append((package_name, activity))
+
+    def shell(self, command, timeout=60):
+        if isinstance(command, list):
+            return super().shell(command, timeout)
         self.shell_calls.append(command)
-        if command.startswith("pm list packages"):
-            return "package:com.google.android.youtube"
-        if command.startswith("monkey -p"):
-            return "Events injected: 1"
-        if "mCurrentFocus" in command:
-            return "mCurrentFocus=com.google.android.youtube/.Home"
-        if "ACCOUNT_SYNC_SETTINGS" in command:
-            return "Starting"
-        return ""
+        return ShellResponse("", 0)
 
     def dump_hierarchy(self, compressed=False):
         return "<hierarchy />"
@@ -53,7 +104,7 @@ class FakeNotifier:
 
 
 class FakeGmailWorkflow:
-    calls = []
+    calls: ClassVar[list] = []
 
     def __init__(self, device, device_id, notifier=None):
         self.device = device
@@ -96,7 +147,9 @@ def test_youtube_account_login_ensures_google_account_and_persists():
         (device, "device-1", notifier, "user@example.com", "secret")
     ]
     assert repository.upserts == [("user@example.com", "device-1")]
-    assert any(command.startswith("monkey -p com.google.android.youtube") for command in device.shell_calls)
+    assert device.app_starts == [
+        ("com.google.android.youtube", ".app.honeycomb.Shell$HomeActivity")
+    ]
 
 
 def test_youtube_account_login_rejects_missing_email_without_device_effects():
@@ -117,28 +170,19 @@ def test_youtube_account_login_rejects_missing_email_without_device_effects():
         "error_type": "validation",
     }
     assert device.shell_calls == []
+    assert device.app_starts == []
     assert repository.upserts == []
 
 
-def test_youtube_account_login_reports_missing_youtube():
-    class MissingYouTubeDevice(FakeDevice):
-        def shell(self, command):
-            self.shell_calls.append(command)
-            if command.startswith("pm list packages"):
-                return ""
-            return super().shell(command)
+def test_youtube_account_login_reports_missing_youtube(installed_packages):
+    installed_packages.listing = "package:com.google.android.youtube.tv\n"
+    device = FakeDevice()
 
-    workflow = YouTubeAccountWorkflow(
-        MissingYouTubeDevice(),
-        "device-1",
-        account_repository=FakeRepository(),
-        sleeper=lambda _seconds: None,
-    )
-
-    result = workflow.login(email="user@example.com")
+    result, _sleeps = _login(device)
 
     assert result["success"] is False
     assert result["error_type"] == "app_not_installed"
+    assert device.app_starts == []
 
 
 def test_youtube_account_logout_opens_android_account_settings():
@@ -154,3 +198,38 @@ def test_youtube_account_logout_opens_android_account_settings():
         "message": "Manage your account in Android Settings",
     }
     assert "am start -a android.settings.ACCOUNT_SYNC_SETTINGS" in device.shell_calls
+
+
+def _login(device):
+    sleeps = []
+    workflow = YouTubeAccountWorkflow(
+        device,
+        "device-1",
+        account_repository=FakeRepository(),
+        sleeper=sleeps.append,
+    )
+    return workflow.login(email="user@example.com"), sleeps
+
+
+def test_youtube_opens_when_display_0_focuses_it_while_app_current_names_the_launcher():
+    device = FakeDevice(YOUTUBE_FOCUSED)
+    assert device.app_current() == LAUNCHER
+
+    result, _sleeps = _login(device)
+
+    assert result["success"] is True
+
+
+def test_youtube_opens_under_the_notification_shade():
+    result, _sleeps = _login(FakeDevice(SHADE_OVER_YOUTUBE))
+
+    assert result["success"] is True
+
+
+def test_youtube_on_another_display_is_not_open_after_six_one_second_reads():
+    result, sleeps = _login(FakeDevice(YOUTUBE_ON_SECONDARY_DISPLAY))
+
+    assert result["success"] is False
+    assert result["error_type"] == "launch_failed"
+    assert result["message"].startswith("YouTube did not open")
+    assert sleeps.count(1) == 6
