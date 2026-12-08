@@ -14,7 +14,10 @@ from typing import Any, Protocol
 
 from loguru import logger
 
-from taktik.core.shared.device.app_inspection import foreground_package, is_package_installed
+from taktik.core.shared.device.app_inspection import (
+    foreground_package,
+    is_package_installed,
+)
 from taktik.core.social_media.youtube.ui.selectors.account import (
     ACCOUNT_SELECTORS,
     YOUTUBE_HOME_ACTIVITY,
