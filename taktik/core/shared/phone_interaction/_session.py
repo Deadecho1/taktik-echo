@@ -173,7 +173,10 @@ class Phone:
         return self._run("read_" + what, lambda: self._backend.read(what)).require()
 
     def command(self, name, value=None):
-        """Android back/home/enter, launch, stop, or a package-scoped VIEW intent."""
+        """Android back/home/enter, launch, stop, or a package-scoped VIEW intent.
+
+        Launch takes a package, or a (package, activity) pair to start that activity.
+        """
         return self._run(name, lambda: self._backend.command(name, value))
 
     def app_info(self, package):
