@@ -2,11 +2,10 @@
 
 from functools import partial
 
-from scripts.lab.pinned_capture import PinnedApp
-from scripts.lab.pinned_capture import capture_session as pinned_session
+from scripts.lab import pinned_capture
 from taktik.core.social_media.facebook.services.browsing.version import VersionGuard
 
-FACEBOOK = PinnedApp(
+FACEBOOK = pinned_capture.PinnedApp(
     name="Facebook",
     guard=VersionGuard,
     sources=(
@@ -16,4 +15,5 @@ FACEBOOK = PinnedApp(
     ),
 )
 
-capture_session = partial(pinned_session, app=FACEBOOK)
+Capture = partial(pinned_capture.Capture, app=FACEBOOK)
+capture_session = partial(pinned_capture.capture_session, app=FACEBOOK)
