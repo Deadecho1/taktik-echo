@@ -18,8 +18,11 @@ from ._session import InteractionError, Result, Status, _ExecutionAborted
 
 
 def _launch_target(value):
-    """A package alone, or a package with the activity of its app catalog entry."""
-    return value if isinstance(value, tuple) else (value,)
+    """A package, or exactly a (package, activity) pair."""
+    if isinstance(value, str):
+        return (value,)
+    package, activity = value
+    return package, activity
 
 
 class TaktikDevice:
