@@ -40,6 +40,9 @@ NOTIFICATION_PROMPT_OVER_YOUTUBE = (
 )
 DENY_BUTTON = "com.android.permissioncontroller:id/permission_deny_button"
 GOOGLE_DENY_BUTTON = "com.google.android.permissioncontroller:id/permission_deny_button"
+SECOND_ASK_DENY_BUTTON = (
+    "com.android.permissioncontroller:id/permission_deny_and_dont_ask_again_button"
+)
 YOUTUBE_ON_SECONDARY_DISPLAY = (
     HEADER
     + DISPLAY_0
@@ -107,20 +110,36 @@ class NotificationPromptPhone(FakeDevice):
         super().__init__(NOTIFICATION_PROMPT_OVER_YOUTUBE)
         self.deny_button = deny_button
         self.closes_on_tap = closes_on_tap
+        self.prompt_shown = True
         self.tapped = []
 
-    def __call__(self, *args, **kwargs):
-        resource_id = kwargs.get("resourceId")
-        if resource_id != self.deny_button or self.dump != NOTIFICATION_PROMPT_OVER_YOUTUBE:
-            return super().__call__(*args, **kwargs)
-        button = FakeElement(True)
-        button.click = lambda: self._tap(resource_id)
-        return button
+    def xpath(self, query):
+        return PromptButton(self, query)
 
-    def _tap(self, resource_id):
-        self.tapped.append(resource_id)
+    def tap_deny(self):
+        self.tapped.append(self.deny_button)
         if self.closes_on_tap:
+            self.prompt_shown = False
             self.dump = YOUTUBE_FOCUSED
+
+
+class PromptButton:
+    """An xpath query answered against the deny button's id, the way the hierarchy would."""
+
+    def __init__(self, phone, query):
+        self.phone = phone
+        self.query = query
+
+    def wait(self, timeout=None):
+        owner, token = self.phone.deny_button.split(":id/")
+        return (
+            self.phone.prompt_shown
+            and f'="{token}"' in self.query
+            and f'"{owner}:id/"' in self.query
+        )
+
+    def click(self):
+        self.phone.tap_deny()
 
 
 class FakeNotifier:
@@ -267,7 +286,9 @@ def test_youtube_on_another_display_is_not_open_after_six_one_second_reads():
     assert sleeps.count(1) == 6
 
 
-@pytest.mark.parametrize("deny_button", [DENY_BUTTON, GOOGLE_DENY_BUTTON])
+@pytest.mark.parametrize(
+    "deny_button", [DENY_BUTTON, GOOGLE_DENY_BUTTON, SECOND_ASK_DENY_BUTTON]
+)
 def test_youtube_opens_after_declining_the_notification_prompt_in_front_of_it(deny_button):
     device = NotificationPromptPhone(deny_button)
 

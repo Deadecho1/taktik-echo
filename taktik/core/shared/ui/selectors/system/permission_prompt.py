@@ -16,14 +16,14 @@ through the clone proxy and without it (the proxy rewrites Instagram's ids only)
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Sequence, Tuple
 
-CONTROLLER_PACKAGES: Tuple[str, ...] = (
+CONTROLLER_PACKAGES: tuple[str, ...] = (
     "com.android.permissioncontroller",
     "com.google.android.permissioncontroller",
 )
-INSTALLER_PACKAGES: Tuple[str, ...] = ("com.android.packageinstaller",)
+INSTALLER_PACKAGES: tuple[str, ...] = ("com.android.packageinstaller",)
 
 
 def system_id_xpath(token: str, owners: Sequence[str]) -> str:
@@ -32,37 +32,44 @@ def system_id_xpath(token: str, owners: Sequence[str]) -> str:
     return f'//*[substring-after(@resource-id, ":id/")="{token}" and ({owned})]'
 
 
-_ANY_OWNER = CONTROLLER_PACKAGES + INSTALLER_PACKAGES
+PROMPT_PACKAGES: tuple[str, ...] = CONTROLLER_PACKAGES + INSTALLER_PACKAGES
 
 
 @dataclass(frozen=True)
 class PermissionPromptSelectors:
     # The prompt: its window, or its question.
-    prompt: Tuple[str, ...] = tuple(
-        system_id_xpath(token, _ANY_OWNER)
+    prompt: tuple[str, ...] = tuple(
+        system_id_xpath(token, PROMPT_PACKAGES)
         for token in ("grant_dialog", "grant_singleton", "permission_message")
     )
     # The question asked, read for the logs.
-    message: Tuple[str, ...] = (system_id_xpath("permission_message", _ANY_OWNER),)
+    message: tuple[str, ...] = (system_id_xpath("permission_message", PROMPT_PACKAGES),)
     # "Only this time": the only answer the bot gives. Android 11+ only.
-    allow_one_time: Tuple[str, ...] = (
+    allow_one_time: tuple[str, ...] = (
         system_id_xpath("permission_allow_one_time_button", CONTROLLER_PACKAGES),
     )
     # The button the check of pages grants with (decision of 2026-11-16), the first one present
     # wins. Never "While using the app" (a lasting grant where "only this time" is offered), never
     # the limited photo access (a post must see its media), never a refusal.
-    grant: Tuple[str, ...] = (
+    grant: tuple[str, ...] = (
         # « Tout autoriser », the whole gallery, Android 14+: Android's own id, not captured yet.
         system_id_xpath("permission_allow_all_button", CONTROLLER_PACKAGES),
         # « Uniquement cette fois-ci », camera and microphone (Android 12 captures).
         system_id_xpath("permission_allow_one_time_button", CONTROLLER_PACKAGES),
         # « Autoriser » when it is the only grant: the package installer (« AUTORISER », capture),
         # notifications and the gallery of Android 13 (not captured yet).
-        system_id_xpath("permission_allow_button", _ANY_OWNER),
+        system_id_xpath("permission_allow_button", PROMPT_PACKAGES),
     )
 
-    def all_xpaths(self) -> Tuple[str, ...]:
-        return self.prompt + self.message + self.allow_one_time + self.grant
+    # "Don't allow", for flows that decline. Android 11+ shows the second id when the app asks
+    # again after one refusal.
+    deny: tuple[str, ...] = (
+        system_id_xpath("permission_deny_button", PROMPT_PACKAGES),
+        system_id_xpath("permission_deny_and_dont_ask_again_button", CONTROLLER_PACKAGES),
+    )
+
+    def all_xpaths(self) -> tuple[str, ...]:
+        return self.prompt + self.message + self.allow_one_time + self.grant + self.deny
 
 
 PERMISSION_PROMPT_SELECTORS = PermissionPromptSelectors()
@@ -71,6 +78,7 @@ __all__ = [
     "CONTROLLER_PACKAGES",
     "INSTALLER_PACKAGES",
     "PERMISSION_PROMPT_SELECTORS",
+    "PROMPT_PACKAGES",
     "PermissionPromptSelectors",
     "system_id_xpath",
 ]
