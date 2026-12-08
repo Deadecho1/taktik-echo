@@ -30,7 +30,8 @@ A new session builds a new guard, which checks again from the start.
 ## Captures and fixtures
 
 `scripts/lab/reddit_capture.py` is the capture session for the pinned build, on the shared `scripts/lab/pinned_capture.py` that Facebook also uses.
-Use case flow: a local script takes the account lock and the device lock, checks the controller reservation, connects one `Phone` with a deadline, and checks the build before it receives the session.
+Use case flow: a local script passes its account lock paths and its reservation check to `capture_session`, which takes the account locks and the device lock, runs the reservation check, connects one `Phone` with a deadline, and checks the build before it hands over the session.
+The script does not take those locks itself, because a second take of the same lock in one process is refused.
 Each `snapshot(label)` checks the build again, then stores the hierarchy and the screenshot and records the label, the screen size and the build.
 The record also names the Git revision and the hash of every Python file under `taktik/core/social_media/reddit` and `taktik/core/shared`, of `scripts/lab/reddit_capture.py` and of `scripts/lab/pinned_capture.py`, and ends with the checked cleanup result.
 A refused build, an interruption or a failed cleanup is recorded, and the locks are released only after cleanup.
