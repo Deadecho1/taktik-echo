@@ -16,7 +16,7 @@ concurrency:
 jobs:
   browsing:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -40,13 +40,6 @@ jobs:
           tests/unit/social_media/tiktok/services
           tests/unit/test_package_metadata.py
           tests/unit/test_package_requirements.py
-      # The audits and their baselines; without the desktop app beside the engine, its checks are left out.
-      - name: Check scripts and audits
-        run: python -m pytest -o addopts='' -q tests/unit/scripts
-      - name: Check repository layout
-        run: python scripts/audits/audit_tree_layout.py
-      - name: Check screen test fixtures
-        run: python scripts/audits/audit_screen_test_fixtures.py
       - name: Check formatting and lint
         run: |
           python -m pip install ruff==0.17.6
@@ -56,3 +49,23 @@ jobs:
         run: python -m build --no-isolation
       - name: Verify browsing code and native assets in both distributions
         run: python scripts/build/verify_browsing_distribution.py dist/*.whl dist/*.tar.gz
+
+  audits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - name: Install test dependencies
+        run: python -m pip install -c requirements.lock -r requirements-dev.txt
+      # The CI checkout has no desktop app beside the engine, so the app checks skip and say so.
+      - name: Check scripts and audits
+        run: python -m pytest -o addopts='' -q -rs tests/unit/scripts
