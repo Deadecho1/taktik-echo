@@ -14,14 +14,12 @@ from __future__ import annotations
 import json
 import re
 import sys
-from pathlib import Path
 
+from app_checkout import APP, CORE
 
-# ROOT is the folder holding the three sibling repositories (core, app, docs).
-ROOT = Path(__file__).resolve().parents[3]
-MANIFEST_PATH = ROOT / "core" / "workflows.manifest.json"
-TS_REGISTRY_PATH = ROOT / "app" / "electron" / "services" / "app" / "workflows" / "registry" / "workflow-registry.ts"
-RENDERER_TYPES_PATH = ROOT / "app" / "src" / "app" / "types" / "workflow.types.ts"
+MANIFEST_PATH = CORE / "workflows.manifest.json"
+TS_REGISTRY_PATH = APP / "electron" / "services" / "app" / "workflows" / "registry" / "workflow-registry.ts"
+RENDERER_TYPES_PATH = APP / "src" / "app" / "types" / "workflow.types.ts"
 
 TS_ARRAY_RE = re.compile(
     r"export const (?P<name>[A-Z0-9_]+) = \[(?P<body>.*?)\] as const",

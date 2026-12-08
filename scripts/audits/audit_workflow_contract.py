@@ -23,7 +23,6 @@ from __future__ import annotations
 import functools
 import importlib
 import json
-import os
 import sys
 from pathlib import Path
 from typing import List
@@ -32,6 +31,8 @@ ROOT = Path(__file__).resolve().parents[2]
 for path in (ROOT, ROOT / "scripts" / "audits"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
+
+from app_checkout import app_present, app_root  # noqa: E402
 
 #: Where the app keeps the generated file, relative to the app's root.
 APP_FILE = Path("src/app/types/contract/workflow-contract.generated.ts")
@@ -68,10 +69,6 @@ def _resolves(dotted: str) -> bool:
         return callable(getattr(importlib.import_module(module), name, None))
     except Exception:
         return False
-
-
-def app_root(root: Path = ROOT) -> Path:
-    return Path(os.environ["TAKTIK_APP_PATH"]) if os.environ.get("TAKTIK_APP_PATH") else root.parent / "app"
 
 
 def problems(root: Path = ROOT, app: Path | None = None) -> List[str]:
@@ -120,7 +117,7 @@ def problems(root: Path = ROOT, app: Path | None = None) -> List[str]:
 
     app = app if app is not None else app_root(root)
     target = app / APP_FILE
-    if app.is_dir():
+    if app_present(app):
         text, _ = workflow_contract.render()
         current = target.read_text(encoding="utf-8").replace("\r\n", "\n") if target.exists() else ""
         if current != text:
@@ -138,7 +135,7 @@ def main() -> int:
     from taktik.core.contract import TOOL_CONTRACTS, WORKFLOW_CONTRACTS
 
     app = app_root()
-    checked = "generated file up to date" if app.is_dir() else "app not found, generated file not checked"
+    checked = "generated file up to date" if app_present(app) else "app not found, generated file not checked"
     served = sum(len(contract.serves) for contract in WORKFLOW_CONTRACTS)
     tools = len(TOOL_CONTRACTS)
     print(f"[workflow-contract] OK: {served} workflows declared ({len(WORKFLOW_CONTRACTS)} declarations), "

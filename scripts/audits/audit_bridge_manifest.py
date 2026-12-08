@@ -2,7 +2,8 @@
 
 This is intentionally read-only. The launcher and the build scripts read
 `bridges.manifest.json`; this check refuses a hand-written list coming back
-in launcher.py and compares the manifest with the Front's `PLATFORM_BRIDGES`.
+in launcher.py and compares the manifest with the Front's `PLATFORM_BRIDGES`
+when the app checkout is found (`app_checkout.py`).
 """
 
 from __future__ import annotations
@@ -12,18 +13,15 @@ import importlib.util
 import json
 import re
 import sys
-from pathlib import Path
 
+from app_checkout import APP, CORE, app_present
 
-# ROOT is the folder holding the three sibling repositories (core, app, docs).
-ROOT = Path(__file__).resolve().parents[3]
-MANIFEST_PATH = ROOT / "core" / "bridges" / "bridges.manifest.json"
-LAUNCHER_PATH = ROOT / "core" / "bridges" / "launcher.py"
-FRONT_PATHS_PATH = ROOT / "app" / "electron" / "utils" / "paths.ts"
-BOT_PATH = ROOT / "core"
+MANIFEST_PATH = CORE / "bridges" / "bridges.manifest.json"
+LAUNCHER_PATH = CORE / "bridges" / "launcher.py"
+FRONT_PATHS_PATH = APP / "electron" / "utils" / "paths.ts"
 
-if str(BOT_PATH) not in sys.path:
-    sys.path.insert(0, str(BOT_PATH))
+if str(CORE) not in sys.path:
+    sys.path.insert(0, str(CORE))
 
 
 def load_manifest() -> dict[str, str]:
@@ -60,10 +58,18 @@ def load_front_bridges() -> set[str]:
     return set(re.findall(r"'([^']+_bridge|selector_test_bridge|workflow_test_bridge|action_test_bridge|tiktok_action_test_bridge)'", match.group("body")))
 
 
+def front_differences(manifest_names: set[str], front: set[str]) -> list[str]:
+    differences = []
+    if manifest_names - front:
+        differences.append(f"Missing in front paths.ts: {sorted(manifest_names - front)}")
+    if front - manifest_names:
+        differences.append(f"Extra in front paths.ts: {sorted(front - manifest_names)}")
+    return differences
+
+
 def main() -> int:
     manifest = load_manifest()
     launcher = load_launcher_modules()
-    front = load_front_bridges()
 
     errors: list[str] = []
 
@@ -84,14 +90,8 @@ def main() -> int:
         if mismatched_modules:
             errors.append(f"Module mismatch in launcher.py: {mismatched_modules}")
 
-    manifest_names = set(manifest)
-    if manifest_names != front:
-        missing_in_front = sorted(manifest_names - front)
-        extra_in_front = sorted(front - manifest_names)
-        if missing_in_front:
-            errors.append(f"Missing in front paths.ts: {missing_in_front}")
-        if extra_in_front:
-            errors.append(f"Extra in front paths.ts: {extra_in_front}")
+    if app_present():
+        errors += front_differences(set(manifest), load_front_bridges())
 
     missing_modules = sorted(
         module_path
@@ -107,7 +107,8 @@ def main() -> int:
             print(f" - {error}")
         return 1
 
-    print(f"Bridge manifest OK ({len(manifest)} bridges)")
+    front_note = "" if app_present() else ", app not found, front paths.ts not checked"
+    print(f"Bridge manifest OK ({len(manifest)} bridges{front_note})")
     return 0
 
 

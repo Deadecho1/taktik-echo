@@ -35,8 +35,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Mapping, Optional, Tuple
 
-CORE = Path(__file__).resolve().parents[2]
-APP = CORE.parent / "app"
+from app_checkout import APP, CORE, app_present
+
 if str(CORE) not in sys.path:
     sys.path.insert(0, str(CORE))
 
@@ -118,7 +118,7 @@ def load_sources(core: Path = CORE, app: Path = APP) -> Sources:
     from taktik.core.database.local.versions.manifest import MANIFEST_PATH, build_manifest, render_manifest
 
     files = _runtime_files(core, BOT_ROOTS, (".py", ".sql"), "core")
-    if (app / "electron").is_dir():
+    if app_present(app):
         files.update(_runtime_files(app, APP_ROOTS, (".ts", ".tsx", ".sql"), "app"))
 
     catalog_error = None

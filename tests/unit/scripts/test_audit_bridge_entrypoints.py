@@ -69,6 +69,12 @@ def test_a_build_list_written_by_hand_is_refused():
     assert any("names bridges by hand: ['bridges.tiktok.x']" in f for f in findings)
 
 
+def test_without_the_app_its_list_is_left_out():
+    sources = _sources()
+    sources.app_paths = None
+    assert audit.audit(sources) == []
+
+
 def test_the_app_list_is_compared_platform_by_platform():
     sources = _sources()
     sources.app_paths = APP_PATHS.replace("'x_bridge',\n  ],\n  database: [\n", "],\n  database: [\n    'x_bridge',\n")

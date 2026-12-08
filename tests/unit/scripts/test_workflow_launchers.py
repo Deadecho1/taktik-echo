@@ -38,10 +38,19 @@ def test_the_tree_has_one_launcher_per_workflow(baseline):
 def test_a_fake_second_launcher_turns_the_gate_red(inputs, baseline, case):
     cases = workflow_launchers.self_test_cases(inputs)
     if case not in cases:
-        pytest.skip("app repository absent")
+        pytest.skip("the desktop app checkout is absent (../app, or TAKTIK_APP_PATH)")
     variant, exceptions, expected = cases[case]
     new = [f for f in workflow_launchers.run_checks(variant, exceptions) if f not in baseline]
     assert any(expected in finding for finding in new), new
+
+
+def test_an_app_exception_goes_stale_only_once_the_app_is_read(inputs):
+    def stale_app_exceptions(electron):
+        findings = workflow_launchers.run_checks(workflow_launchers._variant(inputs, electron=electron))
+        return [f for f in findings if f.startswith("stale exception, remove it: app_extra_launch_module")]
+
+    assert stale_app_exceptions(None) == []
+    assert stale_app_exceptions({}) != []
 
 
 def test_every_exception_is_justified_without_a_date():

@@ -34,11 +34,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable, Mapping
 
+from app_checkout import APP, CORE, app_present
 from python_imports import import_statements
-
-CORE = Path(__file__).resolve().parents[2]
-ROOT = CORE.parent
-APP = ROOT / "app"
 
 MANIFEST_PATH = CORE / "workflows.manifest.json"
 BRIDGES_MANIFEST_PATH = CORE / "bridges" / "bridges.manifest.json"
@@ -68,6 +65,9 @@ EXCEPTIONS: dict[str, dict[tuple[str, ...], str]] = {
             "Debug screen capture of the desktop bridge (`debugMode` config), a diagnostic, not a run.",
     },
 }
+
+#: Exceptions only the app's sources can consume: without the app checkout they cannot go stale.
+APP_EXCEPTION_KINDS = {"app_extra_launch_module"}
 
 
 @dataclass
@@ -459,7 +459,7 @@ class Inputs:
 def collect_inputs() -> Inputs:
     pairs = registrars()
     mods = sorted({module for module, _func in pairs})
-    has_app = ELECTRON_DIR.is_dir()
+    has_app = app_present()
     return Inputs(
         manifest=load_json(MANIFEST_PATH),
         registered=registered_ids(),
@@ -485,6 +485,8 @@ def run_checks(inputs: Inputs, exceptions: Mapping = EXCEPTIONS) -> list[str]:
     if inputs.scheduler_text is not None:
         report.extend(check_scheduler(inputs.manifest, inputs.scheduler_text))
     for kind, entries in exceptions.items():
+        if kind in APP_EXCEPTION_KINDS and inputs.electron is None:
+            continue
         for key in entries:
             if (kind, key) not in report.used:
                 report.findings.append(f"stale exception, remove it: {kind} {key}")

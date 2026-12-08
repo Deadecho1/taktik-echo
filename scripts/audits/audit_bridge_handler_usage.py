@@ -9,12 +9,10 @@ stay centralised.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
+from app_checkout import APP
 
-# ROOT is the folder holding the three sibling repositories (core, app, docs).
-ROOT = Path(__file__).resolve().parents[3]
-HANDLERS_DIR = ROOT / "app" / "electron" / "handlers"
+HANDLERS_DIR = APP / "electron" / "handlers"
 
 FORBIDDEN_PATTERNS = [
     re.compile(r"\bgetSpawnArgs\s*\("),
@@ -35,7 +33,7 @@ def main() -> int:
         return 1
 
     for path in handlers:
-        rel = path.relative_to(ROOT)
+        rel = path.relative_to(APP)
         text = path.read_text(encoding="utf-8-sig")
         for lineno, line in enumerate(text.splitlines(), start=1):
             for pattern in FORBIDDEN_PATTERNS:
