@@ -146,6 +146,16 @@ def test_reddit_that_does_not_come_to_the_front_fails_the_home_wait(tmp_path):
     assert "snapshot" not in outcomes(record)
 
 
+def test_reddit_in_front_on_another_activity_is_not_home(tmp_path):
+    replay = Replay()
+    replay.activity = "com.reddit.frontpage.PostDetailActivity"
+    record, _ = run(replay, tmp_path)
+    home = record["steps"][2]
+    assert home["status"] == "failed" and home["posts"] == 0
+    assert "snapshot" not in outcomes(record)
+    assert not list((tmp_path / "run").glob("000-*"))
+
+
 def test_reddit_still_in_front_after_the_stop_fails_the_run_before_the_launch(tmp_path):
     replay = Replay()
     replay.app_stop = lambda package: None
