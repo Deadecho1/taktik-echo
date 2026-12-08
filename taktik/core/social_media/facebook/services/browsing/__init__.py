@@ -1,6 +1,7 @@
 """Public Facebook browsing interface."""
 
-from ...ui.account import FacebookAccount
+from taktik.core.social_media.facebook.ui.account import FacebookAccount
+
 from .browser import FacebookBrowser
 from .navigation import Facebook
 

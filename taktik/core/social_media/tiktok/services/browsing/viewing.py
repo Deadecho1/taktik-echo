@@ -2,7 +2,10 @@
 
 import math
 
-from taktik.core.shared.phone_interaction import InteractionError, SessionExpired
+from taktik.core.shared.phone_interaction._session import (
+    InteractionError,
+    SessionExpired,
+)
 from taktik.core.social_media.tiktok.services.behavior.watch_time import (
     video_watch_seconds,
 )

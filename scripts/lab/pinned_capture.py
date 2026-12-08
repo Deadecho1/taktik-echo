@@ -58,7 +58,9 @@ class Capture:
             name = f"read-{len(self.record['reads']):05}-{what}.xml"
             (self.output / name).write_text(value, encoding="utf-8")
             entry["file"] = name
-        elif what in {"app", "size"}:
+        elif what == "app":
+            entry["value"] = asdict(value)
+        elif what == "size":
             entry["value"] = value
         self.record["reads"].append(entry)
         self.save()

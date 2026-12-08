@@ -54,3 +54,11 @@ def test_the_runtime_code_passes_the_audit():
     blocking = [f for f in findings
                 if not audit.is_non_runtime_signature(f) and not audit.is_allowlisted(f)]
     assert blocking == []
+
+
+def test_a_reader_selector_outside_the_debt_list_is_flagged():
+    reader = CORE / "taktik/core/social_media/tiktok/ui/posts.py"
+    listed = audit.Finding(reader, 1, "selector-string", '//*[@text="Unfollow"]')
+    new = audit.Finding(reader, 1, "selector-string", '//*[@text="Unfollow now"]')
+    assert audit.is_allowlisted(listed)
+    assert not audit.is_allowlisted(new)

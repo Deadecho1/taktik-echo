@@ -1,9 +1,13 @@
 """The pinned Facebook build, refused in any other build by capture and navigation alike."""
 
-from taktik.core.shared.phone_interaction import AppInfo, InteractionError
+from taktik.core.shared.phone_interaction._apps import AppInfo
+from taktik.core.shared.phone_interaction._session import InteractionError
 from taktik.core.shared.phone_interaction.pinned_build import PinnedBuildGuard
-
-from ...ui.constants import PACKAGE, VERSION_CODE, VERSION_NAME
+from taktik.core.social_media.facebook.ui.constants import (
+    PACKAGE,
+    VERSION_CODE,
+    VERSION_NAME,
+)
 
 
 class FacebookError(InteractionError):
@@ -12,10 +16,5 @@ class FacebookError(InteractionError):
 
 class VersionGuard(PinnedBuildGuard):
     display_name = "Facebook"
-    build = AppInfo(
-        package=PACKAGE,
-        installed=True,
-        version_name=VERSION_NAME,
-        version_code=VERSION_CODE,
-    )
+    build = AppInfo(PACKAGE, True, VERSION_NAME, VERSION_CODE)
     error_type = FacebookError

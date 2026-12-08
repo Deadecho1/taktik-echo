@@ -9,15 +9,22 @@ from __future__ import annotations
 
 import time
 import traceback
-from typing import Any, Callable, Protocol
+from collections.abc import Callable
+from typing import Any, Protocol
 
 from loguru import logger
 
+from taktik.core.shared.device.app_inspection import (
+    foreground_package,
+    is_package_installed,
+)
 from taktik.core.social_media.youtube.ui.selectors.account import (
     ACCOUNT_SELECTORS,
     YOUTUBE_HOME_ACTIVITY,
 )
 from taktik.core.social_media.youtube.ui.selectors.upload import YOUTUBE_PACKAGE
+
+_HOME_ACTIVITY = YOUTUBE_HOME_ACTIVITY.partition("/")[2]
 
 
 class AccountRepository(Protocol):
@@ -151,49 +158,25 @@ class YouTubeAccountWorkflow:
             self._log("info", f"Gmail account ensured: {email}")
 
     def _is_youtube_installed(self) -> bool:
-        try:
-            pkg_check = self.device.shell(f"pm list packages {YOUTUBE_PACKAGE}").strip()
-        except Exception as exc:  # noqa: BLE001
-            self._log("warning", f"Could not verify YouTube installation: {exc}")
-            return True
-        return YOUTUBE_PACKAGE in pkg_check
+        return is_package_installed(self.device_id, YOUTUBE_PACKAGE)
 
     def _launch_youtube(self) -> bool:
         try:
-            launch_out = self.device.shell(
-                f"monkey -p {YOUTUBE_PACKAGE} -c android.intent.category.LAUNCHER 1"
-            ).strip()
-            self._log("debug", f"Launch output: {launch_out}")
-            if "error" not in launch_out.lower() and "events injected: 0" not in launch_out.lower():
-                return True
-
-            am_out = self.device.shell(f"am start -n {YOUTUBE_HOME_ACTIVITY}").strip()
-            self._log("debug", f"am start output: {am_out}")
-            return "error" not in am_out.lower()
+            self.device.app_start(YOUTUBE_PACKAGE, _HOME_ACTIVITY)
         except Exception as exc:  # noqa: BLE001
             self._log("error", f"Failed to launch YouTube: {exc}")
             return False
+        return True
 
     def _wait_until_youtube_open(self) -> bool:
-        for attempt in range(6):
+        seen = None
+        for _ in range(6):
             self._sleep(1)
-            try:
-                current_app = self.device.shell("dumpsys window windows | grep mCurrentFocus").strip()
-                self._log("debug", f"Current focus ({attempt + 1}): {current_app}")
-                if YOUTUBE_PACKAGE in current_app:
-                    self._log("info", "YouTube is in foreground")
-                    return True
-            except Exception:
-                continue
-
-        try:
-            top = self.device.shell("dumpsys activity activities | grep mResumedActivity").strip()
-            if YOUTUBE_PACKAGE in top:
-                self._log("info", "YouTube is active (mResumedActivity)")
+            seen = foreground_package(self.device)
+            if seen == YOUTUBE_PACKAGE:
+                self._log("info", "YouTube is in foreground")
                 return True
-            self._log("warning", f"YouTube does not appear to be in foreground. Current: {top}")
-        except Exception:
-            pass
+        self._log("warning", f"YouTube does not appear to be in foreground. Current: {seen}")
         return False
 
     def _dismiss_popups(self) -> None:
@@ -208,8 +191,8 @@ class YouTubeAccountWorkflow:
                         self._sleep(0.8)
                         dismissed = True
                         break
-                except Exception:
-                    continue
+                except Exception as exc:  # noqa: BLE001 -- the next selector may still close it
+                    self.logger.debug(f"Popup selector {selector.value!r} unreadable: {exc}")
             if not dismissed:
                 break
 
@@ -234,8 +217,8 @@ class YouTubeAccountWorkflow:
                         self._sleep(1)
                         return True
                     break
-                except Exception:
-                    continue
+                except Exception as exc:  # noqa: BLE001 -- the next query may still find the button
+                    self.logger.debug(f"Account button query {query!r} unreadable: {exc}")
         except Exception as exc:  # noqa: BLE001
             self.logger.debug(f"YouTube account switch attempt failed: {exc}")
         return False
@@ -254,8 +237,8 @@ class YouTubeAccountWorkflow:
         if callback is not None:
             try:
                 callback(status, message)
-            except Exception:
-                pass
+            except Exception as exc:  # noqa: BLE001 -- a broken notifier must not end the workflow
+                self.logger.debug(f"Notifier status failed: {exc}")
 
     def _log(self, level: str, message: str) -> None:
         getattr(self.logger, level, self.logger.info)(message)
@@ -265,8 +248,8 @@ class YouTubeAccountWorkflow:
         if callback is not None:
             try:
                 callback(level, message)
-            except Exception:
-                pass
+            except Exception as exc:  # noqa: BLE001 -- a broken notifier must not end the workflow
+                self.logger.debug(f"Notifier log failed: {exc}")
 
     def _failure(self, message: str, error_type: str) -> dict[str, Any]:
         return {

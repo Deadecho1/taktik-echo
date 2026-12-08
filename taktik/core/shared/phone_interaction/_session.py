@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from taktik.core.shared.behavior.session_state import BehaviorSessionState
-from taktik.core.shared.telemetry import emit_step
+from taktik.core.shared.telemetry.sink import emit_step
 
 
 class Status(str, Enum):
@@ -169,7 +169,10 @@ class Phone:
         return result
 
     def read(self, what):
-        """Read screenshot, hierarchy, screen_reader_hierarchy, size, clipboard or app."""
+        """Read screenshot, hierarchy, screen_reader_hierarchy, size, clipboard or app.
+
+        The app read returns a ForegroundApp.
+        """
         return self._run("read_" + what, lambda: self._backend.read(what)).require()
 
     def command(self, name, value=None):

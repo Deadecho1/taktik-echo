@@ -35,8 +35,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Mapping, Optional, Tuple
 
-CORE = Path(__file__).resolve().parents[2]
-APP = CORE.parent / "app"
+from app_checkout import APP, CORE, app_present, not_checked
+
 if str(CORE) not in sys.path:
     sys.path.insert(0, str(CORE))
 
@@ -118,7 +118,7 @@ def load_sources(core: Path = CORE, app: Path = APP) -> Sources:
     from taktik.core.database.local.versions.manifest import MANIFEST_PATH, build_manifest, render_manifest
 
     files = _runtime_files(core, BOT_ROOTS, (".py", ".sql"), "core")
-    if (app / "electron").is_dir():
+    if app_present(app):
         files.update(_runtime_files(app, APP_ROOTS, (".ts", ".tsx", ".sql"), "app"))
 
     catalog_error = None
@@ -259,7 +259,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         for finding in findings:
             print(f" - {finding}")
         return 1
-    halves = "bot and app" if any(k.startswith("app/") for k in sources.files) else "bot only (no app beside the core)"
+    halves = "bot and app" if any(k.startswith("app/") for k in sources.files) else not_checked("app DDL")
     print(
         f"Schema ownership OK: numbered list whole ({len(sources.catalog_files)} file(s), manifest up to date), "
         f"no DDL outside it ({halves}, {len(LISTED)} listed file(s))"

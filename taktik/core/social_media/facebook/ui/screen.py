@@ -2,8 +2,8 @@
 
 from dataclasses import replace
 
-from taktik.core.shared.phone_interaction import InteractionError, TextField
-from taktik.core.shared.phone_interaction._fields import resolve_field
+from taktik.core.shared.phone_interaction._fields import TextField, resolve_field
+from taktik.core.shared.phone_interaction._session import InteractionError
 from taktik.core.shared.ui.geometry import bounds, intersection, text_of
 from taktik.core.social_media.facebook.ui.account import canonical_profile
 from taktik.core.social_media.facebook.ui.constants import PACKAGE

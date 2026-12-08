@@ -11,6 +11,7 @@ from unit.social_media.x.ui.test_inspection_screen import SIZE, document
 
 from taktik.core.shared.behavior.tap import free_tap_zone
 from taktik.core.shared.phone_interaction import (
+    ForegroundApp,
     InteractionCancelled,
     InteractionError,
     Status,
@@ -41,7 +42,7 @@ class InspectionReplay(SearchReplay):
         if what == "screen_reader_hierarchy":
             return self.xml
         if what == "app":
-            return {"package": self.package}
+            return ForegroundApp(self.package, ".MainActivity")
         if what == "screenshot":
             self.capture_count += 1
             if self.capture_error:
