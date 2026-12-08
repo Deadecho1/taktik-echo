@@ -128,6 +128,5 @@
   "taktik/core/social_media/tiktok/workflows/publish/agent_handler.py": 1,
   "taktik/core/social_media/tiktok/workflows/publish/upload_workflow.py": 1,
   "taktik/core/social_media/tiktok/workflows/scraping/workflow.py": 2,
-  "taktik/core/social_media/youtube/workflows/account/account_workflow.py": 6,
   "taktik/core/social_media/youtube/workflows/publish/upload_workflow.py": 6
 }
