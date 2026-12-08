@@ -364,10 +364,11 @@ The replayed sizes are the captured 720 x 1600 (20:9), a smaller 540 x 1170 and 
 The physical run is one capture session through `scripts/lab/reddit_capture.py` on the Galaxy A06, from a freshly started app.
 A local script stops Reddit, opens the session, launches Reddit through the catalog entry `launcher.default`, waits until the Home feed is in the hierarchy, and takes one snapshot.
 It sends no tap and no gesture.
+It enters no text, so it never selects Taktik Keyboard, and the cleanup still restores the phone's own keyboard (the `keyboard_restore` event in `result.json`).
 Screenshots and run logs are local, under `tests/smoke/reddit-plan/1-foundation/run-04/`; runs 01 to 03 are kept next to it.
 
 - [x] `validated on device` The session accepts the pinned build, records Home, closes clean and releases its locks.
-  Run 04, on 2026-12-08, commit 87a42396: the build check passed, Reddit opened through `launcher.default` and was named as the focused activity, Home showed posts, cleanup succeeded, and both locks were free afterwards; 18.6 s.
+  Run 04, on 2026-12-08, commit 87a42396: the build check passed, Reddit opened through `launcher.default` and was named as the focused activity, Home showed posts, cleanup succeeded, its keyboard restore included, and both locks were free afterwards; 18.6 s.
 
 Runs that did not pass, kept as failed:
 
