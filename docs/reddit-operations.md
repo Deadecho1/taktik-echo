@@ -63,6 +63,9 @@ The local configuration is a JSON file under ignored storage, such as `tests/smo
 {"serial": "<adb serial>", "account_locks": ["<lock file>"], "reservation_databases": ["<control.sqlite3>"]}
 ```
 
+The driver refuses a configuration without a reservation database, so a run never skips the controller check.
+The foundation run needs no account reference beyond its lock paths; the first workflow that needs one adds it to this file.
+
 Run it from the repository root into a new run folder:
 
 ```sh
