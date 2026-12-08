@@ -1,5 +1,7 @@
+from types import SimpleNamespace
 from typing import ClassVar
 
+import pytest
 from uiautomator2.abstract import ShellResponse
 from unit.shared.device.window_displays import (
     DISPLAY_0,
@@ -8,9 +10,12 @@ from unit.shared.device.window_displays import (
     WindowDisplaysPhone,
 )
 
+from taktik.core.shared.device import app_inspection
 from taktik.core.social_media.youtube.workflows.account.account_workflow import (
     YouTubeAccountWorkflow,
 )
+
+YOUTUBE_INSTALLED = "package:com.google.android.youtube\n"
 
 YOUTUBE_FOCUSED = (
     HEADER
@@ -36,6 +41,18 @@ LAUNCHER_FOCUSED = (
 )
 
 
+@pytest.fixture(autouse=True)
+def installed_packages(monkeypatch):
+    """What `pm list packages` prints on the phone; a test sets `listing` to change it."""
+    packages = SimpleNamespace(listing=YOUTUBE_INSTALLED)
+    monkeypatch.setattr(
+        app_inspection,
+        "run_adb_shell_process",
+        lambda _device_id, _args, **_kwargs: SimpleNamespace(stdout=packages.listing),
+    )
+    return packages
+
+
 class FakeElement:
     def __init__(self, exists=False):
         self._exists = exists
@@ -54,23 +71,18 @@ class FakeDevice(WindowDisplaysPhone):
 
     def __init__(self, dump=YOUTUBE_FOCUSED):
         super().__init__(dump)
+        self.app_starts = []
         self.shell_calls = []
         self.query_calls = []
+
+    def app_start(self, package_name, activity=None):
+        self.app_starts.append((package_name, activity))
 
     def shell(self, command, timeout=60):
         if isinstance(command, list):
             return super().shell(command, timeout)
         self.shell_calls.append(command)
-        return ShellResponse(self.shell_output(command), 0)
-
-    def shell_output(self, command):
-        if command.startswith("pm list packages"):
-            return "package:com.google.android.youtube\n"
-        if command.startswith("monkey -p"):
-            return "  bash arg: -p\nEvents injected: 1\n"
-        if "ACCOUNT_SYNC_SETTINGS" in command:
-            return "Starting"
-        return ""
+        return ShellResponse("", 0)
 
     def dump_hierarchy(self, compressed=False):
         return "<hierarchy />"
@@ -136,7 +148,9 @@ def test_youtube_account_login_ensures_google_account_and_persists():
         (device, "device-1", notifier, "user@example.com", "secret")
     ]
     assert repository.upserts == [("user@example.com", "device-1")]
-    assert any(command.startswith("monkey -p com.google.android.youtube") for command in device.shell_calls)
+    assert device.app_starts == [
+        ("com.google.android.youtube", ".app.honeycomb.Shell$HomeActivity")
+    ]
 
 
 def test_youtube_account_login_rejects_missing_email_without_device_effects():
@@ -157,27 +171,19 @@ def test_youtube_account_login_rejects_missing_email_without_device_effects():
         "error_type": "validation",
     }
     assert device.shell_calls == []
+    assert device.app_starts == []
     assert repository.upserts == []
 
 
-def test_youtube_account_login_reports_missing_youtube():
-    class MissingYouTubeDevice(FakeDevice):
-        def shell_output(self, command):
-            if command.startswith("pm list packages"):
-                return "package:com.google.android.youtube.tv\n"
-            return super().shell_output(command)
+def test_youtube_account_login_reports_missing_youtube(installed_packages):
+    installed_packages.listing = "package:com.google.android.youtube.tv\n"
+    device = FakeDevice()
 
-    workflow = YouTubeAccountWorkflow(
-        MissingYouTubeDevice(),
-        "device-1",
-        account_repository=FakeRepository(),
-        sleeper=lambda _seconds: None,
-    )
-
-    result = workflow.login(email="user@example.com")
+    result, _sleeps = _login(device)
 
     assert result["success"] is False
     assert result["error_type"] == "app_not_installed"
+    assert device.app_starts == []
 
 
 def test_youtube_account_logout_opens_android_account_settings():

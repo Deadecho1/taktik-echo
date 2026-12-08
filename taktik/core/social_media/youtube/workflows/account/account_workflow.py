@@ -14,12 +14,14 @@ from typing import Any, Protocol
 
 from loguru import logger
 
-from taktik.core.shared.device.app_inspection import foreground_package, is_app_running
+from taktik.core.shared.device.app_inspection import foreground_package, is_package_installed
 from taktik.core.social_media.youtube.ui.selectors.account import (
     ACCOUNT_SELECTORS,
     YOUTUBE_HOME_ACTIVITY,
 )
 from taktik.core.social_media.youtube.ui.selectors.upload import YOUTUBE_PACKAGE
+
+_HOME_ACTIVITY = YOUTUBE_HOME_ACTIVITY.partition("/")[2]
 
 
 class AccountRepository(Protocol):
@@ -153,45 +155,26 @@ class YouTubeAccountWorkflow:
             self._log("info", f"Gmail account ensured: {email}")
 
     def _is_youtube_installed(self) -> bool:
-        try:
-            packages = self._shell_output(f"pm list packages {YOUTUBE_PACKAGE}")
-        except Exception as exc:  # noqa: BLE001
-            self._log("warning", f"Could not verify YouTube installation: {exc}")
-            return True
-        # `pm list packages` filters by substring, so YouTube for TV alone would match a bare `in`.
-        return f"package:{YOUTUBE_PACKAGE}" in packages.splitlines()
+        return is_package_installed(self.device_id, YOUTUBE_PACKAGE)
 
     def _launch_youtube(self) -> bool:
         try:
-            launch_out = self._shell_output(
-                f"monkey -p {YOUTUBE_PACKAGE} -c android.intent.category.LAUNCHER 1"
-            )
-            self._log("debug", f"Launch output: {launch_out}")
-            if "error" not in launch_out.lower() and "events injected: 0" not in launch_out.lower():
-                return True
-
-            am_out = self._shell_output(f"am start -n {YOUTUBE_HOME_ACTIVITY}")
-            self._log("debug", f"am start output: {am_out}")
-            return "error" not in am_out.lower()
+            self.device.app_start(YOUTUBE_PACKAGE, _HOME_ACTIVITY)
         except Exception as exc:  # noqa: BLE001
             self._log("error", f"Failed to launch YouTube: {exc}")
             return False
+        return True
 
     def _wait_until_youtube_open(self) -> bool:
+        seen = None
         for _ in range(6):
             self._sleep(1)
-            if is_app_running(self.device, YOUTUBE_PACKAGE, "youtube"):
+            seen = foreground_package(self.device)
+            if seen == YOUTUBE_PACKAGE:
                 self._log("info", "YouTube is in foreground")
                 return True
-        self._log(
-            "warning",
-            f"YouTube does not appear to be in foreground. Current: {foreground_package(self.device)}",
-        )
+        self._log("warning", f"YouTube does not appear to be in foreground. Current: {seen}")
         return False
-
-    def _shell_output(self, command: str) -> str:
-        """What `command` printed on the phone, stripped. uiautomator2 answers a `ShellResponse`."""
-        return self.device.shell(command).output.strip()
 
     def _dismiss_popups(self) -> None:
         for _round in range(3):
