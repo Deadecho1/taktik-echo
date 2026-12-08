@@ -5,9 +5,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal, NamedTuple
 
-from taktik.core.shared.ui.selectors.system.permission_prompt import (
-    PERMISSION_PROMPT_SELECTORS,
-)
 from taktik.core.social_media.youtube.ui.selectors.upload import YOUTUBE_PACKAGE
 
 YOUTUBE_HOME_ACTIVITY = (
@@ -19,18 +16,13 @@ YOUTUBE_HOME_ACTIVITY = (
 class UiSelector(NamedTuple):
     """A uiautomator2 selector expressed without leaking UI strings to workflows."""
 
-    kind: Literal["resourceId", "description", "text", "xpath"]
+    kind: Literal["resourceId", "description", "text"]
     value: str
 
 
 @dataclass(frozen=True)
 class AccountSelectors:
     """Selectors for YouTube account switcher and launch popups."""
-
-    # On first launch YouTube asks to send notifications, and the login declines.
-    permission_prompt_deny: tuple[UiSelector, ...] = tuple(
-        UiSelector("xpath", xpath) for xpath in PERMISSION_PROMPT_SELECTORS.deny
-    )
 
     launch_popup_close: tuple[UiSelector, ...] = field(
         default_factory=lambda: (

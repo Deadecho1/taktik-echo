@@ -18,11 +18,11 @@ from taktik.core.shared.device.app_inspection import (
     foreground_package,
     is_package_installed,
 )
+from taktik.core.shared.device.permissions import decline_permission_prompt
 from taktik.core.shared.ui.selectors.system.permission_prompt import PROMPT_PACKAGES
 from taktik.core.social_media.youtube.ui.selectors.account import (
     ACCOUNT_SELECTORS,
     YOUTUBE_HOME_ACTIVITY,
-    UiSelector,
 )
 from taktik.core.social_media.youtube.ui.selectors.upload import YOUTUBE_PACKAGE
 
@@ -175,7 +175,8 @@ class YouTubeAccountWorkflow:
         for _ in range(6):
             self._sleep(1)
             seen = foreground_package(self.device)
-            if seen in PROMPT_PACKAGES and self._decline_permission_prompt():
+            # On first launch YouTube asks to send notifications, and the login declines.
+            if seen in PROMPT_PACKAGES and decline_permission_prompt(self.device, log=self._log):
                 seen = foreground_package(self.device)
             if seen == YOUTUBE_PACKAGE:
                 self._log("info", "YouTube is in foreground")
@@ -183,26 +184,22 @@ class YouTubeAccountWorkflow:
         self._log("warning", f"YouTube does not appear to be in foreground. Current: {seen}")
         return False
 
-    def _decline_permission_prompt(self) -> bool:
-        """Tap "Don't allow" on Android's permission prompt, which takes focus from YouTube."""
-        return self._tap_first_present(ACCOUNT_SELECTORS.permission_prompt_deny)
-
     def _dismiss_popups(self) -> None:
         for _round in range(3):
-            if not self._tap_first_present(ACCOUNT_SELECTORS.launch_popup_close):
+            if not self._dismiss_one_popup():
                 break
 
-    def _tap_first_present(self, selectors: tuple[UiSelector, ...]) -> bool:
-        for selector in selectors:
+    def _dismiss_one_popup(self) -> bool:
+        for selector in ACCOUNT_SELECTORS.launch_popup_close:
             try:
                 element = _query_selector(self.device, selector.kind, selector.value)
                 if element.exists(timeout=1):
                     element.click()
-                    self._log("info", f"Tapped ({selector.kind}={selector.value!r})")
+                    self._log("info", f"Dismissed popup ({selector.kind}={selector.value!r})")
                     self._sleep(0.8)
                     return True
             except Exception as exc:  # noqa: BLE001 -- the next selector may still close it
-                self.logger.debug(f"Selector {selector.value!r} unreadable: {exc}")
+                self.logger.debug(f"Popup selector {selector.value!r} unreadable: {exc}")
         return False
 
     def _switch_youtube_account(self, email: str) -> bool:
@@ -269,26 +266,11 @@ class YouTubeAccountWorkflow:
 
 
 def _query_selector(device, kind: str, value: str):
-    if kind == "xpath":
-        return _XPathElement(device.xpath(value))
     if kind == "resourceId":
         return device(resourceId=value)
     if kind == "description":
         return device(description=value)
     return device(text=value)
-
-
-class _XPathElement:
-    """Gives an xpath match the `exists(timeout)` and `click()` of a uiautomator2 UiObject."""
-
-    def __init__(self, selector):
-        self._selector = selector
-
-    def exists(self, timeout: float = 0) -> bool:
-        return self._selector.wait(timeout=timeout)
-
-    def click(self) -> None:
-        self._selector.click()
 
 
 def _default_gmail_workflow_factory(device, device_id: str, notifier=None):

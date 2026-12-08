@@ -61,8 +61,8 @@ class PermissionPromptSelectors:
         system_id_xpath("permission_allow_button", PROMPT_PACKAGES),
     )
 
-    # "Don't allow", for flows that decline. Android 11+ shows the second id when the app asks
-    # again after one refusal.
+    # "Don't allow", the button `decline_permission_prompt` taps. Android 11+ shows the second id
+    # when the app asks again after one refusal.
     deny: tuple[str, ...] = (
         system_id_xpath("permission_deny_button", PROMPT_PACKAGES),
         system_id_xpath("permission_deny_and_dont_ask_again_button", CONTROLLER_PACKAGES),
