@@ -36,7 +36,6 @@
   "taktik/core/shared/diagnostics/foreground_guard.py": 1,
   "taktik/core/shared/diagnostics/screen_ring.py": 1,
   "taktik/core/shared/diagnostics/surface_capture.py": 1,
-  "taktik/core/shared/vision/ocr.py": 1,
   "taktik/core/social_media/gmail/workflows/_otp_reading.py": 2,
   "taktik/core/social_media/gmail/workflows/account.py": 16,
   "taktik/core/social_media/instagram/actions/account/login/__init__.py": 2,

@@ -606,6 +606,10 @@ class TikTok(PlatformBrowser):
         ):
             raise PlatformError("TikTok did not advance exactly one photo slide.")
 
+    def _share_buttons(self, view, observation):
+        _, engagement, *_ = catalogs()
+        return nodes(view.root, engagement.share_button, view.crop)
+
     def _close_caption(self):
         if self.caption_open:
             try:

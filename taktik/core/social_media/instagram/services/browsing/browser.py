@@ -797,6 +797,20 @@ class Instagram(PlatformBrowser):
                 f"Could not advance the workflow ({type(error).__name__})."
             ) from error
 
+    def _share_buttons(self, view, observation):
+        """The observed post's Share control, revealing its button row when the frame hides it."""
+        from taktik.core.social_media.instagram.ui.selectors.surfaces.post.detail import (
+            POST_SELECTORS,
+        )
+
+        selectors = POST_SELECTORS.share_button_selectors
+        choices = nodes(view.root, selectors, view.crop)
+        if not choices and not view.reel:
+            view = self._show_post_buttons(view)
+            self._current(observation, expanded=True)
+            choices = nodes(view.root, selectors, view.crop)
+        return choices
+
     def _close_caption(self):
         if self.caption_open:
             try:
