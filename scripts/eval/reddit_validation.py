@@ -24,8 +24,7 @@ import json
 import shutil
 import sqlite3
 import time
-from collections.abc import Callable
-from contextlib import closing
+from contextlib import ExitStack, closing
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -37,20 +36,12 @@ from scripts.eval.guard_validation import (
     keyboard_restored,
 )
 from scripts.lab import reddit_capture
-from taktik.core.shared.device.apps import get_app_config
+from taktik.core.shared.device.apps import APPS
 from taktik.core.shared.phone_interaction import Phone
 from taktik.core.shared.phone_interaction.host import device_details
 from taktik.core.shared.phone_interaction.locks import device_lock, exclusive
 
-
-def catalog_entry(platform):
-    entry = get_app_config(platform)
-    if entry is None:
-        raise LookupError(f"The app catalog has no {platform} entry.")
-    return entry
-
-
-REDDIT = catalog_entry("reddit")
+REDDIT = APPS["reddit"]
 HOME_POLLS = 40
 POLL_SECONDS = 1.5
 # Until milestone 2 brings the Home reader, Home readiness is read from Reddit's Compose test tags.
@@ -122,8 +113,8 @@ def check_reservations(serial, databases):
 class AdbHost:
     """Read-only adb questions asked outside the session."""
 
-    def __init__(self, adb=None):
-        self.adb = adb or shutil.which("adb")
+    def __init__(self):
+        self.adb = shutil.which("adb")
 
     def device(self, serial):
         properties, app_version = device_details(self.adb, serial, REDDIT["package"])
@@ -134,22 +125,13 @@ class AdbHost:
 
 
 class RedditRun:
-    """The steps of one workflow on an open capture session."""
+    """The steps of one workflow on an open capture session, logged into `steps`."""
 
-    def __init__(self, capture):
+    def __init__(self, capture, steps):
         self.capture = capture
         self.phone = capture.phone
-        self.steps = []
-        self.failure = None
+        self.steps = steps
         self._began = time.monotonic()
-
-    def play(self, workflow):
-        try:
-            if workflow.enters_text:
-                self.step("keyboard", lambda: select_keyboard(self.phone))
-            workflow.play(self)
-        except BaseException as error:  # noqa: BLE001 - the run log must name any stop
-            self.failure = f"{type(error).__name__}: {error}"
 
     def step(self, name, operation):
         """Run one step; its operation returns the detail the log keeps."""
@@ -176,9 +158,10 @@ class RedditRun:
         return filename
 
 
-def select_keyboard(phone):
+def select_keyboard(run):
+    """The first step of a workflow that enters text."""
     # Selected before any field is focused; the session's cleanup gives the phone its own back.
-    phone.select_keyboard().require()
+    run.step("keyboard", lambda: run.phone.select_keyboard().require())
 
 
 def stop_reddit(phone):
@@ -212,14 +195,16 @@ def home_state(phone):
     return {"foreground": app.get("package"), "posts": posts}
 
 
-def wait_for_home(phone, polls=HOME_POLLS):
+def wait_for_home(phone):
     """Home is ready once Reddit's launcher activity is in front and its feed shows a post."""
-    state, made = home_state(phone), 1
-    while not state["posts"] and made < polls:
+    state = home_state(phone)
+    polls = 1
+    while not state["posts"] and polls < HOME_POLLS:
         phone.wait(POLL_SECONDS, purpose="readiness")
-        state, made = home_state(phone), made + 1
-    state["polls"] = made
-    expect(state["posts"], f"Home showed no post within {polls} polls.", **state)
+        state = home_state(phone)
+        polls += 1
+    state["polls"] = polls
+    expect(state["posts"], f"Home showed no post within {HOME_POLLS} polls.", **state)
     return state
 
 
@@ -236,29 +221,28 @@ def foundation(run):
     run.step("snapshot", lambda: snapshot_home(run.capture))
 
 
-@dataclass(frozen=True)
-class Workflow:
-    play: Callable
-    enters_text: bool
-
-
-WORKFLOWS = {"foundation": Workflow(foundation, enters_text=False)}
+WORKFLOWS = {"foundation": foundation}
 
 
 def locks_released(config):
+    """Nobody holds the run's locks, taken in the capture session's order.
+
+    A lock that another process took after the session, such as a controller job's device lock,
+    also reads as not released.
+    """
     try:
-        with device_lock(config.serial):
+        with ExitStack() as locks:
             for path in config.account_locks:
-                with exclusive(path, "Reddit validation account"):
-                    pass
+                locks.enter_context(exclusive(path, "Reddit validation account"))
+            locks.enter_context(device_lock(config.serial))
     except RuntimeError:
         return False
     return True
 
 
 def play_session(config, workflow, output, *, seconds, connect):
-    """The run, and the error that ended the session, if any."""
-    run, error = None, None
+    """The logged steps, and the error that ended the run, if any."""
+    steps = []
     try:
         with reddit_capture.capture_session(
             config.serial,
@@ -270,11 +254,11 @@ def play_session(config, workflow, output, *, seconds, connect):
             seconds=seconds,
             connect=connect,
         ) as capture:
-            run = RedditRun(capture)
-            run.play(workflow)
-    except (Exception, KeyboardInterrupt) as stop:  # noqa: BLE001 - the log names it
-        error = f"{type(stop).__name__}: {stop}"
-    return run, error
+            workflow(RedditRun(capture, steps))
+    # KeyboardInterrupt also covers SESSION_ENDED, a cancelled or expired session.
+    except (Exception, KeyboardInterrupt) as error:  # noqa: BLE001 - the log names it
+        return steps, f"{type(error).__name__}: {error}"
+    return steps, None
 
 
 def capture_record(output):
@@ -304,22 +288,21 @@ def validate(
     began = time.monotonic()
     record = {"workflow": workflow_name, "device": host.device(config.serial)}
     keyboard_before = host.keyboard(config.serial)
-    run, session_error = play_session(
+    steps, failure = play_session(
         config, WORKFLOWS[workflow_name], output, seconds=seconds, connect=connect
     )
     capture = capture_record(output)
     cleanup = capture["cleanup"] if capture else None
     checks = session_checks(config, host, keyboard_before, cleanup)
-    passed = run is not None and run.failure is None and not session_error
+    passed = failure is None and all(checks.values())
     record.update(
         revision=capture["revision"] if capture else None,
         seconds=round(time.monotonic() - began, 1),
-        steps=run.steps if run else [],
-        failure=run.failure if run else None,
-        session_error=session_error,
+        steps=steps,
+        failure=failure,
         cleanup_result=cleanup,
         **checks,
-        status="passed" if passed and all(checks.values()) else "failed",
+        status="passed" if passed else "failed",
     )
     output.mkdir(parents=True, exist_ok=True)
     (output / "run.json").write_text(json.dumps(record, indent=2) + "\n")
@@ -346,9 +329,9 @@ def main():
         seconds=args.seconds,
     )
     for step in record["steps"]:
-        print(step["status"], step["step"], step.get("error", ""))
-    if record["session_error"]:
-        print(record["session_error"])
+        print(step["status"], step["step"])
+    if record["failure"]:
+        print(record["failure"])
     print(record["status"])
     raise SystemExit(record["status"] != "passed")
 

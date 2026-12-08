@@ -54,7 +54,8 @@ Use case flow, for the foundation run of milestone 1:
 7. After the session, it checks that the cleanup succeeded, that the phone has its own keyboard back and that the locks are free, and writes `run.json`.
 
 Every step is logged in `run.json` with its outcome, its detail and a screenshot `step-<n>-<name>.png`.
-A workflow that enters text selects Taktik Keyboard as its first step, and the session's cleanup gives the phone its own keyboard back.
+A workflow that enters text starts with `select_keyboard(run)`, which selects Taktik Keyboard as its first step, and the session's cleanup gives the phone its own keyboard back.
+The first failure ends the run, and `run.json` and the capture record both name it.
 The log names no account and holds no post text; the screenshots and hierarchies next to it show real posts and stay in ignored local storage.
 
 The local configuration is a JSON file under ignored storage, such as `tests/smoke/reddit-plan/reddit-validation.json` in the main checkout:

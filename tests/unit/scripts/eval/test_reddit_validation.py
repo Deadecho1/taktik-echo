@@ -12,9 +12,9 @@ from unit.social_media.reddit.replay import LAUNCHER, MANIFEST, Replay, xml
 from scripts.eval import reddit_validation
 from scripts.eval.reddit_validation import (
     LocalConfig,
-    Workflow,
     check_reservations,
     locks_released,
+    select_keyboard,
     validate,
 )
 from taktik.core.shared.phone_interaction import Result, Status
@@ -133,6 +133,8 @@ def test_a_home_that_never_loads_fails_the_run_without_a_snapshot(tmp_path):
     home = record["steps"][2]
     assert home["posts"] == 0 and home["polls"] == reddit_validation.HOME_POLLS
     assert "Home showed no post" in record["failure"]
+    capture = json.loads((tmp_path / "run" / "result.json").read_text())
+    assert capture["error"] == record["failure"]
     assert not list((tmp_path / "run").glob("000-*"))
     assert record["cleanup"] and record["locks_released"]
 
@@ -181,7 +183,7 @@ def test_a_wrong_build_refuses_the_session_and_the_log_names_it(tmp_path):
     replay.version_name = "2026.48.3"
     record, _ = run(replay, tmp_path)
     assert record["status"] == "failed" and record["steps"] == []
-    assert "requires 2026.48.2" in record["session_error"]
+    assert "requires 2026.48.2" in record["failure"]
     assert record["cleanup"] and record["locks_released"]
     assert not (replay.stops or replay.launches)
 
@@ -191,7 +193,7 @@ def test_a_reserved_phone_is_refused_before_connecting(tmp_path):
     record, connect = run(Replay(), tmp_path, config=local(tmp_path, [database]))
     assert not connect
     assert record["status"] == "failed" and record["cleanup_result"] is None
-    assert "reserved by a controller" in record["session_error"]
+    assert "reserved by a controller" in record["failure"]
     assert (tmp_path / "run" / "run.json").is_file()
 
 
@@ -199,7 +201,7 @@ def test_a_busy_account_lock_refuses_the_run_before_connecting(tmp_path):
     with exclusive(tmp_path / "account.lock", "another run"):
         record, connect = run(Replay(), tmp_path)
     assert not connect
-    assert "already in use" in record["session_error"]
+    assert "already in use" in record["failure"]
 
 
 def test_a_cleanup_that_did_not_succeed_fails_a_run_whose_steps_passed(tmp_path):
@@ -208,7 +210,7 @@ def test_a_cleanup_that_did_not_succeed_fails_a_run_whose_steps_passed(tmp_path)
     record, _ = run(replay, tmp_path)
     assert set(outcomes(record).values()) == {"passed"}
     assert record["cleanup_result"]["status"] == "uncertain"
-    assert "fixture home failed" in record["session_error"]
+    assert "fixture home failed" in record["failure"]
     assert not record["cleanup"] and record["status"] == "failed"
 
 
@@ -234,11 +236,10 @@ def test_a_workflow_that_enters_text_selects_the_keyboard_first(tmp_path, monkey
     )
 
     def typing(run):
+        select_keyboard(run)
         run.step("type", lambda: {"selected": bool(selected)})
 
-    monkeypatch.setitem(
-        reddit_validation.WORKFLOWS, "typing", Workflow(typing, enters_text=True)
-    )
+    monkeypatch.setitem(reddit_validation.WORKFLOWS, "typing", typing)
     record, _ = run(replay, tmp_path, workflow="typing")
     assert [step["step"] for step in record["steps"]] == ["keyboard", "type"]
     assert record["steps"][1]["selected"] and record["status"] == "passed"
@@ -295,10 +296,12 @@ def test_the_local_configuration_holds_exactly_the_device_values(tmp_path):
     values = {
         "serial": SERIAL,
         "account_locks": ["account.lock"],
-        "reservation_databases": [],
+        "reservation_databases": ["control.sqlite3"],
     }
     path.write_text(json.dumps(values))
-    assert LocalConfig.load(path) == LocalConfig(SERIAL, (Path("account.lock"),), ())
+    assert LocalConfig.load(path) == LocalConfig(
+        SERIAL, (Path("account.lock"),), (Path("control.sqlite3"),)
+    )
     path.write_text(json.dumps({**values, "account": "someone"}))
     with pytest.raises(ValueError, match="holds exactly"):
         LocalConfig.load(path)
