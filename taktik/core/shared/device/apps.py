@@ -41,6 +41,12 @@ APPS = {
         "launch_wait": 4,
         "stop_wait": 1,
     },
+    "reddit": {
+        "package": "com.reddit.frontpage",
+        "activity": "launcher.default",
+        "launch_wait": 4,
+        "stop_wait": 1,
+    },
 }
 
 
