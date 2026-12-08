@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional
 from loguru import logger
 
-from .platforms import platform_selectors, registered_platforms
+from .platforms import PlatformNotRegistered, platform_selectors, registered_platforms
 from .registry import VersionedSelectorRegistry, build_full_selector_map
 from .supported_versions import CompatibilitySourceError
 
@@ -194,7 +194,7 @@ def _patch_singleton(
     return patched
 
 
-def apply_overrides_for_device(device_id: str) -> Dict[str, int]:
+def apply_overrides_for_device(device_id: str, *, platforms_required: bool = True) -> Dict[str, int]:
     """Patch every registered platform's selector catalog to match what is installed on THIS phone.
 
     The catalog is a process-global. The Instagram device base patches it in
@@ -214,12 +214,16 @@ def apply_overrides_for_device(device_id: str) -> Dict[str, int]:
     log, because failing to read a version must not stop a run from starting. A host that
     registered no platform, or a platform whose catalogue does not load, is no such case: its
     `SelectorRegistryError` (or the loader's error) goes up to the connection.
+
+    `platforms_required=False` is a phone session's connection (`Phone.connect`): the platform it
+    browses registers its own catalogues first (`PlatformBrowser.register_selector_catalogues`), and
+    a platform without any connects with nothing to patch.
     """
     from taktik.core.clone.packages.package_map import get_package_variants
     from taktik.core.shared.device.app_inspection import get_installed_app_version
 
     applied: Dict[str, int] = {}
-    for platform in registered_platforms():
+    for platform in _platforms_to_patch(platforms_required):
         platform_selectors(platform)  # loaded outside the best-effort: a catalogue that fails says it
         try:
             for package in get_package_variants(platform):
@@ -230,6 +234,16 @@ def apply_overrides_for_device(device_id: str) -> Dict[str, int]:
         except Exception as exc:
             logger.warning(f"[Compat] Could not apply {platform} overrides for {device_id}, baseline kept: {exc}")
     return applied
+
+
+def _platforms_to_patch(platforms_required: bool) -> tuple[str, ...]:
+    try:
+        return registered_platforms()
+    except PlatformNotRegistered:
+        if platforms_required:
+            raise
+        logger.debug("[Compat] No selector catalogue registered, nothing to patch")
+        return ()
 
 
 def apply_version_overrides(

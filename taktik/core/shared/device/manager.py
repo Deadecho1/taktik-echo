@@ -44,12 +44,19 @@ class DeviceManager:
             logger.error(f"Error listing devices: {e}")
             return []
     
-    def connect(self, device_id: Optional[str] = None, verify_atx: bool = True) -> bool:
+    def connect(
+        self,
+        device_id: Optional[str] = None,
+        verify_atx: bool = True,
+        selector_platforms_required: bool = True,
+    ) -> bool:
         """Connect to device via uiautomator2.
         
         Args:
             device_id: Optional device ID to connect to
             verify_atx: If True, verify ATX agent is working and repair if needed
+            selector_platforms_required: If False, connect when no host registered a selector
+                catalogue (a phone session, `_apply_selector_overrides`)
         """
         try:
             if device_id:
@@ -71,7 +78,7 @@ class DeviceManager:
             # it here covers every caller through the one funnel they all share. Once per
             # device: reading the installed versions costs two adb round trips.
             if self._compat_device != self.device_id:
-                self._apply_selector_overrides(self.device_id)
+                self._apply_selector_overrides(self.device_id, selector_platforms_required)
                 self._compat_device = self.device_id
             
             # Verify ATX agent is working (only once per session)
@@ -112,16 +119,17 @@ class DeviceManager:
         return device
 
     @staticmethod
-    def _apply_selector_overrides(device_id: str) -> None:
+    def _apply_selector_overrides(device_id: str, platforms_required: bool) -> None:
         """Match the selector catalogs the host registered to the apps installed on this phone.
 
         Reading the versions is best-effort (`apply_overrides_for_device` keeps the baseline and says
         so). A host that registered no platform, or a catalogue that does not load, raises: the
-        connection fails with those words rather than running on tables nobody filled.
+        connection fails with those words rather than running on tables nobody filled. A phone
+        session does not require a platform: the one it browses registers its own catalogues, if any.
         """
         from taktik.core.compat.selectors.setup import apply_overrides_for_device
 
-        applied = apply_overrides_for_device(device_id)
+        applied = apply_overrides_for_device(device_id, platforms_required=platforms_required)
         if applied:
             logger.debug(f"[Compat] Selector overrides applied for {device_id}: {applied}")
 
