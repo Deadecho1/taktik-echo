@@ -6,7 +6,7 @@ from taktik.core.shared.post_urls import canonicalize
 from taktik.core.social_media.facebook.services.browsing.version import FacebookError
 
 from .engagement import open_menu, refreshed_menu, settled_menu
-from .navigation import ATTEMPTS, unsupported
+from .navigation import ATTEMPTS
 
 
 @dataclass(frozen=True)
@@ -25,7 +25,9 @@ def copy_link(app):
         if not targets:
             more = [c.label for c in menu.controls if c.label.strip() == "More options"]
             if len(more) != 1:
-                raise unsupported("No unique native Copy link entry or options level.")
+                raise FacebookError.unsupported(
+                    "No unique native Copy link entry or options level."
+                )
             refreshed_menu(app, menu)
             app._tap(menu, more[0])
             menu = app._wait(
@@ -42,7 +44,7 @@ def copy_link(app):
                 )
             targets = [c.label for c in menu.controls if c.label.strip() == "Copy link"]
         if len(targets) != 1:
-            raise unsupported("No unique native Copy link entry.")
+            raise FacebookError.unsupported("No unique native Copy link entry.")
         refreshed_menu(app, menu)
         app._tap(menu, targets[0])
         # A successful tap or an old clipboard value cannot establish a copy.

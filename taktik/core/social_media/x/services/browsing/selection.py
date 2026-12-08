@@ -2,21 +2,15 @@
 
 from dataclasses import replace
 
-from taktik.core.shared.phone_interaction import Result, Status
-
 from .navigation import XError, _free_regions, _intersection
-
-
-def _unsupported(message):
-    raise XError(message, result=Result(Status.UNSUPPORTED, detail=message))
 
 
 def _source(app):
     source = app.observe()
     if source is None:
-        _unsupported("An X action requires a selected post.")
+        raise XError.unsupported("An X action requires a selected post.")
     if sum(p.content_key == source.content_key for p in app._screen.posts) != 1:
-        _unsupported("The selected X action target is ambiguous.")
+        raise XError.unsupported("The selected X action target is ambiguous.")
     return source
 
 
@@ -32,7 +26,7 @@ def _tap_visibility(target):
         or _intersection(glyph.visible_bounds, control.visible_bounds)
         != glyph.visible_bounds
     ):
-        _unsupported(f"No visible owned X {target.label} glyph.")
+        raise XError.unsupported(f"No visible owned X {target.label} glyph.")
     return replace(
         glyph, overlaps=tuple(dict.fromkeys((*control.overlaps, *glyph.overlaps)))
     )
@@ -68,7 +62,7 @@ def _clipped_share_strip(target):
 def _control(targets, label):
     matches = [t for t in targets if t.label == label]
     if len(matches) != 1 or matches[0].visibility.visible_bounds is None:
-        _unsupported(f"No unique visible X {label} control.")
+        raise XError.unsupported(f"No unique visible X {label} control.")
     target = matches[0]
     visibility = _tap_visibility(target)
     candidates = [visibility.visible_bounds]
@@ -83,7 +77,7 @@ def _control(targets, label):
         ]
         if regions:
             return target, max(regions, key=lambda r: (r[2] - r[0]) * (r[3] - r[1]))
-    _unsupported(f"No uncovered X {label} target.")
+    raise XError.unsupported(f"No uncovered X {label} target.")
 
 
 def _tap(app, targets, label):

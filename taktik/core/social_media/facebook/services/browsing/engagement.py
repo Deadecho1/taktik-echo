@@ -14,7 +14,7 @@ from taktik.core.social_media.facebook.ui.menus.tail import (
 )
 from taktik.core.social_media.facebook.ui.posts import LIKE_OFF, LIKE_ON
 
-from .navigation import ATTEMPTS, unsupported
+from .navigation import ATTEMPTS
 
 
 @contextmanager
@@ -40,7 +40,7 @@ def mutation(app):
 def source_control(post, predicate):
     matches = [control for control in post.controls if predicate(control.label)]
     if len(matches) != 1:
-        raise unsupported(
+        raise FacebookError.unsupported(
             "Facebook action is missing or ambiguous on the selected source."
         )
     return matches[0]
@@ -83,7 +83,9 @@ def set_liked(app, selected=True):
     with app._operation():
         post = app.observe()
         if post is None or post.context.get("reaction") not in {"none", "like"}:
-            raise unsupported("Unknown or non-Like reactions cannot be overwritten.")
+            raise FacebookError.unsupported(
+                "Unknown or non-Like reactions cannot be overwritten."
+            )
         if (post.context["reaction"] == "like") == selected:
             return ActionResult()
         control = source_control(post, _is_like)
@@ -103,7 +105,9 @@ def menu_save_state(menu):
     states = {SAVE: False, UNSAVE: True, "Save post": False, "Unsave post": True}
     matches = [c for c in menu.controls if c.label.strip() in states]
     if len(matches) != 1:
-        raise unsupported("No unambiguous native Save state in the source menu.")
+        raise FacebookError.unsupported(
+            "No unambiguous native Save state in the source menu."
+        )
     return states[matches[0].label.strip()], matches[0]
 
 
@@ -181,7 +185,7 @@ def set_following(app, selected):
                 current.kind == "follow_settings"
                 and current.control("Unfollow").selected is not False
             ):
-                raise unsupported(
+                raise FacebookError.unsupported(
                     "Unfollow is already selected or its state is unknown."
                 )
             target = "Unfollow"
@@ -252,7 +256,9 @@ def profile_following(profile):
     off = [c for c in profile.profile_actions if c.label == "Follow"]
     on = [c for c in profile.profile_actions if c.label == "Following"]
     if len(off) + len(on) != 1:
-        raise unsupported("No explicit, unambiguous native follow relationship.")
+        raise FacebookError.unsupported(
+            "No explicit, unambiguous native follow relationship."
+        )
     return bool(on)
 
 
@@ -482,7 +488,7 @@ def settled_menu(app, menu, *, reference=None):
 def open_menu(app):
     source = app.observe()
     if source is None:
-        raise unsupported("A Facebook menu requires a selected source.")
+        raise FacebookError.unsupported("A Facebook menu requires a selected source.")
     target = source_control(source, _is_menu)
     tap_source(app, target)
     menu = app._wait(lambda screen: screen.kind == "post_menu", "selected post menu")
@@ -505,7 +511,9 @@ def not_interested(app):
             }
         ]
         if len(targets) != 1:
-            raise unsupported("The exact native Not interested action is unavailable.")
+            raise FacebookError.unsupported(
+                "The exact native Not interested action is unavailable."
+            )
         if feedback_receipt(menu) or feedback_receipt(refreshed_menu(app, menu)):
             raise FacebookError("A prior feedback receipt prevents a fresh action.")
         with mutation(app):
@@ -534,9 +542,11 @@ def undo_feedback(app):
         current = app.observe()
         pending = app._feedback
         if pending is None or current is None or current.content_key != pending[1]:
-            raise unsupported("No retained feedback action on the selected successor.")
+            raise FacebookError.unsupported(
+                "No retained feedback action on the selected successor."
+            )
         if not feedback_receipt(app._screen) or app._screen.control("Undo") is None:
-            raise unsupported(
+            raise FacebookError.unsupported(
                 "The native feedback Undo receipt is no longer available."
             )
         source = pending[0]
