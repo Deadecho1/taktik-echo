@@ -31,6 +31,17 @@ FAVORITE_STATE_BUTTON = (
     ' or starts-with(@content-desc, "Remove from Favourites")]'
 )
 UNFOLLOW_CONFIRMATION = ['//*[@text="Unfollow"]', '//*[@content-desc="Unfollow"]']
+FOLLOW_LABELS = ("Follow", "Follow back")
+FOLLOWING_LABELS = ("Following", "Friends")
+SURVEY_HEADINGS = {
+    "Is this video appropriate for TikTok?": "question",
+    "It's because this video is": "reason",
+}
+#: The answers the appropriateness question must offer besides `SURVEY_APPROVAL`.
+SURVEY_OTHER_ANSWERS = ("No", "Yes but only for over 18's")
+SURVEY_APPROVAL = "Yes"
+SURVEY_REASONS = ("Entertaining", "Useful", "Educational", "Relatable", "Other")
+SURVEY_SUBMIT = "Submit"
 PROFILE_BUTTON_FALLBACKS = (
     f'//*[@resource-id="{PACKAGE}:id/fmp"]',
     '//*[@clickable="true"]',

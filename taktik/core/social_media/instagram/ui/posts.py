@@ -29,9 +29,24 @@ POST_MENU_CONTROLS = [
         "more_button",
     )
 ] + ['//*[@content-desc="More options"]']
-UNFOLLOW_CONFIRMATION = '//*[@text="Unfollow" and @clickable="true"]'
+UNFOLLOW_CONFIRMATION = ['//*[@text="Unfollow" and @clickable="true"]']
 NOT_FOLLOWING_LABELS = ("follow", "follow back")
 FOLLOWING_LABEL = "following"
+#: The post menu rows each action looks for.
+MENU_ROWS = {
+    "save": ("Save", "Saved", "Remove from saved"),
+    "follow": ("Follow", "Following", "Requested"),
+    "unfollow": ("Unfollow",),
+    "not_interested": ("Not interested",),
+}
+#: The rows the reopened menu shows once the action took.
+MENU_ROWS_AFTER = {
+    "save": ("Saved", "Remove from saved"),
+    "follow": ("Following", "Unfollow", "Requested"),
+    "unfollow": ("Follow", "Follow back"),
+}
+#: The rows that show the action already done: the menu closes untouched.
+MENU_ROWS_DONE = ("Saved", "Remove from saved", "Following", "Requested")
 
 
 def menu_choice(label):

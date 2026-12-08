@@ -12,6 +12,9 @@ from taktik.core.social_media.instagram.services.browsing.framing import HomeScr
 from taktik.core.social_media.instagram.ui.posts import (
     FOLLOWING_LABEL,
     GRID_CARD_MEDIA,
+    MENU_ROWS,
+    MENU_ROWS_AFTER,
+    MENU_ROWS_DONE,
     NOT_FOLLOWING_LABELS,
     PACKAGE,
     POST_MENU_CONTROLS,
@@ -466,11 +469,7 @@ class Instagram(PlatformBrowser):
         raise PlatformError(message, result=Result(Status.UNCERTAIN, detail=message))
 
     def _verify_menu_change(self, action, view):
-        expected = {
-            "save": ("Saved", "Remove from saved"),
-            "follow": ("Following", "Unfollow", "Requested"),
-            "unfollow": ("Follow", "Follow back"),
-        }[action]
+        expected = MENU_ROWS_AFTER[action]
         opened = False
         try:
             current = self._current(view, expanded=True)
@@ -489,12 +488,7 @@ class Instagram(PlatformBrowser):
                     self.phone.command("back").require()
 
     def _menu_action(self, name, view):
-        labels = {
-            "save": ("Save", "Saved", "Remove from saved"),
-            "follow": ("Follow", "Following", "Requested"),
-            "unfollow": ("Unfollow",),
-            "not_interested": ("Not interested",),
-        }[name]
+        labels = MENU_ROWS[name]
         submitted = False
         try:
             sheet = self._open_post_menu(view)
@@ -508,19 +502,14 @@ class Instagram(PlatformBrowser):
             ]
             if len(choices) != 1:
                 raise PlatformError(f"{name} is unavailable in the current post menu.")
-            if text_of(choices[0]) in (
-                "Saved",
-                "Remove from saved",
-                "Following",
-                "Requested",
-            ):
+            if text_of(choices[0]) in MENU_ROWS_DONE:
                 self.phone.command("back").require()
                 return
             submitted = True
             self.tap(choices[0])
             self.sleep(0.5)
             if name == "unfollow":
-                confirm = nodes(self.snapshot(), [UNFOLLOW_CONFIRMATION])
+                confirm = nodes(self.snapshot(), UNFOLLOW_CONFIRMATION)
                 if len(confirm) == 1:
                     self.tap(confirm[0])
             if name == "not_interested":

@@ -13,10 +13,17 @@ from taktik.core.shared.ui.geometry import bounds, nodes, text_of
 from taktik.core.social_media.tiktok.ui.posts import (
     CAPTION_COLLAPSE,
     FAVORITE_STATE_BUTTON,
+    FOLLOW_LABELS,
+    FOLLOWING_LABELS,
     HEADER_SEARCH_ICON,
     PACKAGE,
     PHOTO_CAPTION_SHEET,
+    SURVEY_APPROVAL,
+    SURVEY_HEADINGS,
+    SURVEY_OTHER_ANSWERS,
     SURVEY_PANELS,
+    SURVEY_REASONS,
+    SURVEY_SUBMIT,
     UNFOLLOW_CONFIRMATION,
     caption_prefix,
     catalogs,
@@ -380,15 +387,11 @@ class TikTok(PlatformBrowser):
             ) from error
 
     def _survey(self, root):
-        headings = {
-            "Is this video appropriate for TikTok?": "question",
-            "It's because this video is": "reason",
-        }
         panels = []
         for panel in nodes(root, [SURVEY_PANELS], (0, 0, self.width, self.height)):
             for child in panel:
-                if text_of(child) in headings:
-                    panels.append((headings[text_of(child)], panel))
+                if text_of(child) in SURVEY_HEADINGS:
+                    panels.append((SURVEY_HEADINGS[text_of(child)], panel))
         if len(panels) > 1:
             raise PlatformError("The TikTok appropriateness survey is ambiguous.")
         return panels[0] if panels else (None, None)
@@ -416,37 +419,33 @@ class TikTok(PlatformBrowser):
             return root
         stage, panel = self._survey(root)
         if stage == "question":
-            for label in ("No", "Yes but only for over 18's"):
+            for label in SURVEY_OTHER_ANSWERS:
                 if len(self._survey_buttons(panel, label)) != 1:
                     raise PlatformError("Unrecognized TikTok appropriateness survey.")
             root = self._survey_click(
-                panel, "Yes", lambda stage, _: stage != "question"
+                panel, SURVEY_APPROVAL, lambda stage, _: stage != "question"
             )
             stage, panel = self._survey(root)
         if stage == "reason":
             reasons = []
-            for label in (
-                "Entertaining",
-                "Useful",
-                "Educational",
-                "Relatable",
-                "Other",
-            ):
+            for label in SURVEY_REASONS:
                 buttons = self._survey_buttons(panel, label)
                 if len(buttons) != 1:
                     raise PlatformError("Unrecognized TikTok survey reasons.")
                 reasons.append((bounds(buttons[0])[1], bounds(buttons[0])[0], label))
-            if not self._survey_buttons(panel, "Submit"):
+            if not self._survey_buttons(panel, SURVEY_SUBMIT):
                 root = self._survey_click(
                     panel,
                     min(reasons)[2],
                     lambda stage, panel: (
                         stage == "reason"
-                        and len(self._survey_buttons(panel, "Submit")) == 1
+                        and len(self._survey_buttons(panel, SURVEY_SUBMIT)) == 1
                     ),
                 )
                 _, panel = self._survey(root)
-            root = self._survey_click(panel, "Submit", lambda stage, _: stage is None)
+            root = self._survey_click(
+                panel, SURVEY_SUBMIT, lambda stage, _: stage is None
+            )
         return root
 
     def observe(self, frame_count, interval, previous=None):
@@ -659,10 +658,10 @@ class TikTok(PlatformBrowser):
         )
 
         follow_selectors = profile_button_selectors(
-            PROFILE_SELECTORS.follow_button, ("Follow", "Follow back")
+            PROFILE_SELECTORS.follow_button, FOLLOW_LABELS
         )
         following_selectors = profile_button_selectors(
-            PROFILE_SELECTORS.following_button, ("Following", "Friends")
+            PROFILE_SELECTORS.following_button, FOLLOWING_LABELS
         )
         handle = self._open_author(observation)
         try:
@@ -676,10 +675,7 @@ class TikTok(PlatformBrowser):
                 if nodes(self.snapshot(), UNFOLLOW_CONFIRMATION):
                     self.tap(self._one(self.snapshot(), UNFOLLOW_CONFIRMATION))
             else:
-                if len(follow) != 1 or text_of(follow[0]).strip() not in (
-                    "Follow",
-                    "Follow back",
-                ):
+                if len(follow) != 1 or text_of(follow[0]).strip() not in FOLLOW_LABELS:
                     raise PlatformError("Cannot verify the author's follow state.")
                 if action == "unfollow":
                     return
@@ -688,10 +684,7 @@ class TikTok(PlatformBrowser):
                 raise PlatformError("The author profile changed during engagement.")
             expected = following_selectors if action == "follow" else follow_selectors
             button = self._one(self.snapshot(), expected)
-            if action == "unfollow" and text_of(button).strip() not in (
-                "Follow",
-                "Follow back",
-            ):
+            if action == "unfollow" and text_of(button).strip() not in FOLLOW_LABELS:
                 raise PlatformError("TikTok did not confirm Unfollow.")
         finally:
             with self.phone.cleanup():
