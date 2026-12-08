@@ -10,7 +10,7 @@ from unit.social_media.reddit.replay import (
     xml,
 )
 
-from taktik.core.shared.phone_interaction import AppInfo
+from taktik.core.shared.phone_interaction import AppInfo, ForegroundApp
 from taktik.core.shared.ui.geometry import bounds
 
 SIZES = [CAPTURED_SIZE, (540, 1170), (1440, 3120)]
@@ -32,10 +32,9 @@ def test_a_capture_is_read_unchanged_at_the_captured_size():
 
 
 def test_the_foreground_app_is_the_captured_launcher_activity():
-    assert Replay().phone.read("app") == {
-        "package": MANIFEST["package"],
-        "activity": MANIFEST["activity"],
-    }
+    assert Replay().phone.read("app") == ForegroundApp(
+        MANIFEST["package"], MANIFEST["activity"]
+    )
 
 
 def test_the_installed_build_is_the_captured_build():
@@ -82,13 +81,12 @@ def test_every_read_reports_the_replayed_screen_size(size):
 def test_a_stop_puts_the_launcher_in_front_and_a_launch_brings_reddit_back():
     replay = Replay()
     replay.phone.command("stop", MANIFEST["package"]).require()
-    assert replay.phone.read("app")["package"] == LAUNCHER
+    assert replay.phone.read("app").package == LAUNCHER
     launch = (MANIFEST["package"], MANIFEST["activity"])
     replay.phone.command("launch", launch).require()
-    assert replay.phone.read("app") == {
-        "package": MANIFEST["package"],
-        "activity": MANIFEST["activity"],
-    }
+    assert replay.phone.read("app") == ForegroundApp(
+        MANIFEST["package"], MANIFEST["activity"]
+    )
     assert replay.phone.read("hierarchy") == xml("home")
     assert (replay.stops, replay.launches) == ([MANIFEST["package"]], [launch])
 

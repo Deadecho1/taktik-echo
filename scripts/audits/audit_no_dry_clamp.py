@@ -76,7 +76,7 @@ class Finding:
 ALLOWED: Dict[Tuple[str, str, str], str] = {
     # --- geometry: a limit the value may not cross, whatever was drawn ---------------------
     ("taktik/core/shared/behavior/gesture_primitives.py", "_touch_move_path",
-     "min(total, rng.uniform(0.032, 0.045) * screen_h)"):
+     "min(total, rng.uniform(*_TOUCH_DEPARTURE_H) * screen_h)"):
         "Geometry: the touch-slop exit point cannot lie beyond the end of the path. It only "
         "binds on paths shorter than ~0.045h, which are not scrolls.",
     ("taktik/core/social_media/instagram/workflows/common/private_streak_policy.py",

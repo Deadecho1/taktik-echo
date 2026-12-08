@@ -16,6 +16,82 @@ UTC = timezone.utc
 
 PACKAGE = "com.zhiliaoapp.musically"
 PHOTO_LAYOUT_IDS = (("r__", "wu8", "r9k"), ("r_y", "wv8", "r_j"))
+PHOTO_CAPTION_SHEET = f'//*[@resource-id="{PACKAGE}:id/snd"]'
+# The English 47.0.3 header magnifier has no accessibility label.
+HEADER_SEARCH_ICON = f'//*[@resource-id="{PACKAGE}:id/k_8"]'
+SURVEY_PANELS = (
+    f'//*[@package="{PACKAGE}"]'
+    '[@class="androidx.compose.ui.platform.ComposeView"'
+    " or self::androidx.compose.ui.platform.ComposeView]/*"
+)
+CAPTION_COLLAPSE = '//*[contains(@resource-id, ":id/tv_toggle")][@text="less"]'
+FAVORITE_STATE_BUTTON = (
+    '//*[starts-with(@content-desc, "Add or remove this video from Favorites")'
+    ' or starts-with(@content-desc, "Remove from Favorites")'
+    ' or starts-with(@content-desc, "Remove from Favourites")]'
+)
+UNFOLLOW_CONFIRMATION = ['//*[@text="Unfollow"]', '//*[@content-desc="Unfollow"]']
+FOLLOW_LABELS = ("Follow", "Follow back")
+FOLLOWING_LABELS = ("Following", "Friends")
+SURVEY_HEADINGS = {
+    "Is this video appropriate for TikTok?": "question",
+    "It's because this video is": "reason",
+}
+#: The answers the appropriateness question must offer besides `SURVEY_APPROVAL`.
+SURVEY_OTHER_ANSWERS = ("No", "Yes but only for over 18's")
+SURVEY_APPROVAL = "Yes"
+SURVEY_REASONS = ("Entertaining", "Useful", "Educational", "Relatable", "Other")
+SURVEY_SUBMIT = "Submit"
+PROFILE_BUTTON_FALLBACKS = (
+    f'//*[@resource-id="{PACKAGE}:id/fmp"]',
+    '//*[@clickable="true"]',
+)
+
+
+def survey_button(label):
+    return f'.//*[@text="{label}"]/parent::*[@package="{PACKAGE}"][@clickable="true"]'
+
+
+def profile_button_selectors(selectors, labels):
+    """The profile buttons of `selectors`, and of the fallbacks, that read one of `labels`."""
+    predicate = " or ".join(
+        f'normalize-space(@text)="{label}" or normalize-space(@content-desc)="{label}"'
+        for label in labels
+    )
+    return [
+        selector + f"[{predicate}]"
+        for selector in (*selectors, *PROFILE_BUTTON_FALLBACKS)
+    ]
+
+
+def engaged(button, action):
+    """Whether the like or save button already shows the action done; raises when unreadable."""
+    label = button.get("content-desc", "").casefold()
+    if action == "like" and label.startswith(("unlike", "liked")):
+        return True
+    if action == "save" and label.startswith(
+        ("remove from favour", "remove from favor")
+    ):
+        return True
+    if any(
+        n.get("selected") == "true" or n.get("checked") == "true" for n in button.iter()
+    ):
+        return True
+    invitation = (
+        label.startswith("like video")
+        if action == "like"
+        else label.startswith(
+            (
+                "add to favor",
+                "add to favour",
+                "add or remove this video from favor",
+                "add or remove this video from favour",
+            )
+        )
+    )
+    if invitation and any(n.get("selected") == "false" for n in button.iter()):
+        return False
+    raise PlatformError("TikTok's current engagement state is not verifiable.")
 
 
 @dataclass(frozen=True)
@@ -93,11 +169,19 @@ def photo_layout(root, area):
 
 
 def catalogs():
-    from taktik.core.social_media.tiktok.ui.selectors.surfaces.video import (
+    from taktik.core.social_media.tiktok.ui.selectors.surfaces.video.creator import (
         VIDEO_CREATOR_SELECTORS,
+    )
+    from taktik.core.social_media.tiktok.ui.selectors.surfaces.video.engagement import (
         VIDEO_ENGAGEMENT_SELECTORS,
+    )
+    from taktik.core.social_media.tiktok.ui.selectors.surfaces.video.media import (
         VIDEO_MEDIA_SELECTORS,
+    )
+    from taktik.core.social_media.tiktok.ui.selectors.surfaces.video.share import (
         VIDEO_SHARE_SELECTORS,
+    )
+    from taktik.core.social_media.tiktok.ui.selectors.surfaces.video.state import (
         VIDEO_STATE_SELECTORS,
     )
 

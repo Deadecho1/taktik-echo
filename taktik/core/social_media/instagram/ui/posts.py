@@ -18,6 +18,41 @@ def resource(name):
     return f'//*[@resource-id="{PACKAGE}:id/{name}"]'
 
 
+GRID_CARD_MEDIA = resource("grid_card_layout_container") + resource("media_container")
+POST_MENU_CONTROLS = [
+    resource(name)
+    for name in (
+        "media_option_button",
+        "row_feed_button_more",
+        "clips_more_action",
+        "clips_ufi_more_button_component",
+        "more_button",
+    )
+] + ['//*[@content-desc="More options"]']
+UNFOLLOW_CONFIRMATION = ['//*[@text="Unfollow" and @clickable="true"]']
+NOT_FOLLOWING_LABELS = ("follow", "follow back")
+FOLLOWING_LABEL = "following"
+#: The post menu rows each action looks for.
+MENU_ROWS = {
+    "save": ("Save", "Saved", "Remove from saved"),
+    "follow": ("Follow", "Following", "Requested"),
+    "unfollow": ("Unfollow",),
+    "not_interested": ("Not interested",),
+}
+#: The rows the reopened menu shows once the action took.
+MENU_ROWS_AFTER = {
+    "save": ("Saved", "Remove from saved"),
+    "follow": ("Following", "Unfollow", "Requested"),
+    "unfollow": ("Follow", "Follow back"),
+}
+#: The rows that show the action already done: the menu closes untouched.
+MENU_ROWS_DONE = ("Saved", "Remove from saved", "Following", "Requested")
+
+
+def menu_choice(label):
+    return f'.//*[@text="{label}" or @content-desc="{label}"]'
+
+
 def caption_text(text, username):
     # The feed's text layout includes the author's handle before the caption.
     prefix = re.match(rf"^@?{re.escape(username)}\s+", text)

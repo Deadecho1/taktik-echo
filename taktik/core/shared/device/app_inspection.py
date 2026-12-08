@@ -7,6 +7,7 @@ reads the version here to apply the selector version overrides.
 """
 
 import re
+from dataclasses import asdict, dataclass
 from typing import Any
 
 from loguru import logger
@@ -45,23 +46,34 @@ def current_app(device: Any) -> dict[str, Any]:
     Cost on a Pixel: ~90 ms for the dump, ~530 ms when it falls back (the dump, then ~440 ms for
     `app_current()`, about twice a `dump_hierarchy`).
     """
-    return focused_app(_window_displays(device)) or device.app_current()
+    focused = focused_app(_window_displays(device))
+    return asdict(focused) if focused else device.app_current()
 
 
-def focused_app(window_displays: str) -> dict[str, str] | None:
-    """`package` and `activity` of display 0's focused activity in `dumpsys window displays`.
+@dataclass(frozen=True)
+class ForegroundApp:
+    """The app in front, as `Phone.read("app")` returns it.
+
+    `activity` is always the fully qualified class name, also when Android prints
+    it in the short `.Name` form that is relative to the package.
+    """
+
+    package: str
+    activity: str
+
+    def __post_init__(self):
+        if self.activity.startswith("."):
+            object.__setattr__(self, "activity", self.package + self.activity)
+
+
+def focused_app(window_displays: str) -> ForegroundApp | None:
+    """Display 0's focused activity in `dumpsys window displays`, as a ForegroundApp.
 
     None when the dump has no display 0 or it prints `mFocusedApp=null`.
     """
     display = _DEFAULT_DISPLAY.search(window_displays)
     focused = display and _FOCUSED_ACTIVITY.search(display.group())
-    if not focused:
-        return None
-    package, activity = focused["package"], focused["activity"]
-    # The record shortens an activity inside its own package; `app_current()` never does.
-    if activity.startswith("."):
-        activity = package + activity
-    return {"package": package, "activity": activity}
+    return ForegroundApp(**focused.groupdict()) if focused else None
 
 
 def _window_displays(device: Any) -> str:

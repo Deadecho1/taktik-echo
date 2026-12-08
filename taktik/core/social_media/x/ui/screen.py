@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 from lxml import etree
 
-from taktik.core.shared.phone_interaction import TextField
+from taktik.core.shared.phone_interaction._fields import TextField
 from taktik.core.shared.ui.geometry import bounds, screen_length
 
 if TYPE_CHECKING:

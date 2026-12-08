@@ -7,7 +7,7 @@ import pytest
 from lxml import etree
 from unit.paths import CORE
 
-from taktik.core.shared.phone_interaction import Phone, Result, Status
+from taktik.core.shared.phone_interaction import ForegroundApp, Phone, Result, Status
 from taktik.core.shared.ui.geometry import bounds
 from taktik.core.social_media.x.services.browsing.navigation import (
     ADVANCE_READ_ATTEMPTS,
@@ -54,7 +54,7 @@ def test_captured_collapse_requires_measured_movement_before_context_is_retained
     assert result[2] is True
     app._select(after, next(i for i, p in enumerate(after.posts) if p.observable))
     app.phone.read.side_effect = lambda what: {
-        "app": {"package": PACKAGE},
+        "app": ForegroundApp(PACKAGE, "com.twitter.app.main.MainActivity"),
         "size": SIZE,
         "hierarchy": document("collapsed-after"),
     }[what]
@@ -103,7 +103,10 @@ def replay_reads(app, documents):
     app.phone.read.side_effect = lambda what: (
         next(remaining)
         if what == "hierarchy"
-        else {"app": {"package": PACKAGE}, "size": SIZE}[what]
+        else {
+            "app": ForegroundApp(PACKAGE, "com.twitter.app.main.MainActivity"),
+            "size": SIZE,
+        }[what]
     )
 
 
@@ -223,7 +226,9 @@ def test_captured_clipped_video_reaches_a_verified_successor():
 
     def read(what):
         return {
-            "app": {"package": "com.twitter.android"},
+            "app": ForegroundApp(
+                "com.twitter.android", "com.twitter.app.main.MainActivity"
+            ),
             "size": SIZE,
             "hierarchy": documents[current],
         }[what]

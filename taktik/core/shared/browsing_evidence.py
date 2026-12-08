@@ -8,6 +8,7 @@ import requests
 from lxml import etree
 
 from taktik.core.shared.browsing import PlatformError
+from taktik.core.shared.phone_interaction._session import InteractionError, Status
 from taktik.core.shared.ui.geometry import nodes
 
 COPY_SELECTORS = [
@@ -92,13 +93,14 @@ def raw_screen(app):
 def clipboard(app):
     try:
         return (app.phone.read("clipboard") or "").strip()
-    except Exception:  # noqa: BLE001 - Some Android versions deny clipboard access.
+    except InteractionError as error:
+        # Some Android versions deny clipboard access.
+        if error.result.status != Status.UNSUPPORTED:
+            raise
         return ""
 
 
 def verify_current(app, observation):
-    if app.name == "instagram":
-        return app._current(observation, allow_caption_change=True)
     return app._current(observation, expanded=True)
 
 
@@ -120,28 +122,12 @@ def close_share(app, observation):
 
 
 def capture_evidence(app, observation):
-    view = verify_current(app, observation)
+    verify_current(app, observation)
     image = app.phone.read("screenshot").convert("RGB")
     screen = etree.tostring(raw_screen(app), encoding="utf-8")
     verify_current(app, observation)
     app._close_caption()
-    view = verify_current(app, observation)
-    if app.name == "instagram":
-        from taktik.core.social_media.instagram.ui.selectors.surfaces.post.detail import (
-            POST_SELECTORS,
-        )
-
-        selectors = POST_SELECTORS.share_button_selectors
-        choices = nodes(view.root, selectors, view.crop)
-        if not choices and not view.reel:
-            view = app._show_post_buttons(view)
-            verify_current(app, observation)
-            choices = nodes(view.root, selectors, view.crop)
-    else:
-        from taktik.core.social_media.tiktok.ui.posts import catalogs
-
-        _, engagement, *_ = catalogs()
-        choices = nodes(view.root, engagement.share_button, view.crop)
+    choices = app._share_buttons(verify_current(app, observation), observation)
     if len(choices) != 1:
         raise PlatformError("The observed post has no unambiguous Share button.")
     before = clipboard(app)

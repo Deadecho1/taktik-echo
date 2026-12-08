@@ -22,6 +22,7 @@ from unit.social_media.x.services.browsing.test_search import (
 from scripts.eval.x_caption_validation import check_caption
 from taktik.core.shared.behavior.gesture_primitives import _minimum_controlled_travel
 from taktik.core.shared.phone_interaction import (
+    ForegroundApp,
     InteractionCancelled,
     InteractionError,
     Phone,
@@ -78,7 +79,9 @@ class TimelinePhone:
 
     def read(self, what):
         return {
-            "app": {"package": "com.twitter.android"},
+            "app": ForegroundApp(
+                "com.twitter.android", "com.twitter.app.main.MainActivity"
+            ),
             "size": self.size,
             "hierarchy": self.document,
         }[what]
@@ -1109,7 +1112,9 @@ def test_advance_from_a_tall_tagged_image_reaches_the_next_post_with_a_gap():
     ]
     phone = Mock(spec=Phone)
     phone.read.side_effect = lambda what: {
-        "app": {"package": "com.twitter.android"},
+        "app": ForegroundApp(
+            "com.twitter.android", "com.twitter.app.main.MainActivity"
+        ),
         "size": TAGGED_SIZE,
         "hierarchy": documents[phone.gesture.call_count],
     }[what]

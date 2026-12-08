@@ -7,7 +7,7 @@ from taktik.core.shared.ui.geometry import bounds, intersection, text_of
 from .lengths import bounds_tolerance, rect_size
 from .models import NavigationModule, Span
 from .nodes import native, visible
-from .reel_tail import reel_footer_signature
+from .reel_tail import reel_footer_signature, retained_modules
 
 TITLE = "How much does the post above match your interests?"
 DETAIL = "This helps us personalize your experience."
@@ -219,27 +219,9 @@ def survey_tail(row, body_module, viewport, overlays):
 
 
 def moving_survey_tails(before, after, edge):
-    if (
-        before.viewport is None
-        or before.viewport != after.viewport
-        or before.overlays != after.overlays
-        or before.size != after.size
-    ):
-        return set()
     tolerance = bounds_tolerance(before.size)
     verified = set()
-    for previous in before.navigation_modules:
-        if previous.key[0] != "survey_tail":
-            continue
-        matches = [m for m in after.navigation_modules if m.key == previous.key]
-        if len(matches) != 1 or len(previous.spans) != 4 or len(matches[0].spans) != 4:
-            continue
-        pairs = list(zip(previous.spans, matches[0].spans))
-        if any(
-            not old.visible or not new.visible or old.bounds[0::2] != new.bounds[0::2]
-            for old, new in pairs
-        ):
-            continue
+    for key, pairs in retained_modules(before, after, "survey_tail", 4):
         shift = pairs[2][1].bounds[1] - pairs[2][0].bounds[1]
         if shift >= -tolerance or any(
             abs(new.bounds[coordinate] - old.bounds[coordinate] - shift) > tolerance
@@ -253,5 +235,5 @@ def moving_survey_tails(before, after, edge):
             or abs(new.bounds[1] - max(edge, old.bounds[1] + shift)) > tolerance
         ):
             continue
-        verified.add(previous.key)
+        verified.add(key)
     return verified

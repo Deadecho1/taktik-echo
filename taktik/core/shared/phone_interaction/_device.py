@@ -10,6 +10,7 @@ from taktik.core.shared.behavior.tap import (
 )
 from taktik.core.shared.device.app_inspection import (
     WINDOW_DISPLAYS_COMMAND,
+    ForegroundApp,
     focused_app,
 )
 from taktik.core.shared.device.facade import BaseDeviceFacade
@@ -39,11 +40,9 @@ class TaktikDevice:
         Keyboard.require_installed(serial)
 
         from taktik.cli.hosts.selector_platforms import register_selector_platforms
-        from taktik.cli.support.language import set_language
         from taktik.core.shared.device.manager import DeviceManager
 
         register_selector_platforms()
-        set_language("en")
         manager = DeviceManager(serial)
         if not manager.connect():
             raise InteractionError(
@@ -100,7 +99,16 @@ class TaktikDevice:
         raise NotImplementedError(f"Unknown phone read: {what}")
 
     def _foreground_app(self):
-        return focused_app(self._window_displays()) or self._call("app_current")
+        return focused_app(self._window_displays()) or self._library_app()
+
+    def _library_app(self):
+        answer = self._call("app_current")
+        try:
+            return ForegroundApp(answer["package"], answer["activity"])
+        except (KeyError, TypeError) as error:
+            raise InteractionError(
+                f"The library named no foreground app: {answer!r}"
+            ) from error
 
     def _window_displays(self):
         try:
@@ -160,7 +168,7 @@ class TaktikDevice:
             ]
         )
         home_package = home_activity.strip().splitlines()[-1].split("/")[0]
-        return self.read("app").get("package") == home_package
+        return self.read("app").package == home_package
 
     def app_info(self, package):
         from ._apps import app_info
@@ -286,11 +294,11 @@ class TaktikDevice:
 
         self.phone._check()
         if isinstance(resource_id, TextField):
-            if self.read("app").get("package") != resource_id.package:
+            if self.read("app").package != resource_id.package:
                 raise InteractionError("The text field app is not foreground.")
             size = self.read("size")
             info = resolve_field(self.read("hierarchy"), size, resource_id)
-            if self.read("app").get("package") != resource_id.package:
+            if self.read("app").package != resource_id.package:
                 raise InteractionError(
                     "The foreground app changed while reading the field."
                 )

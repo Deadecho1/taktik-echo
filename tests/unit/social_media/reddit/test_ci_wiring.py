@@ -5,11 +5,24 @@ import yaml
 from unit.paths import CORE
 
 WORKFLOW = CORE / ".github/workflows/browsing.yml"
-TESTS = [
-    "tests/unit/social_media/reddit",
-    "tests/unit/scripts/lab/test_reddit_capture.py",
-    "tests/unit/scripts/eval",
-]
+#: Each Reddit test path, and the job and step whose pytest run covers it.
+TESTS = {
+    "tests/unit/social_media/reddit": (
+        "browsing",
+        "Check shared and platform browsing",
+        "tests/unit/social_media/reddit",
+    ),
+    "tests/unit/scripts/lab/test_reddit_capture.py": (
+        "audits",
+        "Check scripts and audits",
+        "tests/unit/scripts",
+    ),
+    "tests/unit/scripts/eval/test_reddit_validation.py": (
+        "audits",
+        "Check scripts and audits",
+        "tests/unit/scripts",
+    ),
+}
 LINTED = [
     "taktik/core/social_media/reddit",
     "scripts/lab/reddit_capture.py",
@@ -21,20 +34,21 @@ LINTED = [
 ]
 
 
-def job():
-    (browsing,) = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"].values()
-    return browsing
+def job(name):
+    return yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"][name]
 
 
-def step(name):
-    (found,) = [s for s in job()["steps"] if s.get("name") == name]
+def step(job_name, name):
+    (found,) = [s for s in job(job_name)["steps"] if s.get("name") == name]
     return found["run"]
 
 
-def test_the_reddit_tests_run_on_both_python_versions():
-    assert job()["strategy"]["matrix"]["python"] == ["3.10", "3.14"]
-    paths = step("Check shared and platform browsing").split()
-    assert set(TESTS) <= set(paths)
+@pytest.mark.parametrize("test_path", sorted(TESTS))
+def test_the_reddit_tests_run_on_both_python_versions(test_path):
+    job_name, step_name, covering = TESTS[test_path]
+    assert job(job_name)["strategy"]["matrix"]["python"] == ["3.10", "3.14"]
+    assert test_path.startswith(covering)
+    assert covering in step(job_name, step_name).split()
 
 
 @pytest.mark.parametrize(
@@ -43,7 +57,7 @@ def test_the_reddit_tests_run_on_both_python_versions():
 def test_ruff_checks_and_formats_the_reddit_code(command):
     (line,) = [
         line
-        for line in step("Check formatting and lint").splitlines()
+        for line in step("browsing", "Check formatting and lint").splitlines()
         if line.startswith(command)
     ]
     assert set(LINTED) <= set(line.split())

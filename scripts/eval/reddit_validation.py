@@ -37,7 +37,7 @@ from scripts.eval.guard_validation import (
 )
 from scripts.lab import reddit_capture
 from taktik.core.shared.device.apps import APPS
-from taktik.core.shared.phone_interaction import Phone
+from taktik.core.shared.phone_interaction import ForegroundApp, Phone
 from taktik.core.shared.phone_interaction.host import device_details
 from taktik.core.shared.phone_interaction.locks import device_lock, exclusive
 
@@ -167,7 +167,7 @@ def select_keyboard(run):
 def stop_reddit(phone):
     phone.command("stop", REDDIT["package"]).require()
     phone.wait(REDDIT["stop_wait"], purpose="readiness")
-    foreground = phone.read("app").get("package")
+    foreground = phone.read("app").package
     expect(
         foreground != REDDIT["package"],
         "Reddit is still in front after the stop.",
@@ -187,12 +187,9 @@ def home_posts(hierarchy):
 
 def home_state(phone):
     app = phone.read("app")
-    in_front = (app.get("package"), app.get("activity")) == (
-        REDDIT["package"],
-        REDDIT["activity"],
-    )
+    in_front = app == ForegroundApp(REDDIT["package"], REDDIT["activity"])
     posts = home_posts(phone.read("hierarchy")) if in_front else 0
-    return {"foreground": app.get("package"), "posts": posts}
+    return {"foreground": app.package, "posts": posts}
 
 
 def wait_for_home(phone):

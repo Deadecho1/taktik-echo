@@ -24,6 +24,7 @@ from unit.social_media.x.ui.test_inspection_screen import (
 )
 
 from taktik.core.shared.phone_interaction import (
+    ForegroundApp,
     InteractionCancelled,
     InteractionError,
     Phone,
@@ -329,7 +330,7 @@ class LinkReplay(SearchReplay):
 
     def read(self, what):
         if what == "app":
-            return {"package": self.foreground}
+            return ForegroundApp(self.foreground, ".MainActivity")
         if what == "hierarchy" and self.copy_pending:
             self.receipt_reads += 1
             if self.receipt_reads > 1 and self.after:
@@ -1038,7 +1039,7 @@ def test_changed_receipt_or_foreground_during_reread_invalidates_browsing(change
 
         def read(what):
             if replay.now and what == "app":
-                return {"package": "other.app"}
+                return ForegroundApp("other.app", ".MainActivity")
             return original_read(what)
 
         replay.read = read
