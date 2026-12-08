@@ -284,6 +284,8 @@ Tests:
 - `tests/unit/social_media/reddit/test_device_independence.py`
 - `tests/unit/scripts/build/test_verify_browsing_distribution.py`
 - `tests/unit/social_media/reddit/test_ci_wiring.py`
+- `tests/unit/scripts/eval/test_reddit_validation.py`
+- `tests/unit/shared/test_phone_interaction_session.py`
 
 Only the device run below needs the phone; every other item has no device behavior of its own, so `passing` is its final status.
 
@@ -295,6 +297,7 @@ Only the device run below needs the phone; every other item has no device behavi
 - [x] `passing` Each fixture shows only Reddit and the system bars, and spans the captured screen.
 - [x] `passing` The account name and every community name are fixture values.
 - [x] `passing` The status bar shows no notification and no real time.
+- [x] `passing` The two Home captures show posts, and the loading capture of a freshly started app shows none.
 
 ### Replay harness
 
@@ -307,6 +310,8 @@ The harness is test code: `tests/unit/social_media/reddit/replay.py`.
 - [x] `passing` A scroll over the feed plays the capture it leads to, at every replayed size.
 - [x] `passing` Every read reports the replayed screen size: the hierarchy, the size and the screenshot.
 - [x] `passing` Closing the session sends only the Home key.
+- [x] `passing` A stop puts the launcher in front, and a launch brings Reddit back.
+- [x] `passing` After a launch, the loading capture shows for the replayed loading time, then Home.
 
 ### Rescaling transform
 
@@ -346,6 +351,23 @@ The replayed sizes are the captured 720 x 1600 (20:9), a smaller 540 x 1170 and 
 - [x] `passing` A build change mid-capture refuses the snapshot, stores nothing, and refuses every later snapshot.
 - [x] `passing` A label that is not a plain file stem is refused.
 - [x] `passing` A session without a finite deadline or an account lock is refused before it connects.
+
+### Run driver
+
+`scripts/eval/reddit_validation.py` is the one driver of every Reddit device run.
+It plays one workflow on a capture session, logs every step with its outcome and a screenshot, and checks the cleanup, the phone's keyboard and the released locks after the session.
+Milestone 2 adds its Home workflow to it.
+
+- [x] `passing` The foundation run stops Reddit, launches the catalog entry, waits for Home and snapshots it, with every step logged and pictured.
+- [x] `passing` `Phone.command("launch", (package, activity))` starts that activity; a launch with a package alone is unchanged.
+- [x] `passing` A Home that never loads, or a Reddit that does not come to the front, fails the run at the wait, and no snapshot is taken.
+- [x] `passing` Reddit still in front after the stop fails the run before the launch.
+- [x] `passing` A wrong build, a phone reserved by a controller or a busy account lock refuses the session, and the log names why.
+- [x] `passing` A session that ends mid-run still leaves its log.
+- [x] `passing` A cleanup that did not succeed, a keyboard not given back or a lock still held fails the run, even when every step passed.
+- [x] `passing` A workflow that enters text selects Taktik Keyboard as its first step.
+- [x] `passing` The log names no account and holds no post text, and an earlier run folder is never overwritten.
+- [x] `passing` The serial, the lock paths and the reservation databases come from an ignored local file that holds exactly those values.
 
 ### Device independence
 

@@ -115,6 +115,7 @@ def test_the_record_names_the_revision_and_hashes_the_reddit_sources(tmp_path):
         "taktik/core/social_media/reddit/ui/constants.py",
         "taktik/core/social_media/reddit/services/browsing/version.py",
         "scripts/lab/reddit_capture.py",
+        "scripts/eval/reddit_validation.py",
     } <= set(captured["source_sha256"])
 
 

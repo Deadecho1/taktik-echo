@@ -8,6 +8,7 @@ WORKFLOW = CORE / ".github/workflows/browsing.yml"
 TESTS = [
     "tests/unit/social_media/reddit",
     "tests/unit/scripts/lab/test_reddit_capture.py",
+    "tests/unit/scripts/eval",
 ]
 LINTED = [
     "taktik/core/social_media/reddit",
@@ -15,6 +16,8 @@ LINTED = [
     "tests/unit/social_media/reddit",
     "tests/unit/scripts/lab/test_reddit_capture.py",
     "tests/unit/shared/rescaled_screens.py",
+    "scripts/eval/reddit_validation.py",
+    "tests/unit/scripts/eval/test_reddit_validation.py",
 ]
 
 

@@ -3,7 +3,7 @@
 This guide states what the Reddit platform supports today and how its evidence is captured.
 The [Reddit plan](reddit-plan.md) is the specification, and the [Reddit checklist](reddit-checklist.md) holds the state of each acceptance item.
 
-Milestone 1 (foundation) is in place: the pinned build, its version guard, the app catalog entry, the capture script, the fixtures and their replay.
+Milestone 1 (foundation) is in place: the pinned build, its version guard, the app catalog entry, the capture script, the device-run driver, the fixtures and their replay.
 No Reddit workflow or action is supported yet; Home, Search and Subreddit browsing come with milestones 2 to 5.
 
 ## Pinned build
@@ -33,12 +33,41 @@ A new session builds a new guard, which checks again from the start.
 Use case flow: a local script passes its account lock paths and its reservation check to `capture_session`, which takes the account locks and the device lock, runs the reservation check, connects one `Phone` with a deadline, and checks the build before it hands over the session.
 The script does not take those locks itself, because a second take of the same lock in one process is refused.
 Each `snapshot(label)` checks the build again, then stores the hierarchy and the screenshot and records the label, the screen size and the build.
-The record also names the Git revision and the hash of every Python file under `taktik/core/social_media/reddit` and `taktik/core/shared`, of `scripts/lab/reddit_capture.py` and of `scripts/lab/pinned_capture.py`, and ends with the checked cleanup result.
+The record also names the Git revision and the hash of every Python file under `taktik/core/social_media/reddit` and `taktik/core/shared`, of `scripts/lab/reddit_capture.py`, `scripts/eval/reddit_validation.py` and `scripts/lab/pinned_capture.py`, and ends with the checked cleanup result.
 A refused build, an interruption or a failed cleanup is recorded, and the locks are released only after cleanup.
 
 Raw captures and screenshots stay in ignored local storage under `tests/smoke/`, because this repository is public.
 Fixtures under `tests/unit/social_media/reddit/fixtures/` are anonymized copies with a `manifest.json` that pins the build and screen size and holds the hash of each raw capture and each fixture.
 The fixture README lists the anonymization rules.
+
+## Device runs
+
+`scripts/eval/reddit_validation.py` is the one driver of every Reddit device run; each milestone adds its workflow to it instead of writing its own.
+Use case flow, for the foundation run of milestone 1:
+
+1. The driver reads the ignored local configuration: the serial, the account lock paths and the controller reservation databases.
+2. It opens one capture session, which takes the locks, refuses a phone that a controller has enabled a persona or queued a job for, connects, and checks the build.
+3. It stops Reddit and checks that another app is in front.
+4. It launches the catalog entry `reddit`, which names the package and its launcher activity.
+5. It waits until that activity is in front and the Home feed shows a post; when the wait runs out, the run ends as failed and nothing more runs, the snapshot included.
+6. It takes the Home snapshot.
+7. After the session, it checks that the cleanup succeeded, that the phone has its own keyboard back and that the locks are free, and writes `run.json`.
+
+Every step is logged in `run.json` with its outcome, its detail and a screenshot `step-<n>-<name>.png`.
+A workflow that enters text selects Taktik Keyboard as its first step, and the session's cleanup gives the phone its own keyboard back.
+The log names no account and holds no post text; the screenshots and hierarchies next to it show real posts and stay in ignored local storage.
+
+The local configuration is a JSON file under ignored storage, such as `tests/smoke/reddit-plan/reddit-validation.json` in the main checkout:
+
+```json
+{"serial": "<adb serial>", "account_locks": ["<lock file>"], "reservation_databases": ["<control.sqlite3>"]}
+```
+
+Run it from the repository root into a new run folder:
+
+```sh
+python -m scripts.eval.reddit_validation --config tests/smoke/reddit-plan/reddit-validation.json --output tests/smoke/reddit-plan/1-foundation/run-05
+```
 
 ## Screen sizes
 
