@@ -1,5 +1,7 @@
 """The bridge entry audit: every bridge on `run_bridge_main`, one config source, lists = manifest."""
 import sys
+
+import pytest
 from unit.paths import CORE
 
 sys.path.insert(0, str(CORE / "scripts/audits"))
@@ -28,8 +30,15 @@ def _sources(**files):
     )
 
 
-def test_the_real_tree_is_clean():
-    assert audit.audit(audit.load_sources()) == []
+def test_the_real_engine_is_clean():
+    sources = audit.load_sources()
+    sources.app_paths = None
+    assert audit.audit(sources) == []
+
+
+@pytest.mark.requires_app
+def test_the_app_list_is_the_manifest():
+    assert audit.check_app_list(audit.load_sources()) == []
 
 
 def test_a_clean_fake_tree_is_clean():

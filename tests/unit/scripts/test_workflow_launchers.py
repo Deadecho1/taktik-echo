@@ -20,7 +20,13 @@ def baseline(inputs):
     return set(workflow_launchers.run_checks(inputs))
 
 
-def test_the_tree_has_one_launcher_per_workflow(baseline):
+def test_the_engine_has_one_launcher_per_workflow(inputs):
+    engine_only = workflow_launchers._variant(inputs, electron=None, scheduler_text=None)
+    assert workflow_launchers.run_checks(engine_only) == []
+
+
+@pytest.mark.requires_app
+def test_the_engine_and_the_app_have_one_launcher_per_workflow(baseline):
     assert sorted(baseline) == []
 
 
@@ -31,15 +37,12 @@ def test_the_tree_has_one_launcher_per_workflow(baseline):
     "manifest id without launcher",
     "bridge reaches no launcher",
     "stale exception",
-    "second launch service",
-    "spawn outside the runner",
-    "scheduler type outside the manifest",
+    pytest.param("second launch service", marks=pytest.mark.requires_app),
+    pytest.param("spawn outside the runner", marks=pytest.mark.requires_app),
+    pytest.param("scheduler type outside the manifest", marks=pytest.mark.requires_app),
 ])
 def test_a_fake_second_launcher_turns_the_gate_red(inputs, baseline, case):
-    cases = workflow_launchers.self_test_cases(inputs)
-    if case not in cases:
-        pytest.skip("the desktop app checkout is absent (../app, or TAKTIK_APP_PATH)")
-    variant, exceptions, expected = cases[case]
+    variant, exceptions, expected = workflow_launchers.self_test_cases(inputs)[case]
     new = [f for f in workflow_launchers.run_checks(variant, exceptions) if f not in baseline]
     assert any(expected in finding for finding in new), new
 

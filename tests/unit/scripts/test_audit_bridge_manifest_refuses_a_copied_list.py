@@ -1,5 +1,7 @@
 """The manifest check refuses a bridge list written by hand in launcher.py again."""
 import sys
+
+import pytest
 from unit.paths import CORE
 
 sys.path.insert(0, str(CORE / "scripts/audits"))
@@ -9,6 +11,12 @@ import audit_bridge_manifest  # noqa: E402
 
 def test_the_current_launcher_reads_the_manifest():
     assert audit_bridge_manifest.launcher_hardcodes_its_list() is False
+
+
+@pytest.mark.requires_app
+def test_the_app_lists_the_manifest_bridges():
+    manifest = set(audit_bridge_manifest.load_manifest())
+    assert audit_bridge_manifest.front_differences(manifest, audit_bridge_manifest.load_front_bridges()) == []
 
 
 def test_a_hand_written_table_is_flagged(monkeypatch, tmp_path):
