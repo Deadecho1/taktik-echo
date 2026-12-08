@@ -24,11 +24,11 @@ class PinnedBuildGuard:
         if missing:
             raise TypeError(f"{cls.__name__} must set " + " and ".join(missing) + ".")
 
-    def __init__(self, phone):
+    def __init__(self, phone: Phone):
         self.phone = phone
         self.refused = False
 
-    def check(self):
+    def check(self) -> AppInfo:
         if self.refused:
             raise self.error_type(
                 f"{self.display_name} version verification was lost; close the session."
@@ -40,11 +40,11 @@ class PinnedBuildGuard:
             self.refused = True
             raise
 
-    def _pinned_build(self):
+    def _pinned_build(self) -> AppInfo:
         info = self.phone.app_info(self.build.package)
         if info != self.build:
             raise self.error_type(
                 f"{self.display_name} requires {self.build.version_name} "
                 f"({self.build.version_code}); received {info!r}."
             )
-        return info
+        return self.build
