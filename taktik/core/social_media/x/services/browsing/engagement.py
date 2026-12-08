@@ -9,7 +9,7 @@ from taktik.core.shared.phone_interaction._session import (
 )
 
 from .navigation import XError
-from .selection import _control, _post, _source, _tap, _unsupported
+from .selection import _control, _post, _source, _tap
 
 
 @dataclass(frozen=True)
@@ -33,7 +33,7 @@ def _footer_control(source, label):
         or target.state_visibility is None
         or not target.state_visibility.unobscured
     ):
-        _unsupported(f"The native X {label} state is unknown.")
+        raise XError.unsupported(f"The native X {label} state is unknown.")
     return target, region
 
 
@@ -126,7 +126,9 @@ def _open_menu(app, source, *, feedback=False):
     if feedback and any(
         n.action == "not_interested" for n in app._screen.removal_notices
     ):
-        _unsupported("An existing X feedback receipt prevents a new feedback action.")
+        raise XError.unsupported(
+            "An existing X feedback receipt prevents a new feedback action."
+        )
     _tap(app, current.targets, "Post options")
     screen = app._wait_for(lambda s: s.kind == "post_options", "post menu")
     _menu_author(source, screen)
@@ -219,7 +221,7 @@ def set_following(app, selected):
     with app._operation():
         source = _source(app)
         if source.author.lower() == app.verified_account.lower():
-            _unsupported("X cannot follow the active account.")
+            raise XError.unsupported("X cannot follow the active account.")
         screen = _open_menu(app, source)
         state = _menu_author(source, screen)
         if state.following == selected:
@@ -252,7 +254,9 @@ def _apply_feedback(app, source):
     state = _menu_author(source, screen)
     if state.feedback_label != "Not interested in Post":
         _close_menu(app, source, screen)
-        _unsupported("X does not offer verified Not interested feedback for this post.")
+        raise XError.unsupported(
+            "X does not offer verified Not interested feedback for this post."
+        )
     current = app._snapshot()
     if _menu_author(source, current) != state:
         raise XError("The X feedback menu changed before engagement.")

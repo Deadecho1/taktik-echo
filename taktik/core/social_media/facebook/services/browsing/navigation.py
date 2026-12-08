@@ -6,7 +6,6 @@ from dataclasses import replace
 
 from taktik.core.shared.behavior.gesture_primitives import _minimum_controlled_travel
 from taktik.core.shared.browsing import outcome_known
-from taktik.core.shared.phone_interaction._session import Result, Status
 from taktik.core.shared.ui.geometry import free_regions, intersection, screen_length
 from taktik.core.social_media.facebook.services.browsing.version import (
     PACKAGE,
@@ -33,10 +32,6 @@ MAX_GESTURES = 32
 SCROLL_TRAVEL_RATIO = 0.55
 HEADER_CLEARANCE = 0.0444
 SHIFT_SPREAD = 0.0028
-
-
-def unsupported(message):
-    return FacebookError(message, result=Result(Status.UNSUPPORTED, detail=message))
 
 
 def caption_edge_shift(previous, current, edge, tolerance):
@@ -321,11 +316,15 @@ def retain_module_owners(before, after):
 
 def scroll_region(screen, *, settings=False):
     if screen.playback_prompt is not None:
-        raise unsupported("Cannot gesture through a native playback confirmation.")
+        raise FacebookError.unsupported(
+            "Cannot gesture through a native playback confirmation."
+        )
     if screen.viewport is None:
-        raise unsupported("No verified Facebook viewport.")
+        raise FacebookError.unsupported("No verified Facebook viewport.")
     if any(p.context.get("author_layout_pending") for p in screen.posts):
-        raise unsupported("Cannot gesture through an unsettled Reel author layout.")
+        raise FacebookError.unsupported(
+            "Cannot gesture through an unsettled Reel author layout."
+        )
     # Large media surfaces own scrolling. Their small nested buttons remain excluded.
     width = screen.size[0]
     surfaces = {
@@ -370,7 +369,9 @@ def scroll_region(screen, *, settings=False):
                 if r[3] - r[1] >= minimum_height
             )
     if not candidates:
-        raise unsupported("No native scroll region excludes Facebook controls.")
+        raise FacebookError.unsupported(
+            "No native scroll region excludes Facebook controls."
+        )
     return max(candidates, key=lambda r: (r[3] - r[1], r[2] - r[0])), tuple(exclusions)
 
 
@@ -528,7 +529,9 @@ class Facebook:
         screen is where verified browsing left it; anything else needs recover().
         """
         if not self._resumable or self._post is None:
-            raise unsupported("No Facebook refusal left its post in place; recover.")
+            raise FacebookError.unsupported(
+                "No Facebook refusal left its post in place; recover."
+            )
         try:
             with self._operation():
                 self.verified_account = self._expected
@@ -564,7 +567,9 @@ class Facebook:
     def _tap(self, screen, label):
         target = screen.control(label)
         if target is None:
-            raise unsupported("Missing or ambiguous native control: " + label)
+            raise FacebookError.unsupported(
+                "Missing or ambiguous native control: " + label
+            )
         self.guard.check()
         self.phone.tap(target.bounds, exclude=screen.overlays).require()
         self.phone.wait(0.3, purpose="readiness")
@@ -577,7 +582,7 @@ class Facebook:
     def _close_detail(self, screen):
         header = screen.detail_header
         if header is None or header.close is None:
-            raise unsupported("Missing or ambiguous native detail Close.")
+            raise FacebookError.unsupported("Missing or ambiguous native detail Close.")
         fresh = self._snapshot()
         if (
             fresh.kind != "detail"
@@ -679,10 +684,12 @@ class Facebook:
             }:
                 self._back()
             else:
-                raise unsupported("Cannot return to Home from " + screen.kind)
+                raise FacebookError.unsupported(
+                    "Cannot return to Home from " + screen.kind
+                )
             screen = self._snapshot()
         if screen.kind == "startup_pending":
-            raise unsupported("Cannot return to Home from unsupported")
+            raise FacebookError.unsupported("Cannot return to Home from unsupported")
         raise FacebookError("Facebook Home return limit reached.")
 
     def _check_profile_name(self, profile, expected):
@@ -698,7 +705,7 @@ class Facebook:
             c.label for c in home.controls if c.label.startswith("Profile, tab ")
         ]
         if len(profiles) != 1:
-            raise unsupported("No unique native own-profile tab.")
+            raise FacebookError.unsupported("No unique native own-profile tab.")
         self._tap(home, profiles[0])
         profile = self._wait(lambda s: s.kind == "own_profile", "own profile")
         self._check_profile_name(profile, expected)
@@ -760,7 +767,7 @@ class Facebook:
                     if c.label.startswith("Reels, tab ")
                 ]
                 if len(labels) != 1:
-                    raise unsupported("No unique Reels tab.")
+                    raise FacebookError.unsupported("No unique Reels tab.")
                 self._tap(screen, labels[0])
                 screen = self._wait(
                     lambda s: s.kind == "reels" and bool(s.posts), "dedicated Reels"
@@ -868,7 +875,9 @@ class Facebook:
                 if motion(screen, after) is None:
                     raise FacebookError("No verified movement during initial framing.")
                 screen = after
-        raise unsupported("No observable Facebook post within the framing limit.")
+        raise FacebookError.unsupported(
+            "No observable Facebook post within the framing limit."
+        )
 
     def _settle_reel_author(self, screen):
         from .playback import resume_reel

@@ -12,12 +12,7 @@ from unicodedata import category
 
 from taktik.core.shared.behavior.gesture_primitives import _minimum_controlled_travel
 from taktik.core.shared.browsing import outcome_known
-from taktik.core.shared.phone_interaction._session import (
-    InteractionError,
-    Phone,
-    Result,
-    Status,
-)
+from taktik.core.shared.phone_interaction._session import InteractionError, Phone
 from taktik.core.shared.ui.geometry import free_regions as _free_regions
 from taktik.core.shared.ui.geometry import intersection as _intersection
 from taktik.core.shared.ui.geometry import screen_length
@@ -2302,8 +2297,7 @@ class X:
         """
         retained, self._resumable = self._resumable, None
         if retained is None or None in retained:
-            message = "No X refusal left its post in place; recover."
-            raise XError(message, result=Result(Status.UNSUPPORTED, detail=message))
+            raise XError.unsupported("No X refusal left its post in place; recover.")
         try:
             with self._operation():
                 self.verified_account, self._screen, self._index = retained

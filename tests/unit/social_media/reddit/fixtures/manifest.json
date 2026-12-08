@@ -1,0 +1,29 @@
+{
+  "package": "com.reddit.frontpage",
+  "activity": "launcher.default",
+  "version_name": "2026.48.2",
+  "version_code": 2648040,
+  "device": "Galaxy A06 (SM-A065F), Android 16, three-button navigation, English (United States)",
+  "size": [
+    720,
+    1600
+  ],
+  "captured": "2026-12-07",
+  "evidence": "anonymized native XML; screenshots remain local; synthetic text replacements",
+  "files": {
+    "home.xml": {
+      "source": "tests/smoke/reddit-plan/1-foundation/capture-01/000-home.xml",
+      "source_sha256": "b44f63d9324d86af78c068e140f26bc3fa70ba6a0678c0c25154d56146de83d6",
+      "sha256": "8915c35118258e1bfc47b522ec8fc35d655f40562f9d4c82adc211edf79832d2",
+      "synthetic_variant": false,
+      "anonymized": true
+    },
+    "home-scrolled.xml": {
+      "source": "tests/smoke/reddit-plan/1-foundation/capture-01/002-home-scrolled.xml",
+      "source_sha256": "870b90f5b4f6352e9f0b6b29a167a1fbda0dbabc7f1fd8dd7486df8d5d98c6f6",
+      "sha256": "dad6865d1e44a3054d349e3c54f4acb4e29510df9cae5f8f56bc2da16063989d",
+      "synthetic_variant": false,
+      "anonymized": true
+    }
+  }
+}

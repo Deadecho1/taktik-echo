@@ -37,6 +37,7 @@ def test_the_catalog_of_each_platform():
         "gmail",
         "youtube",
         "facebook",
+        "reddit",
     ]
     assert apps.get_app_config("instagram") == {
         "package": INSTAGRAM,

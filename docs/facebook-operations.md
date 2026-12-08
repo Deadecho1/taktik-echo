@@ -72,7 +72,7 @@ Step 51 subsequently accepted one source-preserving entry scroll and exact sourc
 The caller checks controller reservations and holds its existing account lock and `phone_interaction.locks.device_lock(serial)` before connecting.
 Use one Phone with a deadline and cancellation callback.
 Check `Phone.close()` before releasing either lock.
-The reusable capture context in `scripts/lab/facebook_capture.py` implements this lifecycle and records cleanup outcomes.
+The reusable capture context in `scripts/lab/facebook_capture.py`, on the shared `scripts/lab/pinned_capture.py`, implements this lifecycle and records cleanup outcomes.
 Device-specific reservation databases, lock paths, and enrolled account references remain in ignored local orchestration.
 
 Enroll through the native own-profile tab, More profile settings, and the Your profile link section of Profile Settings.

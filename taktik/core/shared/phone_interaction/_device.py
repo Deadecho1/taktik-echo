@@ -228,10 +228,7 @@ class TaktikDevice:
                         raise _ExecutionAborted(error) from error
                     except NotImplementedError as error:
                         raise _ExecutionAborted(
-                            InteractionError(
-                                str(error),
-                                result=Result(Status.UNSUPPORTED, detail=str(error)),
-                            )
+                            InteractionError.unsupported(str(error))
                         ) from error
 
                 return invoke

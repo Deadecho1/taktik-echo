@@ -47,6 +47,7 @@ def test_distribution_matches_the_checkout(tmp_path, suffix):
     [
         "taktik/core/shared/phone_interaction/native/hierarchy-reader.dex",
         "taktik/core/social_media/x/services/browsing/browser.py",
+        "taktik/core/social_media/reddit/services/browsing/version.py",
     ],
 )
 def test_missing_or_stale_runtime_files_fail_the_gate(tmp_path, suffix, change, name):
@@ -59,6 +60,14 @@ def test_missing_or_stale_runtime_files_fail_the_gate(tmp_path, suffix, change, 
     path = archive(tmp_path, suffix, files)
     with pytest.raises(ValueError, match=name):
         distribution.verify_archive(path, expected)
+
+
+def test_the_reddit_code_is_part_of_the_browsing_distribution():
+    assert {
+        "taktik/core/social_media/reddit/__init__.py",
+        "taktik/core/social_media/reddit/ui/constants.py",
+        "taktik/core/social_media/reddit/services/browsing/version.py",
+    } <= set(distribution.browsing_files(CORE))
 
 
 def test_cli_rejects_a_source_archive_missing_install_requirements(tmp_path):
