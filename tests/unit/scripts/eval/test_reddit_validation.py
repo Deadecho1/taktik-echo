@@ -292,3 +292,15 @@ def test_the_local_configuration_holds_exactly_the_device_values(tmp_path):
     path.write_text(json.dumps({**values, "account": "someone"}))
     with pytest.raises(ValueError, match="holds exactly"):
         LocalConfig.load(path)
+
+
+def test_a_local_configuration_without_a_reservation_database_is_refused(tmp_path):
+    path = tmp_path / "local.json"
+    values = {
+        "serial": SERIAL,
+        "account_locks": ["a.lock"],
+        "reservation_databases": [],
+    }
+    path.write_text(json.dumps(values))
+    with pytest.raises(ValueError, match="no reservation database"):
+        LocalConfig.load(path)

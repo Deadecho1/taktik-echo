@@ -93,6 +93,11 @@ class LocalConfig:
         keys = {"serial", "account_locks", "reservation_databases"}
         if set(values) != keys:
             raise ValueError(f"The local configuration holds exactly {sorted(keys)}.")
+        if not values["reservation_databases"]:
+            raise ValueError(
+                "The local configuration names no reservation database, "
+                "so the controller check would pass without checking."
+            )
         return cls(
             serial=values["serial"],
             account_locks=tuple(map(Path, values["account_locks"])),
