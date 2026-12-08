@@ -78,6 +78,15 @@ def _jitter(screen):
     return screen_length(screen.size, SETTLING_JITTER, at_least=JITTER_ROUNDING)
 
 
+def _shifted_by(old, new, shift, after):
+    """Whether visibility `new` is `old` moved vertically by `shift` on the `after` screen."""
+    return old.bounds[::2] == new.bounds[::2] and all(
+        # Android reports an edge above the screen as zero.
+        abs(v - u - shift) <= _jitter(after) or (v == 0 and u + shift <= 0)
+        for u, v in zip(old.bounds[1::2], new.bounds[1::2])
+    )
+
+
 def _anchor_spread(screen):
     return screen_length(
         screen.size, SCROLL_ANCHOR_SPREAD, at_least=SPREAD_ROUNDING
@@ -340,6 +349,16 @@ def _media_tail_pairs(a, b):
     )
 
 
+def _action_top_pairs(a, b, before, after):
+    """The action row tops of one post on two screens, where both lie inside the content."""
+    return [
+        (x.visibility.bounds[1], y.visibility.bounds[1])
+        for x, y in zip(a.actions, b.actions)
+        if before.content_viewport[1] < x.visibility.bounds[1] < before.content_viewport[3]
+        and after.content_viewport[1] < y.visibility.bounds[1] < after.content_viewport[3]
+    ]
+
+
 def _anchor_pairs(a, b, before, after):
     if getattr(b, "quoted_body", None) is not None:
         a = _quoted_content_source(a)
@@ -370,16 +389,7 @@ def _anchor_pairs(a, b, before, after):
             for x, y in zip(old.visibility.bounds[1::2], new.visibility.bounds[1::2])
             if before.content_viewport[1] < x < before.content_viewport[3]
             and after.content_viewport[1] < y < after.content_viewport[3]
-        ] + [
-            (x.visibility.bounds[1], y.visibility.bounds[1])
-            for x, y in zip(a.actions, b.actions)
-            if before.content_viewport[1]
-            < x.visibility.bounds[1]
-            < before.content_viewport[3]
-            and after.content_viewport[1]
-            < y.visibility.bounds[1]
-            < after.content_viewport[3]
-        ]
+        ] + _action_top_pairs(a, b, before, after)
     if (
         isinstance(b, PostFragment)
         and b.body is None
@@ -477,16 +487,7 @@ def _anchor_pairs(a, b, before, after):
                     t.label for t in b.actions
                 ):
                     return ()
-                pairs.extend(
-                    (x.visibility.bounds[1], y.visibility.bounds[1])
-                    for x, y in zip(a.actions, b.actions)
-                    if before.content_viewport[1]
-                    < x.visibility.bounds[1]
-                    < before.content_viewport[3]
-                    and after.content_viewport[1]
-                    < y.visibility.bounds[1]
-                    < after.content_viewport[3]
-                )
+                pairs.extend(_action_top_pairs(a, b, before, after))
             return pairs
         if a.quoted_post or b.quoted_post:
             pairs = []
@@ -709,14 +710,7 @@ def _quoted_tail_match(a, b, before, after):
             and tuple(t.label for t in source.actions) == ACTION_LABELS
             and tuple(t.label for t in b.actions) == ACTION_LABELS
             and all(v.bounds[3] + shift <= after.content_viewport[1] for v in lost)
-            and all(
-                x.bounds[::2] == y.bounds[::2]
-                and all(
-                    abs(v - u - shift) <= _jitter(after) or (v == 0 and u + shift <= 0)
-                    for u, v in zip(x.bounds[1::2], y.bounds[1::2])
-                )
-                for x, y in views
-            )
+            and all(_shifted_by(x, y, shift, after) for x, y in views)
         )
     if (
         source.body != current.text
@@ -753,15 +747,7 @@ def _quoted_tail_match(a, b, before, after):
         and all(v.bounds[3] + shift <= after.content_viewport[1] for v in lost)
         and all(
             (x is None and y is None)
-            or (
-                x is not None
-                and y is not None
-                and x.bounds[::2] == y.bounds[::2]
-                and all(
-                    abs(v - u - shift) <= _jitter(after) or (v == 0 and u + shift <= 0)
-                    for u, v in zip(x.bounds[1::2], y.bounds[1::2])
-                )
-            )
+            or (x is not None and y is not None and _shifted_by(x, y, shift, after))
             for x, y in (
                 (source.body_visibility, current.visibility),
                 (old.visibility, new.visibility),
@@ -1978,11 +1964,7 @@ def _quoted_reply_continuity(a, b, shift, after):
         return shift < -_jitter(after) and x.bounds[3] + shift <= after.content_viewport[1]
     return (
         (old.reply_annotation, old.reply_to) == (new.reply_annotation, new.reply_to)
-        and x.bounds[::2] == y.bounds[::2]
-        and all(
-            abs(v - u - shift) <= _jitter(after) or (v == 0 and u + shift <= 0)
-            for u, v in zip(x.bounds[1::2], y.bounds[1::2])
-        )
+        and _shifted_by(x, y, shift, after)
     )
 
 
@@ -1991,13 +1973,7 @@ def _sports_card_continuity(a, b, shift, before, after):
     if old and new:
         return (
             (old.teams, old.status) == (new.teams, new.status)
-            and old.visibility.bounds[::2] == new.visibility.bounds[::2]
-            and all(
-                abs(v - u - shift) <= _jitter(after) or (v == 0 and u + shift <= 0)
-                for u, v in zip(
-                    old.visibility.bounds[1::2], new.visibility.bounds[1::2]
-                )
-            )
+            and _shifted_by(old.visibility, new.visibility, shift, after)
         )
     if not old and not new:
         return True
@@ -2017,23 +1993,10 @@ def _market_card_continuity(a, b, shift, before, after):
             (old.name, old.symbol) == (new.name, new.symbol)
             and len(old.adjacent_assets) == len(new.adjacent_assets)
             and all(
-                x.text == y.text
-                and x.visibility.bounds[::2] == y.visibility.bounds[::2]
-                and all(
-                    abs(v - u - shift) <= _jitter(after) or (v == 0 and u + shift <= 0)
-                    for u, v in zip(
-                        x.visibility.bounds[1::2], y.visibility.bounds[1::2]
-                    )
-                )
+                x.text == y.text and _shifted_by(x.visibility, y.visibility, shift, after)
                 for x, y in zip(old.adjacent_assets, new.adjacent_assets)
             )
-            and old.visibility.bounds[::2] == new.visibility.bounds[::2]
-            and all(
-                abs(v - u - shift) <= _jitter(after) or (v == 0 and u + shift <= 0)
-                for u, v in zip(
-                    old.visibility.bounds[1::2], new.visibility.bounds[1::2]
-                )
-            )
+            and _shifted_by(old.visibility, new.visibility, shift, after)
         )
     if not old and not new:
         return True
@@ -2061,12 +2024,7 @@ def _quote_body_annotation_continuity(a, b, shift, before, after):
     )
     if old and new:
         return len(old) == len(new) and all(
-            x.text == y.text
-            and x.visibility.bounds[::2] == y.visibility.bounds[::2]
-            and all(
-                abs(v - u - shift) <= _jitter(after) or (v == 0 and u + shift <= 0)
-                for u, v in zip(x.visibility.bounds[1::2], y.visibility.bounds[1::2])
-            )
+            x.text == y.text and _shifted_by(x.visibility, y.visibility, shift, after)
             for x, y in zip(old, new)
         )
     if not old and not new:

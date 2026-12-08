@@ -22,6 +22,7 @@ from taktik.core.social_media.facebook.ui.overlays.system_cover import (
     context_evidence,
     source_evidence,
 )
+from taktik.core.social_media.facebook.ui.reel_tail import retained_modules
 from taktik.core.social_media.facebook.ui.screen import read_screen
 from taktik.core.social_media.facebook.ui.shared_posts import compatible_shared
 from taktik.core.social_media.facebook.ui.startup import blank_startup
@@ -68,28 +69,9 @@ def isolated_body_key(before, after):
 
 
 def moving_reel_tails(before, after):
-    if (
-        before.viewport is None
-        or before.viewport != after.viewport
-        or before.overlays != after.overlays
-        or before.size != after.size
-    ):
-        return set()
     tolerance = bounds_tolerance(before.size)
     verified = set()
-    for previous in before.navigation_modules:
-        if previous.key[0] != "reel_tail":
-            continue
-        matches = [m for m in after.navigation_modules if m.key == previous.key]
-        if len(matches) != 1 or len(previous.spans) != 3 or len(matches[0].spans) != 3:
-            continue
-        current = matches[0]
-        pairs = list(zip(previous.spans, current.spans))
-        if len(pairs) != 3 or any(
-            not old.visible or not new.visible or old.bounds[0::2] != new.bounds[0::2]
-            for old, new in pairs
-        ):
-            continue
+    for key, pairs in retained_modules(before, after, "reel_tail", 3):
         old_media, new_media = pairs[0]
         shift = new_media.bounds[3] - old_media.bounds[3]
         if shift >= -tolerance or any(
@@ -101,7 +83,7 @@ def moving_reel_tails(before, after):
         # A media resize can move both bottom controls without moving the feed.
         top = new_media.bounds[1] - old_media.bounds[1]
         if abs(top - shift) <= tolerance:
-            verified.add(previous.key)
+            verified.add(key)
     return verified
 
 
