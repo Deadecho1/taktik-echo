@@ -48,7 +48,16 @@ class PlatformBrowser(ABC):
     @classmethod
     def connect(cls, serial, enabled_workflows):
         enabled = cls.checked_workflows(enabled_workflows)
+        cls.register_selector_catalogues()
         return cls(Phone.connect(serial), enabled)
+
+    @classmethod
+    def register_selector_catalogues(cls):
+        """Declare the platform's selector catalogues to compat, for `Phone.connect` to match them to
+        the installed app. A consumer that opens the Phone itself calls this first.
+
+        A platform without catalogues has nothing to register.
+        """
 
     @classmethod
     def checked_workflows(cls, requested):

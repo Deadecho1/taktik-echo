@@ -25,6 +25,7 @@ from taktik.core.social_media.instagram.ui.posts import (
     resource,
     same_content,
 )
+from taktik.core.social_media.instagram.ui.selectors.domains import register_catalogues
 
 UTC = timezone.utc
 
@@ -167,6 +168,10 @@ class ProfileWorkflow(GridWorkflow):
 class Instagram(PlatformBrowser):
     name = "instagram"
     unavailable_workflows = "Unavailable Instagram workflow."
+
+    @classmethod
+    def register_selector_catalogues(cls):
+        register_catalogues()
 
     def __init__(self, phone, enabled_workflows, *, scroll=None):
         self.phone = phone

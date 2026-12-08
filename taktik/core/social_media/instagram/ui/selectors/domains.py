@@ -1,10 +1,11 @@
 """Instagram's catalogues by domain, the names `compat/data/overrides/instagram.yaml` addresses.
 
-A host registers this declaration with compat at its start (`register_platform`); the version
-overrides, the clone patch and the Lab's tables reach the catalogues through it.
+A host registers this declaration with compat at its start (`register_platform`), and so does
+Instagram's browser before it opens a phone (`register_catalogues`); the version overrides, the clone
+patch and the Lab's tables reach the catalogues through it.
 """
 
-from taktik.core.compat.selectors.platforms import PlatformSelectors
+from taktik.core.compat.selectors.platforms import PlatformSelectors, register_platform
 from taktik.core.social_media.instagram.ui.selectors import (
     AUTH_SELECTORS,
     NAVIGATION_SELECTORS,
@@ -75,3 +76,7 @@ CATALOGUES = PlatformSelectors(
         "post_share_sheet": "post",
     },
 )
+
+
+def register_catalogues() -> None:
+    register_platform("instagram", lambda: CATALOGUES)

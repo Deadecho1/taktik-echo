@@ -11,11 +11,13 @@ import pytest
 from unit.paths import CORE
 from unit.shared.captured_screen_phone import CapturedScreenPhone
 
+from taktik.core.compat.selectors import platforms
 from taktik.core.shared.browsing import ActionResult, PlatformError
 from taktik.core.shared.browsing_evidence import verify_current
 from taktik.core.shared.phone_interaction import Phone, Status
 from taktik.core.shared.platform_browser import PlatformBrowser
 from taktik.core.social_media.tiktok.services.browsing.browser import TikTok
+from taktik.core.social_media.tiktok.ui.selectors.domains import CATALOGUES
 
 FIXTURES = CORE / "tests/unit/social_media/tiktok/fixtures"
 
@@ -66,6 +68,15 @@ def test_connect_refuses_unavailable_workflows_before_opening_the_phone(
     with pytest.raises(ValueError, match="Unavailable TikTok workflow."):
         TikTok.connect("serial-1", ["home"])
     Phone.connect.assert_not_called()
+
+
+def test_connect_registers_only_tiktok_s_selector_catalogues(feed, monkeypatch):
+    monkeypatch.setattr(platforms, "_LOADERS", {})
+    monkeypatch.setattr(platforms, "_LOADED", {})
+    monkeypatch.setattr(Phone, "connect", Mock(return_value=feed.phone))
+    TikTok.connect("serial-1", ["for_you"])
+    assert platforms.registered_platforms() == ("tiktok",)
+    assert platforms.platform_selectors("tiktok") is CATALOGUES
 
 
 def test_an_action_on_the_observed_post_passes_the_guard(feed, browser):

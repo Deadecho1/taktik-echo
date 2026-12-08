@@ -1,10 +1,11 @@
 """TikTok's catalogues by domain, the names `compat/data/overrides/tiktok.yaml` addresses.
 
-A host registers this declaration with compat at its start (`register_platform`); the version
-overrides, the clone patch and the Lab's tables reach the catalogues through it.
+A host registers this declaration with compat at its start (`register_platform`), and so does
+TikTok's browser before it opens a phone (`register_catalogues`); the version overrides, the clone
+patch and the Lab's tables reach the catalogues through it.
 """
 
-from taktik.core.compat.selectors.platforms import PlatformSelectors
+from taktik.core.compat.selectors.platforms import PlatformSelectors, register_platform
 from taktik.core.social_media.tiktok.ui.selectors import (
     AUTH_SELECTORS,
     SIGNUP_SELECTORS,
@@ -69,3 +70,7 @@ CATALOGUES = PlatformSelectors(
         "settings": SETTINGS_SELECTORS,
     },
 )
+
+
+def register_catalogues() -> None:
+    register_platform("tiktok", lambda: CATALOGUES)

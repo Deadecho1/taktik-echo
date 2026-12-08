@@ -11,11 +11,13 @@ import pytest
 from unit.paths import CORE
 from unit.shared.captured_screen_phone import CapturedScreenPhone
 
+from taktik.core.compat.selectors import platforms
 from taktik.core.shared.browsing import PlatformError
 from taktik.core.shared.browsing_evidence import verify_current
 from taktik.core.shared.phone_interaction import Phone, Status
 from taktik.core.shared.platform_browser import PlatformBrowser
 from taktik.core.social_media.instagram.services.browsing.browser import Instagram
+from taktik.core.social_media.instagram.ui.selectors.domains import CATALOGUES
 
 FIXTURES = CORE / "tests/unit/social_media/instagram/fixtures"
 SHARE = 'resource-id="com.instagram.android:id/row_feed_button_share" class="android.widget.Button" package="com.instagram.android" content-desc="Send post"'
@@ -153,6 +155,15 @@ def test_connect_opens_the_phone_with_the_requested_workflows(feed, monkeypatch)
     Phone.connect.assert_called_once_with("serial-1")
     assert browser.phone is feed.phone
     assert browser.enabled == {"home"}
+
+
+def test_connect_registers_only_instagram_s_selector_catalogues(feed, monkeypatch):
+    monkeypatch.setattr(platforms, "_LOADERS", {})
+    monkeypatch.setattr(platforms, "_LOADED", {})
+    monkeypatch.setattr(Phone, "connect", Mock(return_value=feed.phone))
+    Instagram.connect("serial-1", ["home"])
+    assert platforms.registered_platforms() == ("instagram",)
+    assert platforms.platform_selectors("instagram") is CATALOGUES
 
 
 def test_evidence_capture_finds_the_observed_posts_one_share_control(browser):

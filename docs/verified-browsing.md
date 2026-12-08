@@ -14,6 +14,9 @@ It contains no model policy, learning, persona configuration, or retained histor
 `taktik.core.shared.platform_browser.PlatformBrowser` is the abstract base of the platform browsers.
 It declares the shared operations (`connect`, `start`, `transition`, `observe`, `act`, `advance`) and owns three checks.
 Enabled workflows must come from `PLATFORM_WORKFLOWS`, and `connect` checks them before it opens the phone.
+`connect` then calls `register_selector_catalogues`, so the phone connection matches the platform's selector catalogues to the installed app version.
+Instagram and TikTok register their own catalogues, and X and Facebook have none.
+`Phone.connect` registers no platform: a consumer that opens the Phone itself and passes it to `Instagram` or `TikTok` calls `register_selector_catalogues()` on that class first, or the session runs on the baseline selectors.
 An action outside `PLATFORM_ACTIONS` is refused before the screen is read.
 An action runs only while the post on screen has the content of the observation it was decided on; otherwise that one action is discarded and browsing continues.
 By default the post on screen is a fresh observation, and it matches when its platform and content key are those of the decided observation.
