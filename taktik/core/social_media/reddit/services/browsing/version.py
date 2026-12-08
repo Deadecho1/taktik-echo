@@ -16,5 +16,10 @@ class RedditError(InteractionError):
 
 class VersionGuard(PinnedBuildGuard):
     display_name = "Reddit"
-    build = AppInfo(PACKAGE, True, VERSION_NAME, VERSION_CODE)
+    build = AppInfo(
+        package=PACKAGE,
+        installed=True,
+        version_name=VERSION_NAME,
+        version_code=VERSION_CODE,
+    )
     error_type = RedditError
