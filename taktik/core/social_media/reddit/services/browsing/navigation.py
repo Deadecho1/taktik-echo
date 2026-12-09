@@ -27,9 +27,10 @@ ROUTE_STEPS = 4
 DEFAULT_TRAVEL = 0.6
 MAX_TRAVEL = 0.75
 # Shares of the screen: the shortest controlled scroll, the drag that brings hidden bars back, and
-# the narrowest strip a scroll may start in.
+# the narrowest strip a scroll may start in. On the Galaxy A06 a downward drag of 0.08 moved the
+# feed without bringing the bars back, while one of 0.26 brought them back.
 MIN_TRAVEL = 0.05
-REVEAL_TRAVEL = 0.08
+REVEAL_TRAVEL = 0.25
 NARROWEST_REGION = 0.08
 
 
