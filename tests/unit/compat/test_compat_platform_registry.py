@@ -89,13 +89,12 @@ def test_a_named_platform_nobody_registered_is_a_named_error(no_host):
         setup.apply_overrides_for_device("serial-1", platforms=("instagram",))
 
 
-def test_a_connection_naming_a_platform_nobody_registered_fails_with_those_words(
-    no_host, messages, monkeypatch
-):
+def test_a_connection_naming_a_platform_nobody_registered_raises_it(no_host, messages, monkeypatch):
     monkeypatch.setattr(manager_module.u2, "connect", lambda device_id: object())
     manager = manager_module.DeviceManager()
 
-    assert manager.connect("serial-1", verify_atx=False, selector_platforms=("instagram",)) is False
+    with pytest.raises(PlatformNotRegistered, match=r"'instagram' \(registered: none\)"):
+        manager.connect("serial-1", verify_atx=False, selector_platforms=("instagram",))
     assert any("No selector catalogue registered for 'instagram'" in line for line in messages)
 
 

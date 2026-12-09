@@ -815,22 +815,23 @@ def test_a_phone_patches_exactly_the_registered_platforms_it_names(connectable):
 
     connected = Phone.connect(serial, selector_platforms=["sample"])
 
-    manager.return_value.connect.assert_called_once_with(
-        selector_platforms=("sample",)
-    )
+    manager.return_value.connect.assert_called_once_with(selector_platforms=("sample",))
     assert connected.selector_platforms == ("sample",)
 
 
-def test_a_named_platform_nobody_registered_fails_the_connection_and_the_log_names_it(
+def test_a_named_platform_nobody_registered_fails_the_connection_with_its_name(
     monkeypatch, warnings
 ):
     phone, raw, _ = session()
     monkeypatch.setattr(platforms, "_LOADERS", {})
     monkeypatch.setattr(DeviceManager, "_connect_u2", lambda manager: raw)
 
-    with pytest.raises(InteractionError, match="Could not connect"):
+    with pytest.raises(
+        InteractionError, match="No selector catalogue registered for 'sample'"
+    ) as refused:
         Phone.connect(phone._backend.serial, selector_platforms=("sample",))
 
+    assert isinstance(refused.value.__cause__, platforms.PlatformNotRegistered)
     assert any(
         "No selector catalogue registered for 'sample'" in line for line in warnings
     )

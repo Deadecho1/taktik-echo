@@ -58,6 +58,10 @@ class DeviceManager:
             verify_atx: If True, verify ATX agent is working and repair if needed
             selector_platforms: The platforms whose selector catalogs to match to this phone, each
                 registered; None, for a host, matches every registered platform and requires one
+
+        A failed connection returns False to a host, and raises its error to a phone session
+        (`selector_platforms` given, even empty), so the session can say why it failed: a named
+        platform nobody registered raises `PlatformNotRegistered`.
         """
         try:
             if device_id:
@@ -97,6 +101,8 @@ class DeviceManager:
             
         except Exception as e:
             logger.error(f"Failed to connect to device {self.device_id}: {e}")
+            if selector_platforms is not None:
+                raise
             return False
     
     def disconnect(self) -> None:

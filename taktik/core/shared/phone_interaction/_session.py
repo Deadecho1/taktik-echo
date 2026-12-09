@@ -87,8 +87,8 @@ class Phone:
         """Open the phone and match exactly the named platforms' selector catalogues to its apps.
 
         Each named platform is registered first (`PlatformBrowser.register_selector_catalogues`),
-        or the connection fails and its log names the platform nobody registered. None is named by
-        default: a platform without catalogues has nothing to match.
+        or the connection fails with an error that names the platform nobody registered. None is
+        named by default: a platform without catalogues has nothing to match.
         """
         from ._device import TaktikDevice
 

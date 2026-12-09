@@ -18,7 +18,7 @@ Enabled workflows must come from `PLATFORM_WORKFLOWS`, and `connect` checks them
 Instagram and TikTok register and name their own catalogues, and X and Facebook have none, so they name no platform.
 A browser class that registers catalogues without naming them, or names them without registering them, is refused at definition.
 `Phone.connect` registers no platform and patches only the platforms it names, none by default.
-A named platform that nobody registered fails the connection, and the log names it.
+A named platform that nobody registered fails the connection with an error that names it.
 A browser with catalogues refuses a phone whose connection did not match them, so a session never runs on the baseline selectors of an app version that moved on.
 A consumer that opens the Phone itself for `Instagram` or `TikTok` therefore calls `register_selector_catalogues()` on that class, then passes its `selector_platforms` to `Phone.connect`.
 An action outside `PLATFORM_ACTIONS` is refused before the screen is read.

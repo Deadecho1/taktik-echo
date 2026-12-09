@@ -44,7 +44,13 @@ class TaktikDevice:
         from taktik.core.shared.device.manager import DeviceManager
 
         manager = DeviceManager(serial)
-        if not manager.connect(selector_platforms=selector_platforms):
+        try:
+            connected = manager.connect(selector_platforms=selector_platforms)
+        except Exception as error:
+            raise InteractionError(
+                f"Could not connect to the configured Android device: {error}"
+            ) from error
+        if not connected:
             raise InteractionError(
                 "Could not connect to the configured Android device."
             )
