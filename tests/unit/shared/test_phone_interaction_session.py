@@ -13,6 +13,7 @@ from unit.social_media.instagram.home_feed_capture import (
     home_feed_xml,
 )
 
+from taktik.core.compat.selectors import platforms
 from taktik.core.shared.input import taktik_keyboard as keyboard
 from taktik.core.shared.input.taktik_keyboard import (
     TAKTIK_KEYBOARD_IME,
@@ -779,6 +780,21 @@ def test_keyboard_preflight_prevents_connecting_an_unprepared_phone(monkeypatch)
     with pytest.raises(InteractionError, match="Taktik Keyboard is required"):
         Phone.connect(phone._backend.serial)
     manager.assert_not_called()
+
+
+def test_connecting_a_phone_registers_no_platform_and_requires_none(monkeypatch):
+    phone, raw, _ = session()
+    manager = Mock()
+    manager.return_value.device = raw
+    monkeypatch.setattr("taktik.core.shared.device.manager.DeviceManager", manager)
+    monkeypatch.setattr(platforms, "_LOADERS", {})
+
+    Phone.connect(phone._backend.serial)
+
+    assert platforms._LOADERS == {}
+    manager.return_value.connect.assert_called_once_with(
+        selector_platforms_required=False
+    )
 
 
 HOME_ACTIVITY = (

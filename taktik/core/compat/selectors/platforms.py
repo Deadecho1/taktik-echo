@@ -1,10 +1,11 @@
-"""The platforms whose selector catalogues compat patches, registered by the host that runs them.
+"""The platforms whose selector catalogues compat patches, registered by the code that runs them.
 
 compat names no platform: the version overrides, the clone patch, the Lab's tables read the
-catalogues a host registered here. Each host (the bridges' entry, the CLI, the test harness, a
-script that drives a phone) registers, at its start, every platform it serves: a name and a loader
-that returns the platform's `PlatformSelectors`. Symfony would call it a compiler pass filling a
-tagged registry; here the tag is a call at the start of the process.
+catalogues registered here. Each host (the bridges' entry, the CLI, the test harness, a script that
+drives a phone) registers, at its start, every platform it serves; a platform browser registers its
+own before it opens a phone (`PlatformBrowser.register_selector_catalogues`). A registration is a
+name and a loader that returns the platform's `PlatformSelectors`. Symfony would call it a compiler
+pass filling a tagged registry; here the tag is a call before the first connection.
 
 The loader runs at the first read, not at registration: a platform's selectors import its whole
 package (seconds for Instagram and TikTok together), and a bridge that never touches a phone (the
@@ -28,15 +29,16 @@ class SelectorRegistryError(LookupError):
 
 
 class PlatformNotRegistered(SelectorRegistryError):
-    """No host of this process registered the platform (or any platform) before the read."""
+    """Nothing in this process registered the platform (or any platform) before the read."""
 
     def __init__(self, platform: str, registered: Tuple[str, ...]):
         self.platform = platform
         self.registered = registered
         known = ", ".join(registered) if registered else "none"
         super().__init__(
-            f"No selector catalogue registered for {platform!r} (registered: {known}). The host "
-            "registers its platforms at its start (`register_platform`), before any phone connects."
+            f"No selector catalogue registered for {platform!r} (registered: {known}). A host, "
+            "or a platform browser, registers its platforms (`register_platform`) before the "
+            "phone connects."
         )
 
 

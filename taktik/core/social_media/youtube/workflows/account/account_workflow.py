@@ -18,6 +18,8 @@ from taktik.core.shared.device.app_inspection import (
     foreground_package,
     is_package_installed,
 )
+from taktik.core.shared.device.permissions import decline_permission_prompt
+from taktik.core.shared.ui.selectors.system.permission_prompt import PROMPT_PACKAGES
 from taktik.core.social_media.youtube.ui.selectors.account import (
     ACCOUNT_SELECTORS,
     YOUTUBE_HOME_ACTIVITY,
@@ -173,6 +175,9 @@ class YouTubeAccountWorkflow:
         for _ in range(6):
             self._sleep(1)
             seen = foreground_package(self.device)
+            # On first launch YouTube asks to send notifications, and the login declines.
+            if seen in PROMPT_PACKAGES and decline_permission_prompt(self.device, log=self._log):
+                seen = foreground_package(self.device)
             if seen == YOUTUBE_PACKAGE:
                 self._log("info", "YouTube is in foreground")
                 return True
@@ -181,20 +186,21 @@ class YouTubeAccountWorkflow:
 
     def _dismiss_popups(self) -> None:
         for _round in range(3):
-            dismissed = False
-            for selector in ACCOUNT_SELECTORS.launch_popup_close:
-                try:
-                    element = _query_selector(self.device, selector.kind, selector.value)
-                    if element.exists(timeout=1):
-                        element.click()
-                        self._log("info", f"Dismissed popup ({selector.kind}={selector.value!r})")
-                        self._sleep(0.8)
-                        dismissed = True
-                        break
-                except Exception as exc:  # noqa: BLE001 -- the next selector may still close it
-                    self.logger.debug(f"Popup selector {selector.value!r} unreadable: {exc}")
-            if not dismissed:
+            if not self._dismiss_one_popup():
                 break
+
+    def _dismiss_one_popup(self) -> bool:
+        for selector in ACCOUNT_SELECTORS.launch_popup_close:
+            try:
+                element = _query_selector(self.device, selector.kind, selector.value)
+                if element.exists(timeout=1):
+                    element.click()
+                    self._log("info", f"Dismissed popup ({selector.kind}={selector.value!r})")
+                    self._sleep(0.8)
+                    return True
+            except Exception as exc:  # noqa: BLE001 -- the next selector may still close it
+                self.logger.debug(f"Popup selector {selector.value!r} unreadable: {exc}")
+        return False
 
     def _switch_youtube_account(self, email: str) -> bool:
         try:

@@ -31,12 +31,10 @@ class TaktikDevice:
 
         Keyboard.require_installed(serial)
 
-        from taktik.cli.hosts.selector_platforms import register_selector_platforms
         from taktik.core.shared.device.manager import DeviceManager
 
-        register_selector_platforms()
         manager = DeviceManager(serial)
-        if not manager.connect():
+        if not manager.connect(selector_platforms_required=False):
             raise InteractionError(
                 "Could not connect to the configured Android device."
             )
