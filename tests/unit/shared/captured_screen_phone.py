@@ -2,7 +2,8 @@
 
 A browser test names the captures it needs and switches `screen` to play what the phone shows next,
 or lists in `after_tap` the screen a tap leads to. Every read and input is recorded, so a test can
-assert that a refused action touched nothing.
+assert that a refused action touched nothing. `selector_platforms` are the platforms whose selector
+catalogues the phone's connection would have matched, which Instagram and TikTok require.
 """
 
 from types import SimpleNamespace
@@ -15,7 +16,9 @@ from taktik.core.shared.phone_interaction._device import TaktikDevice
 
 
 class CapturedScreenPhone:
-    def __init__(self, screens, screen, *, size, package, seed=1):
+    def __init__(
+        self, screens, screen, *, size, package, seed=1, selector_platforms=()
+    ):
         self.screens = screens
         self.screen = screen
         self.size = size
@@ -25,7 +28,7 @@ class CapturedScreenPhone:
         self.inputs = []
         self.now = 0
         self.phone = Phone(
-            TaktikDevice(self, "captured-screens"),
+            TaktikDevice(self, "captured-screens", selector_platforms),
             seed=seed,
             clock=lambda: self.now,
             sleep=self.sleep,

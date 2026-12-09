@@ -1,6 +1,6 @@
 import subprocess
 import time
-from typing import List, Dict, Optional, Tuple
+from typing import List, Dict, Optional, Sequence, Tuple
 import uiautomator2 as u2
 from loguru import logger
 from uiautomator2.exceptions import RPCError
@@ -19,8 +19,8 @@ class DeviceManager:
         self.device_id = device_id
         self.device = None
         self._atx_verified = False
-        # Serial the selector catalog was last patched for; see connect().
-        self._compat_device = None
+        # Serial and selector platforms the catalogs were last patched for; see connect().
+        self._compat_patch = None
     
     @classmethod
     def list_devices(cls) -> List[Dict[str, str]]:
@@ -49,14 +49,19 @@ class DeviceManager:
         device_id: Optional[str] = None,
         verify_atx: bool = True,
         *,
-        selector_platforms_required: bool = True,
+        selector_platforms: Optional[Sequence[str]] = None,
     ) -> bool:
         """Connect to device via uiautomator2.
-        
+
         Args:
             device_id: Optional device ID to connect to
             verify_atx: If True, verify ATX agent is working and repair if needed
-            selector_platforms_required: If False, connect with no selector catalogue registered
+            selector_platforms: The platforms whose selector catalogs to match to this phone, each
+                registered; None, for a host, matches every registered platform and requires one
+
+        A failed connection returns False to a host, and raises its error to a phone session
+        (`selector_platforms` given, even empty), so the session can say why it failed: a named
+        platform nobody registered raises `PlatformNotRegistered`.
         """
         try:
             if device_id:
@@ -76,10 +81,11 @@ class DeviceManager:
             # it in their own connect(); the standalone CLI has no such base class, so an
             # open-source run was facing baseline selectors on an app that had moved on. Doing
             # it here covers every caller through the one funnel they all share. Once per
-            # device: reading the installed versions costs two adb round trips.
-            if self._compat_device != self.device_id:
-                self._apply_selector_overrides(self.device_id, selector_platforms_required)
-                self._compat_device = self.device_id
+            # device and platforms: reading the installed versions costs two adb round trips.
+            compat_patch = (self.device_id, selector_platforms)
+            if self._compat_patch != compat_patch:
+                self._apply_selector_overrides(self.device_id, selector_platforms)
+                self._compat_patch = compat_patch
             
             # Verify ATX agent is working (only once per session)
             # Non-blocking: log warning but don't prevent connection
@@ -95,6 +101,8 @@ class DeviceManager:
             
         except Exception as e:
             logger.error(f"Failed to connect to device {self.device_id}: {e}")
+            if selector_platforms is not None:
+                raise
             return False
     
     def disconnect(self) -> None:
@@ -119,17 +127,18 @@ class DeviceManager:
         return device
 
     @staticmethod
-    def _apply_selector_overrides(device_id: str, platforms_required: bool) -> None:
-        """Match the registered selector catalogs to the apps installed on this phone.
+    def _apply_selector_overrides(device_id: str, selector_platforms: Optional[Sequence[str]]) -> None:
+        """Match the selector catalogs of `selector_platforms` (every registered one when None) to
+        the apps installed on this phone.
 
         Reading the versions is best-effort (`apply_overrides_for_device` keeps the baseline and says
-        so). A registry with no platform (unless `platforms_required` is False), or a catalogue that
-        does not load, raises: the connection fails with those words rather than running on tables
-        nobody filled.
+        so). A named platform nobody registered, a registry with no platform when none is named, or
+        a catalogue that does not load, raises: the connection fails with those words rather than
+        running on tables nobody filled.
         """
         from taktik.core.compat.selectors.setup import apply_overrides_for_device
 
-        applied = apply_overrides_for_device(device_id, platforms_required=platforms_required)
+        applied = apply_overrides_for_device(device_id, platforms=selector_platforms)
         if applied:
             logger.debug(f"[Compat] Selector overrides applied for {device_id}: {applied}")
 

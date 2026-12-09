@@ -164,13 +164,14 @@ class ProfileWorkflow(GridWorkflow):
 class Instagram(PlatformBrowser):
     name = "instagram"
     unavailable_workflows = "Unavailable Instagram workflow."
+    selector_platforms = ("instagram",)
 
     @classmethod
     def register_selector_catalogues(cls):
         register_platform(cls.name, lambda: CATALOGUES)
 
     def __init__(self, phone, enabled_workflows, *, scroll=None):
-        self.phone = phone
+        super().__init__(phone)
         self.scroll = scroll if scroll is not None else HomeScroll(phone)
         self.enabled = self.checked_workflows(enabled_workflows)
         self.sleep = lambda seconds: phone.wait(seconds, purpose="readiness")

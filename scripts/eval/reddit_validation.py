@@ -30,9 +30,10 @@ from pathlib import Path
 
 from lxml import etree
 
-from scripts.eval.guard_validation import (
-    SESSION_ENDED,
+from scripts.eval.device_run import (
+    DeviceRun,
     default_keyboard,
+    expect,
     keyboard_restored,
 )
 from scripts.lab import reddit_capture
@@ -55,19 +56,6 @@ QUEUED_JOBS = (
     "SELECT COUNT(*) FROM jobs JOIN personas ON personas.name=jobs.persona "
     "WHERE personas.device=? AND jobs.status IN ('pending','active')"
 )
-
-
-class RunFailed(AssertionError):
-    """The phone did not show what the step expects."""
-
-    def __init__(self, message, **detail):
-        super().__init__(message)
-        self.detail = detail
-
-
-def expect(condition, message, **detail):
-    if not condition:
-        raise RunFailed(message, **detail)
 
 
 @dataclass(frozen=True)
@@ -124,38 +112,12 @@ class AdbHost:
         return default_keyboard(serial)
 
 
-class RedditRun:
-    """The steps of one workflow on an open capture session, logged into `steps`."""
+class RedditRun(DeviceRun):
+    """The steps of one workflow on an open capture session."""
 
     def __init__(self, capture, steps):
+        super().__init__(capture.phone, capture.output, steps)
         self.capture = capture
-        self.phone = capture.phone
-        self.steps = steps
-        self._began = time.monotonic()
-
-    def step(self, name, operation):
-        """Run one step; its operation returns the detail the log keeps."""
-        entry = {"step": name, "elapsed": round(time.monotonic() - self._began, 1)}
-        self.steps.append(entry)
-        try:
-            entry.update(operation() or {}, status="passed")
-        except BaseException as error:
-            entry.update(
-                getattr(error, "detail", {}),
-                status="failed",
-                error=f"{type(error).__name__}: {error}",
-            )
-            raise
-        finally:
-            entry["screenshot"] = self._screenshot(len(self.steps), name)
-
-    def _screenshot(self, number, name):
-        filename = f"step-{number:02}-{name}.png"
-        try:
-            self.phone.read("screenshot").save(self.capture.output / filename)
-        except (Exception, *SESSION_ENDED) as error:  # noqa: BLE001 - never hides the step
-            return f"unavailable: {type(error).__name__}"
-        return filename
 
 
 def select_keyboard(run):

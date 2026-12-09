@@ -163,7 +163,7 @@ def test_reddit_still_in_front_after_the_stop_fails_the_run_before_the_launch(tm
     replay.app_stop = lambda package: None
     record, _ = run(replay, tmp_path)
     assert outcomes(record) == {"stop": "failed"}
-    assert record["failure"] == "RunFailed: Reddit is still in front after the stop."
+    assert record["failure"] == "StepFailed: Reddit is still in front after the stop."
     assert not replay.launches
 
 

@@ -11,6 +11,7 @@ REDDIT = pinned_capture.PinnedApp(
         "taktik/core/social_media/reddit",
         "scripts/lab/reddit_capture.py",
         "scripts/eval/reddit_validation.py",
+        "scripts/eval/device_run.py",
     ),
 )
 

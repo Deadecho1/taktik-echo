@@ -293,6 +293,21 @@ def _no_operator_settings_file(monkeypatch, tmp_path_factory):
     ai_key.forget_typed_key()
 
 
+@pytest.fixture(autouse=True, scope="session")
+def _device_locks_of_this_run(tmp_path_factory):
+    """A device lock lives in the system temporary folder, shared by every process of the user: two
+    runs of the suite at once (two worktrees) each found the other's fixture phone in use, and the
+    Reddit device-run tests failed. Each run locks its phones in a folder of its own."""
+    from types import SimpleNamespace
+
+    from taktik.core.shared.phone_interaction import locks
+
+    run_folder = str(tmp_path_factory.mktemp("device_locks"))
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(locks, "tempfile", SimpleNamespace(gettempdir=lambda: run_folder))
+        yield
+
+
 # Class attributes `install_instagram_ai_hooks` rewrites for the whole process. A test that
 # installed the hooks left them installed: the interaction-engine tests collected after it ran
 # the AI wrapper instead of the engine and made no gesture (13 failures in reverse order, found
