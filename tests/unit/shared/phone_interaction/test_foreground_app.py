@@ -78,12 +78,14 @@ def test_a_device_without_an_app_read_or_a_focused_activity_is_unsupported():
     assert raised.value.result.status == Status.UNSUPPORTED
 
 
-def test_a_library_answer_that_names_no_activity_is_an_interaction_error():
+def test_a_library_answer_that_names_no_activity_is_a_failed_read():
     raw = WindowDisplaysPhone(NOTHING_FOCUSED)
     raw.app_current = Mock(return_value={"package": "example.home"})
 
-    with pytest.raises(InteractionError, match="foreground app"):
+    with pytest.raises(InteractionError, match="foreground app") as raised:
         Phone(TaktikDevice(raw, "fixture")).read("app")
+
+    assert raised.value.result.status == Status.FAILED
 
 
 @pytest.mark.parametrize(
