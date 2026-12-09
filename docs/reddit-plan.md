@@ -317,7 +317,7 @@ Each milestone follows these steps in order.
 - The section states the pinned build, device, commit hash, run duration, and cleanup result.
 - Items not found within their search budget are listed as "not encountered", with no screenshot claimed.
 - Screenshots are kept as captured, without redaction; XML fixtures stay anonymized as on Facebook.
-- A run selects Taktik Keyboard before the session starts and gives the phone its own keyboard back at the end.
+- A run that enters text selects Taktik Keyboard as its first step, through the session, and gets the phone's own keyboard back in the session's cleanup.
 - Step 0a has no device behavior, so its PR carries test results only.
 
 ### Needed from the user
