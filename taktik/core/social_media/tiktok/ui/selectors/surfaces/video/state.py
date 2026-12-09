@@ -105,6 +105,8 @@ class VideoStateSelectors:
     _ad_label_base: List[str] = field(default_factory=lambda: [
         *resource_ids_with("ru3", xpath_filter='[@text="Ad"]'),
         '//android.widget.TextView[@text="Ad"]',
+        # The shop's brand name, which no locale translates.
+        '//*[@text="TikTok Shop"]',
     ])
 
     @property
@@ -123,10 +125,14 @@ class VideoStateSelectors:
     #: 3a, French, 2026-09-28, two For You previews of the Lab auto-test): the host's name `xro` and
     #: the "tap to watch the LIVE" line `xs4`, found on those two screens only among the 624 dumps
     #: 43.1.4 of that phone's Lab and none of the 173 of the capture corpus. Other versions: overrides.
-    live_preview: List[str] = field(default_factory=lambda: [
+    _live_preview_base: List[str] = field(default_factory=lambda: [
         '//*[contains(@resource-id, ":id/xro")]',
         '//*[contains(@resource-id, ":id/xs4")]',
     ])
+
+    @property
+    def live_preview(self) -> List[str]:
+        return self._live_preview_base + L("video_state.live_preview")
 
     #: A « Voir les Stories » card in the For You feed: a followed account's stories offered in
     #: place of a video (its avatar in its story ring, its name, the button), with nothing of a video:

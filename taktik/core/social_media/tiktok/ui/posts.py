@@ -242,10 +242,6 @@ def excluded_content(root, width, height):
         *state.live_preview,
         *state.stories_card,
         *POPUP_SELECTORS.suggestion_page_indicator,
-        '//*[@text="Sponsored" or @text="Shop now" or @text="TikTok Shop"]',
-        '//*[starts-with(@content-desc, "Watch LIVE") or contains(@text, "Tap to watch LIVE")]',
-        '//*[@text="People you may know" or @text="Suggested accounts"]',
-        '//*[contains(@resource-id, ":id/rdt")][@text="Personnes que tu pourrais connaître"]',
     ]
     if nodes(root, selectors, area) or unlabeled_for_you_card_bounds(
         root, width, height
