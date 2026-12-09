@@ -31,7 +31,7 @@ A new session builds a new guard, which checks again from the start.
 ## Captures and fixtures
 
 `scripts/lab/reddit_capture.py` is the capture session for the pinned build, on the shared `scripts/lab/pinned_capture.py` that Facebook also uses.
-Use case flow: the device-run driver (`scripts/eval/reddit_validation.py`, see [Device runs](#device-runs)) passes its account lock paths and its reservation check to `capture_session`, which takes the account locks and the device lock, runs the reservation check, connects one `Phone` with a deadline, and checks the build before it hands over the session.
+Use case flow: the device-run driver (`scripts/eval/reddit_validation.py`, see [Device runs](#device-runs)) passes its account lock paths and the shared reservation check of `scripts/lab/controller_reservations.py` to `capture_session`, which takes the account locks and the device lock, runs the reservation check, connects one `Phone` with a deadline, and checks the build before it hands over the session.
 The driver does not take those locks itself, because a second take of the same lock in one process is refused.
 Each `snapshot(label)` checks the build again, then stores the hierarchy and the screenshot and records the label, the screen size and the build.
 The record also names the Git revision and the hash of every Python file under `taktik/core/social_media/reddit` and `taktik/core/shared`, of `scripts/lab/reddit_capture.py`, `scripts/eval/reddit_validation.py` and `scripts/lab/pinned_capture.py`, and ends with the checked cleanup result.
@@ -46,7 +46,7 @@ The fixture README lists the anonymization rules.
 `scripts/eval/reddit_validation.py` is the one driver of every Reddit device run; each milestone adds its workflow to it instead of writing its own.
 Use case flow, for the foundation run of milestone 1:
 
-1. The driver reads the ignored local configuration: the serial, the account lock paths and the controller reservation databases.
+1. The driver reads the ignored local configuration through `LocalConfig` of `scripts/lab/controller_reservations.py`: the serial, the account lock paths and the controller reservation databases.
 2. It opens one capture session, which takes the locks, refuses a phone that a controller has enabled a persona or queued a job for, connects, and checks the build.
 3. It stops Reddit and checks that another app is in front.
 4. It launches the catalog entry `reddit`, which names the package and its launcher activity.
@@ -65,7 +65,8 @@ The local configuration is a JSON file under ignored storage, such as `tests/smo
 {"serial": "<adb serial>", "account_locks": ["<lock file>"], "reservation_databases": ["<control.sqlite3>"]}
 ```
 
-The driver refuses a configuration without a reservation database, so a run never skips the controller check.
+`LocalConfig` refuses a configuration without a reservation database, so a run never skips the controller check.
+The check reads the controller's `personas` and `jobs` tables read-only, and a driver of any platform passes it to its capture session as `partial(check_reservations, databases=config.reservation_databases)`.
 The foundation run needs no account reference beyond its lock paths; the first workflow that needs one adds it to this file.
 
 Run it from the repository root into a new run folder:

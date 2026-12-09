@@ -73,7 +73,9 @@ The caller checks controller reservations and holds its existing account lock an
 Use one Phone with a deadline and cancellation callback.
 Check `Phone.close()` before releasing either lock.
 The reusable capture context in `scripts/lab/facebook_capture.py`, on the shared `scripts/lab/pinned_capture.py`, implements this lifecycle and records cleanup outcomes.
-Device-specific reservation databases, lock paths, and enrolled account references remain in ignored local orchestration.
+Pass it the shared `partial(check_reservations, databases=config.reservation_databases)` from `scripts/lab/controller_reservations.py` as its `reservation_check`, which refuses a phone that a controller has enabled a persona or queued a job for.
+The same module's `LocalConfig` reads the serial, lock paths, and reservation databases from an ignored local JSON file, as described in [Reddit device runs](reddit-operations.md#device-runs).
+Enrolled account references remain in ignored local orchestration.
 
 Enroll through the native own-profile tab, More profile settings, and the Your profile link section of Profile Settings.
 The captured canonical URL identifies the expected account; an optional display name adds a check.
