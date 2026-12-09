@@ -163,8 +163,9 @@ class Replay:
         following = self.after_reveal if finger_down else self.after_swipe
         self.screen = following.get(self.screen, self.screen)
 
-    def swipe(self, *args, **kwargs):
-        self.swipe_points(args, kwargs.get("duration", 0))
+    def swipe(self, x1, y1, x2, y2, duration=0):
+        """A flick: a straight two-point swipe."""
+        self.swipe_points([(x1, y1), (x2, y2)], duration)
 
 
 def tapped_label(hierarchy, x, y):

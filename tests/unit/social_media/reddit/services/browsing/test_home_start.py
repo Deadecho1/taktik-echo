@@ -127,7 +127,7 @@ def test_a_full_screen_post_is_left_with_back_and_hidden_bars_are_revealed():
     assert reddit.observe().community == "fixture_sub_19"
 
 
-def test_hidden_bars_that_one_drag_leaves_hidden_get_another_drag():
+def test_hidden_bars_that_one_flick_leaves_hidden_get_another_flick():
     replay = home_replay("video-player")
     replay.after_reveal = {"feed-after-back": "feed-video", "feed-video": "feed-bars"}
 
@@ -137,7 +137,7 @@ def test_hidden_bars_that_one_drag_leaves_hidden_get_another_drag():
     assert replay.taps == ["You", "Home"]
 
 
-def test_bars_that_never_come_back_stop_start_after_three_drags():
+def test_bars_that_never_come_back_stop_start_after_three_flicks():
     replay = home_replay("video-player")
     replay.after_reveal = {}
     reddit = browser(replay)

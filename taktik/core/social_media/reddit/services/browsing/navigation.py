@@ -23,14 +23,15 @@ SCROLL_SECONDS = 0.5
 MAX_SCROLLS = 8
 # Back, Home, For You, and one spare step for a tab that opened slowly.
 ROUTE_STEPS = 4
-# On the Galaxy A06 a downward drag right after Reddit resumed now and then left the bars hidden.
+# Hidden bars come back on a downward flick. On the Galaxy A06 a controlled downward scroll right
+# after Reddit resumed left them hidden in most tries, and a flick brought them back in each try;
+# the spare flicks cover a flick that lands while the feed still settles.
 REVEALS = 3
 # Shares of the scroll region's height; the phone refuses a scroll above 0.8 of its region.
 DEFAULT_TRAVEL = 0.6
 MAX_TRAVEL = 0.75
-# Shares of the screen: the shortest controlled scroll, the drag that brings hidden bars back, and
-# the narrowest strip a scroll may start in. On the Galaxy A06 a downward drag of 0.08 moved the
-# feed without bringing the bars back, while one of 0.26 brought them back.
+# Shares of the screen: the shortest controlled scroll, the flick that brings hidden bars back, and
+# the narrowest strip a scroll may start in.
 MIN_TRAVEL = 0.05
 REVEAL_TRAVEL = 0.25
 NARROWEST_REGION = 0.08
@@ -170,7 +171,9 @@ class Reddit:
         if item.whole or travel < screen.size[1] * MIN_TRAVEL:
             return
         region = self._scroll_region(screen)
-        self._gesture(region, "up", min(travel, (region[3] - region[1]) * MAX_TRAVEL))
+        self._gesture(
+            "scroll", region, "up", min(travel, (region[3] - region[1]) * MAX_TRAVEL)
+        )
         framed = self._snapshot()
         if framed.kind != "feed" or item.key not in {
             post.key for post in framed.posts_within()
@@ -276,11 +279,11 @@ class Reddit:
 
     def _scroll(self, screen, previous):
         region = self._scroll_region(screen)
-        self._gesture(region, "up", scroll_travel(screen, region, previous))
+        self._gesture("scroll", region, "up", scroll_travel(screen, region, previous))
 
     def _reveal_bars(self, screen):
         travel = screen.size[1] * REVEAL_TRAVEL
-        self._gesture(self._scroll_region(screen), "down", travel)
+        self._gesture("flick", self._scroll_region(screen), "down", travel)
 
     def _scroll_region(self, screen):
         region = screen.scroll_region(screen.size[0] * NARROWEST_REGION)
@@ -290,9 +293,9 @@ class Reddit:
             )
         return region
 
-    def _gesture(self, region, direction, travel):
+    def _gesture(self, intent, region, direction, travel):
         self.guard.check()
-        self.phone.gesture("scroll", direction, region, distance=travel).require()
+        self.phone.gesture(intent, direction, region, distance=travel).require()
         self.phone.wait(SCROLL_SECONDS, purpose="readiness")
 
 
