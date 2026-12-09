@@ -7,7 +7,7 @@ from taktik.core.shared.browsing import (
     PLATFORM_WORKFLOWS,
     PlatformError,
 )
-from taktik.core.shared.phone_interaction._session import Phone
+from taktik.core.shared.phone_interaction import Phone
 from taktik.core.shared.post_urls import post_link_in
 
 

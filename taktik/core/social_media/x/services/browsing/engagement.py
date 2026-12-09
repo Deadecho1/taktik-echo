@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from taktik.core.shared.phone_interaction._session import (
+from taktik.core.shared.phone_interaction import (
     InteractionError,
     Result,
     Status,

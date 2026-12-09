@@ -15,7 +15,7 @@ from taktik.core.shared.device.app_inspection import (
 )
 from taktik.core.shared.device.facade import BaseDeviceFacade
 
-from ._session import InteractionError, Result, Status, _ExecutionAborted
+from ._session import ExecutionAborted, InteractionError, Result, Status
 
 
 def _launch_target(value):
@@ -146,7 +146,7 @@ class TaktikDevice:
     def _press_home(self):
         try:
             self._facade().press_home()
-        except _ExecutionAborted:
+        except ExecutionAborted:
             # uiautomator rejects a Home press that changes no window, which is
             # what happens when the launcher is already in front.
             if not self._home_app_in_front():
@@ -243,9 +243,9 @@ class TaktikDevice:
                     try:
                         return backend._call(name, *args, **kwargs)
                     except InteractionError as error:
-                        raise _ExecutionAborted(error) from error
+                        raise ExecutionAborted(error) from error
                     except NotImplementedError as error:
-                        raise _ExecutionAborted(
+                        raise ExecutionAborted(
                             InteractionError.unsupported(str(error))
                         ) from error
 

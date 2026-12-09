@@ -31,7 +31,6 @@
   "taktik/core/database/repositories/instagram/__init__.py": 10,
   "taktik/core/database/repositories/tiktok/tiktok_repository.py": 6,
   "taktik/core/database/tiktok_dm.py": 1,
-  "taktik/core/database/tiktok_scraping.py": 1,
   "taktik/core/shared/__init__.py": 16,
   "taktik/core/shared/actions/base_action.py": 1,
   "taktik/core/shared/behavior/gesture_primitives.py": 1,

@@ -1,7 +1,6 @@
 """Complete a native Search prefix only after one verified refocus."""
 
-from taktik.core.shared.phone_interaction._fields import TextField
-from taktik.core.shared.phone_interaction._session import Status
+from taktik.core.shared.phone_interaction import Status, TextField
 from taktik.core.social_media.facebook.services.browsing.version import (
     PACKAGE,
     FacebookError,

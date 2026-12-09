@@ -8,7 +8,7 @@ from taktik.core.shared.browsing import (
     PostObservation,
 )
 from taktik.core.shared.native_browser_steps import capture_frames, launch
-from taktik.core.shared.phone_interaction._session import Result, Status
+from taktik.core.shared.phone_interaction import Result, Status
 from taktik.core.shared.platform_browser import PlatformBrowser
 from taktik.core.shared.ui.geometry import bounds, nodes, text_of
 from taktik.core.social_media.tiktok.services.browsing import short_links

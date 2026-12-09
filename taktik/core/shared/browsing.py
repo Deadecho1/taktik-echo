@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 
-from taktik.core.shared.phone_interaction._session import InteractionError, Status
+from taktik.core.shared.phone_interaction import InteractionError, Status
 
 WORKFLOWS = ["home", "reels", "explore", "search", "profile"]
 PLATFORM_WORKFLOWS = {
