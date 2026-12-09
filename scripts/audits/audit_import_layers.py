@@ -50,9 +50,9 @@ imports what it may not:
   not rewritten when the tree moves, and nothing reads it until the line runs; an absolute import
   says where it goes. Ratchet (`scripts/audits/ratchet.py`): `scripts/audits/audit_import_layers_baseline.json`
   counts them per file, the counts only go down (`--update-baseline` records a decrease).
-- `no-private-module-import`: a private module (a part of its dotted name starts with one underscore,
-  `phone_interaction._session`) is imported only from inside the package that holds it, its subpackages
-  included. Outside it, the package's `__init__.py` is the public path.
+- `no-private-module-import`: in `taktik` and `bridges`, a private module (a part of its dotted name starts
+  with one underscore, `phone_interaction._session`) is imported only from inside the package that holds it,
+  its subpackages included. Outside it, the package's `__init__.py` is the public path.
 - `no-facade-import`: a name is imported from its module (AGENTS.md), not through a package whose
   `__init__.py` only re-exports it (`from taktik.core.social_media.tiktok import TikTokManager`: the owner is
   `...tiktok.manager`). A submodule imported from its package is not one. Neither is a name the package
