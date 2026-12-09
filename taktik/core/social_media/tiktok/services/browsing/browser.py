@@ -130,10 +130,11 @@ class TikTok(PlatformBrowser):
 
     def _read(self, root):
         reference = getattr(self, "caption_reference", None)
+        _, _, media, *_ = catalogs()
         if (
             reference
             and reference.media_type == "photo"
-            and nodes(root, catalogs()[2].photo_caption_sheet)
+            and nodes(root, media.photo_caption_sheet)
         ):
             return read_photo_caption(root, reference, self.width, self.height)
         return self._position(read_post(root, self.width, self.height))
@@ -582,8 +583,9 @@ class TikTok(PlatformBrowser):
 
     def _close_caption(self):
         if self.caption_open:
+            _, _, media, *_ = catalogs()
             try:
-                collapse = nodes(self.snapshot(), catalogs()[2].caption_collapse)
+                collapse = nodes(self.snapshot(), media.caption_collapse)
                 if len(collapse) == 1:
                     self.tap(collapse[0])
                 else:

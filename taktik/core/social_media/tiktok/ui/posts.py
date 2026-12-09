@@ -387,7 +387,7 @@ def read_post(root, width, height, *, captured_at=None):
 
 
 def read_photo_caption(root, reference, width, height):
-    media = catalogs()[2]
+    _, _, media, *_ = catalogs()
     authors = nodes(root, media.photo_caption_author)
     descriptions = nodes(root, media.photo_caption_sheet)
     titles = nodes(root, media.photo_caption_title)
