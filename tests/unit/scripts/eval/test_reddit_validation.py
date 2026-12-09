@@ -1,22 +1,19 @@
 """Every Reddit device run goes through one driver, and the foundation run passes only on Home."""
 
 import json
-import sqlite3
 import time
-from contextlib import closing
-from pathlib import Path
 
 import pytest
+from unit.scripts.lab.test_controller_reservations import controller
 from unit.social_media.reddit.replay import LAUNCHER, MANIFEST, Replay, xml
 
 from scripts.eval import reddit_validation
 from scripts.eval.reddit_validation import (
-    LocalConfig,
-    check_reservations,
     locks_released,
     select_keyboard,
     validate,
 )
+from scripts.lab.controller_reservations import LocalConfig
 from taktik.core.shared.phone_interaction import Result, Status
 from taktik.core.shared.phone_interaction.locks import exclusive
 
@@ -67,17 +64,6 @@ def run(replay, tmp_path, *, workflow="foundation", config=None, host=None, **op
 
 def outcomes(record):
     return {step["step"]: step["status"] for step in record["steps"]}
-
-
-def controller(tmp_path, personas=(), jobs=()):
-    path = tmp_path / "control.sqlite3"
-    with closing(sqlite3.connect(path)) as db:
-        db.execute("CREATE TABLE personas (name TEXT, device TEXT, enabled INTEGER)")
-        db.execute("CREATE TABLE jobs (persona TEXT, status TEXT)")
-        db.executemany("INSERT INTO personas VALUES (?, ?, ?)", personas)
-        db.executemany("INSERT INTO jobs VALUES (?, ?)", jobs)
-        db.commit()
-    return path
 
 
 def test_the_foundation_run_passes_with_every_step_logged_and_pictured(tmp_path):
@@ -256,64 +242,3 @@ def test_the_log_names_no_account_and_no_post_text(tmp_path):
     record, _ = run(Replay(), tmp_path)
     log = json.dumps(record)
     assert "fixture_account" not in log and "fixture_sub" not in log
-
-
-@pytest.mark.parametrize(
-    "personas,jobs",
-    [
-        ([("persona", SERIAL, 0)], [("persona", "finished")]),
-        ([("persona", "another-phone", 1)], [("persona", "active")]),
-    ],
-)
-def test_a_phone_without_an_enabled_persona_or_queued_job_is_free(
-    tmp_path, personas, jobs
-):
-    check_reservations(SERIAL, [controller(tmp_path, personas, jobs)])
-
-
-@pytest.mark.parametrize(
-    "personas,jobs",
-    [
-        ([("persona", SERIAL, 1)], []),
-        ([("persona", SERIAL, 0)], [("persona", "pending")]),
-        ([("persona", SERIAL, 0)], [("persona", "active")]),
-    ],
-)
-def test_an_enabled_persona_or_a_queued_job_reserves_the_phone(
-    tmp_path, personas, jobs
-):
-    with pytest.raises(RuntimeError, match="reserved by a controller"):
-        check_reservations(SERIAL, [controller(tmp_path, personas, jobs)])
-
-
-def test_a_missing_reservation_database_refuses_the_phone(tmp_path):
-    with pytest.raises(sqlite3.OperationalError):
-        check_reservations(SERIAL, [tmp_path / "missing.sqlite3"])
-
-
-def test_the_local_configuration_holds_exactly_the_device_values(tmp_path):
-    path = tmp_path / "local.json"
-    values = {
-        "serial": SERIAL,
-        "account_locks": ["account.lock"],
-        "reservation_databases": ["control.sqlite3"],
-    }
-    path.write_text(json.dumps(values))
-    assert LocalConfig.load(path) == LocalConfig(
-        SERIAL, (Path("account.lock"),), (Path("control.sqlite3"),)
-    )
-    path.write_text(json.dumps({**values, "account": "someone"}))
-    with pytest.raises(ValueError, match="holds exactly"):
-        LocalConfig.load(path)
-
-
-def test_a_local_configuration_without_a_reservation_database_is_refused(tmp_path):
-    path = tmp_path / "local.json"
-    values = {
-        "serial": SERIAL,
-        "account_locks": ["a.lock"],
-        "reservation_databases": [],
-    }
-    path.write_text(json.dumps(values))
-    with pytest.raises(ValueError, match="no reservation database"):
-        LocalConfig.load(path)
