@@ -30,6 +30,30 @@ class ProfileSelectors:
     - xvy: Profile views count
     """
 
+    @property
+    def unfollow_confirmation(self) -> List[str]:
+        """What a profile's unfollow asks to confirm, in a dialog or in a sheet."""
+        return L("profile.unfollow_confirmation")
+
+    _follow_button_fallbacks_base: List[str] = field(default_factory=lambda: [
+        '//*[@resource-id="com.zhiliaoapp.musically:id/fmp"]',
+        '//*[@clickable="true"]',
+    ])
+
+    def follow_state_buttons(self, selectors: List[str], labels) -> List[str]:
+        """The buttons of `selectors`, and of the generic fallbacks, that read one of `labels`.
+
+        The fallbacks match any clickable node, so they are only safe behind the label predicate.
+        """
+        predicate = " or ".join(
+            f'normalize-space(@text)="{label}" or normalize-space(@content-desc)="{label}"'
+            for label in labels
+        )
+        return [
+            f"{selector}[{predicate}]"
+            for selector in (*selectors, *self._follow_button_fallbacks_base)
+        ]
+
     # === Profile header ===
     _profile_photo_base: List[str] = field(default_factory=lambda: [
         '//*[contains(@resource-id, ":id/b5s")]',

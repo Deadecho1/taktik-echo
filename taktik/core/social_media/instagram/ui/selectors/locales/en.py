@@ -704,6 +704,12 @@ STRINGS: Dict[str, List[str]] = {
         "//*[contains(@text, \"Confirm\")]",
     ],
     # --- post ---
+    "post.menu_controls": [
+        "//*[@content-desc=\"More options\"]",
+    ],
+    "post.unfollow_confirmation": [
+        "//*[@text=\"Unfollow\" and @clickable=\"true\"]",
+    ],
     "post.automation_like_count_selectors": [
         "//android.view.ViewGroup[@content-desc='Like']/following-sibling::android.widget.Button[1]",
         "//android.widget.TextView[contains(@text, 'like') and not(contains(@text, 'comment'))]",

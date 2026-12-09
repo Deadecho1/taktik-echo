@@ -163,14 +163,12 @@ NON_RUNTIME_SIGNATURES = (
 
 
 #: The selectors and label words the verified browsing readers (docs/verified-browsing.md) still
-#: hold outside the catalogues, each by its exact value so that a new one is flagged. Exit: #77
-#: moves them into `ui/selectors/**` and `ui/language.py`.
+#: hold outside the catalogues, each by its exact value so that a new one is flagged. Exit: #99 and #100
+#: move the remaining ones into `ui/selectors/**` and `ui/language.py`.
 READER_DEBT: dict[str, dict[str, tuple[str, ...]]] = {
     "taktik/core/social_media/instagram/ui/posts.py": {
         "selector-string": (
             '//*[@resource-id="',
-            '//*[@content-desc="More options"]',
-            '//*[@text="Unfollow" and @clickable="true"]',
             './/*[@text="',
             '" or @content-desc="',
             '//*[starts-with(@content-desc, "',
@@ -182,16 +180,7 @@ READER_DEBT: dict[str, dict[str, tuple[str, ...]]] = {
         "selector-string": (
             '//*[@resource-id="',
             '//*[@package="',
-            '//*[contains(@resource-id, ":id/tv_toggle")][@text="less"]',
-            '//*[starts-with(@content-desc, "Add or remove this video from Favorites")'
-            ' or starts-with(@content-desc, "Remove from Favorites")'
-            ' or starts-with(@content-desc, "Remove from Favourites")]',
-            '//*[@text="Unfollow"]',
-            '//*[@content-desc="Unfollow"]',
-            '//*[@clickable="true"]',
             './/*[@text="',
-            'normalize-space(@text)="',
-            '" or normalize-space(@content-desc)="',
             ':id/view_pager_layout_wrapper"]/*[@resource-id="',
             '//*[@text="Sponsored" or @text="Shop now" or @text="TikTok Shop"]',
             '//*[starts-with(@content-desc, "Watch LIVE") or contains(@text, "Tap to watch LIVE")]',
@@ -199,11 +188,6 @@ READER_DEBT: dict[str, dict[str, tuple[str, ...]]] = {
             '//*[contains(@resource-id, ":id/rdt")][@text="Personnes que tu pourrais connaître"]',
             '[@content-desc!=""]',
             '[@text!=""]',
-            '//*[@content-desc="Video liked"]/descendant::*[@text!=""][1]',
-            '//*[@resource-id="com.zhiliaoapp.musically:id/tv_toggle"]',
-            '//*[@resource-id="com.zhiliaoapp.musically:id/k35"]',
-            '//*[@resource-id="com.zhiliaoapp.musically:id/snd"]',
-            '//*[@resource-id="com.zhiliaoapp.musically:id/sob"]',
         ),
         "ui-text-comparison": (
             "startswith: 'like video'",
