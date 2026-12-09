@@ -1,4 +1,5 @@
-"""The one driver of every Reddit device run, starting with the foundation run of milestone 1.
+"""The one driver of every Reddit device run: the foundation run of milestone 1 and the Home run of
+milestone 2.
 
 A run owns the phone through one capture session of the pinned build
 (`scripts/lab/reddit_capture.py`) and plays one workflow as named steps. Every step is logged with
@@ -9,17 +10,20 @@ and the released locks, and writes `run.json` next to the capture record.
 The log names no account and holds no post text; screenshots and hierarchies show real posts and
 stay in the run folder, under ignored local storage.
 
-Device-specific values (the serial, the account lock paths and the controller reservation
-databases) come from an ignored local JSON file, because this repository is public:
+Device-specific values (the serial, the account lock paths, the controller reservation databases
+and, for a run that verifies the account, the account's username) come from an ignored local JSON
+file, because this repository is public:
 
-    {"serial": "...", "account_locks": ["..."], "reservation_databases": ["..."]}
+    {"serial": "...", "account_locks": ["..."], "reservation_databases": ["..."], "account": "..."}
 
 Run from the repository root:
 
     python -m scripts.eval.reddit_validation --config LOCAL.json --output RUN_FOLDER
+    python -m scripts.eval.reddit_validation --config LOCAL.json --workflow home --output RUN_FOLDER
 """
 
 import argparse
+import hashlib
 import json
 import shutil
 import sqlite3
@@ -27,8 +31,6 @@ import time
 from contextlib import ExitStack, closing
 from dataclasses import dataclass
 from pathlib import Path
-
-from lxml import etree
 
 from scripts.eval.guard_validation import (
     SESSION_ENDED,
@@ -40,16 +42,13 @@ from taktik.core.shared.device.apps import APPS
 from taktik.core.shared.phone_interaction import ForegroundApp, Phone
 from taktik.core.shared.phone_interaction.host import device_details
 from taktik.core.shared.phone_interaction.locks import device_lock, exclusive
+from taktik.core.social_media.reddit.services.browsing.browser import RedditBrowser
+from taktik.core.social_media.reddit.ui.screen import read_screen
 
 REDDIT = APPS["reddit"]
 HOME_POLLS = 40
 POLL_SECONDS = 1.5
-# Until milestone 2 brings the Home reader, Home readiness is read from Reddit's Compose test tags.
-HOME_POSTS = (
-    '//node[@resource-id="home_screen_surface"]'
-    '//node[@resource-id="feed_lazy_column"]'
-    '//node[@resource-id="post_unit"]'
-)
+ADVANCES = 12
 RESERVING_PERSONAS = "SELECT COUNT(*) FROM personas WHERE device=? AND enabled"
 QUEUED_JOBS = (
     "SELECT COUNT(*) FROM jobs JOIN personas ON personas.name=jobs.persona "
@@ -77,13 +76,17 @@ class LocalConfig:
     serial: str
     account_locks: tuple[Path, ...]
     reservation_databases: tuple[Path, ...]
+    account: str | None = None
 
     @classmethod
     def load(cls, path):
         values = json.loads(Path(path).read_text(encoding="utf-8"))
         keys = {"serial", "account_locks", "reservation_databases"}
-        if set(values) != keys:
-            raise ValueError(f"The local configuration holds exactly {sorted(keys)}.")
+        if not keys <= set(values) <= keys | {"account"}:
+            raise ValueError(
+                f"The local configuration holds exactly {sorted(keys)}, "
+                "and may hold the account."
+            )
         if not values["reservation_databases"]:
             raise ValueError(
                 "The local configuration names no reservation database, "
@@ -93,6 +96,7 @@ class LocalConfig:
             serial=values["serial"],
             account_locks=tuple(map(Path, values["account_locks"])),
             reservation_databases=tuple(map(Path, values["reservation_databases"])),
+            account=values.get("account"),
         )
 
 
@@ -127,10 +131,12 @@ class AdbHost:
 class RedditRun:
     """The steps of one workflow on an open capture session, logged into `steps`."""
 
-    def __init__(self, capture, steps):
+    def __init__(self, capture, steps, *, account=None, advances=ADVANCES):
         self.capture = capture
         self.phone = capture.phone
         self.steps = steps
+        self.account = account
+        self.advances = advances
         self._began = time.monotonic()
 
     def step(self, name, operation):
@@ -181,14 +187,15 @@ def launch_reddit(phone):
     return {"activity": REDDIT["activity"]}
 
 
-def home_posts(hierarchy):
-    return len(etree.fromstring(hierarchy.encode("utf-8")).xpath(HOME_POSTS))
+def home_posts(phone):
+    screen = read_screen(phone.read("hierarchy"), phone.read("size"))
+    return sum(item.kind == "post" for item in screen.items)
 
 
 def home_state(phone):
     app = phone.read("app")
     in_front = app == ForegroundApp(REDDIT["package"], REDDIT["activity"])
-    posts = home_posts(phone.read("hierarchy")) if in_front else 0
+    posts = home_posts(phone) if in_front else 0
     return {"foreground": app.package, "posts": posts}
 
 
@@ -218,7 +225,52 @@ def foundation(run):
     run.step("snapshot", lambda: snapshot_home(run.capture))
 
 
-WORKFLOWS = {"foundation": foundation}
+def logged_post(observation):
+    """A post as the log names it: by a hash of its key, with no text."""
+    return {
+        "post": hashlib.sha256(observation.source_key.encode()).hexdigest()[:12],
+        "media_type": observation.media_type,
+        "skipped": [
+            gap["item"] for gap in observation.post_context.get("navigation_gaps", [])
+        ],
+    }
+
+
+def leave_reddit(phone):
+    phone.command("home").require()
+    phone.wait(REDDIT["stop_wait"], purpose="readiness")
+    foreground = phone.read("app").package
+    expect(
+        foreground != REDDIT["package"],
+        "Reddit is still in front after the Home key.",
+        foreground=foreground,
+    )
+    return {"foreground": foreground}
+
+
+def home(run):
+    """Verify the account, browse the For You feed read-only, then recover after leaving it."""
+    reddit = RedditBrowser(run.phone, {"home"})
+    run.step("start", lambda: reddit.start(run.account, "home"))
+    run.step("observe", lambda: logged_post(reddit.observe()))
+    for number in range(1, run.advances + 1):
+        run.step(f"advance-{number}", lambda: advanced(reddit))
+    run.step("leave", lambda: leave_reddit(run.phone))
+    run.step("recover", lambda: recovered(reddit))
+
+
+def advanced(reddit):
+    reddit.advance()
+    return logged_post(reddit.observe())
+
+
+def recovered(reddit):
+    reddit.recover()
+    return logged_post(reddit.observe())
+
+
+WORKFLOWS = {"foundation": foundation, "home": home}
+NEEDS_ACCOUNT = {"home"}
 
 
 def locks_released(config):
@@ -237,7 +289,7 @@ def locks_released(config):
     return True
 
 
-def play_session(config, workflow, output, *, seconds, connect):
+def play_session(config, workflow, output, *, seconds, connect, advances=ADVANCES):
     """The logged steps, and the error that ended the run, if any."""
     steps = []
     try:
@@ -251,7 +303,9 @@ def play_session(config, workflow, output, *, seconds, connect):
             seconds=seconds,
             connect=connect,
         ) as capture:
-            workflow(RedditRun(capture, steps))
+            workflow(
+                RedditRun(capture, steps, account=config.account, advances=advances)
+            )
     # KeyboardInterrupt also covers SESSION_ENDED, a cancelled or expired session.
     except (Exception, KeyboardInterrupt) as error:  # noqa: BLE001 - the log names it
         return steps, f"{type(error).__name__}: {error}"
@@ -276,7 +330,14 @@ def session_checks(config, host, keyboard_before, cleanup):
 
 
 def validate(
-    config, workflow_name, output, *, seconds, host=None, connect=Phone.connect
+    config,
+    workflow_name,
+    output,
+    *,
+    seconds,
+    host=None,
+    connect=Phone.connect,
+    advances=ADVANCES,
 ):
     output = Path(output)
     if output.exists():
@@ -285,9 +346,17 @@ def validate(
     began = time.monotonic()
     record = {"workflow": workflow_name, "device": host.device(config.serial)}
     keyboard_before = host.keyboard(config.serial)
-    steps, failure = play_session(
-        config, WORKFLOWS[workflow_name], output, seconds=seconds, connect=connect
-    )
+    if workflow_name in NEEDS_ACCOUNT and not config.account:
+        steps, failure = [], "The local configuration names no account to verify."
+    else:
+        steps, failure = play_session(
+            config,
+            WORKFLOWS[workflow_name],
+            output,
+            seconds=seconds,
+            connect=connect,
+            advances=advances,
+        )
     capture = capture_record(output)
     cleanup = capture["cleanup"] if capture else None
     checks = session_checks(config, host, keyboard_before, cleanup)
@@ -318,12 +387,14 @@ def main():
         help="A new run folder, such as tests/smoke/reddit-plan/1-foundation/run-05.",
     )
     parser.add_argument("--seconds", type=int, default=300)
+    parser.add_argument("--advances", type=int, default=ADVANCES)
     args = parser.parse_args()
     record = validate(
         LocalConfig.load(args.config),
         args.workflow,
         args.output,
         seconds=args.seconds,
+        advances=args.advances,
     )
     for step in record["steps"]:
         print(step["status"], step["step"])
