@@ -15,6 +15,7 @@ from lxml import etree
 from unit.paths import CORE
 from unit.shared.captured_screen_phone import CapturedScreenPhone
 
+from taktik.core.shared.device.ui_dump import parse_ui_dump
 from taktik.core.shared.ui.geometry import nodes
 from taktik.core.social_media.tiktok.services.browsing.browser import TikTok
 from taktik.core.social_media.tiktok.ui.posts import PACKAGE, excluded_content
@@ -130,3 +131,9 @@ def test_the_french_suggestion_label_answers_on_the_feed_card_only(french):
     # The new followers page shows the same `rdt` id on its rows, under other names.
     assert not answers(suggestion_page(), FR_NEW_FOLLOWERS)
     assert not answers(suggestion_page(), FR_VIDEO)
+
+
+def test_an_english_shop_now_button_is_not_an_ad_label(english):
+    screen = with_label(EN_VIDEO, text="Shop now", **{"class": "android.widget.Button"})
+    assert not nodes(parse_ui_dump(screen), ad_label(), (0, 0, WIDTH, HEIGHT))
+    assert viewing_screen(screen) == "post"

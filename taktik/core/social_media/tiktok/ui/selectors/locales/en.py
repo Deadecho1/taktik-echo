@@ -1189,7 +1189,8 @@ STRINGS: Dict[str, List[str]] = {
     # de certaines pubs.
     "video_state.ad_label": [
         "//*[@text=\"Ad\" or starts-with(@content-desc, \"Sound: Promoted Music\")]",
-        "//*[@text=\"Sponsored\" or @text=\"Shop now\"]",
+        # A "Shop now" button also sits on organic product videos (see `subscribe_button`).
+        "//*[@text=\"Sponsored\" or @text=\"Shop now\"][not(self::android.widget.Button)]",
     ],
     "video_state.like_button_unliked": [
         "//*[@content-desc=\"Like video\"]",
