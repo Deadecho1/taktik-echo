@@ -44,7 +44,7 @@ def sample(monkeypatch):
         post_changed_error_type = AnotherSamplePost
 
         def __init__(self, phone, enabled_workflows):
-            self.phone = phone
+            super().__init__(phone)
             self.enabled = self.checked_workflows(enabled_workflows)
             self.on_screen = "first post"
             self.performed = []
@@ -95,6 +95,25 @@ def prefixed(sample):
     return PrefixedBrowser
 
 
+SAMPLE_CATALOGUES = platforms.PlatformSelectors(domains={"feed": object()})
+
+
+@pytest.fixture
+def catalogued(sample, monkeypatch):
+    """The sample platform with selector catalogues, in a process that registered none."""
+    monkeypatch.setattr(platforms, "_LOADERS", {})
+    monkeypatch.setattr(platforms, "_LOADED", {})
+
+    class CataloguedBrowser(sample):
+        selector_platforms = ("sample",)
+
+        @classmethod
+        def register_selector_catalogues(cls):
+            platforms.register_platform(cls.name, lambda: SAMPLE_CATALOGUES)
+
+    return CataloguedBrowser
+
+
 @pytest.mark.parametrize(
     "missing", ["start", "transition", "observe", "act", "advance"]
 )
@@ -128,6 +147,17 @@ def test_a_browser_with_its_own_guard_errors_needs_no_display_name():
     assert not hasattr(OwnErrors, "display_name")
 
 
+def test_a_browser_that_registers_selector_catalogues_must_name_them(sample):
+    registers = {"register_selector_catalogues": classmethod(lambda cls: None)}
+    with pytest.raises(TypeError, match="selector_platforms"):
+        type("Unnamed", (sample,), registers)
+
+
+def test_a_browser_that_names_selector_platforms_must_register_them(sample):
+    with pytest.raises(TypeError, match="register_selector_catalogues"):
+        type("Unregistered", (sample,), {"selector_platforms": ("sample",)})
+
+
 def test_enabled_workflows_are_kept_as_a_set(sample):
     assert sample(Mock(), ["feed", "search", "feed"]).enabled == {"feed", "search"}
 
@@ -142,7 +172,7 @@ def test_connect_opens_the_phone_and_enables_the_workflows(sample, monkeypatch):
     phone = Mock()
     monkeypatch.setattr(Phone, "connect", Mock(return_value=phone))
     browser = sample.connect("serial-1", ["search"])
-    Phone.connect.assert_called_once_with("serial-1")
+    Phone.connect.assert_called_once_with("serial-1", selector_platforms=())
     assert browser.phone is phone
     assert browser.enabled == {"search"}
 
@@ -157,16 +187,56 @@ def test_connect_registers_the_selector_catalogues_before_opening_the_phone(
         classmethod(lambda cls: steps.append("register")),
     )
     monkeypatch.setattr(
-        Phone, "connect", Mock(side_effect=lambda serial: steps.append("connect"))
+        Phone,
+        "connect",
+        Mock(side_effect=lambda serial, **options: steps.append("connect")),
     )
     sample.connect("serial-1", ["feed"])
     assert steps == ["register", "connect"]
 
 
-def test_a_platform_without_selector_catalogues_registers_none(monkeypatch):
+def test_a_platform_without_selector_catalogues_registers_and_names_none(
+    monkeypatch,
+):
     monkeypatch.setattr(platforms, "_LOADERS", {})
     PlatformBrowser.register_selector_catalogues()
     assert platforms._LOADERS == {}
+    assert PlatformBrowser.selector_platforms == ()
+
+
+def test_connect_registers_the_platform_s_catalogues_and_names_them_to_the_phone(
+    catalogued, monkeypatch
+):
+    phone = Mock(selector_platforms=("sample",))
+    monkeypatch.setattr(Phone, "connect", Mock(return_value=phone))
+
+    assert catalogued.connect("serial-1", ["feed"]).phone is phone
+
+    Phone.connect.assert_called_once_with("serial-1", selector_platforms=("sample",))
+    assert platforms.registered_platforms() == ("sample",)
+    assert platforms.platform_selectors("sample") is SAMPLE_CATALOGUES
+
+
+def test_a_phone_whose_connection_did_not_match_the_catalogues_is_refused(
+    catalogued,
+):
+    # Phone.connect(serial) alone names no platform: the browser would read the baseline selectors
+    # of whatever app version is installed.
+    with pytest.raises(
+        ValueError,
+        match=r"pass CataloguedBrowser\.selector_platforms to Phone\.connect",
+    ):
+        catalogued(Mock(selector_platforms=()), ["feed"])
+
+
+def test_a_phone_whose_connection_matched_the_catalogues_is_browsed(catalogued):
+    phone = Mock(selector_platforms=("sample",))
+    assert catalogued(phone, ["feed"]).phone is phone
+
+
+def test_a_platform_without_selector_catalogues_browses_any_phone(sample):
+    phone = Mock(selector_platforms=())
+    assert sample(phone, ["feed"]).phone is phone
 
 
 def test_connect_refuses_unavailable_workflows_before_opening_the_phone(

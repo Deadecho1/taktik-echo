@@ -87,10 +87,22 @@ class Phone:
         backend.bind(self)
 
     @classmethod
-    def connect(cls, serial, **options):
+    def connect(cls, serial, *, selector_platforms=(), **options):
+        """Open the phone and match exactly the named platforms' selector catalogues to its apps.
+
+        Each named platform is registered first (`PlatformBrowser.register_selector_catalogues`),
+        or the connection fails with an error that names the platform nobody registered. None is
+        named by default: a platform without catalogues has nothing to match.
+        """
         from ._device import TaktikDevice
 
-        return cls(TaktikDevice.connect(serial), **options)
+        backend = TaktikDevice.connect(serial, selector_platforms=selector_platforms)
+        return cls(backend, **options)
+
+    @property
+    def selector_platforms(self):
+        """The platforms whose selector catalogues the connection matched to this phone's apps."""
+        return self._backend.selector_platforms
 
     def configure(self, *, deadline=None, cancelled=None, diagnostic=None):
         if deadline is not None:

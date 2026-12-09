@@ -40,13 +40,14 @@ class TikTok(PlatformBrowser):
     name = "tiktok"
     unavailable_workflows = "Unavailable TikTok workflow."
     share_sheet_resource_ids = (":id/fxs",)
+    selector_platforms = ("tiktok",)
 
     @classmethod
     def register_selector_catalogues(cls):
         register_platform(cls.name, lambda: CATALOGUES)
 
     def __init__(self, phone, enabled_workflows):
-        self.phone = phone
+        super().__init__(phone)
         self.sleep = lambda seconds: phone.wait(seconds, purpose="readiness")
         self.width, self.height = phone.read("size")
         self.enabled = self.checked_workflows(enabled_workflows)

@@ -3,10 +3,10 @@ registered (`platforms.py`); compat names no platform."""
 
 import yaml
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional
+from typing import Any, Dict, List, Mapping, Optional, Sequence
 from loguru import logger
 
-from .platforms import PlatformNotRegistered, platform_selectors, registered_platforms
+from .platforms import platform_selectors, registered_platforms
 from .registry import VersionedSelectorRegistry, build_full_selector_map
 from .supported_versions import CompatibilitySourceError
 
@@ -194,8 +194,8 @@ def _patch_singleton(
     return patched
 
 
-def apply_overrides_for_device(device_id: str, *, platforms_required: bool = True) -> Dict[str, int]:
-    """Patch every registered platform's selector catalog to match what is installed on THIS phone.
+def apply_overrides_for_device(device_id: str, *, platforms: Optional[Sequence[str]] = None) -> Dict[str, int]:
+    """Patch the selector catalogs of `platforms` to match what is installed on THIS phone.
 
     The catalog is a process-global. The Instagram device base patches it in
     `InstagramDeviceBase.connect()`, which is why a desktop run has always faced the right
@@ -205,23 +205,24 @@ def apply_overrides_for_device(device_id: str, *, platforms_required: bool = Tru
     v410 baseline: the overrides existed, were correct, and were simply never applied.
 
     Called at CONNECT time on purpose: that is the moment a process learns which phone it is
-    on, and it is the one funnel every caller already goes through. Every registered platform is
-    patched because the phone is chosen before the workflow is, and they touch disjoint singletons.
+    on, and it is the one funnel every caller already goes through. A host leaves `platforms` out
+    and patches every registered platform, because its phone is chosen before the workflow is, and
+    the platforms touch disjoint singletons. A phone session names exactly the platforms its browser
+    reads, none for a platform without catalogues.
     TikTok is looked up across its known package variants -- a phone carrying the `trill` or
     `aweme` build has TikTok installed even though the canonical package is absent.
 
     Reading a version is best-effort: a phone that does not answer keeps the baseline, said in the
     log, because failing to read a version must not stop a run from starting. A host that
-    registered no platform, or a platform whose catalogue does not load, is no such case: its
-    `SelectorRegistryError` (or the loader's error) goes up to the connection.
-
-    `platforms_required=False` accepts a registry with no platform: there is nothing to patch.
+    registered no platform, a named platform nobody registered, or a platform whose catalogue does
+    not load, is no such case: its `SelectorRegistryError` (or the loader's error) goes up to the
+    connection.
     """
     from taktik.core.clone.packages.package_map import get_package_variants
     from taktik.core.shared.device.app_inspection import get_installed_app_version
 
     applied: Dict[str, int] = {}
-    for platform in _platforms_to_patch(platforms_required):
+    for platform in registered_platforms() if platforms is None else platforms:
         platform_selectors(platform)  # loaded outside the best-effort: a catalogue that fails says it
         try:
             for package in get_package_variants(platform):
@@ -232,16 +233,6 @@ def apply_overrides_for_device(device_id: str, *, platforms_required: bool = Tru
         except Exception as exc:
             logger.warning(f"[Compat] Could not apply {platform} overrides for {device_id}, baseline kept: {exc}")
     return applied
-
-
-def _platforms_to_patch(platforms_required: bool) -> tuple[str, ...]:
-    try:
-        return registered_platforms()
-    except PlatformNotRegistered:
-        if platforms_required:
-            raise
-        logger.debug("[Compat] No selector catalogue registered, nothing to patch")
-        return ()
 
 
 def apply_version_overrides(
