@@ -48,8 +48,8 @@ class Capture:
             "cleanup": None,
             "source_sha256": source_hashes(app.sources + SHARED_SOURCES),
         }
-        self._read = phone.read
-        phone.read = self.read
+        self._read, self._foreground_app = phone.read, phone.foreground_app
+        phone.read, phone.foreground_app = self.read, self.foreground_app
 
     def read(self, what):
         value = self._read(what)
@@ -58,13 +58,19 @@ class Capture:
             name = f"read-{len(self.record['reads']):05}-{what}.xml"
             (self.output / name).write_text(value, encoding="utf-8")
             entry["file"] = name
-        elif what == "app":
-            entry["value"] = asdict(value)
         elif what == "size":
             entry["value"] = value
+        self._record_read(entry)
+        return value
+
+    def foreground_app(self):
+        value = self._foreground_app()
+        self._record_read({"kind": "app", "value": asdict(value)})
+        return value
+
+    def _record_read(self, entry):
         self.record["reads"].append(entry)
         self.save()
-        return value
 
     def save(self):
         (self.output / "result.json").write_text(

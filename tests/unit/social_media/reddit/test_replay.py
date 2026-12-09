@@ -32,7 +32,7 @@ def test_a_capture_is_read_unchanged_at_the_captured_size():
 
 
 def test_the_foreground_app_is_the_captured_launcher_activity():
-    assert Replay().phone.read("app") == ForegroundApp(
+    assert Replay().phone.foreground_app() == ForegroundApp(
         MANIFEST["package"], MANIFEST["activity"]
     )
 
@@ -81,10 +81,10 @@ def test_every_read_reports_the_replayed_screen_size(size):
 def test_a_stop_puts_the_launcher_in_front_and_a_launch_brings_reddit_back():
     replay = Replay()
     replay.phone.command("stop", MANIFEST["package"]).require()
-    assert replay.phone.read("app").package == LAUNCHER
+    assert replay.phone.foreground_app().package == LAUNCHER
     launch = (MANIFEST["package"], MANIFEST["activity"])
     replay.phone.command("launch", launch).require()
-    assert replay.phone.read("app") == ForegroundApp(
+    assert replay.phone.foreground_app() == ForegroundApp(
         MANIFEST["package"], MANIFEST["activity"]
     )
     assert replay.phone.read("hierarchy") == xml("home")

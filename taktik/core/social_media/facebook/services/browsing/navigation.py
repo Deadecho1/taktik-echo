@@ -540,7 +540,7 @@ class Facebook:
             self._resumable = False
 
     def _snapshot(self, *, startup=False):
-        if self.phone.read("app").package != PACKAGE:
+        if self.phone.foreground_app().package != PACKAGE:
             raise FacebookError("Facebook is not foreground.")
         xml, size = self.phone.read("hierarchy"), self.phone.read("size")
         screen = read_screen(xml, size)
@@ -551,7 +551,7 @@ class Facebook:
             and blank_startup(xml, size)
         ):
             screen = replace(screen, kind="startup_pending")
-        if self.phone.read("app").package != PACKAGE:
+        if self.phone.foreground_app().package != PACKAGE:
             raise FacebookError("Facebook lost foreground while reading.")
         return screen
 
