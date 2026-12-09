@@ -56,8 +56,9 @@ imports what it may not:
 - `no-facade-import`: a name is imported from its module (AGENTS.md), not through a package whose
   `__init__.py` only re-exports it (`from taktik.core.social_media.tiktok import TikTokManager`: the owner is
   `...tiktok.manager`). A submodule imported from its package is not one. Neither is a name the package
-  publishes, one it re-exports from its own private modules (`from taktik.core.shared.phone_interaction
-  import Phone`): no-private-module-import closes the module path, so the package is the only one. Ratchet:
+  publishes, one it re-exports from its own private modules, to a file outside it (`from
+  taktik.core.shared.phone_interaction import Phone`): no-private-module-import closes the module path, so
+  the package is the only one. Ratchet:
   `scripts/audits/audit_import_layers_facade_baseline.json` counts them per file, in `taktik` and `bridges`; a
   file above its count is red, each of its facade imports named by its line and the module to import from.
   Blind spots, said: `import package` then `package.Name`; a module that is not a package re-exporting a name;
@@ -421,24 +422,25 @@ def deep_relative_counts(modules: Mapping[str, SourceModule]) -> dict[str, int]:
     return counts
 
 
-def publishes(package: SourceModule, name: str) -> bool:
-    """Is the package the public path of a name: does it re-export it from one of its own private modules?"""
+def publishes(package: SourceModule, name: str, importer: str) -> bool:
+    """Is the package the importer's public path to a name: does it re-export it from one of its own private
+    modules, to an importer outside it? Inside, the private module is open, so it is the path."""
     owner = package.reexports.get(name)
-    return owner is not None and private_home(owner) == package.name
+    return owner is not None and private_home(owner) == package.name and not is_inside(importer, package.name)
 
 
 def facade_imports(modules: Mapping[str, SourceModule]) -> dict[str, list[FacadeImport]]:
     """`no-facade-import`: per file of `taktik` and `bridges`, each name it imports from a package of the
-    tree that does not own it but re-exports it, unless the package publishes it. The owner is followed
-    through chained facades, up to the package that publishes the name."""
+    tree that does not own it but re-exports it, unless the package publishes it to that file. The owner is
+    followed through chained facades, up to the package that publishes the name to that file."""
     by_name = {module.name: module for module in modules.values()}
     exists = importable_names(modules).__contains__
 
-    def owner_of(package: str, name: str) -> str:
+    def owner_of(package: str, name: str, importer: str) -> str:
         seen = {package}
         owner = by_name[package].reexports[name]
-        while (owner in by_name and name in by_name[owner].reexports and not publishes(by_name[owner], name)
-               and owner not in seen):
+        while (owner in by_name and name in by_name[owner].reexports
+               and not publishes(by_name[owner], name, importer) and owner not in seen):
             seen.add(owner)
             owner = by_name[owner].reexports[name]
         return owner
@@ -453,9 +455,10 @@ def facade_imports(modules: Mapping[str, SourceModule]) -> dict[str, list[Facade
                 if facade is None or not facade.reexports:
                     continue
                 for name in statement.names:
-                    if name in facade.reexports and not publishes(facade, name) and not exists(f"{package}.{name}"):
+                    if (name in facade.reexports and not publishes(facade, name, module.name)
+                            and not exists(f"{package}.{name}")):
                         found.setdefault(path, []).append(
-                            FacadeImport(statement.line, name, package, owner_of(package, name)))
+                            FacadeImport(statement.line, name, package, owner_of(package, name, module.name)))
     return found
 
 

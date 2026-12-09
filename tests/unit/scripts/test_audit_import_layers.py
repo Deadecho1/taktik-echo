@@ -122,6 +122,12 @@ def test_a_name_its_package_publishes_from_a_private_module_is_not_a_facade_impo
     assert _facade_hits(source) == []
 
 
+def test_a_module_inside_the_package_imports_a_published_name_from_its_private_module():
+    hits = _facade_hits("from taktik.core.shared.phone_interaction import Phone\n",
+                        path="taktik/core/shared/phone_interaction/fake.py")
+    assert [(hit.name, hit.owner) for hit in hits] == [("Phone", "taktik.core.shared.phone_interaction._session")]
+
+
 def test_a_facade_import_names_the_package_that_publishes_the_name():
     outer = "taktik/core/shared/fake_outer/__init__.py"
     modules = {
