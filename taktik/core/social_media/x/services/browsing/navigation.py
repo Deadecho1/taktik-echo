@@ -2408,8 +2408,7 @@ class X:
         if screen.kind in {"profile", "detail", "media"} and not has_home_tab:
             return self._leave_inspection(screen)
         if screen.kind in {"profile", "detail", "explore", "search_results"}:
-            self._tap(screen, "Home")
-            return self._wait_for(lambda s: s.kind == "home", "Home navigation")
+            return self._tap_home(screen)
         if screen.kind == "search_input":
             return self._leave_search_input()
         raise XError(f"Cannot recover an unrecognized X screen: {screen.reason}.")
@@ -2417,6 +2416,10 @@ class X:
     def _expand_home(self, screen):
         self._gesture(screen, "down")
         return self._wait_for(lambda s: s.kind == "home", "Home expansion")
+
+    def _tap_home(self, screen):
+        self._tap(screen, "Home")
+        return self._wait_for(lambda s: s.kind == "home", "Home navigation")
 
     def _dismiss_drawer(self, screen):
         self._verify_account(screen)
