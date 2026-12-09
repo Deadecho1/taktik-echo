@@ -34,7 +34,7 @@ A new session builds a new guard, which checks again from the start.
 Use case flow: the device-run driver (`scripts/eval/reddit_validation.py`, see [Device runs](#device-runs)) passes its account lock paths and the shared reservation check of `scripts/lab/controller_reservations.py` to `capture_session`, which takes the account locks and the device lock, runs the reservation check, connects one `Phone` with a deadline, and checks the build before it hands over the session.
 The driver does not take those locks itself, because a second take of the same lock in one process is refused.
 Each `snapshot(label)` checks the build again, then stores the hierarchy and the screenshot and records the label, the screen size and the build.
-The record also names the Git revision and the hash of every Python file under `taktik/core/social_media/reddit` and `taktik/core/shared`, of `scripts/lab/reddit_capture.py`, `scripts/eval/reddit_validation.py`, `scripts/lab/pinned_capture.py` and `scripts/lab/controller_reservations.py`, and ends with the checked cleanup result.
+The record also names the Git revision and the hash of every Python file under `taktik/core/social_media/reddit` and `taktik/core/shared`, of `scripts/lab/reddit_capture.py`, `scripts/eval/reddit_validation.py`, `scripts/eval/device_run.py`, `scripts/lab/pinned_capture.py` and `scripts/lab/controller_reservations.py`, and ends with the checked cleanup result.
 A refused build, an interruption or a failed cleanup is recorded, and the locks are released only after cleanup.
 
 Raw captures and screenshots stay in ignored local storage under `tests/smoke/`, because this repository is public.
@@ -55,6 +55,8 @@ Use case flow, for the foundation run of milestone 1:
 7. After the session, it checks that the cleanup succeeded, that the phone has its own keyboard back and that the locks are free, and writes `run.json`.
 
 Every step is logged in `run.json` with its outcome, its detail and a screenshot `step-<n>-<name>.png`.
+A step's operation returns the detail the log keeps, and `expect(condition, message, **detail)` raises `StepFailed` with the detail of a failure.
+That step log and the keyboard check live in `scripts/eval/device_run.py`, which the guard run `scripts/eval/guard_validation.py` shares.
 A workflow that enters text starts with `select_keyboard(run)`, which selects Taktik Keyboard as its first step, and the session's cleanup gives the phone its own keyboard back.
 The first failure ends the run, and `run.json` and the capture record both name it.
 The log names no account and holds no post text; the screenshots and hierarchies next to it show real posts and stay in ignored local storage.

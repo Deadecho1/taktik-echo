@@ -7,14 +7,12 @@
   [![GitHub forks](https://img.shields.io/github/forks/masterFuf/taktik-bot?style=social)](https://github.com/masterFuf/taktik-bot/network/members)
   [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
   [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-  [![Discord](https://img.shields.io/badge/Discord-Rejoindre-7289da?logo=discord&logoColor=white)](https://discord.com/invite/6tTBRTMhBj)
 
   <br/>
 
   <a href="https://taktik-bot.com/">Site web</a> •
   <a href="https://taktik-bot.com/fr/docs">Documentation</a> •
   <a href="https://www.youtube.com/@taktik-bot">YouTube</a> •
-  <a href="https://discord.com/invite/6tTBRTMhBj">Discord</a> •
   <a href="./README.md">English</a>
 </div>
 
@@ -258,7 +256,6 @@ question. Les pull requests extérieures ne sont pas acceptées pour l'instant. 
 
 ## Communauté et support
 
-- **[Discord](https://discord.com/invite/6tTBRTMhBj)** : aide et astuces
 - **[GitHub Issues](https://github.com/masterFuf/taktik-bot/issues)** : bugs et demandes
 - **[Contact](https://taktik-bot.com/fr/contact)** : demandes commerciales
 

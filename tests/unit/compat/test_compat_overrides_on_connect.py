@@ -68,19 +68,32 @@ def test_a_failure_to_read_never_stops_a_run(monkeypatch):
     assert compat_setup.apply_overrides_for_device("serial-1") == {}
 
 
-def test_connect_patches_once_per_device(monkeypatch):
+@pytest.fixture
+def patches(monkeypatch):
+    """Every catalogue patch a connection asks for, as (serial, selector platforms)."""
     calls = []
     monkeypatch.setattr(
         manager_module.DeviceManager,
         "_apply_selector_overrides",
-        staticmethod(lambda device_id, platforms_required: calls.append(device_id)),
+        staticmethod(lambda device_id, selector_platforms: calls.append((device_id, selector_platforms))),
     )
     monkeypatch.setattr(manager_module.u2, "connect", lambda device_id: object())
+    return calls
 
+
+def test_connect_patches_once_per_device(patches):
     manager = manager_module.DeviceManager()
     assert manager.connect("serial-1", verify_atx=False)
     assert manager.connect("serial-1", verify_atx=False)
-    assert calls == ["serial-1"]
+    assert patches == [("serial-1", None)]
 
     assert manager.connect("serial-2", verify_atx=False)
-    assert calls == ["serial-1", "serial-2"]
+    assert patches == [("serial-1", None), ("serial-2", None)]
+
+
+def test_connect_patches_again_for_other_selector_platforms(patches):
+    manager = manager_module.DeviceManager()
+    assert manager.connect("serial-1", verify_atx=False, selector_platforms=("instagram",))
+    assert manager.connect("serial-1", verify_atx=False, selector_platforms=("instagram",))
+    assert manager.connect("serial-1", verify_atx=False, selector_platforms=("tiktok",))
+    assert patches == [("serial-1", ("instagram",)), ("serial-1", ("tiktok",))]

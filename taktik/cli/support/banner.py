@@ -87,8 +87,7 @@ def display_banner():
     # Add links
     banner_content += "[blue]🌐 Website:[/blue] [link=https://taktik-bot.com/]taktik-bot.com[/link]\n"
     banner_content += "[blue]📚 Documentation:[/blue] [link=https://taktik-bot.com/en/docs]taktik-bot.com/en/docs[/link]\n"
-    banner_content += "[blue]💻 GitHub:[/blue] [link=https://github.com/masterFuf/taktik-bot]github.com/masterFuf/taktik-bot[/link]\n"
-    banner_content += "[blue]💬 Discord:[/blue] [link=https://discord.com/invite/6tTBRTMhBj]discord.gg/6tTBRTMhBj[/link]"
+    banner_content += "[blue]💻 GitHub:[/blue] [link=https://github.com/masterFuf/taktik-bot]github.com/masterFuf/taktik-bot[/link]"
     
     console.print(Panel.fit(
         banner_content,

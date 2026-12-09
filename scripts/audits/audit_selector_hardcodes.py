@@ -22,7 +22,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
 
-
 ROOT = Path(__file__).resolve().parents[2]
 SCAN_ROOTS = (
     ROOT / "taktik" / "core" / "social_media" / "instagram",
@@ -182,10 +181,6 @@ READER_DEBT: dict[str, dict[str, tuple[str, ...]]] = {
             '//*[@package="',
             './/*[@text="',
             ':id/view_pager_layout_wrapper"]/*[@resource-id="',
-            '//*[@text="Sponsored" or @text="Shop now" or @text="TikTok Shop"]',
-            '//*[starts-with(@content-desc, "Watch LIVE") or contains(@text, "Tap to watch LIVE")]',
-            '//*[@text="People you may know" or @text="Suggested accounts"]',
-            '//*[contains(@resource-id, ":id/rdt")][@text="Personnes que tu pourrais connaître"]',
             '[@content-desc!=""]',
             '[@text!=""]',
         ),

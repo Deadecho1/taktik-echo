@@ -498,6 +498,9 @@ STRINGS: Dict[str, List[str]] = {
         "//*[contains(@resource-id, \":id/bjl\")][@text=\"Not interested\"]",
         "//android.widget.Button[@text=\"Not interested\"]",
     ],
+    "popup.suggestion_page_indicator": [
+        "//*[@text=\"People you may know\" or @text=\"Suggested accounts\"]",
+    ],
     # Le dialogue de mise a jour n'a pas ete capture en anglais.
     "popup.update_prompt_dismiss_words": [],
     "popup.update_prompt_title_words": [],
@@ -1186,12 +1189,17 @@ STRINGS: Dict[str, List[str]] = {
     # de certaines pubs.
     "video_state.ad_label": [
         "//*[@text=\"Ad\" or starts-with(@content-desc, \"Sound: Promoted Music\")]",
+        # A "Shop now" button also sits on organic product videos (see `subscribe_button`).
+        "//*[@text=\"Sponsored\" or @text=\"Shop now\"][not(self::android.widget.Button)]",
     ],
     "video_state.like_button_unliked": [
         "//*[@content-desc=\"Like video\"]",
         "//*[@resource-id=\"com.zhiliaoapp.musically:id/f57\"][contains(@content-desc, \"Like video\")]",
         "//*[@resource-id=\"com.ss.android.ugc.trill:id/f57\"][contains(@content-desc, \"Like video\")]",
         "//*[@resource-id=\"com.ss.android.ugc.aweme:id/f57\"][contains(@content-desc, \"Like video\")]",
+    ],
+    "video_state.live_preview": [
+        "//*[starts-with(@content-desc, \"Watch LIVE\") or contains(@text, \"Tap to watch LIVE\")]",
     ],
     "video_state.subscribe_button": [
         "//android.widget.Button[contains(@text, \"Subscribe\")]",

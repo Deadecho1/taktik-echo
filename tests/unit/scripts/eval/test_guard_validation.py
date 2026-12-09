@@ -173,6 +173,19 @@ def test_the_observed_post_is_found_again_past_where_recovery_lands(sample, tmp_
     )
 
 
+def test_a_feed_without_an_unliked_post_fails_and_logs_the_posts_passed_over(
+    sample, tmp_path
+):
+    guard_run = run(sample(liked=set(FEED)), tmp_path)
+    assert guard_run.failure == "StepFailed: No unliked post within 8 posts."
+    observe = guard_run.steps[1]
+    assert observe["status"] == "failed"
+    assert observe["passed_over"] == [
+        {"post": post_key(observation_of(post)), "liked": True} for post in FEED
+    ]
+    assert observe["screenshot"] == "step-02-observe.png"
+
+
 def test_a_guard_that_refuses_an_earlier_occurrence_fails_the_run(sample, tmp_path):
     class OccurrenceGuard(sample):
         def _same_post(self, view, observation, *, expanded):
@@ -203,7 +216,7 @@ def test_a_discarded_decision_that_ends_browsing_fails_the_run(sample, tmp_path)
 
     guard_run = run(Invalidating(), tmp_path)
     assert guard_run.outcome == "failed"
-    assert guard_run.failure == "Unexpected: The discarded decision ended browsing."
+    assert guard_run.failure == "StepFailed: The discarded decision ended browsing."
 
 
 def test_a_like_that_cannot_be_restored_is_reported_as_left_in_place(sample, tmp_path):

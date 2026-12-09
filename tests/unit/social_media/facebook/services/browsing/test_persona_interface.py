@@ -16,12 +16,18 @@ def replay(monkeypatch):
 
 def test_connect_validates_workflows_before_reaching_the_device(monkeypatch):
     connected = []
-    monkeypatch.setattr(Phone, "connect", lambda serial: connected.append(serial))
+    monkeypatch.setattr(
+        Phone,
+        "connect",
+        lambda serial, selector_platforms: connected.append(
+            (serial, selector_platforms)
+        ),
+    )
     with pytest.raises(ValueError, match="Home, search and Reels"):
         FacebookBrowser.connect("serial", ["for_you"])
     assert not connected
     browser = FacebookBrowser.connect("serial", ["home", "search"])
-    assert connected == ["serial"]
+    assert connected == [("serial", ())]
     assert browser.enabled == {"home", "search"}
 
 

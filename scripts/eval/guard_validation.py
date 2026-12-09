@@ -16,28 +16,19 @@ from hashlib import sha256
 from importlib import import_module
 from pathlib import Path
 
+from scripts.eval.device_run import (
+    SESSION_ENDED,
+    DeviceRun,
+    StepFailed,
+    default_keyboard,
+    expect,
+    keyboard_restored,
+)
 from taktik.core.shared.browsing import PlatformError
 from taktik.core.shared.input import taktik_keyboard as keyboard
-from taktik.core.shared.phone_interaction import (
-    InteractionCancelled,
-    Phone,
-    SessionExpired,
-    Status,
-)
+from taktik.core.shared.phone_interaction import Phone, Status
 from taktik.core.shared.phone_interaction.host import device_details
 from taktik.core.shared.phone_interaction.locks import device_lock
-
-# Neither is an Exception, and after one of them every further phone read raises it again.
-SESSION_ENDED = (InteractionCancelled, SessionExpired)
-
-
-class Unexpected(AssertionError):
-    """The device did something the guard contract does not allow."""
-
-
-def expect(condition, message):
-    if not condition:
-        raise Unexpected(message)
 
 
 @dataclass(frozen=True)
@@ -79,36 +70,36 @@ def post_key(observation):
     return sha256(observation.source_key.encode()).hexdigest()[:12]
 
 
-class GuardRun:
-    """One pass over the guard contract on a started phone session."""
+class GuardRun(DeviceRun):
+    """One pass over the guard contract on a started phone session.
+
+    Each step settles on the posts that later steps act on: the observed, selected and liked post.
+    """
 
     def __init__(self, browser, phone, platform, output, *, candidates=8, seek=4):
+        super().__init__(phone, output, [])
         self.browser = browser
-        self.phone = phone
         self.platform = platform
-        self.output = Path(output)
         self.candidates = candidates
         self.seek = seek
-        self.steps = []
         self.like_may_remain = False
         self.earlier_decision_accepted = False
         self.failure = None
-        self._detail = {}
-        self._began = time.monotonic()
+        self.observed_post = self.selected_post = self.liked_post = None
 
     def run(self, account, workflow, target="", **start_options):
         try:
-            self._step(
+            self.step(
                 "start",
                 lambda: self.browser.start(account, workflow, target, **start_options),
             )
-            source = self._step("observe", self._unliked_post)
-            current = self._step("new_occurrence", lambda: self._recovered(source))
-            liked = self._step("earlier_decision", lambda: self._like(source, current))
-            self._step("restore", lambda: self._restore(liked))
-            successor = self._step("advance", lambda: self._successor(liked))
-            self._step("another_post", lambda: self._discarded(liked, successor))
-            self._step("current_decision", self._skip_current)
+            self.step("observe", self._observe)
+            self.step("new_occurrence", self._find_observed_again)
+            self.step("earlier_decision", self._like_through_earlier_decision)
+            self.step("restore", self._restore)
+            self.step("advance", self._advance)
+            self.step("another_post", self._discard_stale_decision)
+            self.step("current_decision", self._skip_current)
         except BaseException as error:  # noqa: BLE001 - the run log must name any stop
             self.failure = f"{type(error).__name__}: {error}"
             self._keep_failure_screen()
@@ -126,75 +117,56 @@ class GuardRun:
         except (Exception, *SESSION_ENDED):  # noqa: BLE001 - diagnosis only
             return
 
-    def _step(self, name, operation):
-        entry = {"step": name, "elapsed": round(time.monotonic() - self._began, 1)}
-        self.steps.append(entry)
-        try:
-            self._detail = {}
-            result = operation()
-            entry.update(self._detail, status="passed")
-            return result
-        except BaseException as error:
-            entry.update(
-                self._detail, status="failed", error=f"{type(error).__name__}: {error}"
-            )
-            raise
-        finally:
-            entry["screenshot"] = self._screenshot(len(self.steps), name)
-
-    def _screenshot(self, number, name):
-        filename = f"{number:02}-{name}.png"
-        try:
-            self.phone.read("screenshot").save(self.output / filename)
-        except (Exception, *SESSION_ENDED) as error:  # noqa: BLE001 - never hides the step
-            return f"unavailable: {type(error).__name__}"
-        return filename
+    def _observe(self):
+        self.observed_post, passed_over = self._unliked_post()
+        return {
+            "post": post_key(self.observed_post),
+            "liked": False,
+            "passed_over": passed_over,
+        }
 
     def _unliked_post(self):
+        """The first post whose Like is readable and off, and the posts passed over on the way."""
         passed_over = []
         for _ in range(self.candidates):
             observation = self.browser.observe()
             liked = self.platform.liked(observation)
             if liked is False:
-                self._detail = {
-                    "post": post_key(observation),
-                    "liked": False,
-                    "passed_over": passed_over,
-                }
-                return observation
+                return observation, passed_over
             passed_over.append({"post": post_key(observation), "liked": liked})
-            self._detail = {"passed_over": passed_over}
             self.browser.advance()
-        raise Unexpected(f"No unliked post within {self.candidates} posts.")
+        raise StepFailed(
+            f"No unliked post within {self.candidates} posts.",
+            passed_over=passed_over,
+        )
 
-    def _recovered(self, source):
+    def _find_observed_again(self):
         """Recover, then look for the post observed before recovery in the new occurrence."""
+        observed = self.observed_post
         self.browser.recover()
         current = self.browser.observe()
-        expect(current.identity != source.identity, "Recovery kept the occurrence.")
+        expect(current.identity != observed.identity, "Recovery kept the occurrence.")
         advances = 0
-        while current.source_key != source.source_key and advances < self.seek:
+        while current.source_key != observed.source_key and advances < self.seek:
             self.browser.advance()
             current = self.browser.observe()
             advances += 1
-        self._detail = {
+        self.selected_post = current
+        return {
             "post": post_key(current),
-            "same_content": current.source_key == source.source_key,
+            "same_content": current.source_key == observed.source_key,
             "advances_after_recovery": advances,
         }
-        return current
 
-    def _like(self, source, current):
+    def _like_through_earlier_decision(self):
         """Like through the decision made before recovery, when its post is still selected."""
-        accepted = current.source_key == source.source_key
+        accepted = self.selected_post.source_key == self.observed_post.source_key
         if accepted:
-            target, outcome = source, "accepted: the same post is selected"
+            target, outcome = self.observed_post, "accepted: the same post is selected"
         else:
-            self._expect_discarded(source, current)
-            target, outcome = (
-                self._unliked_post(),
-                "discarded: another post is selected",
-            )
+            self._expect_discarded(self.observed_post, self.selected_post)
+            target, _ = self._unliked_post()
+            outcome = "discarded: another post is selected"
         # Set first: an uncertain outcome raises after the tap may have landed.
         self.like_may_remain = True
         result = self.browser.act("like", target)
@@ -203,30 +175,33 @@ class GuardRun:
         expect(after.source_key == target.source_key, "The Like changed the post.")
         expect(self.platform.liked(after) is True, "The Like is not shown.")
         self.earlier_decision_accepted = accepted
-        self._detail = {"post": post_key(target), "earlier_decision": outcome}
-        return target
+        self.liked_post = target
+        return {"post": post_key(target), "earlier_decision": outcome}
 
-    def _restore(self, liked):
+    def _restore(self):
+        liked = self.liked_post
         self.platform.unlike(self.browser, liked)
         after = self.browser.observe()
         expect(after.source_key == liked.source_key, "Restoring changed the post.")
         expect(self.platform.liked(after) is False, "The Like is still shown.")
         self.like_may_remain = False
-        self._detail = {"post": post_key(liked), "liked": False}
+        return {"post": post_key(liked), "liked": False}
 
-    def _successor(self, previous):
+    def _advance(self):
         self.browser.advance()
-        successor = self.browser.observe()
+        self.selected_post = self.browser.observe()
         expect(
-            successor.source_key != previous.source_key,
+            self.selected_post.source_key != self.liked_post.source_key,
             "Advancing kept the same post.",
         )
-        self._detail = {"post": post_key(successor)}
-        return successor
+        return {"post": post_key(self.selected_post)}
 
-    def _discarded(self, stale, current):
-        self._expect_discarded(stale, current)
-        self._detail = {"decided_on": post_key(stale), "selected": post_key(current)}
+    def _discard_stale_decision(self):
+        self._expect_discarded(self.liked_post, self.selected_post)
+        return {
+            "decided_on": post_key(self.liked_post),
+            "selected": post_key(self.selected_post),
+        }
 
     def _expect_discarded(self, stale, current):
         before = self.platform.liked(current)
@@ -237,7 +212,7 @@ class GuardRun:
             expected = str(self.browser._post_changed_error())
             expect(str(error) == expected, f"Refused for another reason: {error}")
         else:
-            raise Unexpected("A decision about another post was performed.")
+            raise StepFailed("A decision about another post was performed.")
         # The guard refused before any input, so nothing new can be in place.
         self.like_may_remain = may_remain
         expect(self.browser.browsing_valid, "The discarded decision ended browsing.")
@@ -248,13 +223,7 @@ class GuardRun:
     def _skip_current(self):
         observation = self.browser.observe()
         self.browser.act("skip", observation)
-        self._detail = {"post": post_key(observation)}
-
-
-def default_keyboard(serial):
-    return keyboard.run_adb_shell(
-        serial, ["settings", "get", "secure", "default_input_method"]
-    ).strip()
+        return {"post": post_key(observation)}
 
 
 @contextmanager
@@ -266,11 +235,6 @@ def taktik_keyboard(serial):
         yield
     finally:
         keyboard.restore_original_keyboard(serial)
-
-
-def keyboard_restored(initial, final):
-    expected = keyboard.GBOARD_IME if initial in keyboard.ADB_IMES else initial
-    return final == expected
 
 
 def browser_class(platform):
