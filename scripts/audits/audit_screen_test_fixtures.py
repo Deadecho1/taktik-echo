@@ -239,7 +239,9 @@ MINIMAL_TREES: dict[str, tuple[int, str]] = {
     "tests/unit/social_media/tiktok/workflows/automation/for_you/test_feed_turn_reads_one_photo.py":
         (3, "how many photos a feed turn takes."),
     "tests/unit/social_media/youtube/workflows/account/test_youtube_account_workflow.py":
-        (1, "an empty hierarchy: the account flow never reads it."),
+        (1,
+         ("an empty hierarchy: the account flow never reads YouTube's own screen, only that the "
+          "captured permission prompt went.")),
     "tests/unit/social_media/test_ui_language_hardening.py":
         (2, "apostrophe folding of the selectors, on one row."),
     "tests/unit/shared/phone_interaction/test_accessibility.py":

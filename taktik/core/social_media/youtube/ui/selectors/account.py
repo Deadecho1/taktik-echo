@@ -7,7 +7,6 @@ from typing import Literal, NamedTuple
 
 from taktik.core.social_media.youtube.ui.selectors.upload import YOUTUBE_PACKAGE
 
-
 YOUTUBE_HOME_ACTIVITY = (
     "com.google.android.youtube/"
     ".app.honeycomb.Shell$HomeActivity"
@@ -27,10 +26,6 @@ class AccountSelectors:
 
     launch_popup_close: tuple[UiSelector, ...] = field(
         default_factory=lambda: (
-            UiSelector(
-                "resourceId",
-                "com.android.permissioncontroller:id/permission_deny_button",
-            ),
             UiSelector(
                 "resourceId",
                 f"{YOUTUBE_PACKAGE}:id/custom_confirm_dialog_cancel_button",

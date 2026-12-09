@@ -1,8 +1,17 @@
+import time
 from types import SimpleNamespace
 from typing import ClassVar
 
 import pytest
 from uiautomator2.abstract import ShellResponse
+from unit.shared.device.permission_prompts import (
+    CAPTURED_DENY,
+    CAPTURED_OWNER,
+    CAPTURED_PROMPT,
+    FIRST_ASK_DENY,
+    PromptOverAppPhone,
+    prompt_variant,
+)
 from unit.shared.device.window_displays import (
     DISPLAY_0,
     HEADER,
@@ -10,7 +19,7 @@ from unit.shared.device.window_displays import (
     WindowDisplaysPhone,
 )
 
-from taktik.core.shared.device import app_inspection
+from taktik.core.shared.device import app_inspection, permissions, snapshot
 from taktik.core.social_media.youtube.workflows.account.account_workflow import (
     YouTubeAccountWorkflow,
 )
@@ -29,6 +38,13 @@ SHADE_OVER_YOUTUBE = (
     + DISPLAY_0
     + """  mCurrentFocus=Window{71a2c0 u0 NotificationShade}
   mFocusedApp=ActivityRecord{125749387 u0 com.google.android.youtube/com.google.android.apps.youtube.app.watchwhile.MainActivity t118}
+"""
+)
+NOTIFICATION_PROMPT_OVER_YOUTUBE = (
+    HEADER
+    + DISPLAY_0
+    + """  mCurrentFocus=Window{8e3b51f u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+  mFocusedApp=ActivityRecord{230887113 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t118}
 """
 )
 YOUTUBE_ON_SECONDARY_DISPLAY = (
@@ -89,6 +105,28 @@ class FakeDevice(WindowDisplaysPhone):
     def __call__(self, *args, **kwargs):
         self.query_calls.append((args, kwargs))
         return FakeElement(False)
+
+
+class NotificationPromptPhone(PromptOverAppPhone, FakeDevice):
+    """Opens YouTube behind Android's permission prompt; "Don't allow" closes it."""
+
+    def __init__(self, prompt=CAPTURED_PROMPT, *, stuck=False):
+        FakeDevice.__init__(self, NOTIFICATION_PROMPT_OVER_YOUTUBE)
+        PromptOverAppPhone.__init__(self, prompt, FakeDevice.dump_hierarchy(self), stuck=stuck)
+
+    def on_prompt_closed(self):
+        self.dump = YOUTUBE_FOCUSED
+
+
+@pytest.fixture
+def instant_clock(monkeypatch):
+    """Answers the shared prompt step's reading pause and screen waits without real waiting."""
+    clock = SimpleNamespace(now=0.0, perf_counter=time.perf_counter)
+    clock.monotonic = lambda: clock.now
+    clock.sleep = lambda seconds: setattr(clock, "now", clock.now + seconds)
+    monkeypatch.setattr(permissions, "time", clock)
+    monkeypatch.setattr(snapshot, "time", clock)
+    return clock
 
 
 class FakeNotifier:
@@ -232,4 +270,36 @@ def test_youtube_on_another_display_is_not_open_after_six_one_second_reads():
     assert result["success"] is False
     assert result["error_type"] == "launch_failed"
     assert result["message"].startswith("YouTube did not open")
+    assert sleeps.count(1) == 6
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        CAPTURED_PROMPT,
+        prompt_variant(deny=FIRST_ASK_DENY),
+        prompt_variant(owner="com.google.android.permissioncontroller", deny=FIRST_ASK_DENY),
+    ],
+    ids=["captured", "first_ask", "google_first_ask"],
+)
+def test_youtube_opens_after_declining_the_notification_prompt_in_front_of_it(
+    prompt, instant_clock
+):
+    device = NotificationPromptPhone(prompt)
+
+    result, sleeps = _login(device)
+
+    assert result["success"] is True
+    assert len(device.tapped) == 1 and ":id/permission_deny" in device.tapped[0]
+    assert sleeps.count(1) == 1
+
+
+def test_youtube_is_not_open_while_the_notification_prompt_stays_in_front(instant_clock):
+    device = NotificationPromptPhone(stuck=True)
+
+    result, sleeps = _login(device)
+
+    assert result["error_type"] == "launch_failed"
+    assert result["message"].startswith("YouTube did not open")
+    assert device.tapped == [f"{CAPTURED_OWNER}:id/{CAPTURED_DENY}"] * 6
     assert sleeps.count(1) == 6

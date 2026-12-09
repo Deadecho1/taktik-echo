@@ -32,23 +32,28 @@ is_visible = handler.is_visible()
 
 # Camera / microphone prompts, answered "Only this time" and never granted for good:
 outcome = allow_prompts_this_time_only(device)
+
+# Any app's prompt (YouTube's first-launch notifications ask), answered "Don't allow":
+declined = decline_permission_prompt(device)
 """
 
 from __future__ import annotations
 
 import random
 import time
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Callable, Optional, Sequence
 
 from loguru import logger
 
-from taktik.core.shared.ui.selectors.system.permission_prompt import PERMISSION_PROMPT_SELECTORS
+from taktik.core.shared.ui.selectors.system.permission_prompt import (
+    PERMISSION_PROMPT_SELECTORS,
+)
 
 from .facade import as_device_facade
+
 # Reuse the SDK-version helper already present in this package
 from .media_store import get_android_sdk_version
-
 
 # ---------------------------------------------------------------------------
 # Selector tables  (XPath strings)
@@ -251,7 +256,7 @@ def _try_tap(device, selectors: list[str], timeout: float = 3.0) -> bool:
     return False
 
 
-def _wait_for_any(device, selectors: list[str], timeout: float = 5.0) -> Optional[str]:
+def _wait_for_any(device, selectors: list[str], timeout: float = 5.0) -> str | None:
     """Return the first selector that becomes visible within `timeout` seconds, else None."""
     deadline = time.time() + timeout
     while time.time() < deadline:
@@ -291,7 +296,7 @@ class PermissionHandler:
         else:
             self._d = device
         self._device_id = device_id
-        self._sdk: Optional[int] = None  # lazy
+        self._sdk: int | None = None  # lazy
 
     # ------------------------------------------------------------------
     # Properties
@@ -470,7 +475,7 @@ def allow_prompts_this_time_only(
     choice_wait_s: float = 1.5,
     settle_s: float = 3.0,
     unless_on_screen: Sequence[str] = (),
-    log: Optional[Callable[[str, str], None]] = None,
+    log: Callable[[str, str], None] | None = None,
 ) -> OneTimeAnswer:
     """Answer Android permission prompts "Only this time", one after the other.
 
@@ -512,6 +517,45 @@ def allow_prompts_this_time_only(
     if still is not None:
         return OneTimeAnswer(answered, TOO_MANY_PROMPTS, prompt_question(still))
     return OneTimeAnswer(answered, "", question)
+
+
+# ---------------------------------------------------------------------------
+# "Don't allow": the refusal, for any app
+# ---------------------------------------------------------------------------
+
+
+def decline_permission_prompt(
+    device,
+    *,
+    wait_s: float = 1.0,
+    settle_s: float = 2.0,
+    log: Callable[[str, str], None] | None = None,
+) -> bool:
+    """Answer the Android permission prompt on screen "Don't allow", whichever app asked.
+
+    True once "Don't allow" was tapped, after the prompt closed or another question replaced it
+    (at most `settle_s`). False, touching nothing, when no prompt shows within `wait_s`.
+    `device`: a device facade, or a uiautomator2 device (wrapped in the shared facade).
+    """
+    facade = as_device_facade(device)
+    say = log or _log_to_logger
+    sel = PERMISSION_PROMPT_SELECTORS
+    photo = facade.wait_for_snapshot(lambda p: p.exists(sel.deny), wait_s)
+    if photo is None:
+        return False
+    question = prompt_question(photo)
+    button = photo.first(sel.deny)
+    pause_to_read_prompt()
+    if button is None or not button.bounds or not facade.human_tap(button.bounds):
+        say("warning", f"Permission prompt could not be declined: {question}")
+        return False
+    say("info", f"Permission prompt declined: {question}")
+    facade.invalidate_snapshot()
+    facade.wait_for_snapshot(
+        lambda p: not p.exists(sel.prompt) or prompt_question(p) != question,
+        settle_s,
+    )
+    return True
 
 
 def prompt_question(photo) -> str:
