@@ -4,7 +4,8 @@ This guide states what the Reddit platform supports today and how its evidence i
 The [Reddit plan](reddit-plan.md) is the specification, and the [Reddit checklist](reddit-checklist.md) holds the state of each acceptance item.
 
 Milestone 1 (foundation) is in place: the pinned build, its version guard, the app catalog entry, the capture script, the device-run driver, the fixtures and their replay.
-No Reddit workflow or action is supported yet; Home, Search and Subreddit browsing come with milestones 2 to 5.
+Milestone 2 adds read-only browsing of the Home feed: the `home` workflow with the actions `skip` and `watch`.
+Search, Subreddit browsing, inspection and engagement come with milestones 3 to 5.
 
 ## Pinned build
 
@@ -27,6 +28,31 @@ The app catalog entry `reddit` in `taktik/core/shared/device/apps.py` launches t
 Another version name, another version code or a missing app raises `RedditError` with the required build.
 After one failed or interrupted check, every later check of that guard raises "Reddit version verification was lost; close the session.", even when the pinned build is back.
 A new session builds a new guard, which checks again from the start.
+
+## Home browsing
+
+`RedditBrowser` (`taktik/core/social_media/reddit/services/browsing/browser.py`) is the `PlatformBrowser` named `reddit`, and `Reddit` (`navigation.py`, next to it) is its navigator.
+Its only workflow is `home`, and its only actions are `skip` and `watch`, which send no input: Home is read-only.
+Any other workflow is refused with "Reddit supports Home only.", and any other action is unsupported before the screen is read.
+
+Use case flow, for one Home session:
+
+1. `start(account, "home")` checks the build, brings Reddit to the front through its catalog entry when it is not, and leaves a community menu, a full-screen post or another tab with one Back or the bottom navigation.
+   Bars hidden by an earlier scroll are brought back with a downward flick, up to three times.
+2. It taps You, reads `u/<name>` on the own profile, and refuses another account there with no further input.
+   The account is a username, accepted with or without `u/` and in any case.
+3. It taps Home, leaves the Following tab for For You, and selects the first post that starts on screen.
+4. `observe()` maps the selected post to a `PostObservation`: community, title, body as caption, media type, score, age, comment and repost counts, and the translation mark.
+   A post the reader cannot split clearly into title and body has `post_context["title_split"] = "ambiguous"`.
+5. `advance()` scrolls until the feed shows a recognized post below the one selected before, at most 8 scrolls.
+   It passes promoted posts, interactive app posts, the Suggested communities module, crossposts and anything else it does not recognize, without touching them, and the next observation lists each kind passed once in `post_context["navigation_gaps"]`.
+   A post cut at the bottom of the screen gets one more scroll, so it is read whole.
+6. `recover()` returns to a selected For You post from any screen it can leave with one Back, the bottom navigation or a launch, without reading the account again.
+   A decision made before recovery still applies to the same post after it.
+
+Any failure ends browsing: observe and advance are refused until `recover()` succeeds.
+A recover before a successful start is refused before any input.
+The checklist lists the rules the reader relies on, under [What the reader relies on](reddit-checklist.md#what-the-reader-relies-on).
 
 ## Captures and fixtures
 
@@ -66,13 +92,19 @@ The local configuration is a JSON file under ignored storage, such as `tests/smo
 ```
 
 The driver refuses a configuration without a reservation database, so a run never skips the controller check.
-The foundation run needs no account reference beyond its lock paths; the first workflow that needs one adds it to this file.
+The `home` workflow also needs the account to verify, as an optional `"account": "<username>"` key of the same file; a home run without it is refused before it connects.
+The file holds exactly these keys, so the account never comes from the command line or the log.
 
 Run it from the repository root into a new run folder:
 
 ```sh
 python -m scripts.eval.reddit_validation --config tests/smoke/reddit-plan/reddit-validation.json --output tests/smoke/reddit-plan/1-foundation/run-05
+python -m scripts.eval.reddit_validation --config tests/smoke/reddit-plan/reddit-validation.json --workflow home --advances 12 --output tests/smoke/reddit-plan/2-home/run-06
 ```
+
+The home run starts on the account, observes, advances `--advances` times (12 by default) with an observation after each, presses the Home key, and recovers.
+It logs each observed post by the first 12 hex digits of a hash of its content key, with its media type and the kinds of items passed before it, and the foreground app after the Home key.
+A start on another account fails the run, and nothing more runs.
 
 ## Screen sizes
 

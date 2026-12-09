@@ -438,117 +438,152 @@ These rules come from the captures and decide what the tests expect.
 
 - Home is the screen that holds `home_screen_surface`; its For You feed is `feed_lazy_column` with the For You tab selected when the tabs show.
 - A post is a `post_unit` with a description of the form `From <community>, Posted <age>, [Translations available, ]<title>[, <body>][, Video | , Image gallery], <score> upvotes, <comments> comments[, Reposted <n> times]`.
-- A post starts on screen when the first node after its description begins below the description's own top, and at or below the top bar when the top bar shows.
-- The selected post is the first recognized post that starts on screen.
+- The viewport is the feed without the top bar, the bottom navigation and the system navigation bar, whichever of them shows.
+- A post starts on screen when its description and the first node after it both begin inside the viewport, the node below the description's own top.
+- Start, observe and recover select the post selected before when it still starts on screen, and otherwise the first recognized post that does.
+- Advance selects the first recognized post below the one selected before, once the feed has moved.
+  When that post shows no `post_footer`, one more scroll brings it to the top of the viewport, so a post is never read cut at the bottom of the screen.
 - A body exists only when the post has `post_preview_text`.
   The description holds at most the first 300 characters of the body, so:
   - a body of exactly 300 characters (UTF-16 units) was cut, and the title is the text before it;
   - otherwise the body is whole, and the title ends at the one `, ` followed by a capital letter, or at the only `, `;
   - otherwise the split is unclear: the title ends at the first `, `, and `post_context["title_split"]` is `ambiguous`.
+- A post without `post_preview_text` has no body only when something is drawn below its header and title, that is more than two nodes follow its description.
+  Otherwise the post is cut before its content, so the whole text is the title and `caption_type` is `unknown`.
+- The media type comes from the description (`, Video`, `, Image gallery`), then from a drawn `post_image_gallery` or `post_self_image`; a post with none of them is `text` when its `post_footer` shows, and `unknown` otherwise, since its media may still be below the screen.
 - The score and the comment count come from the description in full (`24526 upvotes`), so no abbreviated label (`24.5k`) needs expanding on Home.
 - Promoted posts (`promoted_post_unit`), interactive app posts (`post_dev_platform_custom_post`), the Suggested communities module (`communities_grid`) and any other item with content are not recognized posts.
 - The own profile names the account as `u/<name>` in `profile_username_text`.
 
 ### Registry and types
 
-- [ ] `test written` Reddit offers the `home` workflow only.
-- [ ] `test written` Reddit offers the actions `skip` and `watch` only; later milestones add theirs.
-- [ ] `test written` `PostObservation` carries `title` and `community` at its end, both `None` by default.
-- [ ] `test written` `RedditBrowser` is a `PlatformBrowser` named `reddit`, whose errors are `RedditError`, exported with the navigator `Reddit`.
+- [x] `passing` Reddit offers the `home` workflow only.
+- [x] `passing` Reddit offers the actions `skip` and `watch` only; later milestones add theirs.
+- [x] `passing` `PostObservation` carries `title` and `community` at its end, both `None` by default.
+- [x] `passing` `RedditBrowser` is a `PlatformBrowser` named `reddit`, whose errors are `RedditError`, exported with the navigator `Reddit`.
 
 ### Account verification and Home startup
 
-- [ ] `test written` Start taps You, reads the account on the own profile, taps Home and selects a post, with no other input.
-- [ ] `test written` The account is a username, accepted with or without `u/` and in any case.
-- [ ] `test written` Another account stops start on the profile with no further input, and browsing stays invalid.
-- [ ] `test written` A missing account or a Home target is refused before any input.
-- [ ] `test written` Only the `home` workflow can be enabled.
-- [ ] `test written` Another build is refused before any input.
-- [ ] `test written` A Reddit that is not running is launched through its catalog entry and waited for.
-- [ ] `test written` The Following tab is left for the For You feed.
-- [ ] `test written` Another tab is left through the bottom navigation.
-- [ ] `test written` An open community menu gets one Back before the account is read.
-- [ ] `test written` A full-screen post is left with Back, and hidden bars are brought back with one downward swipe.
-- [ ] `test written` A screen that one Back does not leave stops start.
+- [x] `passing` Start taps You, reads the account on the own profile, taps Home and selects a post, with no other input.
+- [x] `passing` The account is a username, accepted with or without `u/` and in any case.
+- [x] `passing` Another account stops start on the profile with no further input, and browsing stays invalid.
+- [x] `passing` A missing account or a Home target is refused before any input.
+- [x] `passing` Only the `home` workflow can be enabled.
+- [x] `passing` Another build is refused before any input.
+- [x] `passing` A Reddit that is not running is launched through its catalog entry and waited for.
+- [x] `passing` The Following tab is left for the For You feed.
+- [x] `passing` Another tab is left through the bottom navigation.
+- [x] `passing` An open community menu gets one Back before the account is read.
+- [x] `passing` A full-screen post is left with Back, and hidden bars are brought back with a downward flick.
+- [x] `passing` Bars that one flick leaves hidden get another flick, and bars still hidden after three flicks stop start.
+- [x] `passing` A screen that one Back does not leave stops start.
 
 ### Observation
 
-- [ ] `test written` The observation maps the selected post: community, an empty username, title, body as caption, `caption_type` (`full` or `truncated`), media type (`text`, `image`, `album`, `video`), score as `like_count`, age as `date_label`, comment and repost counts, the translation mark and the available actions.
-- [ ] `test written` Title and body are not repeated in `post_context`.
-- [ ] `test written` A body whose split from the title is unclear is reported as such, and a clear split is not.
-- [ ] `test written` `post_time` is derived from the age label at the time of the observation.
-- [ ] `test written` The identity names the session, the occurrence and the content key.
-- [ ] `test written` The same post keeps its content key in another capture, and two posts of one community have different keys.
-- [ ] `test written` Every screen size selects and maps the same post.
-- [ ] `test written` The Home layout of 2026-12-07, without tabs, is still read.
-- [ ] `test written` Reddit not in front stops the observation without reading the feed.
-- [ ] `test written` A screen without a selectable post stops the observation.
-- [ ] `test written` A frame of another post ends gathering, and browsing stays valid.
+- [x] `passing` The observation maps the selected post: community, an empty username, title, body as caption, `caption_type` (`full` or `truncated`), media type (`text`, `image`, `album`, `video`), score as `like_count`, age as `date_label`, comment and repost counts, the translation mark and the available actions.
+- [x] `passing` Title and body are not repeated in `post_context`.
+- [x] `passing` A body whose split from the title is unclear is reported as such, and a clear split is not.
+- [x] `passing` A post cut before its body reports its body and its media type as unknown.
+- [x] `passing` `post_time` is derived from the age label at the time of the observation.
+- [x] `passing` The identity names the session, the occurrence and the content key.
+- [x] `passing` The same post keeps its content key in another capture, and two posts of one community have different keys.
+- [x] `passing` Every screen size selects and maps the same post.
+- [x] `passing` The Home layout of 2026-12-07, without tabs, is still read.
+- [x] `passing` Reddit not in front stops the observation without reading the feed.
+- [x] `passing` A screen without a selectable post stops the observation.
+- [x] `passing` A frame of another post ends gathering, and browsing stays valid.
 
 ### Advance and skip by default
 
-- [ ] `test written` Advance passes an interactive app post without touching it.
-- [ ] `test written` Advance passes a promoted post.
-- [ ] `test written` Advance passes the Suggested communities module.
-- [ ] `test written` Advance passes an item no reader recognizes.
-- [ ] `test written` Each kind of item passed is recorded once in the `navigation_gaps` of the next observation, and an advance that passed nothing records no gap.
-- [ ] `test written` A feed that does not move stops advance within 8 scrolls.
-- [ ] `test written` An overlay after a scroll gets one Back, and browsing continues.
-- [ ] `test written` A screen that one Back does not bring back to the feed stops advance.
-- [ ] `test written` Reddit not in front stops advance before any gesture.
-- [ ] `test written` After a failure, advance and observe are refused until recovery.
+- [x] `passing` Advance passes an interactive app post without touching it.
+- [x] `passing` Advance passes a promoted post.
+- [x] `passing` Advance brings a post cut at the bottom of the screen up into view before it is read.
+- [x] `passing` Advance passes the Suggested communities module.
+- [x] `passing` Advance passes an item no reader recognizes.
+- [x] `passing` Each kind of item passed is recorded once in the `navigation_gaps` of the next observation, and an advance that passed nothing records no gap.
+- [x] `passing` A feed that does not move stops advance within 8 scrolls.
+- [x] `passing` An overlay after a scroll gets one Back, and browsing continues.
+- [x] `passing` A screen that one Back does not bring back to the feed stops advance.
+- [x] `passing` Reddit not in front stops advance before any gesture.
+- [x] `passing` After a failure, advance and observe are refused until recovery.
 
 ### Recovery
 
-- [ ] `test written` Recover returns to a selected For You post from the community menu, a full-screen post, the inbox, the profile, the Following tab and Home itself.
-- [ ] `test written` Recover launches a Reddit that is not in front.
-- [ ] `test written` Recover does not read the account again.
-- [ ] `test written` A decision made before recovery applies to the same post after it.
-- [ ] `test written` A screen that recovery cannot leave stops it, and browsing stays invalid.
-- [ ] `test written` Recover before a start is refused without input.
-- [ ] `test written` Another build is refused on recovery before any input.
+- [x] `passing` Recover returns to a selected For You post from the community menu, a full-screen post, the inbox, the profile, the Following tab and Home itself.
+- [x] `passing` Recover launches a Reddit that is not in front.
+- [x] `passing` Recover does not read the account again.
+- [x] `passing` A decision made before recovery applies to the same post after it.
+- [x] `passing` A screen that recovery cannot leave stops it, and browsing stays invalid.
+- [x] `passing` Recover before a start is refused without input.
+- [x] `passing` Another build is refused on recovery before any input.
 
 ### Actions
 
-- [ ] `test written` `skip` and `watch` on the selected post send no input.
-- [ ] `test written` Any other action is unsupported before the screen is read, and browsing stays valid.
-- [ ] `test written` A decision about another post is discarded, and browsing stays valid.
-- [ ] `test written` A decision applies to the same post seen again after an advance, and an earlier decision is discarded after one.
+- [x] `passing` `skip` and `watch` on the selected post send no input.
+- [x] `passing` Any other action is unsupported before the screen is read, and browsing stays valid.
+- [x] `passing` A decision about another post is discarded, and browsing stays valid.
+- [x] `passing` A decision applies to the same post seen again after an advance, and an earlier decision is discarded after one.
 
 ### Run driver
 
 `scripts/eval/reddit_validation.py` gains the workflow `home`.
 
-- [ ] `test written` The home run starts, observes, advances, leaves Reddit with the Home key and recovers, with every step logged and pictured.
-- [ ] `test written` Each observed post is logged by a hash of its content key, with the kinds of items passed before it.
-- [ ] `test written` The home log names no account and no post text.
-- [ ] `test written` The local configuration may also hold the account, and a home run without one is refused before connecting.
-- [ ] `test written` A start on another account fails the run, and nothing more runs.
+- [x] `passing` The home run starts, observes, advances, leaves Reddit with the Home key and recovers, with every step logged and pictured.
+- [x] `passing` Each observed post is logged by a hash of its content key, with the kinds of items passed before it.
+- [x] `passing` The home log names no account and no post text.
+- [x] `passing` The local configuration may also hold the account, and a home run without one is refused before connecting.
+- [x] `passing` A start on another account fails the run, and nothing more runs.
 
 ### Fixtures and replay
 
-- [ ] `test written` Each new capture is listed in the manifest, matches its hash, names only fixture accounts, communities and advertisers, and shows no notification and no real time.
-- [ ] `test written` A tap plays the capture its control leads to at every size, and a tap or a Back the test did not list fails it.
-- [ ] `test written` A downward swipe plays the capture that brings the bars back, the Home key puts the launcher in front, and a synthetic variant plays in place of its capture.
-- [ ] `test written` The Home modules exist, so the check for captured screen dimensions covers them.
+- [x] `passing` Each new capture is listed in the manifest, matches its hash, names only fixture accounts, communities and advertisers, and shows no notification and no real time.
+- [x] `passing` A tap plays the capture its control leads to at every size, and a tap or a Back the test did not list fails it.
+- [x] `passing` A downward drag or flick plays the capture that brings the bars back, the Home key puts the launcher in front, and a synthetic variant plays in place of its capture.
+- [x] `passing` The Home modules exist, so the check for captured screen dimensions covers them.
 
 ### Device run
 
 The run is `scripts/eval/reddit_validation.py --workflow home`, with 12 advances.
+It is one capture session on the Galaxy A06 of milestone 1, on the pinned build: start, one observation, 12 advances each followed by an observation, the Home key, and recover.
+Screenshots, hierarchies and run logs are local, under `tests/smoke/reddit-plan/2-home/run-06/`; runs 01 to 05 are kept next to it.
+The log names each post by the first 12 hex digits of a hash of its content key.
 
-- [ ] `pending` Start verifies the account on the own profile and selects a For You post.
-- [ ] `pending` Every observation names a community, a title, a score, an age and a media type.
-- [ ] `pending` Each of the 12 advances selects another post.
-- [ ] `pending` At least one promoted post, interactive app post or Suggested communities module is passed, recorded in `navigation_gaps`, and never tapped.
+- [x] `validated on device` Start verifies the account on the own profile and selects a For You post.
+  Run 06, on 2026-12-09, commit 6ddde9c0, step `start` (`step-01-start.png`).
+- [x] `validated on device` Every observation names a community, a title, a score, an age and a media type.
+  Run 06 logged a media type for all 14 observations (text, image, video and album, none unknown).
+  The reader read every hierarchy saved by runs 01, 03, 05 and 06 again: 487 posts, each with a community, a title, an age and a score.
+- [x] `validated on device` Each of the 12 advances selects another post.
+  Run 06 logged 13 distinct post hashes for the observation and the 12 advances, each post at the top of the feed in its screenshot.
+- [x] `validated on device` At least one promoted post, interactive app post or Suggested communities module is passed, recorded in `navigation_gaps`, and never tapped.
   Search budget: the 12 advances of the run.
   The captures of 2026-12-09 met a promoted post about every 5 posts.
-- [ ] `pending` After the Home key put Reddit in the background, recover brings it back and selects a post.
-- [ ] `pending` The session closes clean, the phone keeps its own keyboard, and the locks are released.
+  Run 06 passed a promoted post at `advance-3` and at `advance-9`; advance never taps, it only scrolls and, on an overlay, presses Back.
+  Run 01, commit 5ea779c4, also passed the Suggested communities module at `advance-6`.
+- [x] `validated on device` After the Home key put Reddit in the background, recover brings it back and selects a post.
+  Run 06: `leave` put the launcher in front, and `recover` selected the post of `advance-12` again (`step-16-recover.png`).
+- [x] `validated on device` The session closes clean, the phone keeps its own keyboard, and the locks are released.
+  Run 06: cleanup succeeded, the keyboard was restored, both locks were free afterwards; 92.0 s.
+
+Runs that did not pass, or ran an earlier commit:
+
+- Run 01, commit 5ea779c4, passed, but `advance-1` read a text post cut at the bottom of the screen and took its body for part of the title.
+  Advance now brings such a post up into view, and a post cut before its body reports its body as unknown.
+- Runs 02 (commit 615db3aa) and 04 (commit 179ec6ca) failed at start: after Reddit came back to the front, a short downward drag left the hidden bars hidden, so start found no way to the profile.
+  Run 03, commit 615db3aa, passed.
+- Run 05, commit 2b85bf24, passed, but needed all three downward drags to bring the bars back.
+  Probes on the phone showed a controlled drag right after a resume brought the bars back in 1 of 3 tries and a flick in 3 of 3, so start now flicks.
+
+### What the device runs showed
+
+- Crossposts show as `crosspost_unit`, whose outer description has no title; advance passes them as unknown items.
+- Run 06 met no Suggested communities module and no interactive app post in its 13 posts; run 01 met the module once.
 
 ### Not covered by this milestone
 
-- Link posts, a hidden score, NSFW, spoiler and flair labels, and crossposts were not met in the 48 posts captured on 2026-12-09, so the reader has no capture of them.
+- Link posts, a hidden score, NSFW, spoiler and flair labels were not met in the 48 posts captured on 2026-12-09, so the reader has no capture of them.
   An unknown label inside the description stays in the title or the body.
+- Crossposts are passed, not read; reading them needs a capture of `crosspost_unit`.
 - Frames of the post media come with milestone 4, which inspects media.
 - `post_context` holds no vote or join state yet; milestone 5 reads them.
 
