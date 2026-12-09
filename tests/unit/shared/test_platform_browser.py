@@ -44,7 +44,7 @@ def sample(monkeypatch):
         post_changed_error_type = AnotherSamplePost
 
         def __init__(self, phone, enabled_workflows):
-            self.phone = phone
+            super().__init__(phone)
             self.enabled = self.checked_workflows(enabled_workflows)
             self.on_screen = "first post"
             self.performed = []
@@ -215,6 +215,28 @@ def test_connect_registers_the_platform_s_catalogues_and_names_them_to_the_phone
     Phone.connect.assert_called_once_with("serial-1", selector_platforms=("sample",))
     assert platforms.registered_platforms() == ("sample",)
     assert platforms.platform_selectors("sample") is SAMPLE_CATALOGUES
+
+
+def test_a_phone_whose_connection_did_not_match_the_catalogues_is_refused(
+    catalogued,
+):
+    # Phone.connect(serial) alone names no platform: the browser would read the baseline selectors
+    # of whatever app version is installed.
+    with pytest.raises(
+        ValueError,
+        match=r"pass CataloguedBrowser\.selector_platforms to Phone\.connect",
+    ):
+        catalogued(Mock(selector_platforms=()), ["feed"])
+
+
+def test_a_phone_whose_connection_matched_the_catalogues_is_browsed(catalogued):
+    phone = Mock(selector_platforms=("sample",))
+    assert catalogued(phone, ["feed"]).phone is phone
+
+
+def test_a_platform_without_selector_catalogues_browses_any_phone(sample):
+    phone = Mock(selector_platforms=())
+    assert sample(phone, ["feed"]).phone is phone
 
 
 def test_connect_refuses_unavailable_workflows_before_opening_the_phone(

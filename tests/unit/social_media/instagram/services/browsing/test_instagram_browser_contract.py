@@ -44,6 +44,7 @@ def feed(monkeypatch):
         "post",
         size=(1080, 2220),
         package="com.instagram.android",
+        selector_platforms=("instagram",),
     )
 
 
@@ -164,6 +165,18 @@ def test_connect_registers_only_instagram_s_selector_catalogues(feed, monkeypatc
     Instagram.connect("serial-1", ["home"])
     assert platforms.registered_platforms() == ("instagram",)
     assert platforms.platform_selectors("instagram") is CATALOGUES
+
+
+def test_a_phone_connected_without_instagram_s_catalogues_is_refused():
+    # `Phone.connect(serial)` names no platform, so its Instagram would read baseline selectors.
+    unmatched = CapturedScreenPhone(
+        {}, "post", size=(1080, 2220), package="com.instagram.android"
+    )
+    with pytest.raises(
+        ValueError, match=r"Instagram\.register_selector_catalogues\(\)"
+    ):
+        Instagram(unmatched.phone, ["home"], scroll=Mock())
+    assert unmatched.reads == 0
 
 
 def test_evidence_capture_finds_the_observed_posts_one_share_control(browser):

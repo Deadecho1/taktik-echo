@@ -47,7 +47,7 @@ class TikTok(PlatformBrowser):
         register_platform(cls.name, lambda: CATALOGUES)
 
     def __init__(self, phone, enabled_workflows):
-        self.phone = phone
+        super().__init__(phone)
         self.sleep = lambda seconds: phone.wait(seconds, purpose="readiness")
         self.width, self.height = phone.read("size")
         self.enabled = self.checked_workflows(enabled_workflows)

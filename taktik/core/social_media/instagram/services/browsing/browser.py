@@ -171,7 +171,7 @@ class Instagram(PlatformBrowser):
         register_platform(cls.name, lambda: CATALOGUES)
 
     def __init__(self, phone, enabled_workflows, *, scroll=None):
-        self.phone = phone
+        super().__init__(phone)
         self.scroll = scroll if scroll is not None else HomeScroll(phone)
         self.enabled = self.checked_workflows(enabled_workflows)
         self.sleep = lambda seconds: phone.wait(seconds, purpose="readiness")

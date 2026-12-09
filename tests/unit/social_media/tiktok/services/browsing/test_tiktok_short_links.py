@@ -112,5 +112,6 @@ def test_a_short_link_followed_by_prose_punctuation_is_requested_without_it(web)
 
 def test_the_tiktok_browser_resolves_a_copied_link_through_its_short_links(web):
     web["https://vm.tiktok.com/ZN1/"] = (302, POST)
-    browser = TikTok(Mock(read=lambda what: (1080, 2400)), set())
+    phone = Mock(read=lambda what: (1080, 2400), selector_platforms=("tiktok",))
+    browser = TikTok(phone, set())
     assert browser.resolve_copied_link("https://vm.tiktok.com/ZN1/") == POST

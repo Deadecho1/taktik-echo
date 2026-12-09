@@ -143,7 +143,7 @@ class XBrowser(PlatformBrowser):
 
     def __init__(self, phone, enabled_workflows):
         self.enabled = self.checked_workflows(enabled_workflows)
-        self.phone = phone
+        super().__init__(phone)
         self.browser = X(phone)
         self.workflow = None
         self.target = ""

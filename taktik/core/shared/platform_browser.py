@@ -22,7 +22,9 @@ class PlatformBrowser(ABC):
     content keys change while the post stays selected, overrides the guard hooks.
 
     A platform that reads selector catalogues registers them in `register_selector_catalogues` and
-    names them in `selector_platforms`, which `connect` passes to the phone's connection.
+    names them in `selector_platforms`, which `connect` passes to the phone's connection. The
+    browser then browses only a phone whose connection matched them to the installed app, never
+    the baseline selectors of an app version that moved on.
     """
 
     name: str
@@ -64,6 +66,10 @@ class PlatformBrowser(ABC):
             is not PlatformBrowser.register_selector_catalogues.__func__
         )
 
+    def __init__(self, phone):
+        self._require_matched_selectors(phone)
+        self.phone = phone
+
     @classmethod
     def connect(cls, serial, enabled_workflows):
         enabled = cls.checked_workflows(enabled_workflows)
@@ -79,6 +85,17 @@ class PlatformBrowser(ABC):
 
         A platform without catalogues has nothing to register.
         """
+
+    def _require_matched_selectors(self, phone):
+        if all(name in phone.selector_platforms for name in self.selector_platforms):
+            return
+        browser = type(self).__name__
+        raise ValueError(
+            f"{browser} needs a phone whose connection matched its selector catalogues to the "
+            f"installed app: open it with {browser}.connect, or call "
+            f"{browser}.register_selector_catalogues() and pass "
+            f"{browser}.selector_platforms to Phone.connect."
+        )
 
     @classmethod
     def checked_workflows(cls, requested):
