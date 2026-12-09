@@ -171,7 +171,7 @@ class TikTok(PlatformBrowser):
         return "post", {
             "identity": view.identity,
             "description": view.caption,
-            "is_liked": len(hearts) == 1 and self._engaged(hearts[0], "like"),
+            "is_liked": len(hearts) == 1 and engaged(hearts[0], "like"),
             "like_count": view.like_count,
         }
 
