@@ -3,11 +3,15 @@
 The build, the launcher activity and the screen size come from the fixture manifest, so the
 replay answers what the capture phone answered. A test changes `version_name`, `version_code` or
 `installed` to play another build, sets `screen` to play another capture, and lists in
-`after_swipe` the capture a swipe leads to. With `size`, every capture is replayed rescaled to
-that screen, geometry only.
+`after_swipe` the capture an upward swipe leads to, in `after_reveal` the capture a downward swipe
+leads to, in `transitions` the capture a tap on a labelled
+control leads to, and in `returns` the capture the Back key leads to. A tap or a Back the test did
+not list fails the test, so no input goes unnoticed. `variants` holds synthetic hierarchies a test
+plays in place of a named capture. With `size`, every capture is replayed
+rescaled to that screen, geometry only.
 
-Reddit starts in front. A stop puts the launcher in front, and a launch brings Reddit back on
-`screen`, after `loading_seconds` of the replay clock on the loading capture.
+Reddit starts in front. A stop or the Home key puts the launcher in front, and a launch brings
+Reddit back on `screen`, after `loading_seconds` of the replay clock on the loading capture.
 """
 
 import json
@@ -15,12 +19,14 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from lxml import etree
 from PIL import Image
 from unit.shared.phone_interaction.focused_activity import FOCUS_QUERY, focused_dump
 from unit.shared.rescaled_screens import rescale
 
 from taktik.core.shared.phone_interaction import Phone
 from taktik.core.shared.phone_interaction._device import TaktikDevice
+from taktik.core.shared.ui.geometry import bounds
 
 FIXTURES = Path(__file__).parent / "fixtures"
 MANIFEST = json.loads((FIXTURES / "manifest.json").read_text(encoding="utf-8"))
@@ -43,6 +49,10 @@ class Replay:
         self.version_code = MANIFEST["version_code"]
         self.installed = True
         self.after_swipe = {"home": "home-scrolled"}
+        self.after_reveal = {}
+        self.variants = {}
+        self.transitions = {}
+        self.returns = {}
         self.running = True
         self.loading_seconds = 0
         self.launched_at = None
@@ -104,7 +114,8 @@ class Replay:
         return self.screen
 
     def dump_hierarchy(self):
-        captured = xml(self.shown())
+        shown = self.shown()
+        captured = self.variants.get(shown) or xml(shown)
         if self.size == CAPTURED_SIZE:
             return captured
         return rescale(captured, CAPTURED_SIZE, self.size)
@@ -128,17 +139,55 @@ class Replay:
         return Image.new("RGB", self.size)
 
     def click(self, x, y):
-        self.taps.append((x, y))
+        label = tapped_label(self.dump_hierarchy(), x, y)
+        self.taps.append(label)
+        if (self.screen, label) not in self.transitions:
+            pytest.fail(f"Unexpected tap on {label!r} over {self.screen}.")
+        self.screen = self.transitions[self.screen, label]
 
     def long_click(self, x, y, duration=0):
         self.click(x, y)
 
     def press(self, key):
         self.keys.append(key)
+        if key == "home":
+            self.running = False
+        elif key == "back":
+            if self.screen not in self.returns:
+                pytest.fail(f"Unexpected Back over {self.screen}.")
+            self.screen = self.returns[self.screen]
 
     def swipe_points(self, points, duration):
         self.gestures.append(points)
-        self.screen = self.after_swipe.get(self.screen, self.screen)
+        finger_down = points[-1][1] > points[0][1]
+        following = self.after_reveal if finger_down else self.after_swipe
+        self.screen = following.get(self.screen, self.screen)
 
     def swipe(self, *args, **kwargs):
         self.swipe_points(args, kwargs.get("duration", 0))
+
+
+def tapped_label(hierarchy, x, y):
+    """The label of the smallest clickable node under the point: its own or its first descendant's
+    text or description, else its resource ID."""
+    root = etree.fromstring(hierarchy.encode("utf-8"))
+    hits = [
+        node
+        for node in root.iter("node")
+        if node.get("clickable") == "true"
+        and (rect := bounds(node))
+        and rect[0] <= x < rect[2]
+        and rect[1] <= y < rect[3]
+    ]
+    if not hits:
+        pytest.fail(f"A tap at {(x, y)} hit no clickable node.")
+    target = min(hits, key=lambda node: _area(bounds(node)))
+    for node in target.iter("node"):
+        label = node.get("text") or node.get("content-desc")
+        if label:
+            return label
+    return target.get("resource-id")
+
+
+def _area(rect):
+    return (rect[2] - rect[0]) * (rect[3] - rect[1])
