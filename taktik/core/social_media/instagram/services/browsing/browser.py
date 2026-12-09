@@ -22,6 +22,12 @@ from taktik.core.social_media.instagram.ui.posts import (
     resource,
     same_content,
 )
+from taktik.core.social_media.instagram.ui.selectors.surfaces.post.detail import (
+    POST_SELECTORS,
+)
+from taktik.core.social_media.instagram.ui.selectors.surfaces.post.grid import (
+    POST_GRID_SELECTORS,
+)
 
 UTC = timezone.utc
 
@@ -56,18 +62,8 @@ class GridWorkflow:
         self.cursor = 0
 
     def _tiles(self, app, root):
-        from taktik.core.social_media.instagram.ui.selectors.surfaces.post.detail import (
-            POST_SELECTORS,
-        )
-
         return nodes(
-            root,
-            [
-                POST_SELECTORS.first_post_grid,
-                resource("media_thumbnail"),
-                resource("clips_grid_image"),
-            ],
-            (0, 0, app.width, app.height),
+            root, POST_GRID_SELECTORS.grid_tiles, (0, 0, app.width, app.height)
         )
 
     def open_next(self, app):
@@ -132,10 +128,6 @@ class SearchWorkflow(GridWorkflow):
         ).require()
 
     def _tiles(self, app, root):
-        from taktik.core.social_media.instagram.ui.selectors.surfaces.post.grid import (
-            POST_GRID_SELECTORS,
-        )
-
         cards = nodes(
             root, [POST_GRID_SELECTORS.grid_card_media], (0, 0, app.width, app.height)
         )
@@ -414,10 +406,6 @@ class Instagram(PlatformBrowser):
     def read_more(self, observation):
         view = self._current(observation)
         if view.reel:
-            from taktik.core.social_media.instagram.ui.selectors.surfaces.post.detail import (
-                POST_SELECTORS,
-            )
-
             captions = nodes(
                 view.root, POST_SELECTORS.reel_caption_selectors, view.crop
             )
@@ -448,10 +436,6 @@ class Instagram(PlatformBrowser):
         self.expanded = True
 
     def _open_post_menu(self, view):
-        from taktik.core.social_media.instagram.ui.selectors.surfaces.post.detail import (
-            POST_SELECTORS,
-        )
-
         controls = nodes(view.root, POST_SELECTORS.menu_controls, view.crop)
         if len(controls) != 1:
             raise PlatformError("No unambiguous menu control for the observed post.")
@@ -516,10 +500,6 @@ class Instagram(PlatformBrowser):
             self.tap(choices[0])
             self.sleep(0.5)
             if name == "unfollow":
-                from taktik.core.social_media.instagram.ui.selectors.surfaces.post.detail import (
-                    POST_SELECTORS,
-                )
-
                 confirm = nodes(
                     self.snapshot(), POST_SELECTORS.unfollow_confirmation
                 )
@@ -763,10 +743,6 @@ class Instagram(PlatformBrowser):
 
     def _share_buttons(self, view, observation):
         """The observed post's Share control, revealing its button row when the frame hides it."""
-        from taktik.core.social_media.instagram.ui.selectors.surfaces.post.detail import (
-            POST_SELECTORS,
-        )
-
         selectors = POST_SELECTORS.share_button_selectors
         choices = nodes(view.root, selectors, view.crop)
         if not choices and not view.reel:
