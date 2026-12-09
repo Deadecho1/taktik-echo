@@ -30,6 +30,7 @@ LINTED = [
     "tests/unit/scripts/lab/test_reddit_capture.py",
     "tests/unit/shared/rescaled_screens.py",
     "scripts/eval/reddit_validation.py",
+    "scripts/eval/device_run.py",
     "tests/unit/scripts/eval/test_reddit_validation.py",
 ]
 
