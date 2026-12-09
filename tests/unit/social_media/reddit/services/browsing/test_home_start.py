@@ -1,0 +1,139 @@
+"""Start verifies the account on the own profile, then selects a post of the For You feed."""
+
+import pytest
+from unit.social_media.reddit.home import (
+    ACCOUNT,
+    SIZES,
+    browser,
+    home_replay,
+    inputs,
+    started,
+)
+from unit.social_media.reddit.replay import MANIFEST
+
+NO_INPUT = {"taps": [], "gestures": 0, "keys": [], "launches": []}
+
+
+def reddit_error():
+    from taktik.core.social_media.reddit.services.browsing.version import RedditError
+
+    return RedditError
+
+
+@pytest.mark.parametrize("size", SIZES)
+def test_start_reads_the_account_on_the_own_profile_and_returns_to_home(size):
+    replay, reddit = started(size=size)
+
+    assert inputs(replay) == {**NO_INPUT, "taps": ["You", "Home"]}
+    assert reddit.browsing_valid
+    assert reddit.observe().community == "fixture_sub_01"
+
+
+@pytest.mark.parametrize(
+    "account", ["fixture_account", "u/fixture_account", "Fixture_Account"]
+)
+def test_the_account_is_a_username_with_or_without_its_prefix_in_any_case(account):
+    replay = home_replay()
+    reddit = browser(replay)
+
+    reddit.start(account, "home")
+
+    assert reddit.observe().workflow == "home"
+
+
+def test_another_account_stops_start_on_the_profile():
+    replay = home_replay()
+    reddit = browser(replay)
+
+    with pytest.raises(reddit_error(), match="account"):
+        reddit.start("fixture_other", "home")
+
+    assert inputs(replay) == {**NO_INPUT, "taps": ["You"]}
+    assert not reddit.browsing_valid
+    with pytest.raises(reddit_error()):
+        reddit.observe()
+
+
+@pytest.mark.parametrize(
+    "account,target", [("", ""), ("u/", ""), (ACCOUNT, "fixture_sub_01")]
+)
+def test_a_missing_account_or_a_home_target_is_refused_before_any_input(
+    account, target
+):
+    replay = home_replay()
+
+    with pytest.raises(ValueError):
+        browser(replay).start(account, "home", target)
+
+    assert inputs(replay) == NO_INPUT
+
+
+@pytest.mark.parametrize("workflows", [set(), {"search"}, {"home", "subreddit"}])
+def test_only_the_home_workflow_can_be_enabled(workflows):
+    with pytest.raises(ValueError, match="Reddit supports Home"):
+        browser(home_replay(), workflows)
+
+
+def test_another_build_is_refused_before_any_input():
+    replay = home_replay()
+    replay.version_code += 1
+
+    with pytest.raises(reddit_error(), match=MANIFEST["version_name"]):
+        browser(replay).start(ACCOUNT, "home")
+
+    assert inputs(replay) == NO_INPUT
+
+
+def test_a_reddit_that_is_not_running_is_launched_through_its_catalog_entry():
+    replay = home_replay()
+    replay.running = False
+    replay.loading_seconds = 3
+
+    reddit = browser(replay)
+    reddit.start(ACCOUNT, "home")
+
+    assert replay.launches == [(MANIFEST["package"], MANIFEST["activity"])]
+    assert replay.taps == ["You", "Home"]
+    assert reddit.observe().community == "fixture_sub_01"
+
+
+def test_the_following_tab_is_left_for_the_for_you_feed():
+    replay, reddit = started("following")
+
+    assert replay.taps == ["You", "Home", "For You"]
+    assert reddit.observe().community == "fixture_sub_19"
+
+
+def test_another_tab_is_left_through_the_bottom_navigation():
+    replay, reddit = started("inbox")
+
+    assert inputs(replay) == {**NO_INPUT, "taps": ["You", "Home"]}
+    assert reddit.observe().community == "fixture_sub_19"
+
+
+def test_an_open_community_menu_gets_one_back_before_the_account_is_read():
+    replay, reddit = started("community-menu")
+
+    assert inputs(replay) == {**NO_INPUT, "taps": ["You", "Home"], "keys": ["back"]}
+    assert reddit.observe().community == "fixture_sub_19"
+
+
+def test_a_full_screen_post_is_left_with_back_and_hidden_bars_are_revealed():
+    replay, reddit = started("video-player")
+
+    assert replay.keys == ["back"]
+    assert len(replay.gestures) == 1
+    assert replay.taps == ["You", "Home"]
+    assert reddit.observe().community == "fixture_sub_19"
+
+
+def test_a_screen_that_one_back_does_not_leave_stops_start():
+    replay = home_replay("video-player")
+    replay.returns["video-player"] = "video-player"
+    reddit = browser(replay)
+
+    with pytest.raises(reddit_error()):
+        reddit.start(ACCOUNT, "home")
+
+    assert inputs(replay) == {**NO_INPUT, "keys": ["back"]}
+    assert not reddit.browsing_valid

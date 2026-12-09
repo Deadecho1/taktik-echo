@@ -1,12 +1,14 @@
 """Every Reddit device run goes through one driver, and the foundation run passes only on Home."""
 
 import json
+import re
 import sqlite3
 import time
 from contextlib import closing
 from pathlib import Path
 
 import pytest
+from unit.social_media.reddit.home import ACCOUNT, home_replay
 from unit.social_media.reddit.replay import LAUNCHER, MANIFEST, Replay, xml
 
 from scripts.eval import reddit_validation
@@ -58,9 +60,10 @@ def run(replay, tmp_path, *, workflow="foundation", config=None, host=None, **op
         config or local(tmp_path),
         workflow,
         tmp_path / "run",
-        seconds=options.get("seconds", 300),
+        seconds=options.pop("seconds", 300),
         host=host or Host(),
         connect=connect,
+        **options,
     )
     return record, connect
 
@@ -291,7 +294,9 @@ def test_a_missing_reservation_database_refuses_the_phone(tmp_path):
         check_reservations(SERIAL, [tmp_path / "missing.sqlite3"])
 
 
-def test_the_local_configuration_holds_exactly_the_device_values(tmp_path):
+def test_the_local_configuration_holds_the_device_values_and_maybe_the_account(
+    tmp_path,
+):
     path = tmp_path / "local.json"
     values = {
         "serial": SERIAL,
@@ -303,6 +308,8 @@ def test_the_local_configuration_holds_exactly_the_device_values(tmp_path):
         SERIAL, (Path("account.lock"),), (Path("control.sqlite3"),)
     )
     path.write_text(json.dumps({**values, "account": "someone"}))
+    assert LocalConfig.load(path).account == "someone"
+    path.write_text(json.dumps({**values, "password": "secret"}))
     with pytest.raises(ValueError, match="holds exactly"):
         LocalConfig.load(path)
 
@@ -317,3 +324,68 @@ def test_a_local_configuration_without_a_reservation_database_is_refused(tmp_pat
     path.write_text(json.dumps(values))
     with pytest.raises(ValueError, match="no reservation database"):
         LocalConfig.load(path)
+
+
+HOME = ["start", "observe", "advance-1", "advance-2", "advance-3", "leave", "recover"]
+
+
+def home_run(tmp_path, replay=None, *, account=ACCOUNT):
+    config = LocalConfig(SERIAL, (tmp_path / "account.lock",), (), account)
+    return run(
+        replay or home_replay(),
+        tmp_path,
+        workflow="home",
+        config=config,
+        advances=3,
+    )
+
+
+def test_the_home_run_starts_observes_advances_leaves_and_recovers(tmp_path):
+    replay = home_replay()
+    record, _ = home_run(tmp_path, replay)
+
+    assert record["status"] == "passed", record
+    assert outcomes(record) == dict.fromkeys(HOME, "passed")
+    assert replay.taps == ["You", "Home"]
+    assert replay.launches == [(MANIFEST["package"], MANIFEST["activity"])]
+    assert record["steps"][HOME.index("leave")]["foreground"] == LAUNCHER
+    assert all(
+        (tmp_path / "run" / step["screenshot"]).is_file() for step in record["steps"]
+    )
+
+
+def test_each_observed_post_is_logged_by_a_hash_of_its_key_with_its_skips(tmp_path):
+    record, _ = home_run(tmp_path)
+    steps = {step["step"]: step for step in record["steps"]}
+
+    posts = [steps[name]["post"] for name in HOME if "post" in steps[name]]
+    assert len(posts) == 5 and all(re.fullmatch(r"[0-9a-f]{12}", p) for p in posts)
+    assert len(set(posts[:4])) == 4
+    assert steps["observe"]["media_type"] == "image"
+    assert steps["advance-1"]["skipped"] == ["app_post"]
+    assert steps["advance-2"]["skipped"] == ["promoted"]
+    assert steps["advance-3"]["skipped"] == []
+
+
+def test_the_home_log_names_no_account_and_no_post_text(tmp_path):
+    record, _ = home_run(tmp_path)
+    log = json.dumps(record)
+
+    assert "fixture_account" not in log and "fixture_sub" not in log
+    assert "Fidag" not in log
+
+
+def test_a_home_run_without_an_account_is_refused_before_connecting(tmp_path):
+    record, connect = home_run(tmp_path, account=None)
+
+    assert not connect and record["status"] == "failed"
+    assert "account" in record["failure"]
+
+
+def test_a_start_on_another_account_fails_the_run_and_nothing_more_runs(tmp_path):
+    replay = home_replay()
+    record, _ = home_run(tmp_path, replay, account="fixture_other")
+
+    assert outcomes(record) == {"start": "failed"}
+    assert replay.taps == ["You"]
+    assert record["cleanup"] and record["locks_released"]

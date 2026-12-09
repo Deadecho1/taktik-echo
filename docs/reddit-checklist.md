@@ -412,7 +412,145 @@ Runs that did not pass, kept as failed:
 
 ## Milestone 2: Home read-only
 
-Not started.
+`RedditBrowser` verifies the account, opens the For You feed of Home, observes its posts, advances, skips what it does not recognize, and recovers.
+It sends no engagement: `skip` and `watch` are its only actions.
+The captures are from 2026-12-09, on the pinned build and the Galaxy A06 of milestone 1, in the Home layout with For You and Following tabs; the layout of 2026-12-07 without tabs is still read.
+
+Tests:
+
+- `tests/unit/social_media/reddit/test_registry.py`
+- `tests/unit/social_media/reddit/services/browsing/test_home_start.py`
+- `tests/unit/social_media/reddit/services/browsing/test_home_observation.py`
+- `tests/unit/social_media/reddit/services/browsing/test_home_advance.py`
+- `tests/unit/social_media/reddit/services/browsing/test_home_recover.py`
+- `tests/unit/social_media/reddit/services/browsing/test_home_actions.py`
+- `tests/unit/social_media/reddit/test_fixtures.py`
+- `tests/unit/social_media/reddit/test_replay.py`
+- `tests/unit/social_media/reddit/test_device_independence.py`
+- `tests/unit/scripts/eval/test_reddit_validation.py`
+
+The replay scenarios of these tests are described in `tests/unit/social_media/reddit/home.py`.
+Every item about where a post is or which post is selected is tested at 720 x 1600, 540 x 1170 and 1440 x 3120.
+
+### What the reader relies on
+
+These rules come from the captures and decide what the tests expect.
+
+- Home is the screen that holds `home_screen_surface`; its For You feed is `feed_lazy_column` with the For You tab selected when the tabs show.
+- A post is a `post_unit` with a description of the form `From <community>, Posted <age>, [Translations available, ]<title>[, <body>][, Video | , Image gallery], <score> upvotes, <comments> comments[, Reposted <n> times]`.
+- A post starts on screen when the first node after its description begins below the description's own top, and at or below the top bar when the top bar shows.
+- The selected post is the first recognized post that starts on screen.
+- A body exists only when the post has `post_preview_text`.
+  The description holds at most the first 300 characters of the body, so:
+  - a body of exactly 300 characters (UTF-16 units) was cut, and the title is the text before it;
+  - otherwise the body is whole, and the title ends at the one `, ` followed by a capital letter, or at the only `, `;
+  - otherwise the split is unclear: the title ends at the first `, `, and `post_context["title_split"]` is `ambiguous`.
+- The score and the comment count come from the description in full (`24526 upvotes`), so no abbreviated label (`24.5k`) needs expanding on Home.
+- Promoted posts (`promoted_post_unit`), interactive app posts (`post_dev_platform_custom_post`), the Suggested communities module (`communities_grid`) and any other item with content are not recognized posts.
+- The own profile names the account as `u/<name>` in `profile_username_text`.
+
+### Registry and types
+
+- [ ] `test written` Reddit offers the `home` workflow only.
+- [ ] `test written` Reddit offers the actions `skip` and `watch` only; later milestones add theirs.
+- [ ] `test written` `PostObservation` carries `title` and `community` at its end, both `None` by default.
+- [ ] `test written` `RedditBrowser` is a `PlatformBrowser` named `reddit`, whose errors are `RedditError`, exported with the navigator `Reddit`.
+
+### Account verification and Home startup
+
+- [ ] `test written` Start taps You, reads the account on the own profile, taps Home and selects a post, with no other input.
+- [ ] `test written` The account is a username, accepted with or without `u/` and in any case.
+- [ ] `test written` Another account stops start on the profile with no further input, and browsing stays invalid.
+- [ ] `test written` A missing account or a Home target is refused before any input.
+- [ ] `test written` Only the `home` workflow can be enabled.
+- [ ] `test written` Another build is refused before any input.
+- [ ] `test written` A Reddit that is not running is launched through its catalog entry and waited for.
+- [ ] `test written` The Following tab is left for the For You feed.
+- [ ] `test written` Another tab is left through the bottom navigation.
+- [ ] `test written` An open community menu gets one Back before the account is read.
+- [ ] `test written` A full-screen post is left with Back, and hidden bars are brought back with one downward swipe.
+- [ ] `test written` A screen that one Back does not leave stops start.
+
+### Observation
+
+- [ ] `test written` The observation maps the selected post: community, an empty username, title, body as caption, `caption_type` (`full` or `truncated`), media type (`text`, `image`, `album`, `video`), score as `like_count`, age as `date_label`, comment and repost counts, the translation mark and the available actions.
+- [ ] `test written` Title and body are not repeated in `post_context`.
+- [ ] `test written` A body whose split from the title is unclear is reported as such, and a clear split is not.
+- [ ] `test written` `post_time` is derived from the age label at the time of the observation.
+- [ ] `test written` The identity names the session, the occurrence and the content key.
+- [ ] `test written` The same post keeps its content key in another capture, and two posts of one community have different keys.
+- [ ] `test written` Every screen size selects and maps the same post.
+- [ ] `test written` The Home layout of 2026-12-07, without tabs, is still read.
+- [ ] `test written` Reddit not in front stops the observation without reading the feed.
+- [ ] `test written` A screen without a selectable post stops the observation.
+- [ ] `test written` A frame of another post ends gathering, and browsing stays valid.
+
+### Advance and skip by default
+
+- [ ] `test written` Advance passes an interactive app post without touching it.
+- [ ] `test written` Advance passes a promoted post.
+- [ ] `test written` Advance passes the Suggested communities module.
+- [ ] `test written` Advance passes an item no reader recognizes.
+- [ ] `test written` Each kind of item passed is recorded once in the `navigation_gaps` of the next observation, and an advance that passed nothing records no gap.
+- [ ] `test written` A feed that does not move stops advance within 8 scrolls.
+- [ ] `test written` An overlay after a scroll gets one Back, and browsing continues.
+- [ ] `test written` A screen that one Back does not bring back to the feed stops advance.
+- [ ] `test written` Reddit not in front stops advance before any gesture.
+- [ ] `test written` After a failure, advance and observe are refused until recovery.
+
+### Recovery
+
+- [ ] `test written` Recover returns to a selected For You post from the community menu, a full-screen post, the inbox, the profile, the Following tab and Home itself.
+- [ ] `test written` Recover launches a Reddit that is not in front.
+- [ ] `test written` Recover does not read the account again.
+- [ ] `test written` A decision made before recovery applies to the same post after it.
+- [ ] `test written` A screen that recovery cannot leave stops it, and browsing stays invalid.
+- [ ] `test written` Recover before a start is refused without input.
+- [ ] `test written` Another build is refused on recovery before any input.
+
+### Actions
+
+- [ ] `test written` `skip` and `watch` on the selected post send no input.
+- [ ] `test written` Any other action is unsupported before the screen is read, and browsing stays valid.
+- [ ] `test written` A decision about another post is discarded, and browsing stays valid.
+- [ ] `test written` A decision applies to the same post seen again after an advance, and an earlier decision is discarded after one.
+
+### Run driver
+
+`scripts/eval/reddit_validation.py` gains the workflow `home`.
+
+- [ ] `test written` The home run starts, observes, advances, leaves Reddit with the Home key and recovers, with every step logged and pictured.
+- [ ] `test written` Each observed post is logged by a hash of its content key, with the kinds of items passed before it.
+- [ ] `test written` The home log names no account and no post text.
+- [ ] `test written` The local configuration may also hold the account, and a home run without one is refused before connecting.
+- [ ] `test written` A start on another account fails the run, and nothing more runs.
+
+### Fixtures and replay
+
+- [ ] `test written` Each new capture is listed in the manifest, matches its hash, names only fixture accounts, communities and advertisers, and shows no notification and no real time.
+- [ ] `test written` A tap plays the capture its control leads to at every size, and a tap or a Back the test did not list fails it.
+- [ ] `test written` A downward swipe plays the capture that brings the bars back, the Home key puts the launcher in front, and a synthetic variant plays in place of its capture.
+- [ ] `test written` The Home modules exist, so the check for captured screen dimensions covers them.
+
+### Device run
+
+The run is `scripts/eval/reddit_validation.py --workflow home`, with 12 advances.
+
+- [ ] `pending` Start verifies the account on the own profile and selects a For You post.
+- [ ] `pending` Every observation names a community, a title, a score, an age and a media type.
+- [ ] `pending` Each of the 12 advances selects another post.
+- [ ] `pending` At least one promoted post, interactive app post or Suggested communities module is passed, recorded in `navigation_gaps`, and never tapped.
+  Search budget: the 12 advances of the run.
+  The captures of 2026-12-09 met a promoted post about every 5 posts.
+- [ ] `pending` After the Home key put Reddit in the background, recover brings it back and selects a post.
+- [ ] `pending` The session closes clean, the phone keeps its own keyboard, and the locks are released.
+
+### Not covered by this milestone
+
+- Link posts, a hidden score, NSFW, spoiler and flair labels, and crossposts were not met in the 48 posts captured on 2026-12-09, so the reader has no capture of them.
+  An unknown label inside the description stays in the title or the body.
+- Frames of the post media come with milestone 4, which inspects media.
+- `post_context` holds no vote or join state yet; milestone 5 reads them.
 
 ## Milestone 3: Subreddit and search
 

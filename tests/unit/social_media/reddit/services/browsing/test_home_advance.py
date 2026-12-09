@@ -1,0 +1,157 @@
+"""Advance selects the next recognized post and scrolls past everything else without touching it.
+
+Promoted posts, interactive app posts, community modules and any item the reader does not
+recognize are passed by scrolling, never tapped, and each kind passed is recorded once in the
+`navigation_gaps` of the next observation.
+"""
+
+import pytest
+from unit.social_media.reddit.home import SIZES, started
+from unit.social_media.reddit.replay import xml
+
+MAX_SCROLLS = 8
+
+
+def skipped(*items):
+    return [{"basis": "skipped", "item": item} for item in items]
+
+
+def error_type():
+    from taktik.core.social_media.reddit.services.browsing.version import RedditError
+
+    return RedditError
+
+
+def advanced(reddit, times=1):
+    for _ in range(times):
+        reddit.advance()
+    return reddit.observe()
+
+
+@pytest.mark.parametrize("size", SIZES)
+def test_advance_passes_an_interactive_app_post_without_touching_it(size):
+    replay, reddit = started(size=size)
+    first = reddit.observe()
+
+    observation = advanced(reddit)
+
+    assert observation.community == "fixture_sub_03"
+    assert observation.title == "Fed godu Dubekifu dad bobo bid??"
+    assert observation.identity != first.identity
+    assert observation.post_context["navigation_gaps"] == skipped("app_post")
+    assert replay.taps == ["You", "Home"]
+    assert replay.gestures
+
+
+@pytest.mark.parametrize("size", SIZES)
+def test_advance_passes_a_promoted_post(size):
+    replay, reddit = started(size=size)
+
+    observation = advanced(reddit, 2)
+
+    assert observation.community == "fixture_sub_04"
+    assert observation.post_context["navigation_gaps"] == skipped("promoted")
+    assert replay.taps == ["You", "Home"]
+
+
+def test_advance_to_the_next_post_records_no_gap():
+    _, reddit = started()
+
+    observation = advanced(reddit, 3)
+
+    assert observation.community == "fixture_sub_03"
+    assert observation.caption_type == "truncated"
+    assert "navigation_gaps" not in observation.post_context
+
+
+def test_advance_passes_a_suggested_communities_module():
+    replay, reddit = started()
+    replay.screen = "feed-before-communities"
+    assert reddit.observe().community == "fixture_sub_09"
+
+    observation = advanced(reddit)
+
+    assert observation.community == "fixture_sub_05"
+    assert observation.post_context["navigation_gaps"] == skipped("communities")
+    assert replay.taps == ["You", "Home"]
+
+
+def test_advance_passes_an_item_it_does_not_recognize():
+    """Synthetic variant: the promoted post is renamed into a module no reader knows."""
+    replay, reddit = started()
+    for screen in ["feed-promoted", "feed-after-promoted"]:
+        replay.variants[screen] = (
+            xml(screen)
+            .replace('resource-id="promoted_post_unit"', 'resource-id="fixture_module"')
+            .replace("From fixture_brand_01, Promoted post, ", "Fixture module, ")
+        )
+    replay.screen = "feed-promoted"
+    assert reddit.observe().community == "fixture_sub_03"
+
+    observation = advanced(reddit)
+
+    assert observation.community == "fixture_sub_04"
+    assert observation.post_context["navigation_gaps"] == skipped("unknown")
+    assert replay.taps == ["You", "Home"]
+
+
+def test_a_feed_that_does_not_move_stops_advance_within_its_scroll_budget():
+    replay, reddit = started()
+    replay.screen = "feed-body"
+    reddit.observe()
+    before = len(replay.gestures)
+
+    with pytest.raises(error_type()):
+        reddit.advance()
+
+    assert 1 <= len(replay.gestures) - before <= MAX_SCROLLS
+    assert not reddit.browsing_valid
+
+
+def test_an_overlay_after_a_scroll_gets_one_back_and_browsing_continues():
+    replay, reddit = started()
+    replay.after_swipe["home-tabs"] = "community-menu"
+
+    observation = advanced(reddit)
+
+    assert replay.keys == ["back"]
+    assert observation.community == "fixture_sub_19"
+    assert reddit.browsing_valid
+
+
+def test_a_screen_that_one_back_does_not_return_to_the_feed_stops_advance():
+    replay, reddit = started()
+    replay.after_swipe["home-tabs"] = "video-player"
+    replay.returns["video-player"] = "inbox"
+
+    with pytest.raises(error_type()):
+        reddit.advance()
+
+    assert replay.keys == ["back"]
+    assert replay.taps == ["You", "Home"]
+    assert not reddit.browsing_valid
+
+
+def test_reddit_not_in_front_stops_advance_before_any_gesture():
+    replay, reddit = started()
+    replay.running = False
+
+    with pytest.raises(error_type(), match="not in front"):
+        reddit.advance()
+
+    assert not replay.gestures
+    assert not reddit.browsing_valid
+
+
+def test_advance_and_observe_are_refused_until_recovery():
+    replay, reddit = started()
+    replay.running = False
+    with pytest.raises(error_type()):
+        reddit.advance()
+    replay.running = True
+
+    for operation in (reddit.advance, reddit.observe):
+        with pytest.raises(error_type(), match="Recover Reddit"):
+            operation()
+
+    assert not replay.gestures
