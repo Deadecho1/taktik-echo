@@ -44,8 +44,11 @@ def _banner_markup(monkeypatch) -> str:
     return shown[0]
 
 
-def test_the_readme_names_no_invite():
-    assert not _INVITE.findall((CORE / "README.md").read_text(encoding="utf-8"))
+def test_no_readme_names_an_invite():
+    readmes = sorted(CORE.glob("README*.md"))
+    assert readmes
+    for readme in readmes:
+        assert not _INVITE.findall(readme.read_text(encoding="utf-8")), readme.name
 
 
 def test_the_banner_names_no_invite(monkeypatch):
