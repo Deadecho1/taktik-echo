@@ -59,18 +59,19 @@ def test_a_connection_without_registered_platforms_fails_with_those_words(no_hos
     assert manager.connect("serial-1", verify_atx=False) is True
 
 
-def test_a_phone_session_patches_nothing_when_its_platform_has_no_catalogue(no_host):
-    assert setup.apply_overrides_for_device("serial-1", platforms_required=False) == {}
+def test_a_phone_session_that_names_no_platform_patches_nothing(no_host):
+    assert setup.apply_overrides_for_device("serial-1", platforms=()) == {}
 
 
-def test_a_phone_session_connects_with_no_platform_registered(no_host, monkeypatch):
+def test_a_phone_session_that_names_no_platform_connects_with_none_registered(no_host, monkeypatch):
     monkeypatch.setattr(manager_module.u2, "connect", lambda device_id: object())
     manager = manager_module.DeviceManager()
 
-    assert manager.connect("serial-1", verify_atx=False, selector_platforms_required=False) is True
+    assert manager.connect("serial-1", verify_atx=False, selector_platforms=()) is True
 
 
-def test_a_phone_session_still_patches_the_platforms_registered(no_host, monkeypatch):
+def test_a_phone_session_patches_exactly_the_platforms_it_names(no_host, monkeypatch):
+    register_platform("instagram", _one_catalogue)
     register_platform("tiktok", _one_catalogue)
     monkeypatch.setattr(
         "taktik.core.shared.device.app_inspection.get_installed_app_version",
@@ -78,7 +79,24 @@ def test_a_phone_session_still_patches_the_platforms_registered(no_host, monkeyp
     )
     monkeypatch.setattr(setup, "apply_version_overrides", lambda platform, version: 3)
 
-    assert setup.apply_overrides_for_device("serial-1", platforms_required=False) == {"tiktok": 3}
+    assert setup.apply_overrides_for_device("serial-1", platforms=("tiktok",)) == {"tiktok": 3}
+
+
+def test_a_named_platform_nobody_registered_is_a_named_error(no_host):
+    # Before, a phone session tolerated an empty registry and ran on the baseline selectors.
+    register_platform("tiktok", _one_catalogue)
+    with pytest.raises(PlatformNotRegistered, match=r"'instagram' \(registered: tiktok\)"):
+        setup.apply_overrides_for_device("serial-1", platforms=("instagram",))
+
+
+def test_a_connection_naming_a_platform_nobody_registered_fails_with_those_words(
+    no_host, messages, monkeypatch
+):
+    monkeypatch.setattr(manager_module.u2, "connect", lambda device_id: object())
+    manager = manager_module.DeviceManager()
+
+    assert manager.connect("serial-1", verify_atx=False, selector_platforms=("instagram",)) is False
+    assert any("No selector catalogue registered for 'instagram'" in line for line in messages)
 
 
 def test_a_platform_the_host_did_not_register_is_named_with_those_it_did(no_host):

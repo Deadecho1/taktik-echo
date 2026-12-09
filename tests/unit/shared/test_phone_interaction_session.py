@@ -14,6 +14,7 @@ from unit.social_media.instagram.home_feed_capture import (
 )
 
 from taktik.core.compat.selectors import platforms
+from taktik.core.shared.device.manager import DeviceManager
 from taktik.core.shared.input import taktik_keyboard as keyboard
 from taktik.core.shared.input.taktik_keyboard import (
     TAKTIK_KEYBOARD_IME,
@@ -782,18 +783,56 @@ def test_keyboard_preflight_prevents_connecting_an_unprepared_phone(monkeypatch)
     manager.assert_not_called()
 
 
-def test_connecting_a_phone_registers_no_platform_and_requires_none(monkeypatch):
+@pytest.fixture
+def connectable(monkeypatch):
+    """A phone ready to connect, its device manager recorded, and no platform registered."""
     phone, raw, _ = session()
     manager = Mock()
     manager.return_value.device = raw
     monkeypatch.setattr("taktik.core.shared.device.manager.DeviceManager", manager)
     monkeypatch.setattr(platforms, "_LOADERS", {})
+    monkeypatch.setattr(platforms, "_LOADED", {})
+    return phone._backend.serial, manager
 
-    Phone.connect(phone._backend.serial)
+
+def test_connecting_a_phone_registers_no_platform_and_patches_none_by_default(
+    connectable,
+):
+    serial, manager = connectable
+
+    connected = Phone.connect(serial)
 
     assert platforms._LOADERS == {}
+    manager.return_value.connect.assert_called_once_with(selector_platforms=())
+    assert connected.selector_platforms == ()
+
+
+def test_a_phone_patches_exactly_the_registered_platforms_it_names(connectable):
+    serial, manager = connectable
+    platforms.register_platform(
+        "sample", lambda: platforms.PlatformSelectors(domains={"feed": object()})
+    )
+
+    connected = Phone.connect(serial, selector_platforms=["sample"])
+
     manager.return_value.connect.assert_called_once_with(
-        selector_platforms_required=False
+        selector_platforms=("sample",)
+    )
+    assert connected.selector_platforms == ("sample",)
+
+
+def test_a_named_platform_nobody_registered_fails_the_connection_and_the_log_names_it(
+    monkeypatch, warnings
+):
+    phone, raw, _ = session()
+    monkeypatch.setattr(platforms, "_LOADERS", {})
+    monkeypatch.setattr(DeviceManager, "_connect_u2", lambda manager: raw)
+
+    with pytest.raises(InteractionError, match="Could not connect"):
+        Phone.connect(phone._backend.serial, selector_platforms=("sample",))
+
+    assert any(
+        "No selector catalogue registered for 'sample'" in line for line in warnings
     )
 
 

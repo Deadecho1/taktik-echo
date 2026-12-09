@@ -164,6 +164,7 @@ class ProfileWorkflow(GridWorkflow):
 class Instagram(PlatformBrowser):
     name = "instagram"
     unavailable_workflows = "Unavailable Instagram workflow."
+    selector_platforms = ("instagram",)
 
     @classmethod
     def register_selector_catalogues(cls):

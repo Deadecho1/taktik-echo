@@ -152,7 +152,7 @@ def test_workflows_outside_the_registry_are_not_checked_at_construction(feed):
 def test_connect_opens_the_phone_with_the_requested_workflows(feed, monkeypatch):
     monkeypatch.setattr(Phone, "connect", Mock(return_value=feed.phone))
     browser = Instagram.connect("serial-1", ["home"])
-    Phone.connect.assert_called_once_with("serial-1")
+    Phone.connect.assert_called_once_with("serial-1", selector_platforms=("instagram",))
     assert browser.phone is feed.phone
     assert browser.enabled == {"home"}
 

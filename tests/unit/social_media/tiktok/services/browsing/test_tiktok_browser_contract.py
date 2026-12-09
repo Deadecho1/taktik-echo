@@ -75,6 +75,7 @@ def test_connect_registers_only_tiktok_s_selector_catalogues(feed, monkeypatch):
     monkeypatch.setattr(platforms, "_LOADED", {})
     monkeypatch.setattr(Phone, "connect", Mock(return_value=feed.phone))
     TikTok.connect("serial-1", ["for_you"])
+    Phone.connect.assert_called_once_with("serial-1", selector_platforms=("tiktok",))
     assert platforms.registered_platforms() == ("tiktok",)
     assert platforms.platform_selectors("tiktok") is CATALOGUES
 

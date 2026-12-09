@@ -14,9 +14,12 @@ It contains no model policy, learning, persona configuration, or retained histor
 `taktik.core.shared.platform_browser.PlatformBrowser` is the abstract base of the platform browsers.
 It declares the shared operations (`connect`, `start`, `transition`, `observe`, `act`, `advance`) and owns three checks.
 Enabled workflows must come from `PLATFORM_WORKFLOWS`, and `connect` checks them before it opens the phone.
-`connect` then calls `register_selector_catalogues`, so the phone connection matches the platform's selector catalogues to the installed app version.
-Instagram and TikTok register their own catalogues, and X and Facebook have none.
-`Phone.connect` registers no platform: a consumer that opens the Phone itself and passes it to `Instagram` or `TikTok` calls `register_selector_catalogues()` on that class first, or the session runs on the baseline selectors.
+`connect` then calls `register_selector_catalogues` and `Phone.connect(serial, selector_platforms=cls.selector_platforms)`, so the connection matches exactly the named catalogues to the installed app version.
+Instagram and TikTok register and name their own catalogues, and X and Facebook have none, so they name no platform.
+A browser class that registers catalogues without naming them, or names them without registering them, is refused at definition.
+`Phone.connect` registers no platform and patches only the platforms it names, none by default.
+A named platform that nobody registered fails the connection, and the log names it.
+A consumer that opens the Phone itself for `Instagram` or `TikTok` calls `register_selector_catalogues()` on that class, then passes its `selector_platforms` to `Phone.connect`.
 An action outside `PLATFORM_ACTIONS` is refused before the screen is read.
 An action runs only while the post on screen has the content of the observation it was decided on; otherwise that one action is discarded and browsing continues.
 By default the post on screen is a fresh observation, and it matches when its platform and content key are those of the decided observation.

@@ -40,6 +40,7 @@ class TikTok(PlatformBrowser):
     name = "tiktok"
     unavailable_workflows = "Unavailable TikTok workflow."
     share_sheet_resource_ids = (":id/fxs",)
+    selector_platforms = ("tiktok",)
 
     @classmethod
     def register_selector_catalogues(cls):

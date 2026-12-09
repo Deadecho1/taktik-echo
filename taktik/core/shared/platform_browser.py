@@ -20,6 +20,9 @@ class PlatformBrowser(ABC):
     By default the post on screen is a fresh observation, and it is the observed post when both
     carry the same platform and content key. A browser whose screen reads are cheaper, or whose
     content keys change while the post stays selected, overrides the guard hooks.
+
+    A platform that reads selector catalogues registers them in `register_selector_catalogues` and
+    names them in `selector_platforms`, which `connect` passes to the phone's connection.
     """
 
     name: str
@@ -28,6 +31,7 @@ class PlatformBrowser(ABC):
     error_type: type[PlatformError]
     post_changed_error_type: type[PlatformError] | None = None
     share_sheet_resource_ids: tuple[str, ...] = ()
+    selector_platforms: tuple[str, ...] = ()
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
@@ -39,6 +43,12 @@ class PlatformBrowser(ABC):
                     + " and ".join(missing)
                     + "."
                 )
+        if cls._registers_selector_catalogues() != bool(cls.selector_platforms):
+            # Registered but unnamed, a connection would leave the catalogues on the baseline.
+            raise TypeError(
+                f"{cls.__name__} must both register its selector catalogues "
+                "(register_selector_catalogues) and name them (selector_platforms), or neither."
+            )
 
     @classmethod
     def _builds_shared_errors(cls):
@@ -48,15 +58,24 @@ class PlatformBrowser(ABC):
         )
 
     @classmethod
+    def _registers_selector_catalogues(cls):
+        return (
+            cls.register_selector_catalogues.__func__
+            is not PlatformBrowser.register_selector_catalogues.__func__
+        )
+
+    @classmethod
     def connect(cls, serial, enabled_workflows):
         enabled = cls.checked_workflows(enabled_workflows)
         cls.register_selector_catalogues()
-        return cls(Phone.connect(serial), enabled)
+        phone = Phone.connect(serial, selector_platforms=cls.selector_platforms)
+        return cls(phone, enabled)
 
     @classmethod
     def register_selector_catalogues(cls):
-        """Declare the platform's selector catalogues to compat, for `Phone.connect` to match them to
-        the installed app. A consumer that opens the Phone itself calls this first.
+        """Declare the platform's selector catalogues to compat (`register_platform`). A consumer
+        that opens the Phone itself calls this first, then passes `selector_platforms` to
+        `Phone.connect`.
 
         A platform without catalogues has nothing to register.
         """
