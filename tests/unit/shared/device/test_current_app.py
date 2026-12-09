@@ -151,6 +151,16 @@ def test_an_activity_outside_its_package_keeps_its_full_name():
     )
 
 
+@pytest.mark.parametrize(
+    "package, activity",
+    [("example.home", ""), ("", ".HomeActivity"), (None, ".HomeActivity"), ("example.home", None)],
+    ids=["empty-activity", "empty-package", "no-package", "no-activity"],
+)
+def test_a_foreground_app_needs_a_package_and_an_activity_name(package, activity):
+    with pytest.raises(ValueError, match="No app is named"):
+        ForegroundApp(package, activity)
+
+
 def test_a_library_failure_without_a_focused_activity_is_raised():
     phone = WindowDisplaysPhone(NOTHING_FOCUSED)
     phone.app_current = Mock(side_effect=RuntimeError("Couldn't get focused app"))

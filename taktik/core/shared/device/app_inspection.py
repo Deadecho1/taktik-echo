@@ -48,6 +48,8 @@ class ForegroundApp:
     activity: str
 
     def __post_init__(self):
+        if not all(isinstance(name, str) and name for name in (self.package, self.activity)):
+            raise ValueError(f"No app is named by {self.package!r} and {self.activity!r}.")
         if self.activity.startswith("."):
             object.__setattr__(self, "activity", self.package + self.activity)
 
@@ -71,15 +73,10 @@ def _library_app(device: Any) -> ForegroundApp:
     if not callable(app_current):
         raise NotImplementedError("Device does not support app_current.")
     answer = app_current()
-    fields = answer if isinstance(answer, dict) else {}
-    package, activity = fields.get("package"), fields.get("activity")
-    if not (_is_name(package) and _is_name(activity)):
-        raise ValueError(f"The library named no foreground app: {answer!r}")
-    return ForegroundApp(package, activity)
-
-
-def _is_name(value: Any) -> bool:
-    return isinstance(value, str) and bool(value)
+    try:
+        return ForegroundApp(answer["package"], answer["activity"])
+    except (KeyError, TypeError, ValueError) as error:
+        raise ValueError(f"The library named no foreground app: {answer!r}") from error
 
 
 def focused_app(window_displays: str) -> ForegroundApp | None:
