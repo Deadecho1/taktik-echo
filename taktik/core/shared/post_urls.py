@@ -65,7 +65,9 @@ def canonicalize(platform, value):
         for key, value in parse_qsl(parsed.query, keep_blank_values=True)
         if key not in TRACKING and not key.startswith("utm_")
     ]
-    path = _instagram_path(found) if platform == "instagram" else parsed.path.rstrip("/")
+    path = (
+        _instagram_path(found) if platform == "instagram" else parsed.path.rstrip("/")
+    )
     return urlunsplit(("https", "www." + host, path, urlencode(query), "")), found["id"]
 
 

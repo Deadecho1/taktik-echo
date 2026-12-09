@@ -95,7 +95,9 @@ def capture_evidence(app, observation):
             visible = [
                 n.get("text", "") for n in root.iter() if n.get("package") == "android"
             ]
-            value = next((text for text in visible if post_link_in(app.name, text)), None)
+            value = next(
+                (text for text in visible if post_link_in(app.name, text)), None
+            )
             if value:
                 break
         if not value:

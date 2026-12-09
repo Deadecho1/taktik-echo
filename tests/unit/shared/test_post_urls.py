@@ -93,7 +93,9 @@ def test_an_instagram_author_prefix_names_the_same_post(path):
 def test_instagram_reel_spellings_share_one_url():
     reel = ("https://www.instagram.com/reel/Ab_c/", "Ab_c")
     assert canonicalize("instagram", "https://instagram.com/reels/Ab_c") == reel
-    assert canonicalize("instagram", "https://www.instagram.com/alice/reel/Ab_c/") == reel
+    assert (
+        canonicalize("instagram", "https://www.instagram.com/alice/reel/Ab_c/") == reel
+    )
 
 
 def test_instagram_tv_posts_keep_their_kind():
