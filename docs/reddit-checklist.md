@@ -577,7 +577,7 @@ Runs that did not pass, or ran an earlier commit:
 ### What the device runs showed
 
 - Crossposts show as `crosspost_unit`, whose outer description has no title; advance passes them as unknown items.
-- Run 06 met no Suggested communities module and no interactive app post in its 13 posts; run 01 met the module once.
+- Run 06 passed no Suggested communities module and no interactive app post in its 13 posts; the module only showed below the last post, after `advance-12`, and run 01 passed it once.
 
 ### Not covered by this milestone
 
