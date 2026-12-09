@@ -150,7 +150,7 @@ def test_the_connection_instruments_the_device(monkeypatch):
 
     device = FakeU2Device()
     monkeypatch.setattr(device_manager.u2, "connect", lambda _serial: device)
-    monkeypatch.setattr(device_manager.DeviceManager, "_apply_selector_overrides", staticmethod(lambda _serial, _required: None))
+    monkeypatch.setattr(device_manager.DeviceManager, "_apply_selector_overrides", staticmethod(lambda _serial, _selector_platforms: None))
 
     assert device_manager.DeviceManager("serial-x").connect(verify_atx=False) is True
     assert getattr(device, "_taktik_device_io_instrumented", False) is True

@@ -56,7 +56,7 @@ versions:
   "46.9.3":
     # LIVE preview in the For You feed (Pixel 6a, 2 captures): readable ids, no author. Baseline
     # entries carried along (absent from every 46.x and 47.0.3 dump of the Lab and the corpus).
-    video_state.live_preview:
+    video_state._live_preview_base:
       - '//*[contains(@resource-id, ":id/tv_live_nickname")]'
       - '//*[contains(@resource-id, ":id/tv_live_tips")]'
       - '//*[contains(@resource-id, ":id/xro")]'

@@ -1,7 +1,7 @@
-"""The CLI banner sends people to the same Discord invite as the README.
+"""Neither the CLI banner nor the README sends people to a community invite.
 
-The banner kept an expired invite while the README, the app's login screen and its licence
-modal had moved to the current one: someone who started from the terminal landed on a dead link.
+The fork offers no community server of its own (owner decision on #96, option C), and an upstream
+invite in the banner or the README would read as the fork's: an invite is not shown at all.
 """
 
 from __future__ import annotations
@@ -14,11 +14,7 @@ from rich.console import Console
 from taktik.cli.support import banner
 from unit.paths import CORE
 
-_INVITE = re.compile(r"discord\.(?:com/invite|gg)/([A-Za-z0-9]+)")
-
-
-def _readme_invites() -> set[str]:
-    return set(_INVITE.findall((CORE / "README.md").read_text(encoding="utf-8")))
+_INVITE = re.compile(r"discord\.(?:com/invite|gg)/([A-Za-z0-9]+)", re.IGNORECASE)
 
 
 def _banner_markup(monkeypatch) -> str:
@@ -31,7 +27,7 @@ def _banner_markup(monkeypatch) -> str:
         def check_for_updates(self):
             return False, None
 
-    import taktik.cli.support.version_checker as version_checker
+    from taktik.cli.support import version_checker
 
     monkeypatch.setattr(version_checker, "VersionChecker", _NoUpdate)
     monkeypatch.setattr(banner, "console", Console(file=io.StringIO(), width=200))
@@ -48,12 +44,12 @@ def _banner_markup(monkeypatch) -> str:
     return shown[0]
 
 
-def test_the_readme_names_one_invite():
-    assert len(_readme_invites()) == 1
+def test_no_readme_names_an_invite():
+    readmes = sorted(CORE.glob("README*.md"))
+    assert readmes
+    for readme in readmes:
+        assert not _INVITE.findall(readme.read_text(encoding="utf-8")), readme.name
 
 
-def test_the_banner_gives_the_readme_invite(monkeypatch):
-    banner_invites = _INVITE.findall(_banner_markup(monkeypatch))
-
-    assert banner_invites, "the banner lost its Discord link"
-    assert set(banner_invites) == _readme_invites()
+def test_the_banner_names_no_invite(monkeypatch):
+    assert not _INVITE.findall(_banner_markup(monkeypatch))

@@ -632,6 +632,12 @@ STRINGS: Dict[str, List[str]] = {
     "popup.suggestion_not_interested": [
         "//*[@text=\"Pas intéressé(e)\"][@clickable=\"true\"][//*[@text=\"Balaie vers le haut pour ignorer\"]]",
     ],
+    # La carte « Personnes que tu pourrais connaître » du fil (43.1.4), servie a la place d'une
+    # video. Le meme texte titre aussi la page plein ecran (`xlp`) et les suggestions d'un profil
+    # (`u9q`) : `rdt` le restreint a la carte.
+    "popup.suggestion_page_indicator": [
+        "//*[contains(@resource-id, \":id/rdt\")][@text=\"Personnes que tu pourrais connaître\"]",
+    ],
     # « Mets ton application à jour » / « Pas maintenant » (43.1.4) : dialogue sans aucun noeud
     # lisible, lu a l'OCR, mot par mot.
     "popup.update_prompt_dismiss_words": [

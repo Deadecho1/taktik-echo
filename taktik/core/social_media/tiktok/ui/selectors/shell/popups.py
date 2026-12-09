@@ -1,7 +1,7 @@
 """UI selectors for TikTok popups and modals."""
 
-from typing import List
 from dataclasses import dataclass, field
+from typing import List
 
 from taktik.core.social_media.tiktok.ui.selectors.locales import L
 
@@ -170,12 +170,16 @@ class PopupSelectors:
     ])
     
     # === Suggestion Page (Follow back / Not interested) ===
-    suggestion_page_indicator: List[str] = field(default_factory=lambda: [
+    _suggestion_page_indicator_base: List[str] = field(default_factory=lambda: [
         '//*[contains(@resource-id, ":id/y_k")][@text="Swipe up to skip"]',
         '//*[@text="Swipe up to skip"]',
         '//*[contains(@resource-id, ":id/bjl")]',
     ])
-    
+
+    @property
+    def suggestion_page_indicator(self) -> List[str]:
+        return self._suggestion_page_indicator_base + L("popup.suggestion_page_indicator")
+
     @property
     def suggestion_not_interested(self) -> List[str]:
         return L("popup.suggestion_not_interested")
