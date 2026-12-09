@@ -58,7 +58,7 @@ def test_the_runtime_code_passes_the_audit():
 
 def test_a_reader_selector_outside_the_debt_list_is_flagged():
     reader = CORE / "taktik/core/social_media/tiktok/ui/posts.py"
-    listed = audit.Finding(reader, 1, "selector-string", '//*[@text="Unfollow"]')
-    new = audit.Finding(reader, 1, "selector-string", '//*[@text="Unfollow now"]')
+    listed = audit.Finding(reader, 1, "selector-string", '//*[@text="Sponsored" or @text="Shop now" or @text="TikTok Shop"]')
+    new = audit.Finding(reader, 1, "selector-string", '//*[@text="Sponsored now"]')
     assert audit.is_allowlisted(listed)
     assert not audit.is_allowlisted(new)

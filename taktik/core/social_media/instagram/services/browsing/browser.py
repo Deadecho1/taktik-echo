@@ -11,14 +11,11 @@ from taktik.core.shared.ui.geometry import bounds, nodes, text_of
 from taktik.core.social_media.instagram.services.browsing.framing import HomeScroll
 from taktik.core.social_media.instagram.ui.posts import (
     FOLLOWING_LABEL,
-    GRID_CARD_MEDIA,
     MENU_ROWS,
     MENU_ROWS_AFTER,
     MENU_ROWS_DONE,
     NOT_FOLLOWING_LABELS,
     PACKAGE,
-    POST_MENU_CONTROLS,
-    UNFOLLOW_CONFIRMATION,
     menu_choice,
     read_post,
     read_scrolled_post_time,
@@ -135,7 +132,13 @@ class SearchWorkflow(GridWorkflow):
         ).require()
 
     def _tiles(self, app, root):
-        cards = nodes(root, [GRID_CARD_MEDIA], (0, 0, app.width, app.height))
+        from taktik.core.social_media.instagram.ui.selectors.surfaces.post.grid import (
+            POST_GRID_SELECTORS,
+        )
+
+        cards = nodes(
+            root, [POST_GRID_SELECTORS.grid_card_media], (0, 0, app.width, app.height)
+        )
         return cards or super()._tiles(app, root)
 
     def enter(self, app, target):
@@ -445,7 +448,11 @@ class Instagram(PlatformBrowser):
         self.expanded = True
 
     def _open_post_menu(self, view):
-        controls = nodes(view.root, POST_MENU_CONTROLS, view.crop)
+        from taktik.core.social_media.instagram.ui.selectors.surfaces.post.detail import (
+            POST_SELECTORS,
+        )
+
+        controls = nodes(view.root, POST_SELECTORS.menu_controls, view.crop)
         if len(controls) != 1:
             raise PlatformError("No unambiguous menu control for the observed post.")
         self.tap(controls[0])
@@ -509,7 +516,13 @@ class Instagram(PlatformBrowser):
             self.tap(choices[0])
             self.sleep(0.5)
             if name == "unfollow":
-                confirm = nodes(self.snapshot(), UNFOLLOW_CONFIRMATION)
+                from taktik.core.social_media.instagram.ui.selectors.surfaces.post.detail import (
+                    POST_SELECTORS,
+                )
+
+                confirm = nodes(
+                    self.snapshot(), POST_SELECTORS.unfollow_confirmation
+                )
                 if len(confirm) == 1:
                     self.tap(confirm[0])
             if name == "not_interested":

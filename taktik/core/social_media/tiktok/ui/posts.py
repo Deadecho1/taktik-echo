@@ -16,21 +16,11 @@ UTC = timezone.utc
 
 PACKAGE = "com.zhiliaoapp.musically"
 PHOTO_LAYOUT_IDS = (("r__", "wu8", "r9k"), ("r_y", "wv8", "r_j"))
-PHOTO_CAPTION_SHEET = f'//*[@resource-id="{PACKAGE}:id/snd"]'
-# The English 47.0.3 header magnifier has no accessibility label.
-HEADER_SEARCH_ICON = f'//*[@resource-id="{PACKAGE}:id/k_8"]'
 SURVEY_PANELS = (
     f'//*[@package="{PACKAGE}"]'
     '[@class="androidx.compose.ui.platform.ComposeView"'
     " or self::androidx.compose.ui.platform.ComposeView]/*"
 )
-CAPTION_COLLAPSE = '//*[contains(@resource-id, ":id/tv_toggle")][@text="less"]'
-FAVORITE_STATE_BUTTON = (
-    '//*[starts-with(@content-desc, "Add or remove this video from Favorites")'
-    ' or starts-with(@content-desc, "Remove from Favorites")'
-    ' or starts-with(@content-desc, "Remove from Favourites")]'
-)
-UNFOLLOW_CONFIRMATION = ['//*[@text="Unfollow"]', '//*[@content-desc="Unfollow"]']
 FOLLOW_LABELS = ("Follow", "Follow back")
 FOLLOWING_LABELS = ("Following", "Friends")
 SURVEY_HEADINGS = {
@@ -42,10 +32,6 @@ SURVEY_OTHER_ANSWERS = ("No", "Yes but only for over 18's")
 SURVEY_APPROVAL = "Yes"
 SURVEY_REASONS = ("Entertaining", "Useful", "Educational", "Relatable", "Other")
 SURVEY_SUBMIT = "Submit"
-PROFILE_BUTTON_FALLBACKS = (
-    f'//*[@resource-id="{PACKAGE}:id/fmp"]',
-    '//*[@clickable="true"]',
-)
 
 
 def survey_button(label):
@@ -54,13 +40,17 @@ def survey_button(label):
 
 def profile_button_selectors(selectors, labels):
     """The profile buttons of `selectors`, and of the fallbacks, that read one of `labels`."""
+    from taktik.core.social_media.tiktok.ui.selectors.surfaces.profile import (
+        PROFILE_SELECTORS,
+    )
+
     predicate = " or ".join(
         f'normalize-space(@text)="{label}" or normalize-space(@content-desc)="{label}"'
         for label in labels
     )
     return [
         selector + f"[{predicate}]"
-        for selector in (*selectors, *PROFILE_BUTTON_FALLBACKS)
+        for selector in (*selectors, *PROFILE_SELECTORS.follow_button_fallbacks)
     ]
 
 
@@ -397,9 +387,7 @@ def read_post(root, width, height, *, captured_at=None):
         if node.get("text") and label not in visible:
             visible.append(label[:2000])
     caption_type = None
-    for node in nodes(
-        root, ['//*[@resource-id="com.zhiliaoapp.musically:id/tv_toggle"]'], area
-    ):
+    for node in nodes(root, media.caption_toggle, area):
         label = text_of(node).casefold()
         if label in ("more", "less"):
             caption_type = "truncated" if label == "more" else "full"
@@ -423,9 +411,10 @@ def read_post(root, width, height, *, captured_at=None):
 
 
 def read_photo_caption(root, reference, width, height):
-    authors = nodes(root, ['//*[@resource-id="com.zhiliaoapp.musically:id/k35"]'])
-    descriptions = nodes(root, ['//*[@resource-id="com.zhiliaoapp.musically:id/snd"]'])
-    titles = nodes(root, ['//*[@resource-id="com.zhiliaoapp.musically:id/sob"]'])
+    media = catalogs()[2]
+    authors = nodes(root, media.photo_caption_author)
+    descriptions = nodes(root, media.photo_caption_sheet)
+    titles = nodes(root, media.photo_caption_title)
     if (
         len(authors) != 1
         or len(descriptions) != 1

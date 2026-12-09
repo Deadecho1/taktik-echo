@@ -30,6 +30,18 @@ class ProfileSelectors:
     - xvy: Profile views count
     """
 
+    #: The confirmation a profile's unfollow asks for, in a dialog or in a sheet.
+    unfollow_confirmation: List[str] = field(default_factory=lambda: [
+        '//*[@text="Unfollow"]',
+        '//*[@content-desc="Unfollow"]',
+    ])
+
+    #: Where a follow-state button sits when the layout gives it no catalogued id.
+    follow_button_fallbacks: List[str] = field(default_factory=lambda: [
+        '//*[@resource-id="com.zhiliaoapp.musically:id/fmp"]',
+        '//*[@clickable="true"]',
+    ])
+
     # === Profile header ===
     _profile_photo_base: List[str] = field(default_factory=lambda: [
         '//*[contains(@resource-id, ":id/b5s")]',

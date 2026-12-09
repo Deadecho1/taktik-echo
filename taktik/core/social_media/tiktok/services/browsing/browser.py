@@ -11,20 +11,15 @@ from taktik.core.shared.phone_interaction._session import Result, Status
 from taktik.core.shared.platform_browser import PlatformBrowser
 from taktik.core.shared.ui.geometry import bounds, nodes, text_of
 from taktik.core.social_media.tiktok.ui.posts import (
-    CAPTION_COLLAPSE,
-    FAVORITE_STATE_BUTTON,
     FOLLOW_LABELS,
     FOLLOWING_LABELS,
-    HEADER_SEARCH_ICON,
     PACKAGE,
-    PHOTO_CAPTION_SHEET,
     SURVEY_APPROVAL,
     SURVEY_HEADINGS,
     SURVEY_OTHER_ANSWERS,
     SURVEY_PANELS,
     SURVEY_REASONS,
     SURVEY_SUBMIT,
-    UNFOLLOW_CONFIRMATION,
     caption_prefix,
     catalogs,
     engaged,
@@ -133,7 +128,7 @@ class TikTok(PlatformBrowser):
         if (
             reference
             and reference.media_type == "photo"
-            and nodes(root, [PHOTO_CAPTION_SHEET])
+            and nodes(root, catalogs()[2].photo_caption_sheet)
         ):
             return read_photo_caption(root, reference, self.width, self.height)
         return self._position(read_post(root, self.width, self.height))
@@ -320,7 +315,7 @@ class TikTok(PlatformBrowser):
         if not query.strip():
             raise PlatformError("Search needs a nonempty query.")
         self.go_tab("home_tab")
-        search = NAVIGATION_SELECTORS.search_button + [HEADER_SEARCH_ICON]
+        search = NAVIGATION_SELECTORS.search_button
         self.tap(self._one(self.snapshot(), search))
         field = self._one(self.snapshot(), SEARCH_SELECTORS.search_input)
         resource_id = field.get("resource-id")
@@ -583,7 +578,7 @@ class TikTok(PlatformBrowser):
     def _close_caption(self):
         if self.caption_open:
             try:
-                collapse = nodes(self.snapshot(), [CAPTION_COLLAPSE])
+                collapse = nodes(self.snapshot(), catalogs()[2].caption_collapse)
                 if len(collapse) == 1:
                     self.tap(collapse[0])
                 else:
@@ -637,7 +632,7 @@ class TikTok(PlatformBrowser):
                 + state.video_already_liked
             )
             if action == "like"
-            else engagement.favorite_button + [FAVORITE_STATE_BUTTON]
+            else engagement.favorite_button
         )
         view = self._current(observation, expanded=True)
         button = self._one(view.root, selectors)
@@ -672,8 +667,9 @@ class TikTok(PlatformBrowser):
                 if action == "follow":
                     return
                 self.tap(self._one(root, following_selectors))
-                if nodes(self.snapshot(), UNFOLLOW_CONFIRMATION):
-                    self.tap(self._one(self.snapshot(), UNFOLLOW_CONFIRMATION))
+                confirmation = PROFILE_SELECTORS.unfollow_confirmation
+                if nodes(self.snapshot(), confirmation):
+                    self.tap(self._one(self.snapshot(), confirmation))
             else:
                 if len(follow) != 1 or text_of(follow[0]).strip() not in FOLLOW_LABELS:
                     raise PlatformError("Cannot verify the author's follow state.")

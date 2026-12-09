@@ -33,6 +33,12 @@ class PostGridSelectors:
 
     photo_imageview_selector: str = POST_SELECTORS.photo_imageview_selector
 
+    #: The media of a grid card: the tile to open, on a grid whose cards hold a media container.
+    grid_card_media: str = (
+        '//*[@resource-id="com.instagram.android:id/grid_card_layout_container"]'
+        '//*[@resource-id="com.instagram.android:id/media_container"]'
+    )
+
 
 POST_GRID_SELECTORS = PostGridSelectors()
 

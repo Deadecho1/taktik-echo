@@ -19,6 +19,26 @@ class VideoMediaSelectors:
     def sound_button(self) -> List[str]:
         return self._sound_button_base + L("video_media.sound_button")
 
+    caption_collapse: List[str] = field(default_factory=lambda: [
+        '//*[contains(@resource-id, ":id/tv_toggle")][@text="less"]',
+    ])
+
+    #: The caption toggle, whichever way it reads: `more` collapsed, `less` expanded.
+    caption_toggle: List[str] = field(default_factory=lambda: [
+        '//*[@resource-id="com.zhiliaoapp.musically:id/tv_toggle"]',
+    ])
+
+    #: The expanded photo caption sheet: its author, its description and its title.
+    photo_caption_sheet: List[str] = field(default_factory=lambda: [
+        '//*[@resource-id="com.zhiliaoapp.musically:id/snd"]',
+    ])
+    photo_caption_author: List[str] = field(default_factory=lambda: [
+        '//*[@resource-id="com.zhiliaoapp.musically:id/k35"]',
+    ])
+    photo_caption_title: List[str] = field(default_factory=lambda: [
+        '//*[@resource-id="com.zhiliaoapp.musically:id/sob"]',
+    ])
+
     #: The publication date, exactly as the screen writes it: `· 06-12`, `· Il y a 7 h`. A
     #: LABEL, not a date — parsing it into one would invent a precision TikTok does not give.
     #: Measured on four captured video screens, one match each, on a readable id.

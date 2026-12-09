@@ -69,6 +69,9 @@ class VideoEngagementSelectors:
 
     _favorite_button_base: List[str] = field(default_factory=lambda: [
         *resource_ids("guh", "i1l"),
+        '//*[starts-with(@content-desc, "Add or remove this video from Favorites")'
+        ' or starts-with(@content-desc, "Remove from Favorites")'
+        ' or starts-with(@content-desc, "Remove from Favourites")]',
     ])
 
     @property
