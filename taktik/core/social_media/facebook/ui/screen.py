@@ -1,6 +1,8 @@
 """Pure interpretation of the captured English Facebook shell."""
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
+
+from lxml.etree import _Element
 
 from taktik.core.shared.phone_interaction._fields import TextField, resolve_field
 from taktik.core.shared.phone_interaction._session import InteractionError
@@ -15,7 +17,7 @@ from .media import photo_sphere, photo_sphere_heading
 from .menus.labels import menu_labels
 from .menus.surface import menu_bounds
 from .menus.tail import tail_clipped
-from .models import Control, Screen
+from .models import Control, DetailHeader, Post, Rect, Screen, Span
 from .modules import navigation_modules
 from .nodes import controls, parse, spans, status_bar_bounds, visible
 from .overlays.system_cover import context_evidence, system_shade
@@ -65,31 +67,34 @@ class _Refusal(Exception):
 
 @dataclass(frozen=True)
 class _Facts:
-    window: object
-    size: tuple
-    viewport: tuple
-    overlays: list
-    controls: tuple
-    spans: tuple
-    labels: set
-    targets: set
-    tabs: list
-    selected: list
-    edits: list
-    comment_composers: list
+    window: _Element
+    xml: str
+    size: tuple[int, int]
+    viewport: Rect
+    overlays: tuple[Rect, ...]
+    controls: tuple[Control, ...]
+    spans: tuple[Span, ...]
+    labels: set[str]
+    targets: set[str]
+    tabs: list[_Element]
+    selected: list[str]
+    edits: list[_Element]
+    comment_composers: list[_Element]
     follow_sheet: bool
-    post_header: object
+    post_header: DetailHeader | None
 
 
 @dataclass(frozen=True)
 class _Reading:
+    """One screen kind with everything that kind contributes to its Screen."""
+
     kind: str
-    viewport: tuple
-    controls: tuple
-    query: object = None
-    tab: object = None
-    name: object = None
-    profile_url: object = None
+    viewport: Rect
+    controls: tuple[Control, ...]
+    spans: tuple[Span, ...]
+    overlays: tuple[Rect, ...]
+    posts: tuple[Post, ...] = ()
+    fields: dict = field(default_factory=dict)
 
 
 def _read_window(root, size, xml):
@@ -177,25 +182,24 @@ def _is_nested_layer(node, viewport, size):
     )
 
 
-def _layer_refusal(window, viewport, size, follow_sheet):
+def _require_single_native_layer(window, viewport, size, follow_sheet):
     content = [n for n in window if bounds(n) and intersection(bounds(n), viewport)]
     if len(content) != 1 or (
         content[0].get("class") != "android.widget.LinearLayout" and not follow_sheet
     ):
-        return "unrecognized same-window overlay"
+        raise _Refusal("unrecognized same-window overlay")
     if any(
         "dialog" in n.get("class", "").lower() and n.get("visible-to-user") != "false"
         for n in window.iter("node")
     ):
-        return "unrecognized native dialog"
+        raise _Refusal("unrecognized native dialog")
     for node in window.iter("node"):
         if node.get("visible-to-user") == "false":
             continue
         if _is_nested_layer(node, viewport, size):
-            return "unrecognized nested layer"
+            raise _Refusal("unrecognized nested layer")
         if node.get("resource-id") == "android:id/content" and len(node) != 1:
-            return "unrecognized native content layers"
-    return None
+            raise _Refusal("unrecognized native content layers")
 
 
 def _read_external_windows(root, window, size, viewport):
@@ -225,22 +229,23 @@ def _read_external_windows(root, window, size, viewport):
         if other is not window and other is not clipboard_window
     ):
         raise _Refusal("clipboard receipt is obscured")
-    return overlays, clipboard
+    return tuple(overlays), clipboard
 
 
-def _plain(kind):
-    return lambda facts: _Reading(kind, facts.viewport, facts.controls)
-
-
-def _is_own_settings(facts):
-    return (
-        "Profile Settings" in facts.labels
-        and "Your profile link" in facts.labels
-        and "Activity log" in facts.labels
+def _reading(facts, kind, **changes):
+    return replace(
+        _Reading(kind, facts.viewport, facts.controls, facts.spans, facts.overlays),
+        **changes,
     )
 
 
-def _read_own_settings(facts):
+def _try_own_settings(facts):
+    if not (
+        "Profile Settings" in facts.labels
+        and "Your profile link" in facts.labels
+        and "Activity log" in facts.labels
+    ):
+        return None
     urls = []
     for span in facts.spans:
         if span.visible and span.text.startswith("https://"):
@@ -249,41 +254,43 @@ def _read_own_settings(facts):
             except ValueError:
                 pass
     profile_url = urls[0] if len(urls) == 1 else None
-    return _Reading(
-        "own_settings", facts.viewport, facts.controls, profile_url=profile_url
-    )
+    return _reading(facts, "own_settings", fields={"profile_url": profile_url})
 
 
-def _is_follow_settings(facts):
-    return (
+def _try_follow_settings(facts):
+    if (
         facts.follow_sheet
         and "In your Feed" in facts.labels
         and {"Unfollow", "Default", "Favorites"} <= facts.targets
-    )
+    ):
+        return _reading(facts, "follow_settings")
+    return None
 
 
-def _is_page_follow_settings(facts):
-    return (
+def _try_page_follow_settings(facts):
+    if (
         "Follow Settings" in facts.labels
         and "They will not be notified you unfollowed." in facts.labels
         and {"Close", "Unfollow"} <= facts.targets
         and any(label.startswith("Feed, ") for label in facts.targets)
-    )
+    ):
+        return _reading(facts, "page_follow_settings")
+    return None
 
 
-def _is_account_menu(facts):
-    return "Close menu." in facts.labels and "Open profile switcher" in facts.labels
+def _try_account_menu(facts):
+    if "Close menu." in facts.labels and "Open profile switcher" in facts.labels:
+        return _reading(facts, "account_menu")
+    return None
 
 
-def _is_own_profile(facts):
-    return (
+def _try_own_profile(facts):
+    if not (
         "More profile settings" in facts.targets
         and "Edit profile" in facts.targets
         and facts.selected == ["Profile"]
-    )
-
-
-def _read_own_profile(facts):
+    ):
+        return None
     switchers = facts.window.xpath(
         './/*[@content-desc="Open profile switcher" and @clickable="true"]'
     )
@@ -297,29 +304,33 @@ def _read_own_profile(facts):
             and n.get("clickable") == "true"
         ]
     name = names[0] if len(names) == 1 else None
-    return _Reading("own_profile", facts.viewport, facts.controls, name=name)
+    return _reading(facts, "own_profile", fields={"display_name": name})
 
 
-def _is_profile(facts):
-    return (
+def _try_profile(facts):
+    if not (
         "More profile settings" in facts.targets
         and "Back" in facts.targets
         and bool({"Message", "Follow", "Following", "Unfollow"} & facts.targets)
+    ):
+        return None
+    window, viewport, overlays = facts.window, facts.viewport, facts.overlays
+    return _reading(
+        facts,
+        "profile",
+        fields={
+            "display_name": profile_name(window, viewport, overlays),
+            "profile_actions": profile_actions(window, viewport, overlays),
+        },
     )
 
 
-def _read_profile(facts):
-    name = profile_name(facts.window, facts.viewport, facts.overlays)
-    return _Reading("profile", facts.viewport, facts.controls, name=name)
-
-
-def _is_comments(facts):
-    return any(
-        "comment button. Double tap and hold" in value for value in facts.labels
-    ) and ("Close" in facts.targets or len(facts.comment_composers) == 1)
-
-
-def _read_comments(facts):
+def _try_comments(facts):
+    if not (
+        any("comment button. Double tap and hold" in value for value in facts.labels)
+        and ("Close" in facts.targets or len(facts.comment_composers) == 1)
+    ):
+        return None
     composer_tops = [
         bounds(n)[1]
         for n in facts.window.iter("node")
@@ -328,30 +339,43 @@ def _read_comments(facts):
     viewport = facts.viewport
     if composer_tops:
         viewport = (viewport[0], viewport[1], viewport[2], min(composer_tops))
-    return _Reading("comments", viewport, facts.controls)
+    return _reading(
+        facts,
+        "comments",
+        viewport=viewport,
+        posts=comments(facts.window, viewport, facts.overlays),
+        fields={
+            "comments_close_present": comments_close_present(
+                facts.window, viewport, facts.size
+            )
+        },
+    )
 
 
-def _is_copy_introduction(facts):
-    return (
+def _try_copy_introduction(facts):
+    if (
         "An easier way to share" in facts.labels
         and "Ok, sounds good" in facts.targets
         and any(
             value.startswith("Links you share are unique to you")
             for value in facts.labels
         )
-    )
+    ):
+        return _reading(facts, "copy_introduction")
+    return None
 
 
-def _is_saved_sheet(facts):
-    return (
+def _try_saved_sheet(facts):
+    if (
         "Close" in facts.targets
         and "Saved, Only me" in facts.targets
         and "Add to a collection" in facts.labels
-    )
+    ):
+        return _reading(facts, "saved_sheet")
+    return None
 
 
-def _is_post_menu(facts):
-    targets = facts.targets
+def _is_post_menu(targets):
     return (
         "Copy link" in targets
         and (
@@ -372,26 +396,39 @@ def _is_post_menu(facts):
     )
 
 
-def _search_categories(window):
-    return [
+def _try_post_menu(facts):
+    if not _is_post_menu(facts.targets):
+        return None
+    window, viewport, overlays = facts.window, facts.viewport, facts.overlays
+    owned_labels = menu_labels(window, facts.controls, facts.spans, viewport, overlays)
+    return _reading(
+        facts,
+        "post_menu",
+        fields={
+            "menu_labels": owned_labels,
+            "menu_tail_clipped": tail_clipped(
+                window, facts.controls, facts.spans, owned_labels, viewport, overlays
+            ),
+            "menu_bounds": menu_bounds(window, viewport),
+        },
+    )
+
+
+def _try_search_results(facts):
+    categories = [
         n
-        for n in window.iter("node")
+        for n in facts.window.iter("node")
         if n.get("class") == "android.widget.TabWidget"
         and "search results, " in text_of(n)
     ]
-
-
-def _is_search_results(facts):
-    return bool(_search_categories(facts.window))
-
-
-def _read_search_results(facts):
-    categories = _search_categories(facts.window)
+    if not categories:
+        return None
     active = [
         text_of(n).split(" search results,", 1)[0].lower()
         for n in categories
         if n.get("selected") == "true"
     ]
+    tab = active[0] if len(active) == 1 else None
     controls = tuple(
         Control(c.label.split(" search results,", 1)[0], c.bounds, c.selected)
         if " search results," in c.label
@@ -404,143 +441,102 @@ def _read_search_results(facts):
         facts.viewport[2],
         facts.viewport[3],
     )
-    return _Reading(
+    posts = ()
+    if tab == "posts":
+        posts = feed_posts(facts.window, viewport, facts.overlays)
+    elif tab == "reels":
+        posts = search_reels(facts.window, viewport, facts.overlays)
+    query = facts.edits[0].get("text") if len(facts.edits) == 1 else None
+    return _reading(
+        facts,
         "search_results",
-        viewport,
-        controls,
-        query=facts.edits[0].get("text") if len(facts.edits) == 1 else None,
-        tab=active[0] if len(active) == 1 else None,
+        viewport=viewport,
+        controls=controls,
+        posts=posts,
+        fields={"query": query, "search_tab": tab},
     )
 
 
-def _is_search_entry(facts):
-    return bool(facts.edits)
-
-
-def _read_search_entry(facts):
+def _try_search_entry(facts):
+    if not facts.edits:
+        return None
     if len(facts.edits) != 1:
-        return _Reading("unsupported", facts.viewport, facts.controls)
-    return _Reading(
+        return _unsupported(facts)
+    return _reading(
+        facts,
         "search_entry",
-        facts.viewport,
-        facts.controls,
-        query=facts.edits[0].get("text"),
+        fields={
+            "query": facts.edits[0].get("text"),
+            "query_input_ready": _query_input_ready(facts.xml, facts.size),
+        },
     )
 
 
-def _is_home(facts):
-    return facts.selected == ["Home"]
-
-
-def _is_reels(facts):
-    return facts.selected == ["Reels"] and "Reels" in facts.labels
-
-
-def _is_detail(facts):
-    near_top = facts.viewport[1] + facts.size[0] * 0.25
-    return (
-        facts.post_header is not None
-        or any(c.label == "Close" and c.bounds[1] < near_top for c in facts.controls)
-        and any(
-            s.visible
-            and s.text.endswith("’s post")
-            and not s.text.startswith("More options for ")
-            and s.bounds[1] < near_top
-            for s in facts.spans
-        )
+def _below_headers(facts):
+    bottom = min(
+        (bounds(n)[1] for n in facts.tabs if bounds(n)), default=facts.viewport[3]
     )
-
-
-def _is_media_viewer(facts):
-    return {"Back", "More"} <= facts.targets and "Photo" in facts.labels
-
-
-def _is_feed(facts):
-    return (
-        not facts.tabs
-        and not facts.edits
-        and (
-            navigation_modules(facts.window, facts.viewport, facts.overlays)
-            or any(value.startswith("More options for ") for value in facts.targets)
-            or (
-                any(value.startswith("Comment, ") for value in facts.targets)
-                and "Share button. Double tap to share the post." in facts.targets
-            )
-        )
-    )
-
-
-# Order matters: the first matching entry names the screen.
-_SCREEN_KINDS = (
-    (_is_own_settings, _read_own_settings),
-    (_is_follow_settings, _plain("follow_settings")),
-    (_is_page_follow_settings, _plain("page_follow_settings")),
-    (_is_account_menu, _plain("account_menu")),
-    (_is_own_profile, _read_own_profile),
-    (_is_profile, _read_profile),
-    (_is_comments, _read_comments),
-    (_is_copy_introduction, _plain("copy_introduction")),
-    (_is_saved_sheet, _plain("saved_sheet")),
-    (_is_post_menu, _plain("post_menu")),
-    (_is_search_results, _read_search_results),
-    (_is_search_entry, _read_search_entry),
-    (_is_home, _plain("home")),
-    (_is_reels, _plain("reels")),
-    (_is_detail, _plain("detail")),
-    (_is_media_viewer, _plain("media_viewer")),
-    (_is_feed, _plain("feed")),
-)
-
-
-def _read_kind(facts):
-    for matches, read in _SCREEN_KINDS:
-        if matches(facts):
-            return read(facts)
-    return _Reading("unsupported", facts.viewport, facts.controls)
-
-
-def _below_headers(window_tabs, controls, viewport):
-    bottom = min((bounds(n)[1] for n in window_tabs if bounds(n)), default=viewport[3])
     headers = [
         c.bounds[3]
-        for c in controls
+        for c in facts.controls
         if c.label in {"Menu", "Search Facebook", "Navigate to your Reels profile"}
     ]
-    return (viewport[0], max([viewport[1], *headers]), viewport[2], bottom)
+    return (
+        facts.viewport[0],
+        max([facts.viewport[1], *headers]),
+        facts.viewport[2],
+        bottom,
+    )
 
 
-def _posts_for(kind, tab, window, viewport, overlays):
-    if kind in {"home", "feed", "detail"} or (
-        kind == "search_results" and tab == "posts"
-    ):
-        return feed_posts(window, viewport, overlays)
-    if kind == "reels":
-        return reel_posts(window, viewport, overlays)
-    if kind == "search_results" and tab == "reels":
-        return search_reels(window, viewport, overlays)
-    if kind == "comments":
-        return comments(window, viewport, overlays)
-    return ()
+def _feed_reading(facts, kind, viewport):
+    window, overlays = facts.window, facts.overlays
+    posts = feed_posts(window, viewport, overlays)
+    modules = navigation_modules(window, viewport, overlays)
+    exclusions = card_exclusions(window, viewport, modules) + tuple(
+        rect for post in posts for rect in post.embedded_exclusions
+    )
+    return _reading(
+        facts,
+        kind,
+        viewport=viewport,
+        posts=posts,
+        fields={"navigation_modules": modules, "scroll_exclusions": exclusions},
+    )
 
 
-def _read_playback_prompt(window, viewport, overlays):
+def _try_home(facts):
+    if facts.selected != ["Home"]:
+        return None
+    return _feed_reading(facts, "home", _below_headers(facts))
+
+
+def _try_reels(facts):
+    if not (facts.selected == ["Reels"] and "Reels" in facts.labels):
+        return None
+    viewport = _below_headers(facts)
+    posts = reel_posts(facts.window, viewport, facts.overlays)
     try:
-        return playback_prompt(window, viewport, overlays)
+        prompt = playback_prompt(facts.window, viewport, facts.overlays)
     except ValueError as error:
         raise _Refusal(str(error)) from error
+    reading = _reading(facts, "reels", viewport=viewport, posts=posts)
+    if prompt is None:
+        return reading
+    return _under_prompt(reading, prompt)
 
 
-def _under_prompt(prompt, controls, spans, posts):
+def _under_prompt(reading, prompt):
     controls = tuple(
         control
-        for control in controls
+        for control in reading.controls
         if control == prompt.control or not intersection(control.bounds, prompt.bounds)
     )
     spans = tuple(
         replace(span, visible=False)
         if intersection(span.bounds, prompt.bounds) and span not in prompt.spans
         else span
-        for span in spans
+        for span in reading.spans
     )
     posts = tuple(
         replace(
@@ -551,22 +547,122 @@ def _under_prompt(prompt, controls, spans, posts):
             media=tuple(replace(media, visible=False) for media in post.media),
             spans=tuple(replace(span, visible=False) for span in post.spans),
         )
-        for post in posts
+        for post in reading.posts
     )
-    return controls, spans, posts
+    return replace(
+        reading,
+        controls=controls,
+        spans=spans,
+        posts=posts,
+        overlays=(*reading.overlays, prompt.bounds),
+        fields={"playback_prompt": prompt},
+    )
+
+
+def _try_detail(facts):
+    near_top = facts.viewport[1] + facts.size[0] * 0.25
+    has_top_close = any(
+        c.label == "Close" and c.bounds[1] < near_top for c in facts.controls
+    )
+    has_post_title = any(
+        s.visible
+        and s.text.endswith("’s post")
+        and not s.text.startswith("More options for ")
+        and s.bounds[1] < near_top
+        for s in facts.spans
+    )
+    if facts.post_header is None and not (has_top_close and has_post_title):
+        return None
+    return _reading(
+        facts,
+        "detail",
+        posts=feed_posts(facts.window, facts.viewport, facts.overlays),
+        fields={"detail_header": facts.post_header},
+    )
+
+
+def _try_media_viewer(facts):
+    if {"Back", "More"} <= facts.targets and "Photo" in facts.labels:
+        return _reading(facts, "media_viewer")
+    return None
+
+
+def _try_feed(facts):
+    if facts.tabs or facts.edits:
+        return None
+    window, viewport, overlays = facts.window, facts.viewport, facts.overlays
+    targets = facts.targets
+    if not (
+        navigation_modules(window, viewport, overlays)
+        or any(value.startswith("More options for ") for value in targets)
+        or (
+            any(value.startswith("Comment, ") for value in targets)
+            and "Share button. Double tap to share the post." in targets
+        )
+    ):
+        return None
+    return _feed_reading(facts, "feed", viewport)
+
+
+def _unsupported(facts):
+    return _reading(
+        facts, "unsupported", fields={"reason": "unrecognized native layout"}
+    )
+
+
+# Order matters: the first kind that recognizes the window names the screen.
+_SCREEN_KINDS = (
+    _try_own_settings,
+    _try_follow_settings,
+    _try_page_follow_settings,
+    _try_account_menu,
+    _try_own_profile,
+    _try_profile,
+    _try_comments,
+    _try_copy_introduction,
+    _try_saved_sheet,
+    _try_post_menu,
+    _try_search_results,
+    _try_search_entry,
+    _try_home,
+    _try_reels,
+    _try_detail,
+    _try_media_viewer,
+    _try_feed,
+)
+
+
+def _read_kind(facts):
+    for try_kind in _SCREEN_KINDS:
+        reading = try_kind(facts)
+        if reading is not None:
+            return reading
+    return _unsupported(facts)
+
+
+def _scroll_regions(window, size):
+    return tuple(
+        bounds(n)
+        for n in window.iter("node")
+        if n.get("scrollable") == "true"
+        and bounds(n)
+        and bounds(n)[3] - bounds(n)[1] > size[0] * 0.7
+    )
 
 
 def _read_native_window(root, window, size, xml):
     viewport = _window_viewport(window, size)
     follow_sheet = _follow_sheet(window)
-    reason = _layer_refusal(window, viewport, size, follow_sheet)
-    if reason:
-        raise _Refusal(reason)
+    _require_single_native_layer(window, viewport, size, follow_sheet)
     overlays, clipboard = _read_external_windows(root, window, size, viewport)
     all_controls = controls(window, viewport, overlays)
     all_spans = spans(window, viewport, overlays)
+    tabs = [
+        n for n in window.iter("node") if n.get("class") == "android.app.ActionBar$Tab"
+    ]
     facts = _Facts(
         window=window,
+        xml=xml,
         size=size,
         viewport=viewport,
         overlays=overlays,
@@ -574,16 +670,9 @@ def _read_native_window(root, window, size, xml):
         spans=all_spans,
         labels={s.text.strip() for s in all_spans},
         targets={c.label.strip() for c in all_controls},
-        tabs=[
-            n
-            for n in window.iter("node")
-            if n.get("class") == "android.app.ActionBar$Tab"
-        ],
+        tabs=tabs,
         selected=[
-            text_of(n).split(",", 1)[0]
-            for n in window.iter("node")
-            if n.get("class") == "android.app.ActionBar$Tab"
-            and n.get("selected") == "true"
+            text_of(n).split(",", 1)[0] for n in tabs if n.get("selected") == "true"
         ],
         edits=window.xpath('.//*[@class="android.widget.EditText"]'),
         comment_composers=[
@@ -595,69 +684,16 @@ def _read_native_window(root, window, size, xml):
         post_header=detail_header(window, viewport, overlays),
     )
     reading = _read_kind(facts)
-    kind, viewport, all_controls = reading.kind, reading.viewport, reading.controls
-    if kind in {"home", "reels"}:
-        viewport = _below_headers(facts.tabs, all_controls, viewport)
-    regions = tuple(
-        bounds(n)
-        for n in window.iter("node")
-        if n.get("scrollable") == "true"
-        and bounds(n)
-        and bounds(n)[3] - bounds(n)[1] > size[0] * 0.7
-    )
-    posts = _posts_for(kind, reading.tab, window, viewport, overlays)
-    prompt = (
-        _read_playback_prompt(window, viewport, overlays) if kind == "reels" else None
-    )
-    if prompt is not None:
-        overlays.append(prompt.bounds)
-        all_controls, all_spans, posts = _under_prompt(
-            prompt, all_controls, all_spans, posts
-        )
-    modules = (
-        navigation_modules(window, viewport, overlays)
-        if kind in {"home", "feed"}
-        else ()
-    )
-    owned_menu_labels = (
-        menu_labels(window, all_controls, all_spans, viewport, overlays)
-        if kind == "post_menu"
-        else ()
-    )
     return Screen(
-        kind,
+        reading.kind,
         size,
-        viewport,
-        posts,
-        all_controls,
-        all_spans,
-        tuple(overlays),
-        regions,
-        reading.query,
-        reading.tab,
-        reading.profile_url,
-        reading.name,
-        playback_prompt=prompt,
-        reason="unrecognized native layout" if kind == "unsupported" else "",
+        reading.viewport,
+        reading.posts,
+        reading.controls,
+        reading.spans,
+        reading.overlays,
+        _scroll_regions(window, size),
         clipboard_text=clipboard[0] if clipboard else None,
         clipboard_bounds=clipboard[1] if clipboard else None,
-        profile_actions=profile_actions(window, viewport, overlays)
-        if kind == "profile"
-        else (),
-        navigation_modules=modules,
-        scroll_exclusions=card_exclusions(window, viewport, modules)
-        + tuple(rect for post in posts for rect in post.embedded_exclusions)
-        if kind in {"home", "feed"}
-        else (),
-        menu_labels=owned_menu_labels,
-        menu_tail_clipped=tail_clipped(
-            window, all_controls, all_spans, owned_menu_labels, viewport, overlays
-        )
-        if kind == "post_menu"
-        else None,
-        query_input_ready=kind == "search_entry" and _query_input_ready(xml, size),
-        comments_close_present=kind == "comments"
-        and comments_close_present(window, viewport, size),
-        menu_bounds=menu_bounds(window, viewport) if kind == "post_menu" else None,
-        detail_header=facts.post_header if kind == "detail" else None,
+        **reading.fields,
     )
