@@ -5,7 +5,7 @@ import io
 from lxml import etree
 
 from taktik.core.shared.browsing import PlatformError
-from taktik.core.shared.phone_interaction._session import InteractionError, Status
+from taktik.core.shared.phone_interaction import InteractionError, Status
 from taktik.core.shared.post_urls import post_link_in
 from taktik.core.shared.ui.geometry import nodes
 

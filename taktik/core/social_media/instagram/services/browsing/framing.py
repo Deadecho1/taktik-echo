@@ -7,10 +7,7 @@ Future platform adapters normally need only Phone's public interface.
 from loguru import logger
 
 from taktik.core.shared.device.snapshot import ScreenSnapshot
-from taktik.core.shared.phone_interaction._session import (
-    InteractionError,
-    _ExecutionAborted,
-)
+from taktik.core.shared.phone_interaction import ExecutionAborted, InteractionError
 from taktik.core.social_media.instagram.actions.atomic.scroll import ScrollActions
 from taktik.core.social_media.instagram.ui.selectors.shell.screen_state import (
     DETECTION_SELECTORS,
@@ -26,13 +23,13 @@ class _Facade:
         try:
             return ScreenSnapshot(self._phone.read("hierarchy"))
         except InteractionError as error:
-            raise _ExecutionAborted(error) from error
+            raise ExecutionAborted(error) from error
 
     def get_screen_size(self):
         try:
             return self._phone.read("size")
         except InteractionError as error:
-            raise _ExecutionAborted(error) from error
+            raise ExecutionAborted(error) from error
 
     def human_tap(self, bounds, **kwargs):
         try:
@@ -40,13 +37,13 @@ class _Facade:
                 bounds, kind="immediate" if kwargs.get("quick") else "tap"
             ).require()
         except InteractionError as error:
-            raise _ExecutionAborted(error) from error
+            raise ExecutionAborted(error) from error
 
     def back(self):
         try:
             self._phone.command("back").require()
         except InteractionError as error:
-            raise _ExecutionAborted(error) from error
+            raise ExecutionAborted(error) from error
 
 
 class _IntegratedScroll(ScrollActions):

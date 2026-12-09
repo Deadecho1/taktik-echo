@@ -16,6 +16,7 @@ from loguru import logger
 from ..repositories import (
     AccountRestrictionRepository,
     AccountRepository,
+    BaseRepository,
     ProfileRepository,
     InteractionRepository,
     PostAnalysisRepository,
@@ -33,7 +34,6 @@ from ..repositories.instagram.hashtag import ProcessedHashtagPostRepository
 from ..repositories.instagram.profile.profile_repository import MARK_UNREACHABLE_SQL
 from ..repositories.instagram.scraping import ScrapingSessionRepository
 from ..repositories.instagram.social_graph import ProfileFollowingRepository
-from ..repositories._base.base_repository import BaseRepository
 
 # Convenience alias for redacting sensitive keys before DB storage
 _redact_sensitive = BaseRepository._redact_sensitive

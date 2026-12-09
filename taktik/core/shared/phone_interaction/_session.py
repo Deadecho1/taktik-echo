@@ -55,8 +55,12 @@ class SessionExpired(InteractionCancelled):
     pass
 
 
-class _ExecutionAborted(BaseException):
-    """Carry uncertain execution through upstream catch-and-fallback handlers."""
+class ExecutionAborted(BaseException):
+    """Carry an InteractionError through upstream catch-and-fallback handlers.
+
+    A backend integration that drives legacy Taktik code raises it; the Phone
+    operation running that code reports the carried error's result.
+    """
 
     def __init__(self, error):
         self.error = error
@@ -147,7 +151,7 @@ class Phone:
             self._check()
             value = operation()
             result = Result(Status.SUCCESS, value)
-        except _ExecutionAborted as abort:
+        except ExecutionAborted as abort:
             result = abort.error.result
         except InteractionError as error:
             result = error.result

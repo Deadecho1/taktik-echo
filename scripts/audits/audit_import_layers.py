@@ -50,9 +50,15 @@ imports what it may not:
   not rewritten when the tree moves, and nothing reads it until the line runs; an absolute import
   says where it goes. Ratchet (`scripts/audits/ratchet.py`): `scripts/audits/audit_import_layers_baseline.json`
   counts them per file, the counts only go down (`--update-baseline` records a decrease).
+- `no-private-module-import`: in `taktik` and `bridges`, a private module (a part of its dotted name starts
+  with one underscore, `phone_interaction._session`) is imported only from inside the package that holds it,
+  its subpackages included. Outside it, the package's `__init__.py` is the public path.
 - `no-facade-import`: a name is imported from its module (AGENTS.md), not through a package whose
   `__init__.py` only re-exports it (`from taktik.core.social_media.tiktok import TikTokManager`: the owner is
-  `...tiktok.manager`). A submodule imported from its package is not one. Ratchet:
+  `...tiktok.manager`). A submodule imported from its package is not one. Neither is a name the package
+  publishes, one it re-exports from its own private modules, to a file outside it (`from
+  taktik.core.shared.phone_interaction import Phone`): no-private-module-import closes the module path, so
+  the package is the only one. Ratchet:
   `scripts/audits/audit_import_layers_facade_baseline.json` counts them per file, in `taktik` and `bridges`; a
   file above its count is red, each of its facade imports named by its line and the module to import from.
   Blind spots, said: `import package` then `package.Name`; a module that is not a package re-exporting a name;
@@ -368,6 +374,42 @@ def unresolved_imports(modules: Mapping[str, SourceModule]) -> list[str]:
     return failures
 
 
+def is_private(part: str) -> bool:
+    """`_session` is private; a dunder (`__init__`, `__version__`) is not."""
+    return part.startswith("_") and not part.startswith("__")
+
+
+def private_home(name: str) -> str | None:
+    """The package above the first private part of a dotted name: `a.b._c.d` -> `a.b`; None when no part is."""
+    parts = name.split(".")
+    for depth, part in enumerate(parts):
+        if is_private(part):
+            return ".".join(parts[:depth])
+    return None
+
+
+def is_inside(module: str, package: str) -> bool:
+    return module == package or module.startswith(f"{package}.")
+
+
+def private_module_imports(modules: Mapping[str, SourceModule]) -> list[str]:
+    """`no-private-module-import`: each import, in `taktik` and `bridges`, of a private module of a package
+    the importer is not inside."""
+    exists = importable_names(modules).__contains__
+    failures = []
+    for path, module in sorted(modules.items()):
+        if module.error or not in_layers(path):
+            continue
+        for statement in module.statements:
+            for target in sorted(statement.targets, key=len):
+                home = private_home(target)
+                if home is not None and exists(target) and not is_inside(module.name, home):
+                    failures.append(f"{path}:{statement.line} imports {target}, a private module of {home}: "
+                                    f"import what that package exports (no-private-module-import)")
+                    break
+    return failures
+
+
 def deep_relative_counts(modules: Mapping[str, SourceModule]) -> dict[str, int]:
     """`no-deep-relative`: per file of `taktik` and `bridges`, its relative imports of 3 dots or more."""
     counts: dict[str, int] = {}
@@ -380,16 +422,25 @@ def deep_relative_counts(modules: Mapping[str, SourceModule]) -> dict[str, int]:
     return counts
 
 
+def publishes(package: SourceModule, name: str, importer: str) -> bool:
+    """Is the package the importer's public path to a name: does it re-export it from one of its own private
+    modules, to an importer outside it? Inside, the private module is open, so it is the path."""
+    owner = package.reexports.get(name)
+    return owner is not None and private_home(owner) == package.name and not is_inside(importer, package.name)
+
+
 def facade_imports(modules: Mapping[str, SourceModule]) -> dict[str, list[FacadeImport]]:
     """`no-facade-import`: per file of `taktik` and `bridges`, each name it imports from a package of the
-    tree that does not own it but re-exports it. The owner is followed through chained facades."""
+    tree that does not own it but re-exports it, unless the package publishes it to that file. The owner is
+    followed through chained facades, up to the package that publishes the name to that file."""
     by_name = {module.name: module for module in modules.values()}
     exists = importable_names(modules).__contains__
 
-    def owner_of(package: str, name: str) -> str:
+    def owner_of(package: str, name: str, importer: str) -> str:
         seen = {package}
         owner = by_name[package].reexports[name]
-        while owner in by_name and name in by_name[owner].reexports and owner not in seen:
+        while (owner in by_name and name in by_name[owner].reexports
+               and not publishes(by_name[owner], name, importer) and owner not in seen):
             seen.add(owner)
             owner = by_name[owner].reexports[name]
         return owner
@@ -404,9 +455,10 @@ def facade_imports(modules: Mapping[str, SourceModule]) -> dict[str, list[Facade
                 if facade is None or not facade.reexports:
                     continue
                 for name in statement.names:
-                    if name in facade.reexports and not exists(f"{package}.{name}"):
+                    if (name in facade.reexports and not publishes(facade, name, module.name)
+                            and not exists(f"{package}.{name}")):
                         found.setdefault(path, []).append(
-                            FacadeImport(statement.line, name, package, owner_of(package, name)))
+                            FacadeImport(statement.line, name, package, owner_of(package, name, module.name)))
     return found
 
 
@@ -493,7 +545,7 @@ def check(modules: Mapping[str, SourceModule],
                             f"{ceiling} (lines {lines}): {rules[contract]}")
         elif len(hits) < ceiling:
             failures.append(f"{path} ({contract}) went down to {len(hits)} (ceiling {ceiling}): lower the ceiling")
-    return failures + unused_provider_edges(modules) + unresolved_imports(modules)
+    return failures + unused_provider_edges(modules) + unresolved_imports(modules) + private_module_imports(modules)
 
 
 def main() -> int:
@@ -625,6 +677,12 @@ def self_test_cases(modules: Mapping[str, SourceModule]) -> dict[str, dict]:
         "a module named by its literal name that does not exist": fake(
             "scripts/fake.py", "import importlib\nimportlib.import_module('taktik.core.no_such_family')\n",
             "(import-resolves)"),
+        "a platform imports a private module of the phone interface": fake(
+            "taktik/core/social_media/x/fake.py",
+            "from taktik.core.shared.phone_interaction._session import Phone\n", "(no-private-module-import)"),
+        "shared imports a private module of a sibling package lazily": fake(
+            "taktik/core/shared/fake.py", "def f():\n    from .phone_interaction import _fields\n",
+            "(no-private-module-import)"),
         "an action of a filed platform imports its workflows": fake(
             "taktik/core/social_media/instagram/actions/atomic/fake.py",
             "from taktik.core.social_media.instagram.workflows.common.detection import is_reel_post\n",

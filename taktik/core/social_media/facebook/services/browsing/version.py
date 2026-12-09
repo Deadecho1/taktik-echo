@@ -1,7 +1,6 @@
 """The pinned Facebook build, refused in any other build by capture and navigation alike."""
 
-from taktik.core.shared.phone_interaction._apps import AppInfo
-from taktik.core.shared.phone_interaction._session import InteractionError
+from taktik.core.shared.phone_interaction import AppInfo, InteractionError
 from taktik.core.shared.phone_interaction.pinned_build import PinnedBuildGuard
 from taktik.core.social_media.facebook.ui.constants import (
     PACKAGE,
