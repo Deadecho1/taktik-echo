@@ -2,7 +2,7 @@
 
 import pytest
 
-from taktik.core.shared.post_urls import canonicalize
+from taktik.core.shared.post_urls import canonicalize, post_link_in
 
 
 @pytest.mark.parametrize(
@@ -77,3 +77,59 @@ def test_x_rejects_unattributed_ambiguous_or_non_native_links(value):
 )
 def test_existing_platform_canonicalization_is_preserved(platform, value, expected):
     assert canonicalize(platform, value) == expected
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["/p/Ab_c/", "/alice.b/p/Ab_c", "/alice/p/Ab_c/"],
+)
+def test_an_instagram_author_prefix_names_the_same_post(path):
+    assert canonicalize("instagram", "https://www.instagram.com" + path) == (
+        "https://www.instagram.com/p/Ab_c/",
+        "Ab_c",
+    )
+
+
+def test_instagram_reel_spellings_share_one_url():
+    reel = ("https://www.instagram.com/reel/Ab_c/", "Ab_c")
+    assert canonicalize("instagram", "https://instagram.com/reels/Ab_c") == reel
+    assert canonicalize("instagram", "https://www.instagram.com/alice/reel/Ab_c/") == reel
+
+
+def test_instagram_tv_posts_keep_their_kind():
+    assert canonicalize("instagram", "https://www.instagram.com/tv/Ab_c/?igsh=x") == (
+        "https://www.instagram.com/tv/Ab_c/",
+        "Ab_c",
+    )
+
+
+@pytest.mark.parametrize("platform", ["reddit", "unknown"])
+def test_a_platform_without_post_rules_is_refused_as_a_value_error(platform):
+    with pytest.raises(ValueError):
+        canonicalize(platform, "https://reddit.com/r/a/comments/1/")
+
+
+def test_a_post_link_is_found_inside_free_text():
+    text = "Look (https://www.tiktok.com/@creator/video/123?is_copy_url=1)."
+    assert post_link_in("tiktok", text) == "https://www.tiktok.com/@creator/video/123"
+
+
+def test_the_first_link_that_names_a_post_wins():
+    text = "https://example.com/a https://www.instagram.com/p/Ab_c/, https://www.instagram.com/p/Zz/"
+    assert post_link_in("instagram", text) == "https://www.instagram.com/p/Ab_c/"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        None,
+        "",
+        "no link here",
+        "http://www.instagram.com/p/Ab_c/",
+        "https://user@www.instagram.com/p/Ab_c/",
+        "https://www.instagram.com/alice/",
+        "https://www.tiktok.com/@creator/video/123",
+    ],
+)
+def test_text_without_a_post_link_of_the_platform_names_none(text):
+    assert post_link_in("instagram", text) is None

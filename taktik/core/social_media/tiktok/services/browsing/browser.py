@@ -10,6 +10,9 @@ from taktik.core.shared.native_browser_steps import capture_frames, launch
 from taktik.core.shared.phone_interaction._session import Result, Status
 from taktik.core.shared.platform_browser import PlatformBrowser
 from taktik.core.shared.ui.geometry import bounds, nodes, text_of
+from taktik.core.social_media.tiktok.services.browsing.short_links import (
+    resolve_copied_link,
+)
 from taktik.core.social_media.tiktok.ui.posts import (
     CAPTION_COLLAPSE,
     FAVORITE_STATE_BUTTON,
@@ -42,6 +45,7 @@ from taktik.core.social_media.tiktok.ui.posts import (
 class TikTok(PlatformBrowser):
     name = "tiktok"
     unavailable_workflows = "Unavailable TikTok workflow."
+    share_sheet_resource_ids = (":id/fxs",)
 
     def __init__(self, phone, enabled_workflows):
         self.phone = phone
@@ -575,6 +579,9 @@ class TikTok(PlatformBrowser):
             or after.slide_index != view.slide_index + 1
         ):
             raise PlatformError("TikTok did not advance exactly one photo slide.")
+
+    def resolve_copied_link(self, value):
+        return resolve_copied_link(value)
 
     def _share_buttons(self, view, observation):
         _, engagement, *_ = catalogs()

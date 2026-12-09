@@ -26,6 +26,12 @@ TRACKING = {
     "enter_from",
 }
 
+# An Instagram link may carry the author before the kind; both spell the same post.
+POST_PATHS = {
+    "instagram": r"(?:/[A-Za-z0-9_.]+)?/(?P<kind>p|reel|reels|tv)/(?P<id>[A-Za-z0-9_-]+)/?",
+    "tiktok": r"/@[A-Za-z0-9_.-]+/(?:video|photo)/(?P<id>\d+)/?",
+}
+
 
 def canonicalize(platform, value):
     if (
@@ -48,11 +54,10 @@ def canonicalize(platform, value):
         or host != platform + ".com"
     ):
         raise ValueError("Post URL is outside the selected public platform.")
-    patterns = {
-        "instagram": r"/(?:p|reel|reels)/([A-Za-z0-9_-]+)/?",
-        "tiktok": r"/@[A-Za-z0-9_.-]+/(?:video|photo)/(\d+)/?",
-    }
-    found = re.fullmatch(patterns[platform], parsed.path)
+    pattern = POST_PATHS.get(platform)
+    if pattern is None:
+        raise ValueError("No public post URL rules for this platform.")
+    found = re.fullmatch(pattern, parsed.path)
     if not found:
         raise ValueError("Expected a direct Instagram or TikTok post URL.")
     query = [
@@ -60,8 +65,23 @@ def canonicalize(platform, value):
         for key, value in parse_qsl(parsed.query, keep_blank_values=True)
         if key not in TRACKING and not key.startswith("utm_")
     ]
-    path = parsed.path.rstrip("/") + ("/" if platform == "instagram" else "")
-    return urlunsplit(("https", "www." + host, path, urlencode(query), "")), found[1]
+    path = _instagram_path(found) if platform == "instagram" else parsed.path.rstrip("/")
+    return urlunsplit(("https", "www." + host, path, urlencode(query), "")), found["id"]
+
+
+def post_link_in(platform, text):
+    """The canonical post URL of the first direct post link inside free text, or None."""
+    for candidate in re.findall(r"https://[^\s<>\"']+", text or ""):
+        try:
+            return canonicalize(platform, candidate.rstrip(".,)"))[0]
+        except ValueError:
+            continue
+    return None
+
+
+def _instagram_path(found):
+    kind = "reel" if found["kind"] == "reels" else found["kind"]
+    return f"/{kind}/{found['id']}/"
 
 
 def _x_url(parsed):
