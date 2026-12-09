@@ -22,6 +22,11 @@ TESTS = {
         "Check scripts and audits",
         "tests/unit/scripts",
     ),
+    "tests/unit/scripts/eval/test_device_run.py": (
+        "audits",
+        "Check scripts and audits",
+        "tests/unit/scripts",
+    ),
 }
 LINTED = [
     "taktik/core/social_media/reddit",
@@ -32,6 +37,7 @@ LINTED = [
     "scripts/eval/reddit_validation.py",
     "scripts/eval/device_run.py",
     "tests/unit/scripts/eval/test_reddit_validation.py",
+    "tests/unit/scripts/eval/test_device_run.py",
 ]
 
 
