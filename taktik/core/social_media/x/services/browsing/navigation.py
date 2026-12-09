@@ -2378,85 +2378,9 @@ class X:
             self.phone.command("back").require()
 
     def _reach_home(self, screen):
-        for _ in range(RESTORE_ATTEMPTS):
-            if self._at_expanded_home(screen):
-                return screen
-            screen = self._step_toward_home(screen)
-        if self._at_expanded_home(screen):
-            return screen
-        raise XError("Cannot reach X Home within the navigation limit.")
+        from .home import reach_home
 
-    @staticmethod
-    def _at_expanded_home(screen):
-        return screen.kind == "home" and any(
-            target.label == "Show navigation drawer" and target.visibility.unobscured
-            for target in screen.controls
-        )
-
-    def _step_toward_home(self, screen):
-        has_home_tab = any(target.label == "Home" for target in screen.controls)
-        if screen.kind == "home":
-            return self._expand_home(screen)
-        if screen.kind == "drawer":
-            return self._dismiss_drawer(screen)
-        if screen.kind in {"post_options", "share"}:
-            return self._dismiss_sheet(screen)
-        if screen.kind == "search_results" and screen.collapsed:
-            return self._expand_search_header(screen)
-        if screen.kind == "search_results" and not has_home_tab:
-            return self._leave_search(screen)
-        if screen.kind in {"profile", "detail", "media"} and not has_home_tab:
-            return self._leave_inspection(screen)
-        if screen.kind in {"profile", "detail", "explore", "search_results"}:
-            return self._tap_home(screen)
-        if screen.kind == "search_input":
-            return self._leave_search_input()
-        raise XError(f"Cannot recover an unrecognized X screen: {screen.reason}.")
-
-    def _expand_home(self, screen):
-        self._gesture(screen, "down")
-        return self._wait_for(lambda s: s.kind == "home", "Home expansion")
-
-    def _tap_home(self, screen):
-        self._tap(screen, "Home")
-        return self._wait_for(lambda s: s.kind == "home", "Home navigation")
-
-    def _dismiss_drawer(self, screen):
-        self._verify_account(screen)
-        self._close_drawer(screen)
-        return self._wait_for(
-            lambda s: s.kind not in {"drawer", "unsupported"}, "drawer dismissal"
-        )
-
-    def _dismiss_sheet(self, screen):
-        self._tap(screen, "Close sheet")
-        return self._wait_for(
-            lambda s: s.kind not in {"post_options", "share", "unsupported"},
-            "X sheet dismissal",
-        )
-
-    def _expand_search_header(self, screen):
-        self._gesture(screen, "down")
-        return self._wait_for(
-            lambda s: s.kind == "search_results", "search header expansion"
-        )
-
-    def _leave_search(self, screen):
-        self._tap(screen, "Back")
-        return self._wait_for(
-            lambda s: s.kind != "unsupported", "return from X search"
-        )
-
-    def _leave_inspection(self, screen):
-        self._inspection_back(screen)
-        return self._wait_for(
-            lambda s: s.kind != "unsupported", "return from X inspection"
-        )
-
-    def _leave_search_input(self):
-        self.phone.command("back").require()
-        self.phone.wait(0.3, purpose="readiness")
-        return self._snapshot()
+        return reach_home(self, screen)
 
     def start(self, username, timeline="for_you", *, query=None, result_tab="top"):
         """Verify the drawer account, then open a Home timeline or exact search."""
