@@ -3,15 +3,17 @@
 compat names no platform: the version overrides, the clone patch, the Lab's tables read the
 catalogues registered here. Each host (the bridges' entry, the CLI, the test harness, a script that
 drives a phone) registers, at its start, every platform it serves; a platform browser registers its
-own before it opens a phone (`PlatformBrowser.register_selector_catalogues`). A registration is a
+own before it opens a phone (`PlatformBrowser.register_selector_catalogues`), and that phone's
+connection names them (`Phone.connect(serial, selector_platforms=...)`). A registration is a
 name and a loader that returns the platform's `PlatformSelectors`. Symfony would call it a compiler
 pass filling a tagged registry; here the tag is a call before the first connection.
 
 The loader runs at the first read, not at registration: a platform's selectors import its whole
 package (seconds for Instagram and TikTok together), and a bridge that never touches a phone (the
 schema gate at every launch of the app) must not pay for them. The first read is at the latest the
-phone's connection (`shared/device/manager.py`), so every registered catalogue is loaded, then
-patched, before any workflow reads it, as it was when compat imported them itself.
+phone's connection (`shared/device/manager.py`), so every catalogue a connection patches (every
+registered one for a host, the named ones for a phone session) is loaded, then patched, before any
+workflow reads it, as it was when compat imported them itself.
 
 A read of a platform no host registered, or a platform that hands an empty table, raises a
 `SelectorRegistryError` that says so: a registry that answers nothing in silence would leave a run

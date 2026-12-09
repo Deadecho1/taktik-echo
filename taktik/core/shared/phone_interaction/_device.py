@@ -28,14 +28,16 @@ def _launch_target(value):
 
 
 class TaktikDevice:
-    def __init__(self, device, serial):
+    def __init__(self, device, serial, selector_platforms=()):
         self._raw, self.serial = device, serial
+        self.selector_platforms = tuple(selector_platforms)
         self._keyboard = None
         self._transport_instance = None
         self._facade_instance = None
 
     @classmethod
-    def connect(cls, serial):
+    def connect(cls, serial, *, selector_platforms):
+        selector_platforms = tuple(selector_platforms)
         from ._keyboard import Keyboard
 
         Keyboard.require_installed(serial)
@@ -43,11 +45,17 @@ class TaktikDevice:
         from taktik.core.shared.device.manager import DeviceManager
 
         manager = DeviceManager(serial)
-        if not manager.connect(selector_platforms_required=False):
+        try:
+            connected = manager.connect(selector_platforms=selector_platforms)
+        except Exception as error:
+            raise InteractionError(
+                f"Could not connect to the configured Android device: {error}"
+            ) from error
+        if not connected:
             raise InteractionError(
                 "Could not connect to the configured Android device."
             )
-        return cls(manager.device, serial)
+        return cls(manager.device, serial, selector_platforms)
 
     def bind(self, phone):
         from ._gestures import Gestures

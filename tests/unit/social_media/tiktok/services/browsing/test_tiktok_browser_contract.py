@@ -37,6 +37,7 @@ def feed(monkeypatch):
         "post",
         size=(1080, 2400),
         package="com.zhiliaoapp.musically",
+        selector_platforms=("tiktok",),
     )
 
 
@@ -75,8 +76,19 @@ def test_connect_registers_only_tiktok_s_selector_catalogues(feed, monkeypatch):
     monkeypatch.setattr(platforms, "_LOADED", {})
     monkeypatch.setattr(Phone, "connect", Mock(return_value=feed.phone))
     TikTok.connect("serial-1", ["for_you"])
+    Phone.connect.assert_called_once_with("serial-1", selector_platforms=("tiktok",))
     assert platforms.registered_platforms() == ("tiktok",)
     assert platforms.platform_selectors("tiktok") is CATALOGUES
+
+
+def test_a_phone_connected_without_tiktok_s_catalogues_is_refused():
+    # `Phone.connect(serial)` names no platform, so its TikTok would read baseline selectors.
+    unmatched = CapturedScreenPhone(
+        {}, "post", size=(1080, 2400), package="com.zhiliaoapp.musically"
+    )
+    with pytest.raises(ValueError, match=r"TikTok\.register_selector_catalogues\(\)"):
+        TikTok(unmatched.phone, ["for_you"])
+    assert unmatched.reads == 0
 
 
 def test_an_action_on_the_observed_post_passes_the_guard(feed, browser):
