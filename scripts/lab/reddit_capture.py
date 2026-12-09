@@ -6,7 +6,6 @@ from scripts.lab import pinned_capture
 from taktik.core.social_media.reddit.services.browsing.version import VersionGuard
 
 REDDIT = pinned_capture.PinnedApp(
-    name="Reddit",
     guard=VersionGuard,
     sources=(
         "taktik/core/social_media/reddit",

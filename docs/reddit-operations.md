@@ -22,6 +22,7 @@ The values were read on 2026-12-07 from a Galaxy A06 (SM-A065F), Android 16, 720
 The app catalog entry `reddit` in `taktik/core/shared/device/apps.py` launches the same alias.
 
 `services/browsing/version.py` holds `VersionGuard` and `RedditError`, a kind of `InteractionError`.
+`VersionGuard` only names Reddit, its pinned build and `RedditError`; the check and its refusal live in `PinnedBuildGuard` (`taktik/core/shared/phone_interaction/pinned_build.py`), which Facebook's guard shares.
 `VersionGuard.check()` reads the installed package metadata without launching anything, and returns it when it is the pinned build.
 Another version name, another version code or a missing app raises `RedditError` with the required build.
 After one failed or interrupted check, every later check of that guard raises "Reddit version verification was lost; close the session.", even when the pinned build is back.

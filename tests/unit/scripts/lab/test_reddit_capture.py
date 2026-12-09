@@ -161,6 +161,18 @@ def test_a_build_change_mid_capture_refuses_the_snapshot_and_stores_nothing(tmp_
     assert record(output)["steps"] == []
 
 
+def test_an_account_held_elsewhere_is_refused_by_platform_name(tmp_path):
+    lock = tmp_path / "account"
+    connected = []
+    with (
+        exclusive(lock, "other owner"),
+        pytest.raises(RuntimeError, match="^Reddit validation account is already"),
+        session(Replay(), tmp_path / "capture", lock, connect=connected.append),
+    ):
+        pass
+    assert not connected
+
+
 @pytest.mark.parametrize("label", ["../home", "home screen", "", "home.xml"])
 def test_a_label_that_is_not_a_plain_file_stem_is_refused(tmp_path, label):
     replay = Replay()

@@ -17,6 +17,7 @@ from pathlib import Path
 
 from taktik.core.shared.phone_interaction import Phone, Status
 from taktik.core.shared.phone_interaction.locks import device_lock, exclusive
+from taktik.core.shared.phone_interaction.pinned_build import PinnedBuildGuard
 
 ROOT = Path(__file__).resolve().parents[2]
 #: The whole shared tree rather than a list of the modules in use, which falls behind as soon as a
@@ -26,8 +27,7 @@ SHARED_SOURCES = ("taktik/core/shared", "scripts/lab/pinned_capture.py")
 
 @dataclass(frozen=True)
 class PinnedApp:
-    name: str
-    guard: type
+    guard: type[PinnedBuildGuard]
     sources: tuple[str, ...]
 
 
@@ -128,7 +128,9 @@ def capture_session(
         )
     with ExitStack() as locks:
         for path in account_locks:
-            locks.enter_context(exclusive(path, f"{app.name} validation account"))
+            locks.enter_context(
+                exclusive(path, f"{app.guard.display_name} validation account")
+            )
         locks.enter_context(device_lock(serial))
         reservation_check(serial)
         phone = connect(serial)
@@ -159,4 +161,6 @@ def capture_session(
             if cleanup.status != Status.SUCCESS:
                 if failure is None:
                     cleanup.require()
-                failure.cleanup_result = cleanup
+                else:
+                    # Any exception, even an interruption, carries it; no exception type declares it.
+                    failure.cleanup_result = cleanup  # pyright: ignore[reportAttributeAccessIssue]
