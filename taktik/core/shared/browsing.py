@@ -10,6 +10,7 @@ PLATFORM_WORKFLOWS = {
     "tiktok": ["for_you", "search", "profile"],
     "x": ["for_you", "following", "search"],
     "facebook": ["home", "search", "reels"],
+    "reddit": ["home"],
 }
 
 ACTIONS = [
@@ -30,6 +31,8 @@ PLATFORM_ACTIONS = {
     "tiktok": ACTIONS,
     "x": [*ACTIONS, "inspect_thread", "inspect_profile"],
     "facebook": [*ACTIONS, "inspect_thread", "inspect_profile"],
+    # Home is read-only until the engagement and inspection milestones add their actions.
+    "reddit": ["skip", "watch"],
 }
 
 
@@ -59,6 +62,8 @@ class PostObservation:
     author_display_name: str | None = None
     author_profile_url: str | None = None
     author_native_id: str | None = None
+    title: str | None = None
+    community: str | None = None
 
 
 @dataclass(frozen=True)
