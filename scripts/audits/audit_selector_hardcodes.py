@@ -163,8 +163,8 @@ NON_RUNTIME_SIGNATURES = (
 
 
 #: The selectors and label words the verified browsing readers (docs/verified-browsing.md) still
-#: hold outside the catalogues, each by its exact value so that a new one is flagged. Exit: the
-#: remaining ones move into `ui/selectors/**` and `ui/language.py`.
+#: hold outside the catalogues, each by its exact value so that a new one is flagged. Exit: #99 and #100
+#: move the remaining ones into `ui/selectors/**` and `ui/language.py`.
 READER_DEBT: dict[str, dict[str, tuple[str, ...]]] = {
     "taktik/core/social_media/instagram/ui/posts.py": {
         "selector-string": (
@@ -181,8 +181,6 @@ READER_DEBT: dict[str, dict[str, tuple[str, ...]]] = {
             '//*[@resource-id="',
             '//*[@package="',
             './/*[@text="',
-            'normalize-space(@text)="',
-            '" or normalize-space(@content-desc)="',
             ':id/view_pager_layout_wrapper"]/*[@resource-id="',
             '//*[@text="Sponsored" or @text="Shop now" or @text="TikTok Shop"]',
             '//*[starts-with(@content-desc, "Watch LIVE") or contains(@text, "Tap to watch LIVE")]',
@@ -190,7 +188,6 @@ READER_DEBT: dict[str, dict[str, tuple[str, ...]]] = {
             '//*[contains(@resource-id, ":id/rdt")][@text="Personnes que tu pourrais connaître"]',
             '[@content-desc!=""]',
             '[@text!=""]',
-            '//*[@content-desc="Video liked"]/descendant::*[@text!=""][1]',
         ),
         "ui-text-comparison": (
             "startswith: 'like video'",
