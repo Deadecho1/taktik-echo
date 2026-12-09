@@ -70,3 +70,5 @@ jobs:
       # The CI checkout has no desktop app beside the engine, so the app checks skip and say so.
       - name: Check scripts and audits
         run: python -m pytest -o addopts='' -q -rs tests/unit/scripts
+      - name: Check nesting depth
+        run: python scripts/audits/audit_nesting_depth.py
