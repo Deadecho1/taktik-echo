@@ -127,6 +127,28 @@ def test_a_full_screen_post_is_left_with_back_and_hidden_bars_are_revealed():
     assert reddit.observe().community == "fixture_sub_19"
 
 
+def test_hidden_bars_that_one_drag_leaves_hidden_get_another_drag():
+    replay = home_replay("video-player")
+    replay.after_reveal = {"feed-after-back": "feed-video", "feed-video": "feed-bars"}
+
+    browser(replay).start(ACCOUNT, "home")
+
+    assert len(replay.gestures) == 2
+    assert replay.taps == ["You", "Home"]
+
+
+def test_bars_that_never_come_back_stop_start_after_three_drags():
+    replay = home_replay("video-player")
+    replay.after_reveal = {}
+    reddit = browser(replay)
+
+    with pytest.raises(reddit_error(), match="no way to its profile"):
+        reddit.start(ACCOUNT, "home")
+
+    assert len(replay.gestures) == 3
+    assert not replay.taps
+
+
 def test_a_screen_that_one_back_does_not_leave_stops_start():
     replay = home_replay("video-player")
     replay.returns["video-player"] = "video-player"

@@ -23,6 +23,8 @@ SCROLL_SECONDS = 0.5
 MAX_SCROLLS = 8
 # Back, Home, For You, and one spare step for a tab that opened slowly.
 ROUTE_STEPS = 4
+# On the Galaxy A06 a downward drag right after Reddit resumed now and then left the bars hidden.
+REVEALS = 3
 # Shares of the scroll region's height; the phone refuses a scroll above 0.8 of its region.
 DEFAULT_TRAVEL = 0.6
 MAX_TRAVEL = 0.75
@@ -187,16 +189,16 @@ class Reddit:
 
     def _bottom_navigation(self, screen):
         """A screen whose bottom navigation offers You, or the own profile itself."""
-        backed = revealed = False
+        backed, reveals = False, 0
         while screen.kind in OVERLAYS or not (
             screen.kind == "profile" or YOU in screen.controls
         ):
             if screen.kind in OVERLAYS and not backed:
                 self._back()
                 backed = True
-            elif screen.kind == "feed" and not revealed:
+            elif screen.kind == "feed" and reveals < REVEALS:
                 self._reveal_bars(screen)
-                revealed = True
+                reveals += 1
             else:
                 raise RedditError.unsupported(
                     f"Reddit shows no way to its profile from {screen.kind}."
