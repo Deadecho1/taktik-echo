@@ -9,7 +9,6 @@ import os
 import subprocess
 import sys
 
-import pytest
 import yaml
 from unit.paths import CORE
 
@@ -122,9 +121,12 @@ def test_the_child_runs_the_production_reads_on_a_capture(tmp_path):
 
 
 def test_the_child_applies_the_version_overrides(tmp_path):
-    """The 46.9.3 LIVE ids live in the YAML only: the version decides what the reads see."""
-    assert _child(tmp_path, LIVE, "43.1.4")["video_info_feed"]["answer"]["is_live"] is False
-    assert _child(tmp_path, LIVE, "46.9.3")["video_info_feed"]["answer"]["is_live"] is True
+    """The 46.9.3 LIVE ids live in the YAML only: the version decides what the reads see. Read in
+    French, since the English locale finds the preview by its « Tap to watch LIVE » line on any
+    version."""
+    assert _child(tmp_path, LIVE, "43.1.4", "fr")["video_info_feed"]["answer"]["is_live"] is False
+    assert _child(tmp_path, LIVE, "46.9.3", "fr")["video_info_feed"]["answer"]["is_live"] is True
+    assert _child(tmp_path, LIVE, "43.1.4", "en")["video_info_feed"]["answer"]["is_live"] is True
 
 
 IG = "com.instagram.android"
