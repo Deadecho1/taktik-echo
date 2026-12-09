@@ -26,11 +26,14 @@ TRACKING = {
     "enter_from",
 }
 
+INSTAGRAM_HOSTS = {"instagram.com", "www.instagram.com", "m.instagram.com"}
+TIKTOK_HOSTS = {"tiktok.com", "www.tiktok.com", "m.tiktok.com"}
 # An Instagram link may carry the author before the kind; both spell the same post.
-POST_PATHS = {
-    "instagram": r"(?:/[A-Za-z0-9_.]+)?/(?P<kind>p|reel|reels|tv)/(?P<id>[A-Za-z0-9_-]+)/?",
-    "tiktok": r"/@[A-Za-z0-9_.-]+/(?:video|photo)/(?P<id>\d+)/?",
-}
+INSTAGRAM_PATH = (
+    r"(?:/[A-Za-z0-9_.]+)?/(?P<kind>p|reel|reels|tv)/(?P<id>[A-Za-z0-9_-]+)/?"
+)
+TIKTOK_PATH = r"/@[A-Za-z0-9_.-]+/(?:video|photo)/(?P<id>\d+)/?"
+LINK = r"https://[^\s<>\"']+"
 
 
 def canonicalize(platform, value):
@@ -40,50 +43,54 @@ def canonicalize(platform, value):
         or re.search(r"[\s\\\x00-\x1f]", value)
     ):
         raise ValueError("Invalid public post URL.")
-    parsed = urlsplit(value)
-    if platform == "x":
-        return _x_url(parsed)
-    if platform == "facebook":
-        return _facebook_url(parsed)
-    host = (parsed.hostname or "").lower().removeprefix("www.").removeprefix("m.")
-    if (
-        parsed.scheme != "https"
-        or parsed.username
-        or parsed.password
-        or parsed.port
-        or host != platform + ".com"
-    ):
-        raise ValueError("Post URL is outside the selected public platform.")
-    pattern = POST_PATHS.get(platform)
-    if pattern is None:
+    rule = RULES.get(platform)
+    if rule is None:
         raise ValueError("No public post URL rules for this platform.")
-    found = re.fullmatch(pattern, parsed.path)
-    if not found:
-        raise ValueError("Expected a direct Instagram or TikTok post URL.")
-    query = [
-        (key, value)
-        for key, value in parse_qsl(parsed.query, keep_blank_values=True)
-        if key not in TRACKING and not key.startswith("utm_")
-    ]
-    path = (
-        _instagram_path(found) if platform == "instagram" else parsed.path.rstrip("/")
-    )
-    return urlunsplit(("https", "www." + host, path, urlencode(query), "")), found["id"]
+    return rule(urlsplit(value))
+
+
+def links_in(text):
+    """The https links inside free text, without the punctuation that trails them in prose."""
+    return [link.rstrip(".,)") for link in re.findall(LINK, text or "")]
 
 
 def post_link_in(platform, text):
     """The canonical post URL of the first direct post link inside free text, or None."""
-    for candidate in re.findall(r"https://[^\s<>\"']+", text or ""):
+    for link in links_in(text):
         try:
-            return canonicalize(platform, candidate.rstrip(".,)"))[0]
+            return canonicalize(platform, link)[0]
         except ValueError:
             continue
     return None
 
 
-def _instagram_path(found):
+def _require_public_https(parsed, hosts):
+    if (
+        parsed.scheme != "https"
+        or parsed.hostname not in hosts
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.port is not None
+    ):
+        raise ValueError("Post URL is outside the selected public platform.")
+
+
+# The path alone names an Instagram or TikTok post, so the query is dropped.
+def _instagram_url(parsed):
+    _require_public_https(parsed, INSTAGRAM_HOSTS)
+    found = re.fullmatch(INSTAGRAM_PATH, parsed.path)
+    if not found:
+        raise ValueError("Expected a direct Instagram post URL.")
     kind = "reel" if found["kind"] == "reels" else found["kind"]
-    return f"/{kind}/{found['id']}/"
+    return f"https://www.instagram.com/{kind}/{found['id']}/", found["id"]
+
+
+def _tiktok_url(parsed):
+    _require_public_https(parsed, TIKTOK_HOSTS)
+    found = re.fullmatch(TIKTOK_PATH, parsed.path)
+    if not found:
+        raise ValueError("Expected a direct TikTok post URL.")
+    return "https://www.tiktok.com" + parsed.path.rstrip("/"), found["id"]
 
 
 def _x_url(parsed):
@@ -155,3 +162,11 @@ def _facebook_url(parsed):
         raise ValueError("Facebook link has no valid native post identity.")
     query = [(k, v) for k, v in query if k not in TRACKING and not k.startswith("utm_")]
     return urlunsplit(("https", "www.facebook.com", path + ("/" if path.startswith("/share/") else ""), urlencode(query), "")), native_id
+
+
+RULES = {
+    "x": _x_url,
+    "facebook": _facebook_url,
+    "instagram": _instagram_url,
+    "tiktok": _tiktok_url,
+}

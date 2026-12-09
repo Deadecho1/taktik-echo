@@ -10,7 +10,6 @@ from taktik.core.shared.browsing_evidence import (
     SHARE_SHEET_RESOURCE_IDS,
     clipboard,
     close_share,
-    post_identity,
     share_sheet_xpath,
 )
 from taktik.core.shared.phone_interaction._session import (
@@ -60,13 +59,6 @@ def test_the_share_sheet_is_recognised_by_the_shared_and_the_platform_ids():
     root = hierarchy_with("com.app:id/fxs")
     assert root.xpath(share_sheet_xpath(ids))
     assert not root.xpath(share_sheet_xpath(SHARE_SHEET_RESOURCE_IDS))
-
-
-def test_a_post_identity_drops_the_query():
-    assert (
-        post_identity("https://www.instagram.com/p/Ab_c/?other=1")
-        == "https://www.instagram.com/p/Ab_c/"
-    )
 
 
 class SharingApp:

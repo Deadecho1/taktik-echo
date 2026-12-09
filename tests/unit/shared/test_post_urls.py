@@ -2,7 +2,7 @@
 
 import pytest
 
-from taktik.core.shared.post_urls import canonicalize, post_link_in
+from taktik.core.shared.post_urls import canonicalize, links_in, post_link_in
 
 
 @pytest.mark.parametrize(
@@ -66,16 +66,16 @@ def test_x_rejects_unattributed_ambiguous_or_non_native_links(value):
         (
             "instagram",
             "https://www.instagram.com/reel/Ab_c/?igsh=abc&utm_source=copy&other=1",
-            ("https://www.instagram.com/reel/Ab_c/?other=1", "Ab_c"),
+            ("https://www.instagram.com/reel/Ab_c/", "Ab_c"),
         ),
         (
             "tiktok",
             "https://m.tiktok.com/@creator/photo/123?is_copy_url=1&other=1",
-            ("https://www.tiktok.com/@creator/photo/123?other=1", "123"),
+            ("https://www.tiktok.com/@creator/photo/123", "123"),
         ),
     ],
 )
-def test_existing_platform_canonicalization_is_preserved(platform, value, expected):
+def test_the_path_alone_names_an_instagram_or_tiktok_post(platform, value, expected):
     assert canonicalize(platform, value) == expected
 
 
@@ -135,3 +135,14 @@ def test_the_first_link_that_names_a_post_wins():
 )
 def test_text_without_a_post_link_of_the_platform_names_none(text):
     assert post_link_in("instagram", text) is None
+
+
+def test_a_facebook_post_link_keeps_the_query_that_names_the_post():
+    link = "https://www.facebook.com/permalink.php?story_fbid=123&id=456"
+    assert post_link_in("facebook", f"see {link}.") == link
+
+
+def test_links_in_drop_the_punctuation_that_trails_them_in_prose():
+    text = "a (https://x.test/a), https://x.test/b. http://x.test/c"
+    assert links_in(text) == ["https://x.test/a", "https://x.test/b"]
+    assert links_in(None) == []

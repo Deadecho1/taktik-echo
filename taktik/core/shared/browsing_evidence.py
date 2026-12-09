@@ -1,7 +1,6 @@
 """Opt-in ground truth capture using the same observations as persona exports."""
 
 import io
-from urllib.parse import urlsplit
 
 from lxml import etree
 
@@ -18,11 +17,6 @@ COPY_SELECTORS = [
 
 
 SHARE_SHEET_RESOURCE_IDS = ("resolver_list", "chooser_scroll", "share_sheet")
-
-
-def post_identity(url):
-    """The post URL without its query, which never names the post."""
-    return urlsplit(url)._replace(query="").geturl()
 
 
 def raw_screen(app):
@@ -110,7 +104,6 @@ def capture_evidence(app, observation):
         raise PlatformError(
             "The copied link could not be resolved to a canonical post URL."
         )
-    url = post_identity(url)
     buffer = io.BytesIO()
     image.save(buffer, format="PNG")
     return url, buffer.getvalue(), screen, value
