@@ -115,3 +115,47 @@ def test_an_import_from_the_owner_module_is_not_a_facade_import():
               "from taktik.core.social_media.tiktok import manager\n"
               "from taktik.core.social_media.tiktok import __version__\n")
     assert _facade_hits(source) == []
+
+
+def test_a_name_its_package_publishes_from_a_private_module_is_not_a_facade_import():
+    source = "from taktik.core.shared.phone_interaction import Phone, TextField, resolve_field\n"
+    assert _facade_hits(source) == []
+
+
+def test_a_facade_import_names_the_package_that_publishes_the_name():
+    outer = "taktik/core/shared/fake_outer/__init__.py"
+    modules = {
+        **MODULES,
+        outer: audit.read_module(outer, "from taktik.core.shared.phone_interaction import Phone\n"),
+        PROBE: audit.read_module(PROBE, "from taktik.core.shared.fake_outer import Phone\n"),
+    }
+    hits = audit.facade_imports(modules)[PROBE]
+    assert [(hit.name, hit.owner) for hit in hits] == [("Phone", "taktik.core.shared.phone_interaction")]
+
+
+# `no-private-module-import`: a private module is imported only from inside the package that holds it.
+
+
+def _private_findings(path, source):
+    modules = {**MODULES, path: audit.read_module(path, source)}
+    return [failure for failure in audit.check(modules) if path in failure]
+
+
+def test_a_package_and_its_subpackages_may_import_its_private_modules():
+    assert _private_findings("taktik/core/shared/phone_interaction/fake.py",
+                             "from ._session import Phone\n") == []
+    assert _private_findings("taktik/core/database/repositories/messaging/fake.py",
+                             "from taktik.core.database.repositories._base import BaseRepository\n") == []
+
+
+def test_a_private_name_of_a_public_module_is_not_a_private_module():
+    assert _private_findings("bridges/tiktok/dm/fake.py", "from bridges.tiktok.common.ipc import _ipc\n") == []
+
+
+def test_a_private_module_imported_from_outside_its_package_names_the_package():
+    findings = _private_findings("taktik/core/social_media/x/fake.py",
+                                 "from taktik.core.shared.phone_interaction._session import Phone\n")
+    assert findings == [(
+        "taktik/core/social_media/x/fake.py:1 imports taktik.core.shared.phone_interaction._session, a private "
+        "module of taktik.core.shared.phone_interaction: import what that package exports "
+        "(no-private-module-import)")]

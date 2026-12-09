@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from taktik.core.compat.selectors.platforms import register_platform
 from taktik.core.shared.browsing import PlatformError, PostObservation
 from taktik.core.shared.native_browser_steps import capture_frames, launch
-from taktik.core.shared.phone_interaction._session import Result, Status
+from taktik.core.shared.phone_interaction import Result, Status
 from taktik.core.shared.platform_browser import PlatformBrowser
 from taktik.core.shared.ui.geometry import bounds, nodes, text_of
 from taktik.core.social_media.instagram.services.browsing.framing import HomeScroll

@@ -1,6 +1,6 @@
 """Bounded Instagram Home viewing through the verified browsing service."""
 
-from taktik.core.shared.phone_interaction._session import SessionExpired
+from taktik.core.shared.phone_interaction import SessionExpired
 
 
 def instagram_viewing(app, raw):

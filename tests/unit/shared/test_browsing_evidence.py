@@ -12,7 +12,7 @@ from taktik.core.shared.browsing_evidence import (
     close_share,
     share_sheet_xpath,
 )
-from taktik.core.shared.phone_interaction._session import (
+from taktik.core.shared.phone_interaction import (
     InteractionError,
     Result,
     Status,

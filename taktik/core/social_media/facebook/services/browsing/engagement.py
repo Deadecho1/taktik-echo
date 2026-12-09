@@ -4,7 +4,7 @@ from contextlib import contextmanager
 from dataclasses import replace
 
 from taktik.core.shared.browsing import ActionResult
-from taktik.core.shared.phone_interaction._session import (
+from taktik.core.shared.phone_interaction import (
     InteractionError,
     Result,
     Status,
