@@ -9,10 +9,8 @@ and the released locks, and writes `run.json` next to the capture record.
 The log names no account and holds no post text; screenshots and hierarchies show real posts and
 stay in the run folder, under ignored local storage.
 
-Device-specific values (the serial, the account lock paths and the controller reservation
-databases) come from an ignored local JSON file, because this repository is public:
-
-    {"serial": "...", "account_locks": ["..."], "reservation_databases": ["..."]}
+Device-specific values come from the ignored local JSON file that
+`scripts/lab/controller_reservations.LocalConfig` reads.
 
 Run from the repository root:
 
@@ -22,10 +20,9 @@ Run from the repository root:
 import argparse
 import json
 import shutil
-import sqlite3
 import time
-from contextlib import ExitStack, closing
-from dataclasses import dataclass
+from contextlib import ExitStack
+from functools import partial
 from pathlib import Path
 
 from lxml import etree
@@ -36,6 +33,7 @@ from scripts.eval.guard_validation import (
     keyboard_restored,
 )
 from scripts.lab import reddit_capture
+from scripts.lab.controller_reservations import LocalConfig, check_reservations
 from taktik.core.shared.device.apps import APPS
 from taktik.core.shared.phone_interaction import ForegroundApp, Phone
 from taktik.core.shared.phone_interaction.host import device_details
@@ -50,11 +48,6 @@ HOME_POSTS = (
     '//node[@resource-id="feed_lazy_column"]'
     '//node[@resource-id="post_unit"]'
 )
-RESERVING_PERSONAS = "SELECT COUNT(*) FROM personas WHERE device=? AND enabled"
-QUEUED_JOBS = (
-    "SELECT COUNT(*) FROM jobs JOIN personas ON personas.name=jobs.persona "
-    "WHERE personas.device=? AND jobs.status IN ('pending','active')"
-)
 
 
 class RunFailed(AssertionError):
@@ -68,46 +61,6 @@ class RunFailed(AssertionError):
 def expect(condition, message, **detail):
     if not condition:
         raise RunFailed(message, **detail)
-
-
-@dataclass(frozen=True)
-class LocalConfig:
-    """What only the machine that runs the phone knows; never committed."""
-
-    serial: str
-    account_locks: tuple[Path, ...]
-    reservation_databases: tuple[Path, ...]
-
-    @classmethod
-    def load(cls, path):
-        values = json.loads(Path(path).read_text(encoding="utf-8"))
-        keys = {"serial", "account_locks", "reservation_databases"}
-        if set(values) != keys:
-            raise ValueError(f"The local configuration holds exactly {sorted(keys)}.")
-        if not values["reservation_databases"]:
-            raise ValueError(
-                "The local configuration names no reservation database, "
-                "so the controller check would pass without checking."
-            )
-        return cls(
-            serial=values["serial"],
-            account_locks=tuple(map(Path, values["account_locks"])),
-            reservation_databases=tuple(map(Path, values["reservation_databases"])),
-        )
-
-
-def check_reservations(serial, databases):
-    """Refuse a phone that a controller has enabled a persona or queued a job for."""
-    for database in databases:
-        uri = Path(database).resolve().as_uri() + "?mode=ro"
-        with closing(sqlite3.connect(uri, uri=True)) as db:
-            (personas,) = db.execute(RESERVING_PERSONAS, (serial,)).fetchone()
-            (jobs,) = db.execute(QUEUED_JOBS, (serial,)).fetchone()
-        if personas or jobs:
-            raise RuntimeError(
-                f"The phone is reserved by a controller: {personas} enabled personas, "
-                f"{jobs} queued jobs."
-            )
 
 
 class AdbHost:
@@ -245,8 +198,8 @@ def play_session(config, workflow, output, *, seconds, connect):
             config.serial,
             output,
             account_locks=config.account_locks,
-            reservation_check=lambda serial: check_reservations(
-                serial, config.reservation_databases
+            reservation_check=partial(
+                check_reservations, databases=config.reservation_databases
             ),
             seconds=seconds,
             connect=connect,
