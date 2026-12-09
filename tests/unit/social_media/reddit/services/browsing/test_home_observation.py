@@ -6,14 +6,14 @@ the top bar when the top bar is shown. A post cut by the top edge is not selecte
 
 import re
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import NamedTuple
 
 import pytest
 from unit.social_media.reddit.home import SIZES, started
 from unit.social_media.reddit.replay import xml
 
-from taktik.core.shared.ui.post_time import post_time_utc
+from taktik.core.shared.ui.post_time import UTC, post_time_utc
 
 
 class Observed(NamedTuple):
