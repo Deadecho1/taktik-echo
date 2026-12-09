@@ -70,7 +70,7 @@ def no_adb(monkeypatch):
 
     monkeypatch.setattr(device_manager_module.subprocess, "run", _refuse)
     monkeypatch.setattr(device_manager_module.DeviceManager, "_apply_selector_overrides",
-                        staticmethod(lambda device_id: None))
+                        staticmethod(lambda device_id, platforms_required: None))
 
 
 @pytest.fixture

@@ -10,6 +10,7 @@ from unittest.mock import Mock
 
 import pytest
 
+from taktik.core.compat.selectors import platforms
 from taktik.core.shared.browsing import (
     PLATFORM_ACTIONS,
     PLATFORM_WORKFLOWS,
@@ -144,6 +145,28 @@ def test_connect_opens_the_phone_and_enables_the_workflows(sample, monkeypatch):
     Phone.connect.assert_called_once_with("serial-1")
     assert browser.phone is phone
     assert browser.enabled == {"search"}
+
+
+def test_connect_registers_the_selector_catalogues_before_opening_the_phone(
+    sample, monkeypatch
+):
+    steps = []
+    monkeypatch.setattr(
+        sample,
+        "register_selector_catalogues",
+        classmethod(lambda cls: steps.append("register")),
+    )
+    monkeypatch.setattr(
+        Phone, "connect", Mock(side_effect=lambda serial: steps.append("connect"))
+    )
+    sample.connect("serial-1", ["feed"])
+    assert steps == ["register", "connect"]
+
+
+def test_a_platform_without_selector_catalogues_registers_none(monkeypatch):
+    monkeypatch.setattr(platforms, "_LOADERS", {})
+    PlatformBrowser.register_selector_catalogues()
+    assert platforms._LOADERS == {}
 
 
 def test_connect_refuses_unavailable_workflows_before_opening_the_phone(

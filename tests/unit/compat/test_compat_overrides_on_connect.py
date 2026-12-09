@@ -73,7 +73,7 @@ def test_connect_patches_once_per_device(monkeypatch):
     monkeypatch.setattr(
         manager_module.DeviceManager,
         "_apply_selector_overrides",
-        staticmethod(lambda device_id: calls.append(device_id)),
+        staticmethod(lambda device_id, platforms_required: calls.append(device_id)),
     )
     monkeypatch.setattr(manager_module.u2, "connect", lambda device_id: object())
 

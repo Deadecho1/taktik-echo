@@ -1,5 +1,6 @@
 import re
 
+from taktik.core.compat.selectors.platforms import register_platform
 from taktik.core.shared.browsing import (
     PLATFORM_WORKFLOWS,
     ActionResult,
@@ -37,11 +38,16 @@ from taktik.core.social_media.tiktok.ui.posts import (
     survey_button,
     unlabeled_for_you_card_bounds,
 )
+from taktik.core.social_media.tiktok.ui.selectors.domains import CATALOGUES
 
 
 class TikTok(PlatformBrowser):
     name = "tiktok"
     unavailable_workflows = "Unavailable TikTok workflow."
+
+    @classmethod
+    def register_selector_catalogues(cls):
+        register_platform(cls.name, lambda: CATALOGUES)
 
     def __init__(self, phone, enabled_workflows):
         self.phone = phone
