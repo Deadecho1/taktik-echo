@@ -12,7 +12,12 @@ from unicodedata import category
 
 from taktik.core.shared.behavior.gesture_primitives import _minimum_controlled_travel
 from taktik.core.shared.browsing import outcome_known
-from taktik.core.shared.phone_interaction import InteractionError, Phone
+from taktik.core.shared.phone_interaction import (
+    InteractionError,
+    NotInFront,
+    Phone,
+    read_in_front,
+)
 from taktik.core.shared.ui.geometry import free_regions as _free_regions
 from taktik.core.shared.ui.geometry import intersection as _intersection
 from taktik.core.shared.ui.geometry import screen_length
@@ -2306,8 +2311,17 @@ class X:
             self._resumable = None
 
     def _snapshot(self):
-        if self.phone.foreground_app().package != PACKAGE:
-            return Screen("unsupported", reason="X is not the foreground app.")
+        try:
+            return read_in_front(self.phone, PACKAGE, self._read_screen)
+        except NotInFront as error:
+            return Screen(
+                "unsupported",
+                reason="Foreground app changed while reading X."
+                if error.left
+                else "X is not the foreground app.",
+            )
+
+    def _read_screen(self):
         size = self.phone.read("size")
         xml = self.phone.read("hierarchy")
         result = read_screen(xml, size)
@@ -2329,10 +2343,6 @@ class X:
                     reason=result.reason
                     or "X left the detail while reading native content.",
                 )
-        if self.phone.foreground_app().package != PACKAGE:
-            return Screen(
-                "unsupported", reason="Foreground app changed while reading X."
-            )
         return result
 
     def _wait_for(self, predicate, description, *, interval=0.3):

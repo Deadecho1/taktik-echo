@@ -35,6 +35,8 @@ Explicit controlled requests and prepared paths must also meet a conservative mi
 This is a host policy rather than a queried Android touch-slop value; smaller requests fail without enlargement or tap-sized injection.
 Path-validation failures retain their specific reason, while uncertain execution still prevents automatic retry.
 Gesture execution alone does not establish movement of the application's content.
+`Phone.foreground_app()` names the app that owns the focused activity.
+`read_in_front(phone, package)` reads the hierarchy and size between two such reads, so a platform screen read proves its app stayed in front for the whole read.
 Pass deadlines and cancellation to the same Phone object and close it before releasing its device lock.
 The device lock retains the established cross-process path under the system temporary directory.
 Current text entry requires Taktik Keyboard and preserves its bounded typing and restoration behavior.

@@ -8,7 +8,6 @@ from taktik.core.shared.behavior.gesture_primitives import _minimum_controlled_t
 from taktik.core.shared.behavior.tap import free_tap_zone
 from taktik.core.shared.ui.geometry import bounds, free_regions, intersection, text_of
 from taktik.core.social_media.facebook.services.browsing.version import FacebookError
-from taktik.core.social_media.facebook.ui.constants import PACKAGE
 from taktik.core.social_media.facebook.ui.lengths import (
     bounds_tolerance,
     tap_region_minimum,
@@ -621,13 +620,8 @@ def _frame_comment_entry(app, source):
 
 def _fresh_comment_entry(app, source):
     app.guard.check()
-    if app.phone.foreground_app().package != PACKAGE:
-        raise FacebookError("Facebook is not foreground before comments entry.")
-    raw = app.phone.read("hierarchy")
-    screen = read_screen(raw, app.phone.read("size"))
-    if app.phone.foreground_app().package != PACKAGE:
-        raise FacebookError("Facebook lost foreground before comments entry.")
-    screen = app._context(screen)
+    raw, size = app._read_in_front()
+    screen = app._context(read_screen(raw, size))
     matches = [
         (i, p)
         for i, p in enumerate(screen.posts)

@@ -15,6 +15,7 @@ from taktik.core.shared.device.app_inspection import (
 )
 from taktik.core.shared.device.facade import BaseDeviceFacade
 
+from ._in_front import read_in_front
 from ._session import ExecutionAborted, InteractionError, Result, Status
 
 
@@ -290,15 +291,8 @@ class TaktikDevice:
 
         self.phone._check()
         if isinstance(resource_id, TextField):
-            if self.foreground_app().package != resource_id.package:
-                raise InteractionError("The text field app is not foreground.")
-            size = self.read("size")
-            info = resolve_field(self.read("hierarchy"), size, resource_id)
-            if self.foreground_app().package != resource_id.package:
-                raise InteractionError(
-                    "The foreground app changed while reading the field."
-                )
-            return info
+            hierarchy, size = read_in_front(self, resource_id.package)
+            return resolve_field(hierarchy, size, resource_id)
         if not isinstance(resource_id, str) or not resource_id:
             raise InteractionError("Text entry requires a resource ID or TextField.")
         query = self._raw(resourceId=resource_id)
