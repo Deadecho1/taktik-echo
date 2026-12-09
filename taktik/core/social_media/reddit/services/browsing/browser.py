@@ -18,7 +18,7 @@ class RedditBrowser(PlatformBrowser):
 
     def __init__(self, phone, enabled_workflows):
         self.enabled = self.checked_workflows(enabled_workflows)
-        self.phone = phone
+        super().__init__(phone)
         self.browser = Reddit(phone)
         self.workflow = None
         self._occurrence = 0
