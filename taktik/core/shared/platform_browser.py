@@ -22,9 +22,8 @@ class PlatformBrowser(ABC):
     content keys change while the post stays selected, overrides the guard hooks.
 
     A platform that reads selector catalogues registers them in `register_selector_catalogues` and
-    names them in `selector_platforms`, which `connect` passes to the phone's connection. The
-    browser then browses only a phone whose connection matched them to the installed app, never
-    the baseline selectors of an app version that moved on.
+    names them in `selector_platforms`. The browser browses only a phone whose connection matched
+    them to the installed app, never the baseline selectors of an app version that moved on.
     """
 
     name: str
@@ -79,9 +78,7 @@ class PlatformBrowser(ABC):
 
     @classmethod
     def register_selector_catalogues(cls):
-        """Declare the platform's selector catalogues to compat (`register_platform`). A consumer
-        that opens the Phone itself calls this first, then passes `selector_platforms` to
-        `Phone.connect`.
+        """Declare the platform's selector catalogues to compat (`register_platform`).
 
         A platform without catalogues has nothing to register.
         """
