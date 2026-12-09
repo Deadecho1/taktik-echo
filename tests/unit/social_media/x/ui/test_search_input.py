@@ -6,8 +6,7 @@ import pytest
 from lxml import etree
 from unit.paths import CORE
 
-from taktik.core.shared.phone_interaction import TextField
-from taktik.core.shared.phone_interaction._fields import resolve_field
+from taktik.core.shared.phone_interaction import TextField, resolve_field
 from taktik.core.social_media.x.ui.screen import PACKAGE, read_screen
 
 FIXTURE = CORE / "tests/unit/social_media/x/fixtures/search/search-standalone.xml"

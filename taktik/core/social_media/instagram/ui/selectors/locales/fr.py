@@ -698,6 +698,9 @@ STRINGS: Dict[str, List[str]] = {
         "//*[contains(@text, \"Confirmer\")]",
     ],
     # --- post ---
+    "post.unfollow_confirmation": [
+        "//*[@text=\"Ne plus suivre\" and @clickable=\"true\"]",
+    ],
     "post.automation_like_count_selectors": [
         "//android.widget.TextView[(contains(@text, \"J'aime\") or contains(@text, \"J’aime\"))]",
     ],

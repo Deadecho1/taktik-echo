@@ -220,6 +220,10 @@ STRINGS: Dict[str, List[str]] = {
         "//*[@content-desc=\"Videos\"]",
         "//android.widget.RelativeLayout[@content-desc=\"Videos\"]",
     ],
+    "profile.unfollow_confirmation": [
+        "//*[@text=\"Unfollow\"]",
+        "//*[@content-desc=\"Unfollow\"]",
+    ],
     "followers.unfollow_confirm_button": [
         "//*[@text=\"Unfollow\"][@clickable=\"true\"]",
         "//*[contains(@text, \"Unfollow\")][@clickable=\"true\"]",
@@ -1053,6 +1057,8 @@ STRINGS: Dict[str, List[str]] = {
         "//android.widget.Button[contains(@content-desc, \"Favourites\")]",
         "//android.widget.Button[contains(@content-desc, \"Favorites\")]",
         "//*[contains(@content-desc, \"Add or remove this video from Favour\")]",
+        "//*[starts-with(@content-desc, \"Remove from Favorites\")]",
+        "//*[starts-with(@content-desc, \"Remove from Favourites\")]",
     ],
     # === A2 anchors for the four video counters ===
     #
@@ -1076,6 +1082,7 @@ STRINGS: Dict[str, List[str]] = {
     # worked right next to it. The two could not both be right, and the wrong one was silent.
     "video_engagement.like_count_anchors": [
         "//*[starts-with(@content-desc, \"Like video\")]/descendant::*[@text != \"\"][1]",
+        "//*[@content-desc=\"Video liked\"]/descendant::*[@text!=\"\"][1]",
     ],
     "video_engagement.comment_count_anchors": [
         "//*[starts-with(@content-desc, \"Read or add comments\")]/descendant::*[@text != \"\"][1]",
@@ -1113,6 +1120,9 @@ STRINGS: Dict[str, List[str]] = {
         "//*[contains(@content-desc, \"Share video\")]",
     ],
     # --- video_media ---
+    "video_media.caption_collapse_labels": [
+        "less",
+    ],
     "video_media.description_expand_labels": [
         "more",
     ],
