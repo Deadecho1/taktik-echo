@@ -22,6 +22,13 @@ def _launch_target(value):
     return package, activity
 
 
+def _uncertain(name, error):
+    return InteractionError(
+        f"{name} execution is uncertain: {error}",
+        result=Result(Status.UNCERTAIN, detail=f"{name}: {error}"),
+    )
+
+
 class TaktikDevice:
     def __init__(self, device, serial, selector_platforms=()):
         self._raw, self.serial = device, serial
@@ -63,22 +70,13 @@ class TaktikDevice:
         function = getattr(self._raw, method, None)
         if not callable(function):
             raise NotImplementedError(f"Device does not support {method}.")
-        return self._attempt(method, function, *args, **kwargs)
-
-    def _attempt(self, name, function, *args, **kwargs):
         try:
             value = function(*args, **kwargs)
             if value is False:
                 raise RuntimeError("Device rejected the operation.")
             return value
-        except NotImplementedError:
-            # Phone reports a missing capability as unsupported, not uncertain.
-            raise
         except Exception as error:
-            raise InteractionError(
-                f"{name} execution is uncertain: {error}",
-                result=Result(Status.UNCERTAIN, detail=f"{name}: {error}"),
-            ) from error
+            raise _uncertain(method, error) from error
 
     def read(self, what):
         if what == "size":
@@ -108,7 +106,16 @@ class TaktikDevice:
 
     def _foreground_app(self):
         self.phone._check()
-        return self._attempt("app read", current_app, self._raw)
+        try:
+            return current_app(self._raw)
+        except NotImplementedError:
+            # Phone reports a device without app_current as unsupported, not uncertain.
+            raise
+        except ValueError as error:
+            # The library answered, but named no app: the read failed, its outcome is known.
+            raise InteractionError(str(error)) from error
+        except Exception as error:
+            raise _uncertain("app read", error) from error
 
     def command(self, name, value):
         if name == "home":
