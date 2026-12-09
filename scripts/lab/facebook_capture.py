@@ -6,7 +6,6 @@ from scripts.lab import pinned_capture
 from taktik.core.social_media.facebook.services.browsing.version import VersionGuard
 
 FACEBOOK = pinned_capture.PinnedApp(
-    name="Facebook",
     guard=VersionGuard,
     sources=(
         "taktik/core/social_media/facebook",
