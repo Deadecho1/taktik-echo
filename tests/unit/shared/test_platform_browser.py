@@ -147,6 +147,14 @@ def test_a_browser_with_its_own_guard_errors_needs_no_display_name():
     assert not hasattr(OwnErrors, "display_name")
 
 
+def test_a_shared_base_leaves_the_naming_to_the_browsers_built_on_it():
+    class SharedBase(PlatformBrowser, abstract=True):
+        pass
+
+    with pytest.raises(TypeError, match="display_name and error_type"):
+        type("Unnamed", (SharedBase,), {"name": "sample"})
+
+
 def test_a_browser_that_registers_selector_catalogues_must_name_them(sample):
     registers = {"register_selector_catalogues": classmethod(lambda cls: None)}
     with pytest.raises(TypeError, match="selector_platforms"):
