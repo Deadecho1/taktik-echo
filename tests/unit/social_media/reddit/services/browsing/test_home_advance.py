@@ -54,6 +54,19 @@ def test_advance_passes_a_promoted_post(size):
     assert replay.taps == ["You", "Home"]
 
 
+@pytest.mark.parametrize("size", SIZES)
+def test_advance_brings_a_post_cut_at_the_bottom_up_into_view(size):
+    """In `feed-app-post` the next post shows only its header and title; one more scroll draws
+    the rest of it, as `feed-promoted` shows."""
+    replay, reddit = started(size=size)
+
+    observation = advanced(reddit)
+
+    assert replay.screen == "feed-promoted"
+    assert len(replay.gestures) == 2
+    assert (observation.media_type, observation.caption_type) == ("text", "full")
+
+
 def test_advance_to_the_next_post_records_no_gap():
     _, reddit = started()
 

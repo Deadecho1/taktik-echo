@@ -141,6 +141,16 @@ def test_a_clear_split_is_not_reported():
     assert "title_split" not in observed("feed-full-body").post_context
 
 
+def test_a_post_cut_before_its_body_reports_its_body_and_media_as_unknown():
+    """In `feed-app-post` the selected post shows its header and title only, so its text may still
+    hold a body and its media may still be below the screen."""
+    observation = observed("feed-app-post")
+
+    assert observation.title == "Fed godu Dubekifu dad bobo bid??"
+    assert (observation.caption, observation.caption_type) == ("", "unknown")
+    assert observation.media_type == "unknown"
+
+
 def test_reddit_not_in_front_stops_the_observation_without_reading_the_feed():
     replay, reddit = started()
     replay.running = False

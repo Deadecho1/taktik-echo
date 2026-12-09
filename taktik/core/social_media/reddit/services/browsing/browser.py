@@ -66,7 +66,7 @@ class RedditBrowser(PlatformBrowser):
             media_type=post.media_type,
             source_key=post.key,
             date_label=post.age,
-            caption_type="truncated" if post.body_cut else "full",
+            caption_type=post.caption_type,
             post_context=self._context(post),
             title=post.title,
             community=post.community,

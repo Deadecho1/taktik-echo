@@ -106,7 +106,9 @@ class Reddit:
             previous = self._selection(screen)
             if previous is None:
                 raise RedditError("Reddit shows no selected Home post to advance from.")
-            self._select(*self._scan(screen, previous.key))
+            screen, following, passed = self._scan(screen, previous.key)
+            self._frame(screen, following)
+            self._select(following, passed)
 
     def _require_valid(self):
         if self.browsing_valid:
@@ -130,12 +132,14 @@ class Reddit:
         screen = self._settled(
             lambda s: s.kind == "feed" and s.items, "the Reddit Home feed"
         )
-        item = self._selection(screen)
-        self._select(*((item, ()) if item else self._scan(screen, None)))
+        item, passed = self._selection(screen), ()
+        if item is None:
+            _, item, passed = self._scan(screen, None)
+        self._select(item, passed)
 
     def _scan(self, screen, previous):
-        """Scroll until a post below `previous` starts on screen: that post, and the kinds of the
-        items passed on the way."""
+        """Scroll until a post below `previous` starts on screen: the screen, that post, and the
+        kinds of the items passed on the way."""
         passed = screen.passed(previous)
         backed = False
         for _ in range(MAX_SCROLLS):
@@ -153,8 +157,24 @@ class Reddit:
             passed += screen.passed(previous)
             following = screen.next_post(previous)
             if following is not None:
-                return following, passed
+                return screen, following, passed
         raise RedditError(f"No next Reddit post within {MAX_SCROLLS} scrolls.")
+
+    def _frame(self, screen, item):
+        """Bring a post that the screen cuts at the bottom up to the top of the viewport, so that
+        its body and its media are drawn when it is read."""
+        travel = item.head[0] - screen.viewport[1]
+        if item.whole or travel < screen.size[1] * MIN_TRAVEL:
+            return
+        region = self._scroll_region(screen)
+        self._gesture(region, "up", min(travel, (region[3] - region[1]) * MAX_TRAVEL))
+        framed = self._snapshot()
+        if framed.kind != "feed" or item.key not in {
+            post.key for post in framed.posts_within()
+        }:
+            raise RedditError(
+                "Reddit lost the selected post while bringing it into view."
+            )
 
     def _in_front(self):
         """The loaded screen, after launching Reddit through its catalog entry if needed."""

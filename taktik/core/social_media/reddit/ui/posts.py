@@ -28,7 +28,7 @@ class Post:
     community: str
     title: str
     body: str
-    body_cut: bool
+    caption_type: str
     split_ambiguous: bool
     media_type: str
     score: int
@@ -44,12 +44,14 @@ class FeedItem:
     """One item of the feed: `post`, `promoted`, `app_post`, `communities` or `unknown`.
 
     `head` holds, for a post, the top of its description and the top of the node drawn after it.
+    `whole` tells that the post's footer is drawn, so nothing of the post is below the screen.
     """
 
     kind: str
     bounds: tuple
     head: tuple | None = None
     post: Post | None = None
+    whole: bool = False
 
     @property
     def key(self):
@@ -114,18 +116,29 @@ def read_post(unit, rect):
         return None
     following = children[children.index(described) + 1 :]
     head = (bounds(described)[1], bounds(following[0])[1]) if following else None
-    return FeedItem("post", rect, head, post_of(match, resource_ids(unit)))
+    ids = resource_ids(unit)
+    post = post_of(match, ids, body_evidence(following, ids))
+    return FeedItem("post", rect, head, post, whole=FOOTER in ids)
 
 
-def post_of(match, ids):
+def body_evidence(following, ids):
+    """`shown` when the body preview is drawn, `absent` when the node drawn below the header and
+    the title is something else, `unseen` when nothing below the title is drawn yet."""
+    if BODY in ids:
+        return "shown"
+    # The nodes after the description are the header, the title, then the body or what follows.
+    return "absent" if len(following) > 2 else "unseen"
+
+
+def post_of(match, ids, body):
     text = match["text"]
-    title, body, cut, ambiguous = split_title(text, has_body=BODY in ids)
+    title, body, caption_type, ambiguous = split_title(text, body)
     return Post(
         key=content_key(match["community"], text),
         community=match["community"],
         title=title,
         body=body,
-        body_cut=cut,
+        caption_type=caption_type,
         split_ambiguous=ambiguous,
         media_type=media_type(match["media"], ids),
         score=int(match["score"]),
@@ -153,21 +166,24 @@ def media_type(described, ids):
     return "text" if FOOTER in ids else "unknown"
 
 
-def split_title(text, *, has_body):
-    """(title, body, whether the feed cut the body, whether the split is a guess)."""
-    if not has_body:
-        return text, "", False, False
+def split_title(text, body):
+    """(title, body, caption type, whether the split is a guess), for the body evidence `body`.
+
+    An unseen body leaves the whole text as the title: the body, if any, is in it.
+    """
+    if body != "shown":
+        return text, "", "full" if body == "absent" else "unknown", False
     cut = cut_body(text)
     if cut is not None:
-        return *cut, True, False
+        return *cut, "truncated", False
     separators = [m.start() for m in re.finditer(SEPARATOR, text)]
     before_capital = [i for i in separators if text[i + len(SEPARATOR) :][:1].isupper()]
     for candidates in (before_capital, separators):
         if len(candidates) == 1:
-            return *split_at(text, candidates[0]), False, False
+            return *split_at(text, candidates[0]), "full", False
     if not separators:
-        return text, "", False, True
-    return *split_at(text, separators[0]), False, True
+        return text, "", "full", True
+    return *split_at(text, separators[0]), "full", True
 
 
 def cut_body(text):
