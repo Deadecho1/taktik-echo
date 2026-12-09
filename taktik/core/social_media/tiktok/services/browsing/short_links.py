@@ -1,12 +1,11 @@
 """Resolve a copied TikTok share link, which is often a short link, to its direct post URL."""
 
-import re
 from urllib.parse import urljoin, urlsplit
 
 import requests
 
 from taktik.core.shared.browsing import PlatformError
-from taktik.core.shared.post_urls import post_link_in
+from taktik.core.shared.post_urls import links_in, post_link_in
 
 SHORT_LINK_HOSTS = {"vm.tiktok.com", "vt.tiktok.com", "www.tiktok.com"}
 TIKTOK_HOSTS = SHORT_LINK_HOSTS | {"m.tiktok.com", "tiktok.com"}
@@ -26,9 +25,9 @@ def resolve_copied_link(value):
 
 
 def _follow_short_links(value):
-    for candidate in re.findall(r"https://[^\s<>\"']+", value or ""):
-        if urlsplit(candidate).hostname in SHORT_LINK_HOSTS:
-            direct = _follow_redirects(candidate)
+    for link in links_in(value):
+        if urlsplit(link).hostname in SHORT_LINK_HOSTS:
+            direct = _follow_redirects(link)
             if direct:
                 return direct
     return None

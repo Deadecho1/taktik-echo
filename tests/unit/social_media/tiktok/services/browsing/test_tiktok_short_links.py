@@ -1,10 +1,13 @@
 """A copied TikTok link is a direct post URL or a short link that redirects to one."""
 
+from unittest.mock import Mock
+
 import pytest
 import requests
 
 from taktik.core.shared.browsing import PlatformError
 from taktik.core.social_media.tiktok.services.browsing import short_links
+from taktik.core.social_media.tiktok.services.browsing.browser import TikTok
 
 POST = "https://www.tiktok.com/@creator/video/123"
 
@@ -99,3 +102,15 @@ def test_a_network_failure_is_a_platform_error(web):
     web["https://vm.tiktok.com/ZN1/"] = requests.ConnectionError("down")
     with pytest.raises(PlatformError, match="Could not resolve the copied post URL."):
         short_links.resolve_copied_link("https://vm.tiktok.com/ZN1/")
+
+
+def test_a_short_link_followed_by_prose_punctuation_is_requested_without_it(web):
+    web["https://vm.tiktok.com/ZN1/"] = (302, POST)
+    assert short_links.resolve_copied_link("see https://vm.tiktok.com/ZN1/.") == POST
+    assert web.requested == ["https://vm.tiktok.com/ZN1/"]
+
+
+def test_the_tiktok_browser_resolves_a_copied_link_through_its_short_links(web):
+    web["https://vm.tiktok.com/ZN1/"] = (302, POST)
+    browser = TikTok(Mock(read=lambda what: (1080, 2400)), set())
+    assert browser.resolve_copied_link("https://vm.tiktok.com/ZN1/") == POST
