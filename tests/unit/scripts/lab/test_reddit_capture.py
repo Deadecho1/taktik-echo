@@ -129,7 +129,11 @@ def test_the_record_hashes_all_shared_code(tmp_path):
         for path in (CORE / "taktik/core/shared").rglob("*.py")
     }
     assert "taktik/core/shared/ui/geometry.py" in shared
-    assert shared <= set(record(output)["source_sha256"])
+    shared_lab = {
+        "scripts/lab/pinned_capture.py",
+        "scripts/lab/controller_reservations.py",
+    }
+    assert shared | shared_lab <= set(record(output)["source_sha256"])
 
 
 def test_a_wrong_build_is_refused_before_the_session_is_handed_over(tmp_path):
