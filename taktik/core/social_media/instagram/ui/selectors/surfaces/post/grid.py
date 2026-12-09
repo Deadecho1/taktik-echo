@@ -39,6 +39,15 @@ class PostGridSelectors:
         '//*[@resource-id="com.instagram.android:id/media_container"]'
     )
 
+    #: The tiles of a search or hashtag grid, whichever layout the grid has.
+    grid_tiles: List[str] = field(
+        default_factory=lambda: [
+            POST_SELECTORS.first_post_grid,
+            '//*[@resource-id="com.instagram.android:id/media_thumbnail"]',
+            '//*[@resource-id="com.instagram.android:id/clips_grid_image"]',
+        ]
+    )
+
 
 POST_GRID_SELECTORS = PostGridSelectors()
 

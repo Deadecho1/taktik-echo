@@ -25,7 +25,6 @@ from taktik.core.social_media.tiktok.ui.posts import (
     engaged,
     excluded_content,
     photo_layout,
-    profile_button_selectors,
     read_photo_caption,
     read_post,
     same_post,
@@ -652,10 +651,10 @@ class TikTok(PlatformBrowser):
             PROFILE_SELECTORS,
         )
 
-        follow_selectors = profile_button_selectors(
+        follow_selectors = PROFILE_SELECTORS.follow_state_buttons(
             PROFILE_SELECTORS.follow_button, FOLLOW_LABELS
         )
-        following_selectors = profile_button_selectors(
+        following_selectors = PROFILE_SELECTORS.follow_state_buttons(
             PROFILE_SELECTORS.following_button, FOLLOWING_LABELS
         )
         handle = self._open_author(observation)

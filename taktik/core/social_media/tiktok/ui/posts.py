@@ -38,22 +38,6 @@ def survey_button(label):
     return f'.//*[@text="{label}"]/parent::*[@package="{PACKAGE}"][@clickable="true"]'
 
 
-def profile_button_selectors(selectors, labels):
-    """The profile buttons of `selectors`, and of the fallbacks, that read one of `labels`."""
-    from taktik.core.social_media.tiktok.ui.selectors.surfaces.profile import (
-        PROFILE_SELECTORS,
-    )
-
-    predicate = " or ".join(
-        f'normalize-space(@text)="{label}" or normalize-space(@content-desc)="{label}"'
-        for label in labels
-    )
-    return [
-        selector + f"[{predicate}]"
-        for selector in (*selectors, *PROFILE_SELECTORS.follow_button_fallbacks)
-    ]
-
-
 def engaged(button, action):
     """Whether the like or save button already shows the action done; raises when unreadable."""
     label = button.get("content-desc", "").casefold()
@@ -350,15 +334,7 @@ def read_post(root, width, height, *, captured_at=None):
     identity = hashlib.sha256(
         (source_key + "\n" + date_label + "\n" + caption_prefix(caption)).encode()
     ).hexdigest()
-    labels = [
-        text_of(node)
-        for node in nodes(
-            root,
-            engagement.like_count
-            + ['//*[@content-desc="Video liked"]/descendant::*[@text!=""][1]'],
-            area,
-        )
-    ]
+    labels = [text_of(node) for node in nodes(root, engagement.like_count, area)]
     for node in nodes(root, engagement.like_button_for_count, area):
         match = re.fullmatch(
             r"(?:Like video|Unlike video)[. ]+([\d,.\s]+[KMB]?) likes?",

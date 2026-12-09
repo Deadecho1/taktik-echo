@@ -7,18 +7,22 @@ from taktik.core.social_media.instagram.ui.selectors.locales import L
 class PostSelectors:
     """Selectors for publications (posts and reels)."""
     
-    #: The post's "more" control, on a feed post, a reel and a clip.
-    menu_controls: List[str] = field(default_factory=lambda: [
+    _menu_controls_base: List[str] = field(default_factory=lambda: [
         '//*[@resource-id="com.instagram.android:id/media_option_button"]',
         '//*[@resource-id="com.instagram.android:id/row_feed_button_more"]',
         '//*[@resource-id="com.instagram.android:id/clips_more_action"]',
         '//*[@resource-id="com.instagram.android:id/clips_ufi_more_button_component"]',
         '//*[@resource-id="com.instagram.android:id/more_button"]',
-        '//*[@content-desc="More options"]',
     ])
-    unfollow_confirmation: List[str] = field(default_factory=lambda: [
-        '//*[@text="Unfollow" and @clickable="true"]',
-    ])
+
+    @property
+    def menu_controls(self) -> List[str]:
+        """The post's "more" control, on a feed post, a reel and a clip."""
+        return self._menu_controls_base + L("post.menu_controls")
+
+    @property
+    def unfollow_confirmation(self) -> List[str]:
+        return L("post.unfollow_confirmation")
 
     # === Conteneurs de base ===
     post_container: str = '//androidx.recyclerview.widget.RecyclerView/android.widget.FrameLayout'

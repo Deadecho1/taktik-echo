@@ -106,7 +106,7 @@ class NavigationSelectors:
         '//*[contains(@resource-id, ":id/irz")]',
         '//*[contains(@resource-id, ":id/k3x")]',  # 46.6.3
         # The English 47.0.3 header magnifier has no accessibility label.
-        '//*[@resource-id="com.zhiliaoapp.musically:id/k_8"]',
+        '//*[contains(@resource-id, ":id/k_8")]',
     ])
 
     @property
