@@ -29,8 +29,8 @@ The bot reads the screen and does not depend on the CPU architecture, but the AP
 on the mirror, pick the variant matching `adb shell getprop ro.product.cpu.abi`.
 A mirror may not publish every architecture for every build.
 
-Tested on real arm64 phones only: the phones, app versions and languages are in the
-validated runs listed under each app below. Emulators (`x86_64`, `x86`) are not tested.
+Tested on real phones only: the phones, app versions and languages are in the validated
+runs listed under each app below. Emulators (`x86_64`, `x86`) are not tested.
 
 ## Instagram (`com.instagram.android`)
 

@@ -544,8 +544,8 @@ def render_compatibility_markdown(supported: SupportedVersions) -> str:
         "on the mirror, pick the variant matching `adb shell getprop ro.product.cpu.abi`.",
         "A mirror may not publish every architecture for every build.",
         "",
-        "Tested on real arm64 phones only: the phones, app versions and languages are in the",
-        "validated runs listed under each app below. Emulators (`x86_64`, `x86`) are not tested.",
+        "Tested on real phones only: the phones, app versions and languages are in the validated",
+        "runs listed under each app below. Emulators (`x86_64`, `x86`) are not tested.",
         "",
     ]
     for support in supported.apps:

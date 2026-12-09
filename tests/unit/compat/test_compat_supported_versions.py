@@ -196,7 +196,7 @@ def test_the_architectures_are_those_of_the_validated_runs():
 
 def test_the_public_file_announces_no_emulator_and_points_to_what_is_tested():
     """Decision of 2026-09-27 (Q10): announce exactly what is tested, say the rest is not. The
-    architectures a build is listed for are not tested architectures: only real arm64 phones are.
+    architectures a build is listed for are not tested architectures: only real phones are.
     The phones are named by the validated runs the file itself lists, not by a README section the
     fork does not carry (owner decision on #96, option C)."""
     supported = load_supported_versions()
@@ -206,7 +206,8 @@ def test_the_public_file_announces_no_emulator_and_points_to_what_is_tested():
     assert "emulator" not in text.replace(not_tested, "").lower()
     assert "supported on" not in text
     assert "README" not in text
-    assert "validated runs listed under each app below" in text
+    assert "runs listed under each app below" in text
+    assert "arm64 phones" not in text
     tested_phones = {run.device for support in supported.apps for build in support.builds if build.validation
                      for run in build.validation.runs}
     assert tested_phones
