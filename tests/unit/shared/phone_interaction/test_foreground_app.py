@@ -11,7 +11,7 @@ from unit.shared.device.window_displays import (
 )
 from unit.shared.phone_interaction.focused_activity import FocusedShell, focused_dump
 
-from taktik.core.shared.device.app_inspection import focused_app
+from taktik.core.shared.device.app_inspection import current_app, focused_app
 from taktik.core.shared.phone_interaction import (
     ForegroundApp,
     InteractionError,
@@ -30,6 +30,15 @@ def test_the_focused_app_wins_over_an_app_that_is_only_last_in_task_order():
 
     assert Phone(TaktikDevice(raw, "fixture")).read("app") == FACEBOOK
     assert raw.app_current_calls == 0
+
+
+@pytest.mark.parametrize(
+    "dump", [ANDROID_13, NOTHING_FOCUSED], ids=["focused", "library-answer"]
+)
+def test_the_phone_read_is_the_device_layer_read(dump):
+    phone = Phone(TaktikDevice(WindowDisplaysPhone(dump), "fixture"))
+
+    assert phone.read("app") == current_app(WindowDisplaysPhone(dump))
 
 
 @pytest.mark.parametrize(

@@ -8,11 +8,7 @@ from taktik.core.shared.behavior.tap import (
     free_tap_zone,
     sample_tap_point,
 )
-from taktik.core.shared.device.app_inspection import (
-    WINDOW_DISPLAYS_COMMAND,
-    ForegroundApp,
-    focused_app,
-)
+from taktik.core.shared.device.app_inspection import current_app
 from taktik.core.shared.device.facade import BaseDeviceFacade
 
 from ._session import ExecutionAborted, InteractionError, Result, Status
@@ -59,15 +55,21 @@ class TaktikDevice:
         function = getattr(self._raw, method, None)
         if not callable(function):
             raise NotImplementedError(f"Device does not support {method}.")
+        return self._attempt(method, function, *args, **kwargs)
+
+    def _attempt(self, name, function, *args, **kwargs):
         try:
             value = function(*args, **kwargs)
             if value is False:
                 raise RuntimeError("Device rejected the operation.")
             return value
+        except NotImplementedError:
+            # Phone reports a missing capability as unsupported, not uncertain.
+            raise
         except Exception as error:
             raise InteractionError(
-                f"{method} execution is uncertain: {error}",
-                result=Result(Status.UNCERTAIN, detail=f"{method}: {error}"),
+                f"{name} execution is uncertain: {error}",
+                result=Result(Status.UNCERTAIN, detail=f"{name}: {error}"),
             ) from error
 
     def read(self, what):
@@ -97,24 +99,8 @@ class TaktikDevice:
         raise NotImplementedError(f"Unknown phone read: {what}")
 
     def _foreground_app(self):
-        return focused_app(self._window_displays()) or self._library_app()
-
-    def _library_app(self):
-        answer = self._call("app_current")
-        try:
-            return ForegroundApp(answer["package"], answer["activity"])
-        except (KeyError, TypeError) as error:
-            raise InteractionError(
-                f"The library named no foreground app: {answer!r}"
-            ) from error
-
-    def _window_displays(self):
-        try:
-            return self.shell(WINDOW_DISPLAYS_COMMAND)
-        except InteractionError:
-            # A refused or failed dump leaves the library read to answer; an ended
-            # session still surfaces, because that read raises again.
-            return ""
+        self.phone._check()
+        return self._attempt("app read", current_app, self._raw)
 
     def command(self, name, value):
         if name == "home":
