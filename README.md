@@ -84,23 +84,7 @@ It builds the wheel from the source archive so installation does not depend on f
 
 Supported app versions, with the original APK of each, are listed in [COMPATIBILITY.md](COMPATIBILITY.md).
 
-### Tested on
-
-What upstream Taktik's Instagram and TikTok readers are tested on, as of 2026-09-28: real runs and the Lab's test bench, on these four phones.
-
-| Phone | Android | Instagram | TikTok |
-|---|---|---|---|
-| Pixel 3 | 12 | 410.0.0.53.71, in French | not tested |
-| Pixel 3a | 12 | 410.0.0.53.71, in English | 43.1.4, in French |
-| Pixel 4a | 13 | 410.0.0.53.71, in French | not tested |
-| Pixel 6a | 16 | 447.0.0.55.81, in French | 47.0.3, in French |
-
-The computer is a Windows PC.
-Everything else is **not tested**: other phones and brands, other Android versions, emulators, the versions marked "Adjusted, not validated" in [COMPATIBILITY.md](COMPATIBILITY.md), Instagram 447 in English, TikTok in English, macOS and Linux.
-Not tested promises nothing, either way.
-
 ## Upstream and license
 
 This fork retains Taktik's [GNU GPL v3 license](LICENSE) and upstream attribution.
 See the [upstream README](https://github.com/masterFuf/taktik-bot/blob/main/README.md) for the broader upstream CLI, desktop product, supported workflows, and documentation.
-Upstream help and tips are on the [Taktik Discord server](https://discord.com/invite/6tTBRTMhBj), the invite the `taktik` CLI banner shows.
