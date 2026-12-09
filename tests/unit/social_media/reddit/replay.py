@@ -5,6 +5,9 @@ replay answers what the capture phone answered. A test changes `version_name`, `
 `installed` to play another build, sets `screen` to play another capture, and lists in
 `after_swipe` the capture a swipe leads to. With `size`, every capture is replayed rescaled to
 that screen, geometry only.
+
+Reddit starts in front. A stop puts the launcher in front, and a launch brings Reddit back on
+`screen`, after `loading_seconds` of the replay clock on the loading capture.
 """
 
 import json
@@ -23,6 +26,7 @@ FIXTURES = Path(__file__).parent / "fixtures"
 MANIFEST = json.loads((FIXTURES / "manifest.json").read_text(encoding="utf-8"))
 CAPTURED_SIZE = tuple(MANIFEST["size"])
 LAUNCHER = "com.sec.android.app.launcher"
+LAUNCHER_ACTIVITY = ".activities.LauncherActivity"
 
 
 def xml(name):
@@ -39,7 +43,11 @@ class Replay:
         self.version_code = MANIFEST["version_code"]
         self.installed = True
         self.after_swipe = {"home": "home-scrolled"}
+        self.running = True
+        self.loading_seconds = 0
+        self.launched_at = None
         self.launches = []
+        self.stops = []
         self.taps = []
         self.gestures = []
         self.keys = []
@@ -70,9 +78,9 @@ class Replay:
                 "    User 0: installed=true hidden=false\n"
             )
         if args == FOCUS_QUERY:
-            return focused_dump(self.package, self.activity)
+            return focused_dump(*self.foreground())
         if args[:3] == ["cmd", "package", "resolve-activity"]:
-            return f"{LAUNCHER}/.activities.LauncherActivity"
+            return f"{LAUNCHER}/{LAUNCHER_ACTIVITY}"
         # TaktikDevice turns an Exception into an InteractionError, so only a pytest failure
         # keeps an unexpected command loud.
         pytest.fail(f"Unexpected Android command: {args}")
@@ -80,17 +88,41 @@ class Replay:
     def window_size(self):
         return self.size
 
+    def foreground(self):
+        if self.running:
+            return self.package, self.activity
+        return LAUNCHER, LAUNCHER_ACTIVITY
+
+    def shown(self):
+        if not self.running:
+            # No launcher capture exists, so a read of it is a test that went astray.
+            pytest.fail("The replay has no capture of the launcher.")
+        if self.launched_at is not None and (
+            self.now - self.launched_at < self.loading_seconds
+        ):
+            return "home-loading"
+        return self.screen
+
     def dump_hierarchy(self):
-        captured = xml(self.screen)
+        captured = xml(self.shown())
         if self.size == CAPTURED_SIZE:
             return captured
         return rescale(captured, CAPTURED_SIZE, self.size)
 
     def app_current(self):
-        return {"package": self.package, "activity": self.activity}
+        package, activity = self.foreground()
+        return {"package": package, "activity": activity}
 
-    def app_start(self, package, *args, **kwargs):
-        self.launches.append(package)
+    def app_start(self, package, activity=None):
+        self.launches.append((package, activity))
+        if package == self.package:
+            self.running = True
+            self.launched_at = self.now
+
+    def app_stop(self, package):
+        self.stops.append(package)
+        if package == self.package:
+            self.running = False
 
     def screenshot(self):
         return Image.new("RGB", self.size)

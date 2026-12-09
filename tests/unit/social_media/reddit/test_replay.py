@@ -2,7 +2,13 @@
 
 import pytest
 from lxml import etree
-from unit.social_media.reddit.replay import CAPTURED_SIZE, MANIFEST, Replay, xml
+from unit.social_media.reddit.replay import (
+    CAPTURED_SIZE,
+    LAUNCHER,
+    MANIFEST,
+    Replay,
+    xml,
+)
 
 from taktik.core.shared.phone_interaction import AppInfo, ForegroundApp
 from taktik.core.shared.ui.geometry import bounds
@@ -70,6 +76,28 @@ def test_every_read_reports_the_replayed_screen_size(size):
     assert replay.phone.read("size") == size
     assert (0, 0, *size) in [bounds(node) for node in root.iter("node")]
     assert replay.phone.read("screenshot").size == size
+
+
+def test_a_stop_puts_the_launcher_in_front_and_a_launch_brings_reddit_back():
+    replay = Replay()
+    replay.phone.command("stop", MANIFEST["package"]).require()
+    assert replay.phone.read("app").package == LAUNCHER
+    launch = (MANIFEST["package"], MANIFEST["activity"])
+    replay.phone.command("launch", launch).require()
+    assert replay.phone.read("app") == ForegroundApp(
+        MANIFEST["package"], MANIFEST["activity"]
+    )
+    assert replay.phone.read("hierarchy") == xml("home")
+    assert (replay.stops, replay.launches) == ([MANIFEST["package"]], [launch])
+
+
+def test_a_launch_shows_the_loading_capture_for_the_loading_time():
+    replay = Replay()
+    replay.loading_seconds = 3
+    replay.phone.command("launch", MANIFEST["package"]).require()
+    assert replay.phone.read("hierarchy") == xml("home-loading")
+    replay.sleep(3)
+    assert replay.phone.read("hierarchy") == xml("home")
 
 
 def test_closing_the_session_sends_only_the_home_key():

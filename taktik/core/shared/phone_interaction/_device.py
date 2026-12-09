@@ -18,6 +18,14 @@ from taktik.core.shared.device.facade import BaseDeviceFacade
 from ._session import InteractionError, Result, Status, _ExecutionAborted
 
 
+def _launch_target(value):
+    """A package, or exactly a (package, activity) pair."""
+    if isinstance(value, str):
+        return (value,)
+    package, activity = value
+    return package, activity
+
+
 class TaktikDevice:
     def __init__(self, device, serial):
         self._raw, self.serial = device, serial
@@ -115,8 +123,10 @@ class TaktikDevice:
             return self._facade().press_back()
         if name == "enter":
             return self._call("press", name)
-        if name in {"launch", "stop"}:
-            return self._call("app_start" if name == "launch" else "app_stop", value)
+        if name == "launch":
+            return self._call("app_start", *_launch_target(value))
+        if name == "stop":
+            return self._call("app_stop", value)
         if name == "open_url":
             package, url = value
             return self.shell(

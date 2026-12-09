@@ -61,12 +61,22 @@ def test_the_account_is_a_fixture_value():
     assert "fixture_account account" in values("home.xml", "content-desc")
 
 
+def posts(name):
+    return [v for v in values(name, "content-desc") if v.startswith("From ")]
+
+
 @pytest.mark.parametrize("name", CAPTURES)
 def test_every_community_is_a_fixture_value(name):
-    posts = [v for v in values(name, "content-desc") if v.startswith("From ")]
-    assert posts
-    for post in posts:
+    for post in posts(name):
         assert re.match(r"From fixture_sub_\w+, Posted ", post)
+
+
+@pytest.mark.parametrize(
+    "name,shows_posts",
+    [("home.xml", True), ("home-scrolled.xml", True), ("home-loading.xml", False)],
+)
+def test_only_the_loaded_feed_captures_show_posts(name, shows_posts):
+    assert bool(posts(name)) == shows_posts
 
 
 @pytest.mark.parametrize("name", CAPTURES)

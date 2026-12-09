@@ -24,6 +24,13 @@
       "sha256": "dad6865d1e44a3054d349e3c54f4acb4e29510df9cae5f8f56bc2da16063989d",
       "synthetic_variant": false,
       "anonymized": true
+    },
+    "home-loading.xml": {
+      "source": "tests/smoke/reddit-plan/1-foundation/run-03/000-home.xml",
+      "source_sha256": "1f1720106962152d2b7df9852a9e636026a54038fc031938bd14fb5282ccf8bb",
+      "sha256": "b0ef1995bf5c75177bf43f3db6e3bb52e42eeb8e2f2a419632a31c5f8ebdc83a",
+      "synthetic_variant": false,
+      "anonymized": true
     }
   }
 }

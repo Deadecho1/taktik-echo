@@ -819,6 +819,34 @@ def home_screen_session(foreground):
     return phone, raw
 
 
+def test_a_launch_of_a_package_starts_it_through_its_launcher_entry():
+    phone, raw, _ = session()
+    phone.command("launch", "example.app").require()
+    raw.app_start.assert_called_once_with("example.app")
+
+
+@pytest.mark.parametrize(
+    "target", [("example.app", "launcher.default"), ["example.app", "launcher.default"]]
+)
+def test_a_launch_with_an_activity_starts_that_activity(target):
+    phone, raw, _ = session()
+    phone.command("launch", target).require()
+    raw.app_start.assert_called_once_with("example.app", "launcher.default")
+
+
+def test_a_launch_of_anything_but_a_package_or_a_pair_starts_nothing():
+    phone, raw, _ = session()
+    result = phone.command("launch", ("example.app", "launcher.default", "extra"))
+    assert result.status != Status.SUCCESS
+    raw.app_start.assert_not_called()
+
+
+def test_a_stop_stops_the_package():
+    phone, raw, _ = session()
+    phone.command("stop", "example.app").require()
+    raw.app_stop.assert_called_once_with("example.app")
+
+
 def test_close_on_the_home_screen_verifies_the_launcher_in_front():
     phone, raw = home_screen_session(foreground="example.home")
     result = phone.close()

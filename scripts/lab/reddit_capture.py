@@ -7,7 +7,11 @@ from taktik.core.social_media.reddit.services.browsing.version import VersionGua
 
 REDDIT = pinned_capture.PinnedApp(
     guard=VersionGuard,
-    sources=("taktik/core/social_media/reddit", "scripts/lab/reddit_capture.py"),
+    sources=(
+        "taktik/core/social_media/reddit",
+        "scripts/lab/reddit_capture.py",
+        "scripts/eval/reddit_validation.py",
+    ),
 )
 
 capture_session = partial(pinned_capture.capture_session, app=REDDIT)
