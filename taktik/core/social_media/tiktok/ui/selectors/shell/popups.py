@@ -5,6 +5,7 @@ from typing import List
 
 from taktik.core.shared.ui.selectors.system.permission_prompt import (
     PERMISSION_PROMPT_SELECTORS,
+    PLAY_UPDATE_PROMPT_SELECTORS,
 )
 from taktik.core.social_media.tiktok.ui.selectors.locales import L
 
@@ -236,8 +237,10 @@ class PopupSelectors:
     ])
     
     # === Android System Popups ===
+    # Google Play's update sheet is declined here too, by its X: never its update button.
     _system_deny_button_base: List[str] = field(default_factory=lambda: [
         *PERMISSION_PROMPT_SELECTORS.deny,
+        *PLAY_UPDATE_PROMPT_SELECTORS.dismiss,
         "//*[@text=\"DON'T ALLOW\"][@clickable=\"true\"]",
         '//*[@text="NO"][@clickable="true"]',
     ])
