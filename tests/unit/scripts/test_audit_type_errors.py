@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 from unit.paths import CORE
 
 sys.path.insert(0, str(CORE / "scripts/audits"))
@@ -106,3 +107,17 @@ def test_pyright_on_a_throwaway_tree_turns_the_gate_red_when_it_should():
     if audit.find_pyright() is None:
         pytest.skip(f"pyright not installed: {audit.INSTALL}")
     assert audit.self_test() == 0
+
+
+def _ci_step(name):
+    workflow = yaml.safe_load((CORE / ".github/workflows/browsing.yml").read_text(encoding="utf-8"))
+    (step,) = [s for s in workflow["jobs"]["audits"]["steps"] if s.get("name") == name]
+    return step
+
+
+def test_ci_runs_the_gate_with_the_pyright_it_counts_with_and_the_packages_it_types_against():
+    step = _ci_step("Check type errors")
+    install, run = step["run"].splitlines()
+    assert f"pyright=={audit.PYRIGHT_VERSION}" in install.split()
+    assert {"requirements.lock", "requirements-media.txt"} <= set(install.split())
+    assert run == "python scripts/audits/audit_type_errors.py"
