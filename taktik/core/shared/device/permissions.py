@@ -377,13 +377,6 @@ class PermissionHandler:
             self._cached_allow_selectors = _build_allow_selectors_for_sdk(self.sdk)
         return self._cached_allow_selectors
 
-    def close_play_update(self) -> bool:
-        """Close Google Play's update sheet by its X when it covers the app; never update."""
-        if not _wait_for_any(self._d, list(PLAY_UPDATE_PROMPT_SELECTORS.prompt), timeout=0.5):
-            return False
-        logger.info("[PermissionHandler] Google Play update sheet on screen, closing it")
-        return _try_tap(self._d, list(PLAY_UPDATE_PROMPT_SELECTORS.dismiss), timeout=1.0)
-
     def grant(self, rounds: int = 3, per_round_wait: float = 3.0) -> int:
         """
         Tap "Allow / Autoriser" on up to `rounds` stacked permission dialogs.
@@ -391,7 +384,7 @@ class PermissionHandler:
         Returns the number of dialogs successfully dismissed.
         """
         dismissed = 0
-        self.close_play_update()
+        close_play_update_prompt(self._d, wait_s=0.0)
         for i in range(rounds):
             if not _wait_for_any(self._d, DIALOG_INDICATORS, timeout=per_round_wait):
                 break
@@ -415,7 +408,7 @@ class PermissionHandler:
         Returns the number of dialogs successfully dismissed.
         """
         dismissed = 0
-        self.close_play_update()
+        close_play_update_prompt(self._d, wait_s=0.0)
         for i in range(rounds):
             if not _wait_for_any(self._d, DIALOG_INDICATORS, timeout=per_round_wait):
                 break

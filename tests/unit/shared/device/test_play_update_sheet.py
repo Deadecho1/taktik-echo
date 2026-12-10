@@ -115,32 +115,6 @@ class SheetOverAppPhone:
         if tapped == CLOSE_BOUNDS:
             self.sheet = None
 
-    def xpath(self, selector: str):
-        return _XPathMatch(self, selector)
-
-
-class _XPathMatch:
-    """What `PermissionHandler` asks of `device.xpath(selector)`: wait, exists, click."""
-
-    def __init__(self, phone: SheetOverAppPhone, selector: str):
-        self.phone = phone
-        self.selector = selector
-
-    def _bounds(self):
-        found = parse_ui_dump(self.phone.dump_hierarchy()).xpath(self.selector)
-        return parse_bounds(found[0].get("bounds", "")) if found else None
-
-    @property
-    def exists(self) -> bool:
-        return self._bounds() is not None
-
-    def wait(self, timeout: float = 0.0) -> bool:
-        return self.exists
-
-    def click(self) -> None:
-        left, top, right, bottom = self._bounds()
-        self.phone.click((left + right) // 2, (top + bottom) // 2)
-
 
 def widget_bounds_at(xml: str, x: int, y: int):
     """The bounds of the smallest widget under (x, y), the one a finger there presses."""
