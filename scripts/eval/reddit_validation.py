@@ -79,13 +79,14 @@ def select_keyboard(run):
     run.step("keyboard", lambda: run.phone.select_keyboard().require())
 
 
-def stop_reddit(phone):
-    phone.command("stop", REDDIT["package"]).require()
+def send_reddit_away(phone, command, value, cause):
+    """Send Reddit away with one phone command, then check that another app is in front."""
+    phone.command(command, value).require()
     phone.wait(REDDIT["stop_wait"], purpose="readiness")
     foreground = phone.read("app").package
     expect(
         foreground != REDDIT["package"],
-        "Reddit is still in front after the stop.",
+        f"Reddit is still in front after {cause}.",
         foreground=foreground,
     )
     return {"foreground": foreground}
@@ -128,7 +129,10 @@ def snapshot_home(capture):
 
 def foundation(run):
     """From a stopped app to the Home feed, read-only: no tap, no gesture, no text."""
-    run.step("stop", lambda: stop_reddit(run.phone))
+    run.step(
+        "stop",
+        lambda: send_reddit_away(run.phone, "stop", REDDIT["package"], "the stop"),
+    )
     run.step("launch", lambda: launch_reddit(run.phone))
     run.step("home", lambda: wait_for_home(run.phone))
     run.step("snapshot", lambda: snapshot_home(run.capture))
@@ -145,18 +149,6 @@ def logged_post(observation):
     }
 
 
-def leave_reddit(phone):
-    phone.command("home").require()
-    phone.wait(REDDIT["stop_wait"], purpose="readiness")
-    foreground = phone.read("app").package
-    expect(
-        foreground != REDDIT["package"],
-        "Reddit is still in front after the Home key.",
-        foreground=foreground,
-    )
-    return {"foreground": foreground}
-
-
 def home(run):
     """Verify the account, browse the For You feed read-only, then recover after leaving it."""
     reddit = RedditBrowser(run.phone, {"home"})
@@ -164,7 +156,10 @@ def home(run):
     run.step("observe", lambda: logged_post(reddit.observe()))
     for number in range(1, run.advances + 1):
         run.step(f"advance-{number}", lambda: advanced(reddit))
-    run.step("leave", lambda: leave_reddit(run.phone))
+    run.step(
+        "leave",
+        lambda: send_reddit_away(run.phone, "home", None, "the Home key"),
+    )
     run.step("recover", lambda: recovered(reddit))
 
 
