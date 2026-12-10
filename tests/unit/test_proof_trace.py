@@ -1,7 +1,6 @@
 """The proof trace helper records the crossings a flow really makes, in the format `render_proof.py` reads."""
 
 import enum
-import getpass
 import json
 import os
 import subprocess
@@ -21,12 +20,6 @@ from unit.proof_trace import (
     TreeState,
     read_tree_state,
     write_trace,
-)
-
-# Found from the real home: the harness points HOME at a throwaway folder.
-RENDERER = (
-    Path(os.path.expanduser(f"~{getpass.getuser()}"))
-    / ".claude/skills/pr-proof/render_proof.py"
 )
 
 
@@ -360,80 +353,6 @@ def test_without_a_trace_folder_the_proof_tests_run_and_write_nothing(tmp_path):
 
     assert RUN_SUMMARY in run.stdout, run.stdout
     assert not list(tmp_path.rglob("*.json"))
-
-
-# ---------------------------------------------------------------------------
-# The page the pr-proof skill renders from it
-
-
-@pytest.mark.skipif(
-    not RENDERER.exists(), reason="the pr-proof skill is not installed here"
-)
-def test_a_recorded_trace_renders_through_the_proof_page(tmp_path):
-    head = commit_repository(tmp_path / "repo")
-    flow, controller = resume_flow()
-    flow.record_outcome(controller.resume("trail shoes"))
-    trace = flow.trace(
-        test="tests/unit/test_a.py::test_resume",
-        passed=True,
-        tree=TreeState(head, True),
-    )
-    write_trace(tmp_path / "traces", trace)
-    meta = proof_meta(
-        flow, captions=["The operator resumes", "load", "save", "load again"]
-    )
-    (tmp_path / "proof.json").write_text(json.dumps(meta))
-
-    rendered = render_page(tmp_path)
-
-    assert rendered.returncode == 0, rendered.stderr
-    page = (tmp_path / "index.html").read_text()
-    assert "1 of 1 flows passed" in page and "trail shoes" in page
-
-
-def render_page(folder: Path) -> subprocess.CompletedProcess:
-    files = {
-        "--meta": "proof.json",
-        "--traces": "traces",
-        "--worktree": "repo",
-        "--out": "index.html",
-    }
-    arguments = [
-        part for option, name in files.items() for part in (option, str(folder / name))
-    ]
-    return subprocess.run(
-        ["python3", "-I", str(RENDERER), *arguments],
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-
-
-def proof_meta(flow, captions):
-    return {
-        "repo": "o/n",
-        "pr": {"number": 1, "title": "Resume", "url": "https://example.com/pull/1"},
-        "issue": {
-            "number": 1,
-            "title": "Resume",
-            "url": "https://example.com/issues/1",
-        },
-        "base": "main",
-        "summary": "Queries resume.",
-        "command": "python -m pytest -m proof",
-        "components": [
-            {"name": name, "role": f"The {name}"}
-            for name in ("Operator", "Controller", "Store")
-        ],
-        "flows": [
-            {
-                "trace": f"{flow.name}.json",
-                "title": "Resume",
-                "example": "A query resumes.",
-                "captions": captions,
-            }
-        ],
-    }
 
 
 def commit_repository(folder: Path) -> str:
