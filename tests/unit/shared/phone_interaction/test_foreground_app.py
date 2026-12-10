@@ -11,7 +11,7 @@ from unit.shared.device.window_displays import (
 )
 from unit.shared.phone_interaction.focused_activity import FocusedShell, focused_dump
 
-from taktik.core.shared.device.app_inspection import focused_app
+from taktik.core.shared.device.app_inspection import current_app, focused_app
 from taktik.core.shared.phone_interaction import (
     ForegroundApp,
     InteractionError,
@@ -30,6 +30,15 @@ def test_the_focused_app_wins_over_an_app_that_is_only_last_in_task_order():
 
     assert Phone(TaktikDevice(raw, "fixture")).foreground_app() == FACEBOOK
     assert raw.app_current_calls == 0
+
+
+@pytest.mark.parametrize(
+    "dump", [ANDROID_13, NOTHING_FOCUSED], ids=["focused", "library-answer"]
+)
+def test_the_phone_read_is_the_device_layer_read(dump):
+    phone = Phone(TaktikDevice(WindowDisplaysPhone(dump), "fixture"))
+
+    assert phone.foreground_app() == current_app(WindowDisplaysPhone(dump))
 
 
 @pytest.mark.parametrize(
@@ -69,12 +78,14 @@ def test_a_device_without_an_app_read_or_a_focused_activity_is_unsupported():
     assert raised.value.result.status == Status.UNSUPPORTED
 
 
-def test_a_library_answer_that_names_no_activity_is_an_interaction_error():
+def test_a_library_answer_that_names_no_activity_is_a_failed_read():
     raw = WindowDisplaysPhone(NOTHING_FOCUSED)
     raw.app_current = Mock(return_value={"package": "example.home"})
 
-    with pytest.raises(InteractionError, match="foreground app"):
+    with pytest.raises(InteractionError, match="foreground app") as raised:
         Phone(TaktikDevice(raw, "fixture")).foreground_app()
+
+    assert raised.value.result.status == Status.FAILED
 
 
 @pytest.mark.parametrize(
