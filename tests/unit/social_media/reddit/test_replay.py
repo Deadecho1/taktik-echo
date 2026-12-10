@@ -143,7 +143,7 @@ def test_a_downward_swipe_plays_the_capture_that_reveals_the_bars():
 def test_the_home_key_puts_the_launcher_in_front():
     replay = Replay()
     replay.phone.command("home").require()
-    assert replay.phone.read("app").package == LAUNCHER
+    assert replay.phone.foreground_app().package == LAUNCHER
 
 
 def test_a_synthetic_variant_is_played_in_place_of_its_capture():

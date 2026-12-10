@@ -240,7 +240,7 @@ class Reddit:
         return True
 
     def _reddit_in_front(self):
-        return self.phone.read("app").package == PACKAGE
+        return self.phone.foreground_app().package == PACKAGE
 
     def _snapshot(self):
         if not self._reddit_in_front():
