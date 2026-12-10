@@ -94,7 +94,8 @@ class Reddit:
             profile = self._own_profile(self._bottom_navigation(screen))
             if profile.account.casefold() != expected.casefold():
                 raise RedditError("The Reddit profile names another account.")
-            feed.open(self, self._for_you(profile))
+            self._for_you(profile)
+            feed.open(self)
             self._enter_feed()
             self.verified_account = self._expected = expected
 

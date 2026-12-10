@@ -31,7 +31,7 @@ class HomeFeed:
     def shows(self, screen):
         return screen.kind == "feed"
 
-    def open(self, reddit, home):
+    def open(self, reddit):
         pass
 
     def context(self):
@@ -58,8 +58,8 @@ class SearchFeed:
             and screen.tab == POSTS_TAB
         )
 
-    def open(self, reddit, home):
-        open_posts_results(reddit, home, self.target)
+    def open(self, reddit):
+        open_posts_results(reddit, self.target)
 
     def context(self):
         return {"search_query": self.target, "search_tab": SEARCH_TAB}
@@ -85,8 +85,8 @@ class CommunityFeed:
             and (screen.community or "").casefold() == self.target.casefold()
         )
 
-    def open(self, reddit, home):
-        open_community(reddit, home, self.target)
+    def open(self, reddit):
+        open_community(reddit, self.target)
 
     def context(self):
         return {}

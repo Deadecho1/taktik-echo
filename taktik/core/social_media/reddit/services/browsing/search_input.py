@@ -19,9 +19,9 @@ from taktik.core.social_media.reddit.ui.labels import (
 SEARCH_FIELD = TextField(PACKAGE, "middle_content")
 
 
-def open_posts_results(reddit, home, query):
+def open_posts_results(reddit, query):
     """Send `query` from the search field and show the Posts tab of its results."""
-    open_search_field(reddit, home)
+    open_search_field(reddit)
     type_into_field(reddit, query, submit=partial(send, reddit, query))
     results = reddit._settled(
         lambda s: s.kind == "search_results" and s.query == query,
@@ -31,9 +31,9 @@ def open_posts_results(reddit, home, query):
         reddit._tap(results, POSTS_TAB)
 
 
-def open_community(reddit, home, name):
+def open_community(reddit, name):
     """Type the community `name` and open it from its suggestion."""
-    open_search_field(reddit, home)
+    open_search_field(reddit)
     type_into_field(reddit, name)
     suggested = reddit._settled(
         lambda s: s.kind == "search_entry" and s.query == name and suggestion(s, name),
@@ -42,9 +42,12 @@ def open_community(reddit, home, name):
     reddit._tap(suggested, suggestion(suggested, name))
 
 
-def open_search_field(reddit, home):
-    """The empty search field, focused with Taktik Keyboard already selected."""
-    screen = reddit._with_bars(home, lambda s: SEARCH in s.controls, "search")
+def open_search_field(reddit):
+    """The empty search field, opened from For You and focused with Taktik Keyboard already
+    selected."""
+    screen = reddit._with_bars(
+        reddit._settled(), lambda s: SEARCH in s.controls, "search"
+    )
     reddit.guard.check()
     reddit.phone.select_keyboard().require()
     reddit._tap(screen, SEARCH)
