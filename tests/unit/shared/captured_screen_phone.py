@@ -9,8 +9,9 @@ catalogues the phone's connection would have matched, which Instagram and TikTok
 from types import SimpleNamespace
 
 from PIL import Image
-from unit.shared.phone_interaction.focused_activity import FOCUS_QUERY, focused_dump
+from unit.shared.phone_interaction.focused_activity import focused_dump
 
+from taktik.core.shared.device.app_inspection import WINDOW_DISPLAYS_COMMAND
 from taktik.core.shared.phone_interaction import Phone
 from taktik.core.shared.phone_interaction._device import TaktikDevice
 
@@ -48,7 +49,7 @@ class CapturedScreenPhone:
         return Image.new("RGB", self.size)
 
     def shell(self, args, **kwargs):
-        output = focused_dump(self.package) if args == FOCUS_QUERY else ""
+        output = focused_dump(self.package) if args == WINDOW_DISPLAYS_COMMAND else ""
         return SimpleNamespace(output=output, exit_code=0)
 
     def click(self, x, y):
