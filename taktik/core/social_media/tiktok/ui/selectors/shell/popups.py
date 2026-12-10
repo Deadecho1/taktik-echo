@@ -285,6 +285,22 @@ class PopupSelectors:
         '//*[@package="android"][@resource-id="android:id/parentPanel"]',
     ])
 
+    # === The For You appropriateness survey ("Is this video appropriate for TikTok?") ===
+    # A Compose panel of TikTok's own; each answer is a button whose only text is its label.
+    survey_panels: List[str] = field(default_factory=lambda: [
+        '//*[@package="com.zhiliaoapp.musically"]'
+        '[@class="androidx.compose.ui.platform.ComposeView"'
+        " or self::androidx.compose.ui.platform.ComposeView]/*",
+    ])
+
+    @staticmethod
+    def survey_answer(label: str) -> str:
+        """The enabled answer button `label`, searched within one survey panel."""
+        return (
+            f'.//*[@text="{label}"]'
+            '/parent::*[@package="com.zhiliaoapp.musically"][@clickable="true"]'
+        )
+
     # === Video options bottom sheet (longpress menu: Download, Report, Speed...) ===
     # resource-id f0u / content-desc="Bottom sheet"
     # Appears when the user long-presses a video or accidentally triggers the share sheet.
