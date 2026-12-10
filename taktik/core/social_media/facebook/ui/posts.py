@@ -460,10 +460,10 @@ def feed_posts(window, viewport, overlays):
             if "Shared with: " in text_of(n)
         ]
         header_evidence = tuple(
-            Span(text_of(n), required_bounds(n), visible(n, viewport, overlays))
+            Span(text_of(n), evidence_rect, visible(n, viewport, overlays))
             for n in header.iter("node")
             if ("Shared with: " in text_of(n) or text_of(n) == match[1])
-            and bounds(n)
+            and (evidence_rect := bounds(n))
             and exposed(n)
         )
         navigation_spans = (
@@ -678,6 +678,7 @@ def search_reels(window, viewport, overlays):
             continue
         evidence = spans(node, viewport, overlays)
         pictures = [n for n in node.iter("node") if text_of(n) == "Video" and bounds(n)]
+        picture_rect = bounds(pictures[0]) if len(pictures) == 1 else None
         captions = [
             s
             for s in evidence
@@ -685,10 +686,9 @@ def search_reels(window, viewport, overlays):
             and s.text not in {match["author"], "Video", match["likes"]}
             and s.text.strip().removeprefix("Meta Verified account").strip()
             != match["age"]
-            and s.bounds[1]
-            >= (required_bounds(pictures[0])[3] if len(pictures) == 1 else viewport[3])
+            and s.bounds[1] >= (picture_rect[3] if picture_rect else viewport[3])
         ]
-        if len(pictures) != 1 or len(captions) != 1:
+        if picture_rect is None or len(captions) != 1:
             continue
         caption = captions[0]
         target = Control("Open Reel", required_bounds(node))
@@ -701,7 +701,7 @@ def search_reels(window, viewport, overlays):
                 media=(
                     Media(
                         "reel",
-                        required_bounds(pictures[0]),
+                        picture_rect,
                         visible=uncovered_part(pictures[0], viewport, overlays),
                     ),
                 ),
