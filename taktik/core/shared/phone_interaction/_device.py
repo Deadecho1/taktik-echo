@@ -9,11 +9,7 @@ from taktik.core.shared.behavior.tap import (
     free_tap_zone,
     sample_tap_point,
 )
-from taktik.core.shared.device.app_inspection import (
-    WINDOW_DISPLAYS_COMMAND,
-    ForegroundApp,
-    focused_app,
-)
+from taktik.core.shared.device.app_inspection import ForegroundApp, current_app
 from taktik.core.shared.device.facade import BaseDeviceFacade
 
 from ._in_front import read_in_front
@@ -27,6 +23,13 @@ def _launch_target(value):
         return (value,)
     package, activity = value
     return package, activity
+
+
+def _uncertain(name, error):
+    return InteractionError(
+        f"{name} execution is uncertain: {error}",
+        result=Result(Status.UNCERTAIN, detail=f"{name}: {error}"),
+    )
 
 
 class TaktikDevice(ReadsByKind):
@@ -76,10 +79,7 @@ class TaktikDevice(ReadsByKind):
                 raise RuntimeError("Device rejected the operation.")
             return value
         except Exception as error:
-            raise InteractionError(
-                f"{method} execution is uncertain: {error}",
-                result=Result(Status.UNCERTAIN, detail=f"{method}: {error}"),
-            ) from error
+            raise _uncertain(method, error) from error
 
     def _read(self, what: str) -> object:
         if what == "size":
@@ -106,24 +106,17 @@ class TaktikDevice(ReadsByKind):
         raise NotImplementedError(f"Unknown phone read: {what}")
 
     def foreground_app(self) -> ForegroundApp:
-        return focused_app(self._window_displays()) or self._library_app()
-
-    def _library_app(self):
-        answer = self._call("app_current")
+        self.phone._check()
         try:
-            return ForegroundApp(answer["package"], answer["activity"])
-        except (KeyError, TypeError) as error:
-            raise InteractionError(
-                f"The library named no foreground app: {answer!r}"
-            ) from error
-
-    def _window_displays(self):
-        try:
-            return self.shell(WINDOW_DISPLAYS_COMMAND)
-        except InteractionError:
-            # A refused or failed dump leaves the library read to answer; an ended
-            # session still surfaces, because that read raises again.
-            return ""
+            return current_app(self._raw)
+        except NotImplementedError:
+            # Phone reports a device without app_current as unsupported, not uncertain.
+            raise
+        except ValueError as error:
+            # The library answered, but named no app: the read failed, its outcome is known.
+            raise InteractionError(str(error)) from error
+        except Exception as error:
+            raise _uncertain("app read", error) from error
 
     def command(self, name, value):
         if name == "home":

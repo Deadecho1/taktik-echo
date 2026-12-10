@@ -7,9 +7,8 @@ from taktik.core.shared.browsing import (
     PlatformError,
     PostObservation,
 )
-from taktik.core.shared.native_browser_steps import capture_frames, launch
+from taktik.core.shared.native_app_browser import NativeAppBrowser
 from taktik.core.shared.phone_interaction import Result, Status
-from taktik.core.shared.platform_browser import PlatformBrowser
 from taktik.core.shared.ui.geometry import bounds, nodes, required_bounds, text_of
 from taktik.core.social_media.tiktok.services.browsing import short_links
 from taktik.core.social_media.tiktok.ui.posts import (
@@ -36,8 +35,10 @@ from taktik.core.social_media.tiktok.ui.posts import (
 from taktik.core.social_media.tiktok.ui.selectors.domains import CATALOGUES
 
 
-class TikTok(PlatformBrowser):
+class TikTok(NativeAppBrowser):
     name = "tiktok"
+    display_name = "TikTok"
+    package = PACKAGE
     unavailable_workflows = "Unavailable TikTok workflow."
     share_sheet_resource_ids = (":id/fxs",)
     selector_platforms = ("tiktok",)
@@ -48,17 +49,7 @@ class TikTok(PlatformBrowser):
 
     def __init__(self, phone, enabled_workflows):
         super().__init__(phone, enabled_workflows)
-        self.sleep = lambda seconds: phone.wait(seconds, purpose="readiness")
-        self.width, self.height = phone.read("size")
         self.workflow = "for_you"
-        self.expanded = False
-        self.caption_open = False
-
-    def start_current_account(self):
-        self.phone.command("launch", PACKAGE).require()
-        self.sleep(1)
-        self.go_tab("profile_tab")
-        return self._profile_handle()
 
     @classmethod
     def _workflows_available(cls, enabled):
@@ -81,30 +72,6 @@ class TikTok(PlatformBrowser):
             self.phone.command("back").require()
             self.sleep(0.4)
         raise PlatformError("Cannot reach the TikTok navigation tab.")
-
-    def snapshot(self):
-        from taktik.core.shared.device.snapshot import ScreenSnapshot
-
-        try:
-            root = ScreenSnapshot(self.phone.read("hierarchy")).root
-            if not any(
-                n.get("package") == PACKAGE
-                and (rect := bounds(n))
-                and (rect[2] - rect[0]) * (rect[3] - rect[1])
-                >= self.width * self.height * 0.5
-                for n in root.iter()
-            ):
-                raise PlatformError("TikTok is not the foreground app.")
-            return root
-        except PlatformError:
-            raise
-        except Exception as error:
-            raise PlatformError(
-                f"Cannot read TikTok's screen ({type(error).__name__})."
-            ) from error
-
-    def tap(self, node):
-        self.phone.tap(bounds(node)).require()
 
     def _one(self, root, selectors):
         choices = nodes(root, selectors, (0, 0, self.width, self.height))
@@ -229,7 +196,7 @@ class TikTok(PlatformBrowser):
 
     def start(self, account, workflow, target=""):
         try:
-            launch(self, PACKAGE)
+            self.launch()
             self.go_tab("profile_tab")
             if self._profile_handle().casefold() != account.casefold():
                 raise PlatformError(
@@ -481,7 +448,7 @@ class TikTok(PlatformBrowser):
                 self.photo_position = view
             frames = list(previous.frames) if previous else []
             count = 1 if view.media_type == "photo" else min(frame_count, 6)
-            frames += capture_frames(self.phone, view.crop, count, interval)
+            frames += self.capture_frames(view.crop, count, interval)
             after = self._view()
             if after.identity != view.identity or after.slide_index != view.slide_index:
                 raise PlatformError("The TikTok post changed during frame capture.")

@@ -37,8 +37,11 @@ class PlatformBrowser(ABC):
     share_sheet_resource_ids: tuple[str, ...] = ()
     selector_platforms: tuple[str, ...] = ()
 
-    def __init_subclass__(cls, **kwargs):
+    def __init_subclass__(cls, *, abstract=False, **kwargs):
+        """Check a platform's browser names what it relies on; `abstract` marks a shared base."""
         super().__init_subclass__(**kwargs)
+        if abstract:
+            return
         if cls._builds_shared_errors():
             missing = [a for a in ("display_name", "error_type") if not hasattr(cls, a)]
             if missing:

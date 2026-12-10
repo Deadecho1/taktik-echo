@@ -5,9 +5,8 @@ from datetime import datetime, timezone
 
 from taktik.core.compat.selectors.platforms import register_platform
 from taktik.core.shared.browsing import ActionResult, PlatformError, PostObservation
-from taktik.core.shared.native_browser_steps import capture_frames, launch
+from taktik.core.shared.native_app_browser import NativeAppBrowser
 from taktik.core.shared.phone_interaction import Result, Status
-from taktik.core.shared.platform_browser import PlatformBrowser
 from taktik.core.shared.ui.geometry import bounds, nodes, required_bounds, text_of
 from taktik.core.social_media.instagram.services.browsing.framing import HomeScroll
 from taktik.core.social_media.instagram.ui.posts import (
@@ -162,8 +161,10 @@ class ProfileWorkflow(GridWorkflow):
         self.open_next(app)
 
 
-class Instagram(PlatformBrowser):
+class Instagram(NativeAppBrowser):
     name = "instagram"
+    display_name = "Instagram"
+    package = PACKAGE
     unavailable_workflows = "Unavailable Instagram workflow."
     selector_platforms = ("instagram",)
 
@@ -174,8 +175,6 @@ class Instagram(PlatformBrowser):
     def __init__(self, phone, enabled_workflows, *, scroll=None):
         super().__init__(phone, enabled_workflows)
         self.scroll = scroll if scroll is not None else HomeScroll(phone)
-        self.sleep = lambda seconds: phone.wait(seconds, purpose="readiness")
-        self.width, self.height = phone.read("size")
         self.workflows = {
             "home": HomeWorkflow(),
             "reels": ReelsWorkflow(),
@@ -184,15 +183,7 @@ class Instagram(PlatformBrowser):
             "profile": ProfileWorkflow(),
         }
         self.workflow = "home"
-        self.expanded = False
         self.auto_advanced = False
-        self.caption_open = False
-
-    def start_current_account(self):
-        self.phone.command("launch", PACKAGE).require()
-        self.sleep(1)
-        self.go_tab("profile_tab")
-        return self._active_username()
 
     @classmethod
     def _workflows_available(cls, enabled):
@@ -205,38 +196,10 @@ class Instagram(PlatformBrowser):
             "open_url", (PACKAGE, f"https://www.instagram.com/{username}/")
         ).require()
         for _ in range(10):
-            if self._active_username().casefold() == username.casefold():
+            if self._profile_handle().casefold() == username.casefold():
                 return
             self.sleep(0.3)
         raise PlatformError("Cannot verify the requested Instagram profile.")
-
-    def snapshot(self):
-        try:
-            from taktik.core.shared.device.snapshot import ScreenSnapshot
-
-            root = ScreenSnapshot(self.phone.read("hierarchy")).root
-            # Android 16 can report the launcher as resumed while Instagram is visibly active.
-            visible_app = [
-                rect
-                for n in root.iter()
-                if n.get("package") == PACKAGE and (rect := bounds(n))
-            ]
-            if not any(
-                (rect[2] - rect[0]) * (rect[3] - rect[1])
-                >= self.width * self.height * 0.5
-                for rect in visible_app
-            ):
-                raise PlatformError("Instagram is not the foreground app.")
-            return root
-        except PlatformError:
-            raise
-        except Exception as error:
-            raise PlatformError(
-                f"Cannot read Instagram's screen ({type(error).__name__})."
-            ) from error
-
-    def tap(self, node):
-        self.phone.tap(bounds(node)).require()
 
     def tap_control(self, selectors, within=None):
         choices = nodes(self.snapshot(), selectors, within)
@@ -270,7 +233,7 @@ class Instagram(PlatformBrowser):
                 self.sleep(0.4)
         raise PlatformError(f"Cannot open the Instagram {name} navigation tab.")
 
-    def _active_username(self):
+    def _profile_handle(self):
         from taktik.core.social_media.instagram.ui.selectors.surfaces.profile import (
             PROFILE_SELECTORS,
         )
@@ -291,9 +254,9 @@ class Instagram(PlatformBrowser):
         )
 
     def start(self, account, workflow, target=""):
-        launch(self, PACKAGE)
+        self.launch()
         self.go_tab("profile_tab")
-        if self._active_username().casefold() != account.casefold():
+        if self._profile_handle().casefold() != account.casefold():
             raise PlatformError(
                 "The active Instagram username does not match the configured account mapping."
             )
@@ -335,7 +298,7 @@ class Instagram(PlatformBrowser):
                     "The post changed while gathering additional observations."
                 )
             frames = list(previous.frames) if previous else []
-            frames += capture_frames(self.phone, view.crop, frame_count, interval)
+            frames += self.capture_frames(view.crop, frame_count, interval)
             after = self._view()
             baseline = PostObservation(
                 view.username, view.caption, view.identity, self.workflow
