@@ -4,7 +4,8 @@ This guide states what the Reddit platform supports today and how its evidence i
 The [Reddit plan](reddit-plan.md) is the specification, and the [Reddit checklist](reddit-checklist.md) holds the state of each acceptance item.
 
 Milestone 1 (foundation) is in place: the pinned build, its version guard, the app catalog entry, the capture script, the device-run driver, the fixtures and their replay.
-No Reddit workflow or action is supported yet; Home, Search and Subreddit browsing come with milestones 2 to 5.
+Milestone 2 adds read-only browsing of the Home feed: the `home` workflow with the actions `skip` and `watch`.
+Search, Subreddit browsing, inspection and engagement come with milestones 3 to 5.
 
 ## Pinned build
 
@@ -28,13 +29,38 @@ Another version name, another version code or a missing app raises `RedditError`
 After one failed or interrupted check, every later check of that guard raises "Reddit version verification was lost; close the session.", even when the pinned build is back.
 A new session builds a new guard, which checks again from the start.
 
+## Home browsing
+
+`RedditBrowser` (`taktik/core/social_media/reddit/services/browsing/browser.py`) is the `PlatformBrowser` named `reddit`, and `Reddit` (`navigation.py`, next to it) is its navigator.
+Its only workflow is `home`, and its only actions are `skip` and `watch`, which send no input: Home is read-only.
+Any other workflow is refused with "Reddit supports Home only.", and any other action is unsupported before the screen is read.
+
+Use case flow, for one Home session:
+
+1. `start(account, "home")` checks the build, brings Reddit to the front through its catalog entry when it is not, and leaves a community menu, a full-screen post or another tab with one Back or the bottom navigation.
+   Bars hidden by an earlier scroll are brought back with a downward flick, up to three times.
+2. It taps You, reads `u/<name>` on the own profile, and refuses another account there with no further input.
+   The account is a username, accepted with or without `u/` and in any case.
+3. It taps Home, leaves the Following tab for For You, and selects the first post that starts on screen, scrolled up into view when the screen cuts it before its body or media.
+4. `observe()` maps the selected post to a `PostObservation`: community, title, body as caption, media type, score, age, comment and repost counts, and the translation mark.
+   A post the reader cannot split clearly into title and body has `post_context["title_split"] = "ambiguous"`.
+5. `advance()` scrolls until the feed shows a recognized post below the one selected before, at most 8 scrolls.
+   It passes promoted posts, interactive app posts, the Suggested communities module, crossposts and anything else it does not recognize, without touching them, and the next observation lists each kind passed once in `post_context["navigation_gaps"]`.
+   A post cut at the bottom of the screen gets more scrolls, at most 8, until its body and media show, so it is read whole.
+6. `recover()` returns to a selected For You post from any screen it can leave with one Back, the bottom navigation or a launch, and reads the account again on the own profile, as start does.
+   A decision made before recovery still applies to the same post after it.
+
+Any failure ends browsing: observe and advance are refused until `recover()` succeeds.
+A recover before a successful start is refused before any input.
+The checklist lists the rules the reader relies on, under [What the reader relies on](reddit-checklist.md#what-the-reader-relies-on).
+
 ## Captures and fixtures
 
 `scripts/lab/reddit_capture.py` is the capture session for the pinned build, on the shared `scripts/lab/pinned_capture.py` that Facebook also uses.
-Use case flow: the device-run driver (`scripts/eval/reddit_validation.py`, see [Device runs](#device-runs)) passes its account lock paths and its reservation check to `capture_session`, which takes the account locks and the device lock, runs the reservation check, connects one `Phone` with a deadline, and checks the build before it hands over the session.
+Use case flow: the device-run driver (`scripts/eval/reddit_validation.py`, see [Device runs](#device-runs)) passes its account lock paths and the shared reservation check of `scripts/lab/controller_reservations.py` to `capture_session`, which takes the account locks and the device lock, runs the reservation check, connects one `Phone` with a deadline, and checks the build before it hands over the session.
 The driver does not take those locks itself, because a second take of the same lock in one process is refused.
 Each `snapshot(label)` checks the build again, then stores the hierarchy and the screenshot and records the label, the screen size and the build.
-The record also names the Git revision and the hash of every Python file under `taktik/core/social_media/reddit` and `taktik/core/shared`, of `scripts/lab/reddit_capture.py`, `scripts/eval/reddit_validation.py`, `scripts/eval/device_run.py` and `scripts/lab/pinned_capture.py`, and ends with the checked cleanup result.
+The record also names the Git revision and the hash of every Python file under `taktik/core/social_media/reddit` and `taktik/core/shared`, of `scripts/lab/reddit_capture.py`, `scripts/eval/reddit_validation.py`, `scripts/eval/device_run.py`, `scripts/lab/pinned_capture.py` and `scripts/lab/controller_reservations.py`, and ends with the checked cleanup result.
 A refused build, an interruption or a failed cleanup is recorded, and the locks are released only after cleanup.
 
 Raw captures and screenshots stay in ignored local storage under `tests/smoke/`, because this repository is public.
@@ -46,7 +72,7 @@ The fixture README lists the anonymization rules.
 `scripts/eval/reddit_validation.py` is the one driver of every Reddit device run; each milestone adds its workflow to it instead of writing its own.
 Use case flow, for the foundation run of milestone 1:
 
-1. The driver reads the ignored local configuration: the serial, the account lock paths and the controller reservation databases.
+1. The driver reads the ignored local configuration through `LocalConfig` of `scripts/lab/controller_reservations.py`: the serial, the account lock paths, the controller reservation databases and, for the `home` workflow, the account.
 2. It opens one capture session, which takes the locks, refuses a phone that a controller has enabled a persona or queued a job for, connects, and checks the build.
 3. It stops Reddit and checks that another app is in front.
 4. It launches the catalog entry `reddit`, which names the package and its launcher activity.
@@ -67,14 +93,21 @@ The local configuration is a JSON file under ignored storage, such as `tests/smo
 {"serial": "<adb serial>", "account_locks": ["<lock file>"], "reservation_databases": ["<control.sqlite3>"]}
 ```
 
-The driver refuses a configuration without a reservation database, so a run never skips the controller check.
-The foundation run needs no account reference beyond its lock paths; the first workflow that needs one adds it to this file.
+`LocalConfig` refuses a configuration without a reservation database, so a run never skips the controller check.
+The check reads the controller's `personas` and `jobs` tables read-only, and a driver of any platform passes it to its capture session as `partial(check_reservations, databases=config.reservation_databases)`.
+The `home` workflow also needs the account to verify, as an optional `"account": "<username>"` key of the same file; a home run without it is refused before it connects.
+The file holds exactly these keys, so the account never comes from the command line or the log.
 
 Run it from the repository root into a new run folder:
 
 ```sh
 python -m scripts.eval.reddit_validation --config tests/smoke/reddit-plan/reddit-validation.json --output tests/smoke/reddit-plan/1-foundation/run-05
+python -m scripts.eval.reddit_validation --config tests/smoke/reddit-plan/reddit-validation.json --workflow home --advances 12 --output tests/smoke/reddit-plan/2-home/run-06
 ```
+
+The home run starts on the account, observes, advances `--advances` times (12 by default) with an observation after each, presses the Home key, and recovers.
+It logs each observed post by the first 12 hex digits of a hash of its content key, with its media type and the kinds of items passed before it, and the foreground app after the Home key.
+A start on another account fails the run, and nothing more runs.
 
 ## Screen sizes
 

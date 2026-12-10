@@ -137,7 +137,7 @@ Account: a Reddit username string, like X, verified from the native profile draw
 | `identity` | `reddit:{session_id}:{occurrence}:{source_key}` (Facebook format), for the consumer's own bookkeeping only. |
 | `media_type` | `text`, `image`, `album`, `video` or `link`. |
 | `native_post_id`, `post_url` | Only after an explicit `copy_link`. |
-| `post_context` | `score_label` (raw native text), `flair`, `comment_count`, `vote` (`up`/`down`/`none`/unknown), `joined`, `nsfw`, `spoiler`, `crosspost` source, `available_actions`, `navigation_gaps`, and for search `search_query` and `search_tab`. |
+| `post_context` | `score_label` (raw native text), `flair`, `comment_count`, `repost_count`, `translation_available`, `title_split` (`ambiguous` when the title and body split is a guess), `vote` (`up`/`down`/`none`/unknown), `joined`, `nsfw`, `spoiler`, `crosspost` source, `available_actions`, `navigation_gaps`, and for search `search_query` and `search_tab`. |
 
 Title and body are no longer duplicated in `post_context`.
 
