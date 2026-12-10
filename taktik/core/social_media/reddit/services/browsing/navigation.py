@@ -94,7 +94,6 @@ class Reddit:
         self.verified_account = None
         self.workflow = "home"
         self.target = ""
-        self.empty = False
         self._expected = None
         self._selected = None
         self._passed = (None, ())
@@ -122,7 +121,7 @@ class Reddit:
         target = checked_target(workflow, target)
         with self._operation():
             self.verified_account = None
-            self.workflow, self.target, self.empty = workflow, target, False
+            self.workflow, self.target = workflow, target
             screen = self._leave_search(self._in_front())
             profile = self._own_profile(self._bottom_navigation(screen))
             if profile.account.casefold() != expected.casefold():
@@ -256,7 +255,6 @@ class Reddit:
             f"the Reddit {self.workflow} feed",
         )
         if screen.empty:
-            self.empty = True
             return
         item = self._selection(screen)
         if item is None:
