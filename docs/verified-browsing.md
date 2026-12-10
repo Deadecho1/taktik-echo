@@ -29,6 +29,9 @@ X and Facebook use that default, and X also accepts the content key a post had b
 A browser on the default refusals names its `display_name` and `error_type`, and the class is refused at definition when either is missing.
 Instagram, TikTok, X and Facebook use this base, and Instagram and TikTok compare their own screen reads instead.
 Instagram and TikTok still accept an empty workflow set, which is how the logged-in account is read.
+Instagram and TikTok build on `taktik.core.shared.native_app_browser.NativeAppBrowser`, which drives the Android app named by its `package`.
+It owns launching the app, the screen read that requires the app to cover at least half the screen, taps, frame capture, and `start_current_account` through each browser's `go_tab` and `_profile_handle`.
+A shared base such as `NativeAppBrowser` is declared with `abstract=True`, which skips the definition checks above for it while every browser built on it is still checked.
 
 `taktik.core.shared.phone_interaction.Phone` owns a single device session and uses the existing Taktik device, gesture, and keyboard helpers.
 Mutations return a result that must be checked, and uncertain execution must not be blindly retried.

@@ -106,7 +106,7 @@ def viewing_screen(xml):
         "screen",
         size=(WIDTH, HEIGHT),
         package=PACKAGE,
-        selector_platforms=("tiktok",),
+        selector_platforms=TikTok.selector_platforms,
     )
     return TikTok(phone.phone, {"for_you"}).viewing_screen()[0]
 
