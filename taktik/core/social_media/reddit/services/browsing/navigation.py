@@ -224,10 +224,11 @@ class Reddit:
 
     def _leave_search(self, screen):
         """Leave the search and the communities opened from it through their own Back control, so
-        that Home shows its For You feed again."""
+        that Home shows its For You feed again. An overlay may cover one of them, so it gets its
+        Back first."""
         return self._route(
             screen,
-            lambda s: s.kind not in SEARCH_SCREENS,
+            lambda s: s.kind not in SEARCH_SCREENS | OVERLAYS,
             self._tap_back,
             "leave the search",
             LEAVE_MOVES,

@@ -254,6 +254,25 @@ def test_recover_after_a_failed_transition_reports_the_feed_it_reopened():
     assert replay.screen == "search-posts"
 
 
+@pytest.mark.parametrize("size", SIZES)
+@pytest.mark.parametrize(
+    "workflow,target,feed",
+    [("search", QUERY, "search-posts"), ("subreddit", COMMUNITY, "subreddit")],
+)
+def test_recover_closes_an_overlay_over_the_feed_before_leaving_it(
+    size, workflow, target, feed
+):
+    replay, reddit = started(workflow, target, size=size)
+    replay.screen = "community-menu"
+    replay.returns["community-menu"] = feed
+
+    reddit.recover()
+
+    assert replay.keys == ["back"]
+    assert replay.screen == feed
+    assert reddit.observe().workflow == workflow
+
+
 def test_recover_of_an_empty_search_finds_it_empty_again():
     replay, reddit = started("search", EMPTY_QUERY)
     replay.running = False
