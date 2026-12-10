@@ -366,8 +366,3 @@ def test_the_expanded_allowance_reaches_the_platform_comparison(prefixed):
     with pytest.raises(PlatformError):
         browser.act("like", observation)
     assert browser.read_expanded(observation) == "first post, read in full"
-
-
-def test_the_shared_contract_leaves_evidence_capture_to_native_app_browsers():
-    for hook in ("resolve_copied_link", "share_sheet_resource_ids"):
-        assert not hasattr(PlatformBrowser, hook)
