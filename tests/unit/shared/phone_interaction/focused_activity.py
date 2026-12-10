@@ -1,8 +1,8 @@
 """The `dumpsys window displays` answer a fake phone gives for the app in front.
 
-`Phone.read("app")` names the app that owns display 0's focused activity, so a fake phone answers
-`FOCUS_QUERY` with `focused_dump(package)`. A fake that answered nothing would only test the
-`app_current` fallback, a path production takes only when Android names no focused activity.
+`Phone.foreground_app()` names the app that owns display 0's focused activity, so a fake phone
+answers `FOCUS_QUERY` with `focused_dump(package)`. A fake that answered nothing would only test
+the `app_current` fallback, a path production takes only when Android names no focused activity.
 """
 
 from types import SimpleNamespace

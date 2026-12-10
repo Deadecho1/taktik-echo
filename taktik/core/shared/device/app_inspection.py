@@ -38,7 +38,7 @@ _FOCUSED_ACTIVITY = re.compile(
 
 @dataclass(frozen=True)
 class ForegroundApp:
-    """The app in front, as `current_app` and `Phone.read("app")` return it.
+    """The app in front, as `current_app` and `Phone.foreground_app()` return it.
 
     `activity` is always the fully qualified class name, also when Android prints
     it in the short `.Name` form that is relative to the package.

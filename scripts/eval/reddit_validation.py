@@ -129,7 +129,7 @@ def select_keyboard(run):
 def stop_reddit(phone):
     phone.command("stop", REDDIT["package"]).require()
     phone.wait(REDDIT["stop_wait"], purpose="readiness")
-    foreground = phone.read("app").package
+    foreground = phone.foreground_app().package
     expect(
         foreground != REDDIT["package"],
         "Reddit is still in front after the stop.",
@@ -148,7 +148,7 @@ def home_posts(hierarchy):
 
 
 def home_state(phone):
-    app = phone.read("app")
+    app = phone.foreground_app()
     in_front = app == ForegroundApp(REDDIT["package"], REDDIT["activity"])
     posts = home_posts(phone.read("hierarchy")) if in_front else 0
     return {"foreground": app.package, "posts": posts}

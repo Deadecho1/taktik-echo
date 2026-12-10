@@ -11,6 +11,7 @@ from taktik.core.shared.behavior.tap import (
 from taktik.core.shared.device.app_inspection import current_app
 from taktik.core.shared.device.facade import BaseDeviceFacade
 
+from ._in_front import read_in_front
 from ._session import ExecutionAborted, InteractionError, Result, Status
 
 
@@ -93,8 +94,6 @@ class TaktikDevice:
 
                 return screenshot(self._raw, self.phone)
             return self._call("screenshot")
-        if what == "app":
-            return self._foreground_app()
         if what == "clipboard":
             try:
                 return self._raw.clipboard or ""
@@ -104,7 +103,7 @@ class TaktikDevice:
                 ) from error
         raise NotImplementedError(f"Unknown phone read: {what}")
 
-    def _foreground_app(self):
+    def foreground_app(self):
         self.phone._check()
         try:
             return current_app(self._raw)
@@ -167,7 +166,7 @@ class TaktikDevice:
             ]
         )
         home_package = home_activity.strip().splitlines()[-1].split("/")[0]
-        return self.read("app").package == home_package
+        return self.foreground_app().package == home_package
 
     def app_info(self, package):
         from ._apps import app_info
@@ -293,15 +292,8 @@ class TaktikDevice:
 
         self.phone._check()
         if isinstance(resource_id, TextField):
-            if self.read("app").package != resource_id.package:
-                raise InteractionError("The text field app is not foreground.")
-            size = self.read("size")
-            info = resolve_field(self.read("hierarchy"), size, resource_id)
-            if self.read("app").package != resource_id.package:
-                raise InteractionError(
-                    "The foreground app changed while reading the field."
-                )
-            return info
+            hierarchy, size = read_in_front(self, resource_id.package)
+            return resolve_field(hierarchy, size, resource_id)
         if not isinstance(resource_id, str) or not resource_id:
             raise InteractionError("Text entry requires a resource ID or TextField.")
         query = self._raw(resourceId=resource_id)
