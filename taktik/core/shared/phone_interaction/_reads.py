@@ -1,12 +1,13 @@
 """Screen and device reads typed by kind, shared by the Phone and the device behind it."""
 
+from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Literal, overload
 
 if TYPE_CHECKING:
     from PIL import Image
 
 
-class ReadsByKind:
+class ReadsByKind(ABC):
     """`read` typed per kind, over the untyped `_read` a subclass implements."""
 
     @overload
@@ -21,5 +22,5 @@ class ReadsByKind:
         """Read screenshot, hierarchy, screen_reader_hierarchy, size or clipboard."""
         return self._read(what)
 
-    def _read(self, what: str) -> object:
-        raise NotImplementedError(f"Unknown phone read: {what}")
+    @abstractmethod
+    def _read(self, what: str) -> object: ...
