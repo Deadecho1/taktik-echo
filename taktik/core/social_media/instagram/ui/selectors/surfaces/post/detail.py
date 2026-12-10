@@ -615,6 +615,7 @@ class PostSelectors:
     def reel_date_containers(self) -> List[str]:
         """Where a reel writes its date: its expanded caption sheet, or its caption."""
         return self.bottom_sheet + self._reel_caption_component
+
     #: The post's media, whose description carries the like count when the post shows one.
     media_like_label: List[str] = field(default_factory=lambda: [
         '//*[@resource-id="com.instagram.android:id/row_feed_photo_imageview"]'

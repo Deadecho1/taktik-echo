@@ -104,7 +104,7 @@ class SheetOverAppPhone:
     def __init__(self, sheet: str | None, app: str = APP_UNDER_SHEET):
         self.sheet = sheet
         self.app = app
-        self.tapped: list[str] = []
+        self.tapped: list[tuple[int, int, int, int] | None] = []
 
     def dump_hierarchy(self, compressed: bool = False) -> str:
         return self.sheet if self.sheet is not None else self.app
