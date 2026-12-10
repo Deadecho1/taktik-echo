@@ -17,7 +17,7 @@ from taktik.core.shared.device.adb import run_adb_shell_process
 #: The version of each platform's app this process last read on its phone, by platform ("instagram").
 _versions_read: dict[str, str] = {}
 
-_WINDOW_DISPLAYS_COMMAND = ["dumpsys", "window", "displays"]
+WINDOW_DISPLAYS_COMMAND = ["dumpsys", "window", "displays"]
 _WINDOW_DISPLAYS_TIMEOUT_S = 10
 
 # Every display prints its own focused activity, and Taktik acts on display 0.
@@ -95,7 +95,7 @@ def _window_displays(device: Any) -> str:
     if not callable(shell):
         return ""
     try:
-        reply = shell(_WINDOW_DISPLAYS_COMMAND, timeout=_WINDOW_DISPLAYS_TIMEOUT_S)
+        reply = shell(WINDOW_DISPLAYS_COMMAND, timeout=_WINDOW_DISPLAYS_TIMEOUT_S)
         return reply.output if reply.exit_code == 0 else ""
     except Exception as exc:  # noqa: BLE001 -- the library read answers instead
         logger.debug(f"dumpsys window displays unreadable: {exc}")
