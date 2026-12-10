@@ -1,9 +1,13 @@
-"""The steps every browser of a native Android app shares: launch, screen reads, taps and frames."""
+"""The steps every browser of a native Android app shares: launch, screen reads, taps and frames.
+
+The screens are real dumps, anonymized: a TikTok For You video (1080x2400), and the launcher's home.
+"""
 
 import io
 
 import pytest
 from PIL import Image
+from unit.paths import CORE
 from unit.shared.captured_screen_phone import CapturedScreenPhone
 
 from taktik.core.shared.browsing import (
@@ -18,24 +22,16 @@ from taktik.core.shared.native_app_browser import (
 )
 from taktik.core.shared.phone_interaction import InteractionError
 
-PACKAGE = "com.example.sample"
+PACKAGE = "com.zhiliaoapp.musically"
 SIZE = (1080, 2400)
-
-
-def screen(package, app_bounds):
-    return (
-        '<?xml version="1.0" encoding="UTF-8"?><hierarchy rotation="0">'
-        f'<node index="0" text="" resource-id="" class="android.widget.FrameLayout" package="{package}" '
-        f'bounds="{app_bounds}" selected="false" />'
-        "</hierarchy>"
-    )
-
-
 SCREENS = {
-    "app": screen(PACKAGE, "[0,0][1080,2400]"),
-    "pip": screen(PACKAGE, "[0,0][540,1200]"),
-    "launcher": screen("com.example.launcher", "[0,0][1080,2400]"),
-    "unreadable": "<hierarchy",
+    "app": (
+        CORE / "tests/unit/social_media/tiktok/fixtures/tt4314_fr_for_you_video.xml"
+    ).read_text(encoding="utf-8"),
+    "launcher": (
+        CORE / "tests/unit/shared/device/fixtures/android12_fr_launcher_home.xml"
+    ).read_text(encoding="utf-8"),
+    "unreadable": "",
 }
 
 
@@ -82,10 +78,14 @@ class SampleApp(NativeAppBrowser):
 
 
 @pytest.fixture
-def device(monkeypatch):
+def sample(monkeypatch):
     monkeypatch.setattr("taktik.core.shared.device.facade.time.sleep", lambda _: None)
     monkeypatch.setitem(PLATFORM_WORKFLOWS, "sample", ["feed"])
     monkeypatch.setitem(PLATFORM_ACTIONS, "sample", ["skip"])
+
+
+@pytest.fixture
+def device(sample):
     return LaunchingPhone(SCREENS, "app", size=SIZE, package=PACKAGE)
 
 
@@ -108,13 +108,19 @@ def test_the_screen_reads_while_the_app_covers_at_least_half_of_it(app):
     assert app_node(app.snapshot()).get("package") == PACKAGE
 
 
-@pytest.mark.parametrize("shown", ["pip", "launcher"])
-def test_the_screen_is_refused_while_the_app_covers_less_than_half_of_it(
-    device, app, shown
-):
-    device.screen = shown
+def test_the_screen_is_refused_while_another_app_shows(device, app):
+    device.screen = "launcher"
     with pytest.raises(PlatformError, match="Sample is not the foreground app."):
         app.snapshot()
+
+
+def test_the_screen_is_refused_while_the_app_covers_less_than_half_of_it(sample):
+    twice_as_wide_and_tall = (SIZE[0] * 2, SIZE[1] * 2)
+    device = LaunchingPhone(
+        SCREENS, "app", size=twice_as_wide_and_tall, package=PACKAGE
+    )
+    with pytest.raises(PlatformError, match="Sample is not the foreground app."):
+        SampleApp(device.phone).snapshot()
 
 
 def test_an_unreadable_screen_is_refused_with_the_app_s_name(device, app):
