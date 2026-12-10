@@ -282,8 +282,9 @@ class Reddit:
         self._gesture("scroll", region, "up", scroll_travel(screen, region, previous))
 
     def _reveal_bars(self, screen):
-        travel = screen.size[1] * REVEAL_TRAVEL
-        self._gesture("flick", self._scroll_region(screen), "down", travel)
+        region = self._scroll_region(screen)
+        travel = fitted(screen.size[1] * REVEAL_TRAVEL, region)
+        self._gesture("flick", region, "down", travel)
 
     def _scroll_region(self, screen):
         region = screen.scroll_region(screen.size[0] * NARROWEST_REGION)
@@ -301,7 +302,6 @@ class Reddit:
 
 def scroll_travel(screen, region, previous):
     """Bring the item below `previous` to the top of the viewport, within what the region allows."""
-    height = region[3] - region[1]
     top, bottom = screen.viewport[1], screen.viewport[3]
     upcoming = [
         item.bounds[1] for item in screen.after(previous) if item.bounds[1] > top
@@ -309,6 +309,11 @@ def scroll_travel(screen, region, previous):
     wanted = (
         upcoming[0] - top
         if upcoming and upcoming[0] < bottom
-        else height * DEFAULT_TRAVEL
+        else (region[3] - region[1]) * DEFAULT_TRAVEL
     )
-    return max(screen.size[1] * MIN_TRAVEL, min(wanted, height * MAX_TRAVEL))
+    return max(screen.size[1] * MIN_TRAVEL, fitted(wanted, region))
+
+
+def fitted(travel, region):
+    """`travel`, shortened to what one gesture may cover in `region`."""
+    return min(travel, (region[3] - region[1]) * MAX_TRAVEL)

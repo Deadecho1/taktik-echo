@@ -123,6 +123,19 @@ def test_a_full_screen_post_is_left_with_back_and_hidden_bars_are_revealed():
     assert reddit.observe().community == "fixture_sub_19"
 
 
+@pytest.mark.parametrize("size", SIZES)
+def test_hidden_bars_over_a_tall_app_post_get_a_flick_that_fits_beside_it(size):
+    """In `feed-app-post` the bars are hidden and the app post leaves only a short strip of the
+    feed free to flick in."""
+    replay = home_replay("feed-app-post", size=size)
+    replay.after_reveal["feed-app-post"] = "feed-bars"
+
+    browser(replay).start(ACCOUNT, "home")
+
+    assert len(replay.gestures) == 1
+    assert replay.taps == ["You", "Home"]
+
+
 def test_hidden_bars_that_one_flick_leaves_hidden_get_another_flick():
     replay = home_replay("video-player")
     replay.after_reveal = {"feed-after-back": "feed-video", "feed-video": "feed-bars"}
