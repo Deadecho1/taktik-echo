@@ -235,6 +235,25 @@ def test_recover_reopens_the_same_feed_after_reddit_left_the_front(
     assert replay.taps[-1] in {"Posts", f"r/{COMMUNITY}"}
 
 
+def test_recover_after_a_failed_transition_reports_the_feed_it_reopened():
+    replay, reddit = started("search", QUERY)
+    replay.variants["search-typed"] = xml("search-typed").replace(
+        f"r/{COMMUNITY}", "r/fixture_sub_98"
+    )
+    with pytest.raises(RedditError, match=COMMUNITY):
+        reddit.transition("subreddit", COMMUNITY)
+    del replay.variants["search-typed"]
+
+    reddit.recover()
+
+    observation = reddit.observe()
+    assert replay.screen == "subreddit"
+    assert observation.workflow == "subreddit"
+    assert "search_query" not in observation.post_context
+    reddit.transition("search", QUERY)
+    assert replay.screen == "search-posts"
+
+
 def test_recover_of_an_empty_search_finds_it_empty_again():
     replay, reddit = started("search", EMPTY_QUERY)
     replay.running = False

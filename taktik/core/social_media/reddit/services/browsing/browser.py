@@ -11,10 +11,9 @@ from taktik.core.shared.browsing import (
 )
 from taktik.core.shared.platform_browser import PlatformBrowser
 from taktik.core.shared.ui.post_time import UTC, post_time_utc
+from taktik.core.social_media.reddit.services.browsing.feeds import SEARCH_TAB
 from taktik.core.social_media.reddit.services.browsing.navigation import Reddit
 from taktik.core.social_media.reddit.services.browsing.version import RedditError
-
-SEARCH_TAB = "posts"
 
 
 class RedditBrowser(PlatformBrowser):
@@ -27,8 +26,6 @@ class RedditBrowser(PlatformBrowser):
         self.enabled = self.checked_workflows(enabled_workflows)
         super().__init__(phone)
         self.browser = Reddit(phone)
-        self.workflow = None
-        self.target = ""
         self._occurrence = 0
         self._session_id = uuid4().hex
 
@@ -47,14 +44,14 @@ class RedditBrowser(PlatformBrowser):
         if search_tab != SEARCH_TAB:
             raise ValueError("Reddit search supports the Posts tab only.")
         self.browser.start(account, workflow, target)
-        self.workflow, self.target = workflow, target
         self._occurrence += 1
 
     def transition(self, workflow, target="", *, search_tab=SEARCH_TAB):
         """Open another feed as the verified account, which is verified again on the way."""
         if not self.browsing_valid:
             raise RedditError("Recover Reddit before transitioning.")
-        if (workflow, target, search_tab) != (self.workflow, self.target, SEARCH_TAB):
+        feed = self.browser.feed
+        if (workflow, target, search_tab) != (feed.workflow, feed.target, SEARCH_TAB):
             self.start(
                 self.browser.verified_account, workflow, target, search_tab=search_tab
             )
@@ -79,7 +76,7 @@ class RedditBrowser(PlatformBrowser):
             username=post.author,
             caption=post.body,
             identity=f"reddit:{self._session_id}:{self._occurrence}:{post.key}",
-            workflow=self.workflow,
+            workflow=self.browser.feed.workflow,
             like_count=post.score,
             post_time=post_time_utc(post.age, captured_at),
             platform=self.name,
@@ -93,7 +90,7 @@ class RedditBrowser(PlatformBrowser):
         )
 
     def _empty(self):
-        return FeedEmpty(f"The Reddit search for {self.target!r} found no posts.")
+        return FeedEmpty(f"The Reddit search for {self.browser.feed.target!r} found no posts.")
 
     def _context(self, post):
         shown = {
@@ -105,8 +102,7 @@ class RedditBrowser(PlatformBrowser):
         }
         context = {key: value for key, value in shown.items() if value is not None}
         context["available_actions"] = list(PLATFORM_ACTIONS[self.name])
-        if self.workflow == "search":
-            context.update(search_query=self.target, search_tab=SEARCH_TAB)
+        context.update(self.browser.feed.context())
         if passed := self.browser.passed_before(post.key):
             context["navigation_gaps"] = [
                 {"basis": "skipped", "item": kind} for kind in passed
