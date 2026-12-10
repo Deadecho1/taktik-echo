@@ -4,7 +4,12 @@ from dataclasses import dataclass, field, replace
 
 from lxml import etree
 
-from taktik.core.shared.ui.geometry import bounds, free_regions, intersection
+from taktik.core.shared.ui.geometry import (
+    bounds,
+    free_regions,
+    intersection,
+    required_bounds,
+)
 from taktik.core.social_media.reddit.ui.constants import PACKAGE
 from taktik.core.social_media.reddit.ui.labels import ACCOUNT_PREFIX, YOU
 from taktik.core.social_media.reddit.ui.posts import APP_POST, read_item
@@ -38,9 +43,16 @@ class Screen:
     viewport: tuple | None = None
     interactive: tuple = ()
 
+    @property
+    def feed_viewport(self):
+        """The viewport of a feed screen, which every feed reading needs."""
+        if self.viewport is None:
+            raise ValueError(f"A Reddit {self.kind} screen has no feed viewport.")
+        return self.viewport
+
     def posts_within(self, items=None):
         """The posts whose header the viewport shows, in feed order."""
-        top, bottom = self.viewport[1], self.viewport[3]
+        top, bottom = self.feed_viewport[1], self.feed_viewport[3]
         return [
             item
             for item in (self.items if items is None else items)
@@ -64,7 +76,7 @@ class Screen:
     def passed(self, key):
         """The kinds of the items between the post of `key` and the next post that does not start
         above the viewport."""
-        top, bottom = self.viewport[1], self.viewport[3]
+        top, bottom = self.feed_viewport[1], self.feed_viewport[3]
         kinds = []
         for item in self.after(key):
             if item.kind != "post":
@@ -80,7 +92,7 @@ class Screen:
     def scroll_region(self, narrowest):
         """The tallest part of the viewport that no interactive post covers, at least `narrowest`
         wide."""
-        regions = free_regions(self.viewport, self.interactive, narrowest)
+        regions = free_regions(self.feed_viewport, self.interactive, narrowest)
         return max(regions, key=lambda r: (r[3] - r[1], r[2] - r[0]), default=None)
 
 
@@ -189,10 +201,13 @@ def feed_items(column):
 def viewport(ids, size):
     """The part of the feed that no bar covers."""
     screen = (0, 0, *size)
-    left, top, right, bottom = intersection(bounds(ids["feed_lazy_column"]), screen)
+    feed = intersection(required_bounds(ids["feed_lazy_column"]), screen)
+    if feed is None:
+        raise ValueError("The Reddit feed column is off the screen.")
+    left, top, right, bottom = feed
     if shown(ids.get(TOP_BAR)):
-        top = max(top, bounds(ids[TOP_BAR])[3])
+        top = max(top, required_bounds(ids[TOP_BAR])[3])
     for lower in (BOTTOM_BAR, SYSTEM_NAVIGATION):
         if shown(ids.get(lower)):
-            bottom = min(bottom, bounds(ids[lower])[1])
+            bottom = min(bottom, required_bounds(ids[lower])[1])
     return left, top, right, bottom
