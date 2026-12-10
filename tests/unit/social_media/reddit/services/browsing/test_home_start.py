@@ -1,6 +1,7 @@
 """Start verifies the account on the own profile, then selects a post of the For You feed."""
 
 import pytest
+from lxml import etree
 from unit.social_media.reddit.home import (
     ACCOUNT,
     SIZES,
@@ -9,9 +10,21 @@ from unit.social_media.reddit.home import (
     inputs,
     started,
 )
-from unit.social_media.reddit.replay import MANIFEST
+from unit.social_media.reddit.replay import MANIFEST, xml
 
 from taktik.core.social_media.reddit.services.browsing.version import RedditError
+
+
+def another_users_profile():
+    """Synthetic variant of `profile`: the profile of `fixture_other`, where the bottom navigation
+    offers You instead of showing it selected."""
+    profile = xml("profile").replace("u/fixture_account", "u/fixture_other")
+    root = etree.fromstring(profile.encode("utf-8"))
+    (you,) = root.xpath('//node[@resource-id="bottom_nav_button"][@selected="true"]')
+    you.set("selected", "false")
+    you.set("clickable", "true")
+    return etree.tostring(root, encoding="unicode")
+
 
 NO_INPUT = {"taps": [], "gestures": 0, "keys": [], "launches": []}
 
@@ -121,6 +134,21 @@ def test_a_full_screen_post_is_left_with_back_and_hidden_bars_are_revealed():
     assert len(replay.gestures) == 1
     assert replay.taps == ["You", "Home"]
     assert reddit.observe().community == "fixture_sub_19"
+
+
+@pytest.mark.parametrize("size", SIZES)
+def test_another_users_profile_gets_one_back_and_the_account_is_read_on_the_own_one(
+    size,
+):
+    replay = home_replay("other-profile", size=size)
+    replay.variants["other-profile"] = another_users_profile()
+    replay.returns["other-profile"] = "feed-bars"
+    reddit = browser(replay)
+
+    reddit.start(ACCOUNT, "home")
+
+    assert inputs(replay) == {**NO_INPUT, "taps": ["You", "Home"], "keys": ["back"]}
+    assert reddit.browsing_valid
 
 
 @pytest.mark.parametrize("size", SIZES)

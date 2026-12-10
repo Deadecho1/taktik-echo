@@ -6,12 +6,24 @@ recognize are passed by scrolling, never tapped, and each kind passed is recorde
 """
 
 import pytest
+from lxml import etree
 from unit.social_media.reddit.home import SIZES, started
-from unit.social_media.reddit.replay import xml
+from unit.social_media.reddit.replay import MANIFEST, xml
 
 from taktik.core.social_media.reddit.services.browsing.version import RedditError
 
 MAX_SCROLLS = 8
+
+
+def with_dialog(screen):
+    """Synthetic variant: `screen` under a second Reddit window, the one of `home-loading`, as a
+    dialog or a sheet opens its own window."""
+    root = etree.fromstring(xml(screen).encode("utf-8"))
+    other = etree.fromstring(xml("home-loading").encode("utf-8"))
+    root.append(
+        next(n for n in other.iterchildren() if n.get("package") == MANIFEST["package"])
+    )
+    return etree.tostring(root, encoding="unicode")
 
 
 def skipped(*items):
@@ -125,6 +137,22 @@ def test_an_overlay_after_a_scroll_gets_one_back_and_browsing_continues():
 
     assert replay.keys == ["back"]
     assert observation.community == "fixture_sub_19"
+    assert reddit.browsing_valid
+
+
+@pytest.mark.parametrize("size", SIZES)
+def test_a_dialog_window_over_home_after_a_scroll_gets_one_back(size):
+    """Synthetic variant: a second Reddit window, as a dialog or a sheet opens, covers
+    `feed-promoted`."""
+    replay, reddit = started(size=size)
+    replay.variants["dialog"] = with_dialog("feed-promoted")
+    replay.after_swipe["home-tabs"] = "dialog"
+    replay.returns["dialog"] = "feed-promoted"
+
+    observation = advanced(reddit)
+
+    assert replay.keys == ["back"]
+    assert observation.community == "fixture_sub_03"
     assert reddit.browsing_valid
 
 

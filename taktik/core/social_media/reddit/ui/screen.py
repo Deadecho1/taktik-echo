@@ -5,7 +5,8 @@ from dataclasses import dataclass, field, replace
 from lxml import etree
 
 from taktik.core.shared.ui.geometry import bounds, free_regions, intersection
-from taktik.core.social_media.reddit.ui.labels import ACCOUNT_PREFIX
+from taktik.core.social_media.reddit.ui.constants import PACKAGE
+from taktik.core.social_media.reddit.ui.labels import ACCOUNT_PREFIX, YOU
 from taktik.core.social_media.reddit.ui.posts import APP_POST, read_item
 
 # Kinds that browsing leaves with one Back: they cover the feed instead of replacing a tab.
@@ -14,13 +15,15 @@ SYSTEM_NAVIGATION = "com.android.systemui:id/navigation_bar_frame"
 COMMUNITY_MENU = "com.reddit.frontpage:id/community_drawer_container"
 TOP_BAR = "home_revamp_m1_app_bar"
 BOTTOM_BAR = "bottom_nav"
+NAV_BUTTON = "bottom_nav_button"
+NAV_LABEL = "bottom_nav_button_label"
 TABS = ("home_tab_home", "home_tab_following")
 
 
 @dataclass(frozen=True)
 class Screen:
-    """`kind` is `feed` (the For You feed), `loading`, `following`, `profile`, `inbox`,
-    `community_menu`, `media_viewer` or `unknown`.
+    """`kind` is `feed` (the For You feed), `loading`, `following`, `profile` (the own profile),
+    `inbox`, `community_menu`, `media_viewer` or `unknown`.
 
     `controls` maps the label of each clickable bottom navigation button and Home tab to its
     bounds. `viewport` is the part of the feed that no bar covers, and `interactive` the bounds of
@@ -84,7 +87,7 @@ def account_name(text):
 def read_screen(xml, size):
     root = etree.fromstring(xml.encode("utf-8"))
     ids = {node.get("resource-id"): node for node in root.iter("node")}
-    kind = screen_kind(ids)
+    kind = screen_kind(root, ids)
     screen = Screen(kind, tuple(size), controls(root, ids))
     if kind == "profile":
         name = account_name(ids["profile_username_text"].get("text", ""))
@@ -101,13 +104,15 @@ def read_screen(xml, size):
     )
 
 
-def screen_kind(ids):
+def screen_kind(root, ids):
+    if dialog_shown(root):
+        return "unknown"
     if shown(ids.get(COMMUNITY_MENU)):
         return "community_menu"
     if "fbp_screen" in ids:
         return "media_viewer"
     if "profile_username_text" in ids:
-        return "profile"
+        return "profile" if own_profile(ids) else "unknown"
     if "inbox_screen" in ids:
         return "inbox"
     following = ids.get("home_tab_following")
@@ -120,6 +125,20 @@ def screen_kind(ids):
     return "unknown"
 
 
+def dialog_shown(root):
+    """Whether a second Reddit window, such as a dialog or a sheet, covers the first."""
+    windows = [n for n in root.iterchildren("node") if n.get("package") == PACKAGE]
+    return len(windows) > 1
+
+
+def own_profile(ids):
+    """Whether the profile shown is the own one: the bottom navigation has You selected."""
+    return any(
+        button.get("selected") == "true" and label_of(button, NAV_LABEL) == YOU
+        for button in navigation_buttons(ids)
+    )
+
+
 def shown(node):
     rect = bounds(node) if node is not None else None
     return rect is not None and rect[0] < rect[2] and rect[1] < rect[3]
@@ -127,15 +146,18 @@ def shown(node):
 
 def controls(root, ids):
     found = {}
-    bar = ids.get(BOTTOM_BAR)
-    buttons = bar.iter("node") if bar is not None else ()
-    for button in buttons:
-        if button.get("resource-id") == "bottom_nav_button":
-            add_control(found, button, label_of(button, "bottom_nav_button_label"))
+    for button in navigation_buttons(ids):
+        add_control(found, button, label_of(button, NAV_LABEL))
     for tab in (ids.get(name) for name in TABS):
         if tab is not None:
             add_control(found, tab, label_of(tab))
     return found
+
+
+def navigation_buttons(ids):
+    bar = ids.get(BOTTOM_BAR)
+    nodes = bar.iter("node") if bar is not None else ()
+    return [node for node in nodes if node.get("resource-id") == NAV_BUTTON]
 
 
 def add_control(found, node, label):
