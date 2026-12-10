@@ -14,7 +14,6 @@ from unit.paths import CORE
 sys.path.insert(0, str(CORE / "scripts/audits"))
 
 import audit_type_errors as audit
-import ratchet
 
 ROOT = Path("C:/engine") if sys.platform == "win32" else Path("/engine")
 
@@ -120,11 +119,9 @@ def _pinned_pyright_or_skip():
 
 def test_the_engine_has_no_file_above_its_type_error_baseline(proof_flow, capsys):
     _pinned_pyright_or_skip()
-    flow = proof_flow("type-audit-green-on-the-engine", actor="Operator")
-    flow.spy(audit, "Type audit", "main")
+    flow = proof_flow("type-audit-green-on-the-engine", actor="Type audit")
     flow.spy(audit, f"pyright {audit.PYRIGHT_VERSION}", "_run")
     flow.spy(audit, "Ratchet", "enforce")
-    flow.spy(ratchet, "Baseline file", "load_baseline")
 
     verdict = audit.main([])
     (summary,) = capsys.readouterr().out.splitlines()

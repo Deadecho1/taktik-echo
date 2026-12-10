@@ -13,7 +13,6 @@ from taktik.core.shared.phone_interaction import (
     NotInFront,
     Phone,
     _device,
-    _in_front,
     read_in_front,
 )
 from taktik.core.shared.phone_interaction._device import TaktikDevice
@@ -91,10 +90,9 @@ def test_platform_code_gets_a_typed_hierarchy_and_size_while_facebook_stays_in_f
     )
     phone = flow.spy(Phone(device), "Phone", "read", "foreground_app")
     flow.spy(_device, "App inspection", "current_app")
-    flow.spy(_in_front, "In-front read", "read_in_front")
 
     hierarchy, size = flow.record_outcome(
-        _in_front.read_in_front(phone, FACEBOOK_LOGIN["package"])
+        read_in_front(phone, FACEBOOK_LOGIN["package"])
     )
 
     assert (hierarchy, size) == (FACEBOOK_HIERARCHY, SIZE)
