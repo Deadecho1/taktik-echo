@@ -93,8 +93,9 @@ def test_another_build_is_refused_before_any_input():
     assert inputs(replay) == NO_INPUT
 
 
-def test_a_reddit_that_is_not_running_is_launched_through_its_catalog_entry():
-    replay = home_replay()
+@pytest.mark.parametrize("size", SIZES)
+def test_a_reddit_that_is_not_running_is_launched_through_its_catalog_entry(size):
+    replay = home_replay(size=size)
     replay.running = False
     replay.loading_seconds = 3
 
@@ -106,29 +107,33 @@ def test_a_reddit_that_is_not_running_is_launched_through_its_catalog_entry():
     assert reddit.observe().community == "fixture_sub_01"
 
 
-def test_the_following_tab_is_left_for_the_for_you_feed():
-    replay, reddit = started("following")
+@pytest.mark.parametrize("size", SIZES)
+def test_the_following_tab_is_left_for_the_for_you_feed(size):
+    replay, reddit = started("following", size=size)
 
     assert replay.taps == ["You", "Home", "For You"]
     assert reddit.observe().community == "fixture_sub_19"
 
 
-def test_another_tab_is_left_through_the_bottom_navigation():
-    replay, reddit = started("inbox")
+@pytest.mark.parametrize("size", SIZES)
+def test_another_tab_is_left_through_the_bottom_navigation(size):
+    replay, reddit = started("inbox", size=size)
 
     assert inputs(replay) == {**NO_INPUT, "taps": ["You", "Home"]}
     assert reddit.observe().community == "fixture_sub_19"
 
 
-def test_an_open_community_menu_gets_one_back_before_the_account_is_read():
-    replay, reddit = started("community-menu")
+@pytest.mark.parametrize("size", SIZES)
+def test_an_open_community_menu_gets_one_back_before_the_account_is_read(size):
+    replay, reddit = started("community-menu", size=size)
 
     assert inputs(replay) == {**NO_INPUT, "taps": ["You", "Home"], "keys": ["back"]}
     assert reddit.observe().community == "fixture_sub_19"
 
 
-def test_a_full_screen_post_is_left_with_back_and_hidden_bars_are_revealed():
-    replay, reddit = started("video-player")
+@pytest.mark.parametrize("size", SIZES)
+def test_a_full_screen_post_is_left_with_back_and_hidden_bars_are_revealed(size):
+    replay, reddit = started("video-player", size=size)
 
     assert replay.keys == ["back"]
     assert len(replay.gestures) == 1

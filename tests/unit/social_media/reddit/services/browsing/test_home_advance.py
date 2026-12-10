@@ -98,8 +98,9 @@ def test_a_post_that_framing_cannot_bring_up_stops_advance_within_its_scroll_bud
     assert not reddit.browsing_valid
 
 
-def test_advance_to_the_next_post_records_no_gap():
-    _, reddit = started()
+@pytest.mark.parametrize("size", SIZES)
+def test_advance_to_the_next_post_records_no_gap(size):
+    _, reddit = started(size=size)
 
     observation = advanced(reddit, 3)
 
@@ -108,8 +109,9 @@ def test_advance_to_the_next_post_records_no_gap():
     assert "navigation_gaps" not in observation.post_context
 
 
-def test_advance_passes_a_suggested_communities_module():
-    replay, reddit = started()
+@pytest.mark.parametrize("size", SIZES)
+def test_advance_passes_a_suggested_communities_module(size):
+    replay, reddit = started(size=size)
     replay.screen = "feed-before-communities"
     assert reddit.observe().community == "fixture_sub_09"
 
@@ -120,9 +122,10 @@ def test_advance_passes_a_suggested_communities_module():
     assert replay.taps == ["You", "Home"]
 
 
-def test_advance_passes_an_item_it_does_not_recognize():
+@pytest.mark.parametrize("size", SIZES)
+def test_advance_passes_an_item_it_does_not_recognize(size):
     """Synthetic variant: the promoted post is renamed into a module no reader knows."""
-    replay, reddit = started()
+    replay, reddit = started(size=size)
     for screen in ["feed-promoted", "feed-after-promoted"]:
         replay.variants[screen] = (
             xml(screen)
@@ -152,8 +155,9 @@ def test_a_feed_that_does_not_move_stops_advance_within_its_scroll_budget():
     assert not reddit.browsing_valid
 
 
-def test_an_overlay_after_a_scroll_gets_one_back_and_browsing_continues():
-    replay, reddit = started()
+@pytest.mark.parametrize("size", SIZES)
+def test_an_overlay_after_a_scroll_gets_one_back_and_browsing_continues(size):
+    replay, reddit = started(size=size)
     replay.after_swipe["home-tabs"] = "community-menu"
 
     observation = advanced(reddit)
