@@ -59,6 +59,7 @@ The checklist lists the rules the reader relies on, under [What the reader relie
 
 `start(account, "search", query)` opens the Posts results of `query`, and `start(account, "subreddit", name)` opens the own feed of the community `name`.
 Both go through the search field of Home, so both need Taktik Keyboard on the phone.
+Each workflow is one feed value in `feeds.py` (Home, a search, a community), which checks its target, recognizes its screen and opens it from For You; the search input that opens the last two is in `search_input.py`.
 
 Use case flow, for one search or community session:
 
@@ -66,7 +67,7 @@ Use case flow, for one search or community session:
    A query is text on one line, without spaces around it.
    A community name has no `r/` prefix and holds 2 to 21 letters, digits and underscores, the first no underscore.
    `search_tab` is `"posts"`, the only tab supported; any other is refused.
-2. It leaves an earlier search or community through their own Back controls, never the Back key, then verifies the account on the own profile and returns to For You, as a Home start does.
+2. It leaves an earlier search or community through their own Back controls, never the Back key, after one Back on an overlay that covers them, then verifies the account on the own profile and returns to For You, as a Home start does.
 3. It selects Taktik Keyboard, taps Search Reddit, and types the target into the empty search field without typos.
 4. A search taps Send once the field holds exactly the query, then the Posts tab.
    A community taps its suggestion `r/<name>`, in whatever case Reddit shows it.
@@ -74,12 +75,14 @@ Use case flow, for one search or community session:
 6. `observe()` maps the selected post.
    A search result shows no author, body or media type, so `username` and `caption` are empty and `caption_type` and `media_type` are `unknown`; `post_context` adds `search_query` and `search_tab`.
    A community post names its author as `username` and its flair as `post_context["flair"]`.
+   A flair may hold ", " itself, so when more than one ", " follows it and the body is not cut at the preview length, the split is marked `post_context["title_split"] = "ambiguous"`.
 7. `advance()` works as on Home.
    It passes the community highlights module, promoted posts, the Suggested communities module and the related searches between results.
-   A result that starts exactly at the top edge counts as cut, so a scroll leaves a gap of 2 percent of the screen height above the next item.
+   A result that starts exactly at the top edge counts as cut, so a scroll leaves a gap of 2 percent of the screen height above the next item, and above a post it brings into view.
 8. A search that found nothing starts and stays valid, but `observe()` and `advance()` raise `FeedEmpty` without any input.
 9. `transition(workflow, target)` starts the other feed with the account verified again, and does nothing when the workflow, the target and the tab are the ones already open.
 10. `recover()` starts the same workflow and target again, so a search or a community comes back from its top.
+    After a failed transition, that is the feed the transition chose, and observations name it.
 
 ## Captures and fixtures
 
