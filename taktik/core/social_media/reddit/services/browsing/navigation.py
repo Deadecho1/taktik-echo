@@ -1,21 +1,40 @@
-"""Account-verified, read-only browsing of the Reddit Home feed through one owned Phone."""
+"""Account-verified, read-only browsing of a Reddit feed through one owned Phone: the For You feed
+of Home, the Posts results of a search, or a community's own feed."""
 
+import re
 from contextlib import contextmanager
 
 from taktik.core.shared.device.apps import APPS
+from taktik.core.shared.phone_interaction import TextField
 from taktik.core.social_media.reddit.services.browsing.version import (
     RedditError,
     VersionGuard,
 )
 from taktik.core.social_media.reddit.ui.constants import PACKAGE
-from taktik.core.social_media.reddit.ui.labels import FOR_YOU, HOME, YOU
+from taktik.core.social_media.reddit.ui.labels import (
+    BACK,
+    COMMUNITY_PREFIX,
+    FOR_YOU,
+    HOME,
+    POSTS_TAB,
+    SEARCH,
+    SEND,
+    YOU,
+)
 from taktik.core.social_media.reddit.ui.screen import (
     OVERLAYS,
+    SEARCH_SCREENS,
     account_name,
     read_screen,
 )
 
 APP = APPS["reddit"]
+# The screen that shows the feed of each workflow.
+FEEDS = {"home": "feed", "search": "search_results", "subreddit": "subreddit"}
+# Reddit community names: letters, digits and underscores, at most 21, the first no underscore.
+COMMUNITY_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_]{1,20}")
+# The search field and its Send control sit in this one scope of the search screen.
+SEARCH_FIELD = TextField(PACKAGE, "middle_content")
 POLLS = 20
 POLL_SECONDS = 0.5
 INPUT_SECONDS = 0.3
@@ -23,6 +42,8 @@ SCROLL_SECONDS = 0.5
 MAX_SCROLLS = 8
 # Home, For You, and one spare move for a tab that opened slowly.
 ROUTE_MOVES = 3
+# A community opened from the search suggestions returns to them, and they return to Home.
+LEAVE_MOVES = 3
 # Hidden bars come back on a downward flick. On the Galaxy A06 a controlled downward scroll right
 # after Reddit resumed left them hidden in most tries, and a flick brought them back in each try;
 # the spare flicks cover a flick that lands while the feed still settles.
@@ -30,20 +51,50 @@ REVEALS = 3
 # Shares of the scroll region's height; the phone refuses a scroll above 0.8 of its region.
 DEFAULT_TRAVEL = 0.6
 MAX_TRAVEL = 0.75
-# Shares of the screen: the shortest controlled scroll, the flick that brings hidden bars back, and
-# the narrowest strip a scroll may start in.
+# Shares of the screen: the shortest controlled scroll, the flick that brings hidden bars back,
+# the narrowest strip a scroll may start in, and the gap a scroll leaves above the next item, so
+# that a search result does not land exactly on the top edge, where it reads as cut.
 MIN_TRAVEL = 0.05
 REVEAL_TRAVEL = 0.25
 NARROWEST_REGION = 0.08
+LEAD = 0.02
+
+
+def checked_target(workflow, target):
+    """The target of `workflow`, refused before any input when it cannot be one."""
+    if workflow not in FEEDS:
+        raise ValueError("Reddit supports Home, Search and Subreddit.")
+    if not isinstance(target, str):
+        raise TypeError("A Reddit target is text.")
+    if workflow == "home" and target:
+        raise ValueError("Reddit Home takes no target.")
+    if workflow == "search" and not usable_query(target):
+        raise ValueError(
+            "A Reddit search needs a query on one line, without surrounding spaces."
+        )
+    if workflow == "subreddit" and not COMMUNITY_NAME.fullmatch(target):
+        raise ValueError(
+            f"A Reddit community is named without its {COMMUNITY_PREFIX} prefix, "
+            "in letters, digits and underscores."
+        )
+    return target
+
+
+def usable_query(query):
+    return bool(query) and query.strip() == query and query.isprintable()
 
 
 class Reddit:
-    """Home browsing: one verified account, one selected post, and what was passed to reach it."""
+    """Browsing of one feed: one verified account, one selected post, and what was passed to
+    reach it."""
 
     def __init__(self, phone):
         self.phone = phone
         self.guard = VersionGuard(phone)
         self.verified_account = None
+        self.workflow = "home"
+        self.target = ""
+        self.empty = False
         self._expected = None
         self._selected = None
         self._passed = (None, ())
@@ -63,34 +114,45 @@ class Reddit:
             raise
 
     def start(self, account, workflow="home", target=""):
+        """Verify the account on its own profile, then open the feed of `workflow`: For You, the
+        Posts results of the query `target`, or the community named `target`."""
         expected = account_name(account)
         if not expected:
-            raise ValueError("Reddit Home needs the account's username.")
-        if workflow != "home" or target:
-            raise ValueError("Reddit Home takes no target.")
+            raise ValueError("Reddit needs the account's username.")
+        target = checked_target(workflow, target)
         with self._operation():
             self.verified_account = None
-            profile = self._own_profile(self._bottom_navigation(self._in_front()))
+            self.workflow, self.target, self.empty = workflow, target, False
+            screen = self._leave_search(self._in_front())
+            profile = self._own_profile(self._bottom_navigation(screen))
             if profile.account.casefold() != expected.casefold():
                 raise RedditError("The Reddit profile names another account.")
-            self._for_you(profile)
+            home = self._for_you(profile)
+            if workflow == "search":
+                self._search(home)
+            elif workflow == "subreddit":
+                self._open_community(home)
             self._enter_feed()
             self.verified_account = self._expected = expected
 
     def recover(self):
-        """Return to a selected For You post after a failure, verifying the account again."""
+        """Return to a selected post of the same feed after a failure, verifying the account
+        again."""
         if self._expected is None:
             raise RedditError("Start Reddit and verify its account first.")
-        self.start(self._expected)
+        self.start(self._expected, self.workflow, self.target)
 
     def observe(self):
         """The selected post: the one advance chose while it still starts on screen, else the
-        first post that does."""
+        first post that does. None when the search found nothing."""
         with self._operation():
             self._require_valid()
-            item = self._selection(self._snapshot())
+            screen = self._snapshot()
+            if self._on_feed(screen) and screen.empty:
+                return None
+            item = self._selection(screen)
             if item is None:
-                raise RedditError("Reddit shows no selectable Home post.")
+                raise RedditError("Reddit shows no selectable post.")
             self._selected = item.key
             return item.post
 
@@ -100,13 +162,18 @@ class Reddit:
         return list(passed) if key == selected else []
 
     def advance(self):
+        """Select the next post, and tell whether there was one to move to: a search that found
+        nothing has none, and sends no input."""
         with self._operation():
             self._require_valid()
             screen = self._snapshot()
+            if self._on_feed(screen) and screen.empty:
+                return False
             previous = self._selection(screen)
             if previous is None:
-                raise RedditError("Reddit shows no selected Home post to advance from.")
+                raise RedditError("Reddit shows no selected post to advance from.")
             self._select(*self._scan(screen, previous.key))
+            return True
 
     def _require_valid(self):
         if self.browsing_valid:
@@ -115,8 +182,18 @@ class Reddit:
             raise RedditError("Start Reddit and verify its account first.")
         raise RedditError("Recover Reddit before browsing on.")
 
+    def _on_feed(self, screen):
+        """Whether the screen shows the feed of the current workflow and target."""
+        if screen.kind != FEEDS[self.workflow]:
+            return False
+        if self.workflow == "search":
+            return screen.query == self.target and screen.tab == POSTS_TAB
+        if self.workflow == "subreddit":
+            return (screen.community or "").casefold() == self.target.casefold()
+        return True
+
     def _selection(self, screen):
-        if screen.kind != "feed":
+        if not self._on_feed(screen):
             return None
         posts = screen.posts_within()
         tracked = [post for post in posts if post.key == self._selected]
@@ -129,10 +206,58 @@ class Reddit:
         self._selected = item.key
         self._passed = (item.key, tuple(dict.fromkeys(passed)))
 
+    def _search(self, home):
+        self._open_search(home)
+        self._type(self.target, submit=self._send)
+        results = self._settled(
+            lambda s: s.kind == "search_results" and s.query == self.target,
+            "the Reddit search results",
+        )
+        if results.tab != POSTS_TAB:
+            self._tap(results, POSTS_TAB)
+
+    def _open_community(self, home):
+        self._open_search(home)
+        self._type(self.target)
+        suggested = self._settled(
+            lambda s: (
+                s.kind == "search_entry"
+                and s.query == self.target
+                and suggestion(s, self.target)
+            ),
+            f"the community {COMMUNITY_PREFIX}{self.target} among the search suggestions",
+        )
+        self._tap(suggested, suggestion(suggested, self.target))
+
+    def _open_search(self, home):
+        """The empty search field, focused with Taktik Keyboard already selected."""
+        screen = self._route(
+            home, lambda s: SEARCH in s.controls, self._reveal_bars, "search", REVEALS
+        )
+        self.guard.check()
+        self.phone.select_keyboard().require()
+        self._tap(screen, SEARCH)
+        return self._settled(lambda s: s.kind == "search_entry", "the Reddit search")
+
+    def _type(self, text, submit=None):
+        self.guard.check()
+        self.phone.enter_text(SEARCH_FIELD, text, submit=submit, typos=False).require()
+
+    def _send(self):
+        """Submit the typed query once the field still holds exactly it."""
+        screen = self._snapshot()
+        if screen.kind != "search_entry" or screen.query != self.target:
+            raise RedditError("The Reddit search changed before it was sent.")
+        self._tap(screen, SEND)
+
     def _enter_feed(self):
         screen = self._settled(
-            lambda s: s.kind == "feed" and s.items, "the Reddit Home feed"
+            lambda s: self._on_feed(s) and (s.empty or s.items),
+            f"the Reddit {self.workflow} feed",
         )
+        if screen.empty:
+            self.empty = True
+            return
         item = self._selection(screen)
         if item is None:
             self._select(*self._scan(screen, None))
@@ -179,11 +304,13 @@ class Reddit:
     def _feed_after_scroll(self):
         """The feed after a scroll; an overlay the scroll opened gets one Back."""
         screen = self._snapshot()
-        if screen.kind != "feed":
+        if not self._on_feed(screen):
             self._back()
             screen = self._snapshot()
-        if screen.kind != "feed":
-            raise RedditError(f"Reddit left its Home feed for {screen.kind}.")
+        if not self._on_feed(screen):
+            raise RedditError(
+                f"Reddit left its {self.workflow} feed for {screen.kind}."
+            )
         return screen
 
     def _in_front(self):
@@ -193,6 +320,17 @@ class Reddit:
             self.phone.wait(APP["launch_wait"], purpose="readiness")
             self._poll(self._reddit_in_front, "Reddit in front after its launch")
         return self._settled()
+
+    def _leave_search(self, screen):
+        """Leave the search and the communities opened from it through their own Back control, so
+        that Home shows its For You feed again."""
+        return self._route(
+            screen,
+            lambda s: s.kind not in SEARCH_SCREENS,
+            self._tap_back,
+            "leave the search",
+            LEAVE_MOVES,
+        )
 
     def _bottom_navigation(self, screen):
         """A screen whose bottom navigation offers You, or the own profile itself."""
@@ -237,6 +375,12 @@ class Reddit:
             self._tap(screen, HOME)
         else:
             return False
+        return True
+
+    def _tap_back(self, screen):
+        if BACK not in screen.controls:
+            return False
+        self._tap(screen, BACK)
         return True
 
     def _reddit_in_front(self):
@@ -308,6 +452,14 @@ class Reddit:
         self.phone.wait(SCROLL_SECONDS, purpose="readiness")
 
 
+def suggestion(screen, name):
+    """The label of the suggested community `name`, in whatever case Reddit shows it."""
+    wanted = f"{COMMUNITY_PREFIX}{name}".casefold()
+    return next(
+        (label for label in screen.controls if label.casefold() == wanted), None
+    )
+
+
 def offers_profile(screen):
     return screen.kind == "profile" or (
         screen.kind not in OVERLAYS and YOU in screen.controls
@@ -319,13 +471,14 @@ def is_feed(screen):
 
 
 def scroll_travel(screen, region, previous):
-    """Bring the item below `previous` to the top of the viewport, within what the region allows."""
+    """Bring the item below `previous` just below the top of the viewport, within what the region
+    allows."""
     top, bottom = screen.viewport[1], screen.viewport[3]
     upcoming = [
         item.bounds[1] for item in screen.after(previous) if item.bounds[1] > top
     ]
     wanted = (
-        upcoming[0] - top
+        upcoming[0] - top - screen.size[1] * LEAD
         if upcoming and upcoming[0] < bottom
         else (region[3] - region[1]) * DEFAULT_TRAVEL
     )
