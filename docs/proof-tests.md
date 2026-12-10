@@ -50,7 +50,7 @@ It records four steps:
 ### Start the flow
 
 Ask the `proof_flow` fixture for a flow: `flow = proof_flow("<name>", actor="<who starts it>")`.
-The name is lowercase words joined by dashes, and it is the trace's file name, so it must be unique across the proof tests.
+The name is lowercase words joined by dashes, and it is the trace's file name, so it must be unique across the proof tests; a name another proof test already used fails the test.
 The actor is whoever makes the first call, such as `Platform code`, `Operator` or `Desktop app`.
 A test that uses the fixture carries the `proof` marker on its own, so `-m proof` selects it.
 
@@ -70,7 +70,7 @@ The steps keep the order in which the calls began.
   Spy on a class when the flow builds the instance itself, such as a manager made inside a `connect`.
 - A module function is spied where the caller looks it up.
   A module that wrote `from x import f` calls its own copy of `f`, so spy on that module, as the worked example does with `_device`.
-- A spied object sent or returned in a step is written as its component's name, such as `<Android device (fake)>`.
+- A spied object, or an instance of a spied class, sent or returned in a step is written as its component's name, such as `<Android device (fake)>`.
 - Name components a reviewer recognises, four to eight per flow, not every helper function.
 - Never spy on, stub or fake a component the flow is proving.
 
