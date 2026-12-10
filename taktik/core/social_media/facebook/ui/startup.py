@@ -1,6 +1,10 @@
 """Passive recognition of the captured blank Facebook startup shell."""
 
-from taktik.core.shared.ui.geometry import bounds, intersection, text_of
+from taktik.core.shared.ui.geometry import (
+    bounds,
+    intersection,
+    text_of,
+)
 from taktik.core.social_media.facebook.ui.constants import PACKAGE
 from taktik.core.social_media.facebook.ui.nodes import parse, status_bar_bounds
 
@@ -31,7 +35,10 @@ def blank_startup(xml, size):
     content = window.xpath('.//*[@resource-id="android:id/content"]')
     if not status or not content:
         return False
-    if any(bounds(node) is None or bounds(node)[1] < status[3] for node in content):
+    if any(
+        (content_rect := bounds(node)) is None or content_rect[1] < status[3]
+        for node in content
+    ):
         return False
     for node in window.iter("node"):
         rect = bounds(node)

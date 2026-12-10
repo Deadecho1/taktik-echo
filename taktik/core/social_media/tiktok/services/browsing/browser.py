@@ -10,7 +10,7 @@ from taktik.core.shared.browsing import (
 from taktik.core.shared.native_browser_steps import capture_frames, launch
 from taktik.core.shared.phone_interaction import Result, Status
 from taktik.core.shared.platform_browser import PlatformBrowser
-from taktik.core.shared.ui.geometry import bounds, nodes, text_of
+from taktik.core.shared.ui.geometry import bounds, nodes, required_bounds, text_of
 from taktik.core.social_media.tiktok.services.browsing import short_links
 from taktik.core.social_media.tiktok.ui.posts import (
     FOLLOW_LABELS,
@@ -47,10 +47,9 @@ class TikTok(PlatformBrowser):
         register_platform(cls.name, lambda: CATALOGUES)
 
     def __init__(self, phone, enabled_workflows):
-        super().__init__(phone)
+        super().__init__(phone, enabled_workflows)
         self.sleep = lambda seconds: phone.wait(seconds, purpose="readiness")
         self.width, self.height = phone.read("size")
-        self.enabled = self.checked_workflows(enabled_workflows)
         self.workflow = "for_you"
         self.expanded = False
         self.caption_open = False
@@ -90,8 +89,8 @@ class TikTok(PlatformBrowser):
             root = ScreenSnapshot(self.phone.read("hierarchy")).root
             if not any(
                 n.get("package") == PACKAGE
-                and bounds(n)
-                and (bounds(n)[2] - bounds(n)[0]) * (bounds(n)[3] - bounds(n)[1])
+                and (rect := bounds(n))
+                and (rect[2] - rect[0]) * (rect[3] - rect[1])
                 >= self.width * self.height * 0.5
                 for n in root.iter()
             ):
@@ -228,11 +227,11 @@ class TikTok(PlatformBrowser):
             raise PlatformError("Cannot verify the TikTok profile handle.")
         return handle
 
-    def start(self, username, workflow, target=""):
+    def start(self, account, workflow, target=""):
         try:
             launch(self, PACKAGE)
             self.go_tab("profile_tab")
-            if self._profile_handle().casefold() != username.casefold():
+            if self._profile_handle().casefold() != account.casefold():
                 raise PlatformError(
                     "The active TikTok handle does not match the configured account mapping."
                 )
@@ -436,7 +435,8 @@ class TikTok(PlatformBrowser):
                 buttons = self._survey_buttons(panel, label)
                 if len(buttons) != 1:
                     raise PlatformError("Unrecognized TikTok survey reasons.")
-                reasons.append((bounds(buttons[0])[1], bounds(buttons[0])[0], label))
+                left, top, *_ = required_bounds(buttons[0])
+                reasons.append((top, left, label))
             if not self._survey_buttons(panel, SURVEY_SUBMIT):
                 root = self._survey_click(
                     panel,
@@ -452,7 +452,7 @@ class TikTok(PlatformBrowser):
             )
         return root
 
-    def observe(self, frame_count, interval, previous=None):
+    def observe(self, frame_count=1, interval=1.0, previous=None):
         try:
             root = self._answer_survey(self.snapshot())
             if excluded_content(root, self.width, self.height):
@@ -522,7 +522,7 @@ class TikTok(PlatformBrowser):
         _, _, media, *_ = catalogs()
         caption = self._one(view.root, media.video_description)
         # TikTok's ellipsis is at the end of the last line; the centre can be a hashtag.
-        left, top, right, bottom = bounds(caption)
+        left, top, right, bottom = required_bounds(caption)
         try:
             self.caption_reference = observation
             self.phone.tap(
@@ -580,7 +580,8 @@ class TikTok(PlatformBrowser):
         ):
             raise PlatformError("TikTok did not advance exactly one photo slide.")
 
-    resolve_copied_link = staticmethod(short_links.resolve_copied_link)
+    def resolve_copied_link(self, value):
+        return short_links.resolve_copied_link(value)
 
     def _share_buttons(self, view, observation):
         _, engagement, *_ = catalogs()

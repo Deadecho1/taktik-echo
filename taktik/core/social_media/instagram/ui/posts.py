@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
 from taktik.core.shared.browsing import PlatformError
-from taktik.core.shared.ui.geometry import bounds, nodes, text_of
+from taktik.core.shared.ui.geometry import bounds, nodes, required_bounds, text_of
 from taktik.core.shared.ui.post_time import post_time_utc
 
 UTC = timezone.utc
@@ -200,7 +200,7 @@ def read_metadata(root, crop, window, captured_at):
             ['//*[self::android.widget.TextView or @class="android.widget.TextView"]'],
             crop,
         )
-        labels = [text_of(n) for n in date_nodes if bounds(n)[1] >= bottom]
+        labels = [text_of(n) for n in date_nodes if required_bounds(n)[1] >= bottom]
     else:
         # Dates are separate elements in the reel caption or its expanded sheet.
         containers = nodes(
@@ -215,16 +215,19 @@ def read_metadata(root, crop, window, captured_at):
         for container in containers:
             caption_bottom = max(
                 [
-                    bounds(n)[3]
+                    node_rect[3]
                     for n in container.iter()
-                    if bounds(n) and re.search(r" (?:said|a dit) ", text_of(n))
+                    if (node_rect := bounds(n))
+                    and re.search(r" (?:said|a dit) ", text_of(n))
                 ]
-                or [bounds(container)[1]]
+                or [required_bounds(container)[1]]
             )
             labels.extend(
                 text_of(n)
                 for n in container.iter()
-                if bounds(n) and bounds(n)[1] >= caption_bottom and not len(n)
+                if (node_rect := bounds(n))
+                and node_rect[1] >= caption_bottom
+                and not len(n)
             )
     for label in labels:
         result = post_time_utc(label, captured_at)
@@ -282,17 +285,24 @@ def read_scrolled_post_time(root, reference, width, height, captured_at):
     ]
     if len(matches) != 1:
         return None
-    caption_top, caption_bottom = bounds(matches[0])[1::2]
+    caption_top, caption_bottom = required_bounds(matches[0])[1::2]
     headers = nodes(root, [resource("row_feed_profile_header")])
-    above = [node for node in headers if bounds(node)[1] < caption_top]
-    if above and text_of(max(above, key=lambda node: bounds(node)[1])) != header:
+    above = [node for node in headers if required_bounds(node)[1] < caption_top]
+    if (
+        above
+        and text_of(max(above, key=lambda node: required_bounds(node)[1])) != header
+    ):
         return None
     bottom = min(
         [height]
-        + [bounds(node)[1] for node in headers if bounds(node)[1] >= caption_top]
-        + [bounds(node)[1] for node in nodes(root, [resource("tab_bar")])]
         + [
-            bounds(node)[3]
+            required_bounds(node)[1]
+            for node in headers
+            if required_bounds(node)[1] >= caption_top
+        ]
+        + [required_bounds(node)[1] for node in nodes(root, [resource("tab_bar")])]
+        + [
+            required_bounds(node)[3]
             for node in nodes(root, ['//*[@resource-id="android:id/list"]'])
         ]
     )
