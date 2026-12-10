@@ -11,13 +11,9 @@ from unit.social_media.reddit.home import (
 )
 from unit.social_media.reddit.replay import MANIFEST
 
+from taktik.core.social_media.reddit.services.browsing.version import RedditError
+
 NO_INPUT = {"taps": [], "gestures": 0, "keys": [], "launches": []}
-
-
-def reddit_error():
-    from taktik.core.social_media.reddit.services.browsing.version import RedditError
-
-    return RedditError
 
 
 @pytest.mark.parametrize("size", SIZES)
@@ -45,12 +41,12 @@ def test_another_account_stops_start_on_the_profile():
     replay = home_replay()
     reddit = browser(replay)
 
-    with pytest.raises(reddit_error(), match="account"):
+    with pytest.raises(RedditError, match="account"):
         reddit.start("fixture_other", "home")
 
     assert inputs(replay) == {**NO_INPUT, "taps": ["You"]}
     assert not reddit.browsing_valid
-    with pytest.raises(reddit_error()):
+    with pytest.raises(RedditError):
         reddit.observe()
 
 
@@ -78,7 +74,7 @@ def test_another_build_is_refused_before_any_input():
     replay = home_replay()
     replay.version_code += 1
 
-    with pytest.raises(reddit_error(), match=MANIFEST["version_name"]):
+    with pytest.raises(RedditError, match=MANIFEST["version_name"]):
         browser(replay).start(ACCOUNT, "home")
 
     assert inputs(replay) == NO_INPUT
@@ -142,7 +138,7 @@ def test_bars_that_never_come_back_stop_start_after_three_flicks():
     replay.after_reveal = {}
     reddit = browser(replay)
 
-    with pytest.raises(reddit_error(), match="no way to its profile"):
+    with pytest.raises(RedditError, match="no way to its profile"):
         reddit.start(ACCOUNT, "home")
 
     assert len(replay.gestures) == 3
@@ -154,7 +150,7 @@ def test_a_screen_that_one_back_does_not_leave_stops_start():
     replay.returns["video-player"] = "video-player"
     reddit = browser(replay)
 
-    with pytest.raises(reddit_error()):
+    with pytest.raises(RedditError):
         reddit.start(ACCOUNT, "home")
 
     assert inputs(replay) == {**NO_INPUT, "keys": ["back"]}

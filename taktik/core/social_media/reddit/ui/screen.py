@@ -1,6 +1,6 @@
 """What a Reddit hierarchy shows: which screen, its controls, and the items of its Home feed."""
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from lxml import etree
 
@@ -88,13 +88,11 @@ def read_screen(xml, size):
     screen = Screen(kind, tuple(size), controls(root, ids))
     if kind == "profile":
         name = account_name(ids["profile_username_text"].get("text", ""))
-        return Screen(kind, screen.size, screen.controls, account=name or None)
+        return replace(screen, account=name or None)
     if kind != "feed":
         return screen
-    return Screen(
-        kind,
-        screen.size,
-        screen.controls,
+    return replace(
+        screen,
         items=feed_items(ids["feed_lazy_column"]),
         viewport=viewport(ids, size),
         interactive=tuple(

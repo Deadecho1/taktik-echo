@@ -7,12 +7,7 @@ from unit.social_media.reddit.home import started
 
 from taktik.core.shared.browsing import ACTIONS, ActionResult
 from taktik.core.shared.phone_interaction import Status
-
-
-def error_type():
-    from taktik.core.social_media.reddit.services.browsing.version import RedditError
-
-    return RedditError
+from taktik.core.social_media.reddit.services.browsing.version import RedditError
 
 
 @pytest.mark.parametrize("action", ["skip", "watch"])
@@ -34,7 +29,7 @@ def test_any_other_action_is_unsupported_before_the_screen_is_read(action):
     observation = reddit.observe()
     replay.screen = "video-player"
 
-    with pytest.raises(error_type()) as refused:
+    with pytest.raises(RedditError) as refused:
         reddit.act(action, observation)
 
     assert refused.value.result.status == Status.UNSUPPORTED
@@ -50,7 +45,7 @@ def test_a_decision_about_another_post_is_discarded_and_browsing_stays_valid(
     replay, reddit = started()
     observation = replace(reddit.observe(), **difference)
 
-    with pytest.raises(error_type(), match="does not refer to the current post"):
+    with pytest.raises(RedditError, match="does not refer to the current post"):
         reddit.act("skip", observation)
 
     assert reddit.browsing_valid
@@ -71,7 +66,7 @@ def test_after_an_advance_the_earlier_decision_is_discarded():
     observation = reddit.observe()
     reddit.advance()
 
-    with pytest.raises(error_type(), match="does not refer to the current post"):
+    with pytest.raises(RedditError, match="does not refer to the current post"):
         reddit.act("watch", observation)
 
     assert reddit.browsing_valid

@@ -9,17 +9,13 @@ import pytest
 from unit.social_media.reddit.home import SIZES, started
 from unit.social_media.reddit.replay import xml
 
+from taktik.core.social_media.reddit.services.browsing.version import RedditError
+
 MAX_SCROLLS = 8
 
 
 def skipped(*items):
     return [{"basis": "skipped", "item": item} for item in items]
-
-
-def error_type():
-    from taktik.core.social_media.reddit.services.browsing.version import RedditError
-
-    return RedditError
 
 
 def advanced(reddit, times=1):
@@ -114,7 +110,7 @@ def test_a_feed_that_does_not_move_stops_advance_within_its_scroll_budget():
     reddit.observe()
     before = len(replay.gestures)
 
-    with pytest.raises(error_type()):
+    with pytest.raises(RedditError):
         reddit.advance()
 
     assert 1 <= len(replay.gestures) - before <= MAX_SCROLLS
@@ -137,7 +133,7 @@ def test_a_screen_that_one_back_does_not_return_to_the_feed_stops_advance():
     replay.after_swipe["home-tabs"] = "video-player"
     replay.returns["video-player"] = "inbox"
 
-    with pytest.raises(error_type()):
+    with pytest.raises(RedditError):
         reddit.advance()
 
     assert replay.keys == ["back"]
@@ -149,7 +145,7 @@ def test_reddit_not_in_front_stops_advance_before_any_gesture():
     replay, reddit = started()
     replay.running = False
 
-    with pytest.raises(error_type(), match="not in front"):
+    with pytest.raises(RedditError, match="not in front"):
         reddit.advance()
 
     assert not replay.gestures
@@ -159,12 +155,12 @@ def test_reddit_not_in_front_stops_advance_before_any_gesture():
 def test_advance_and_observe_are_refused_until_recovery():
     replay, reddit = started()
     replay.running = False
-    with pytest.raises(error_type()):
+    with pytest.raises(RedditError):
         reddit.advance()
     replay.running = True
 
     for operation in (reddit.advance, reddit.observe):
-        with pytest.raises(error_type(), match="Recover Reddit"):
+        with pytest.raises(RedditError, match="Recover Reddit"):
             operation()
 
     assert not replay.gestures

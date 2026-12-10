@@ -14,6 +14,7 @@ from unit.social_media.reddit.home import SIZES, started
 from unit.social_media.reddit.replay import xml
 
 from taktik.core.shared.ui.post_time import UTC, post_time_utc
+from taktik.core.social_media.reddit.services.browsing.version import RedditError
 
 
 class Observed(NamedTuple):
@@ -155,7 +156,7 @@ def test_reddit_not_in_front_stops_the_observation_without_reading_the_feed():
     replay, reddit = started()
     replay.running = False
 
-    with pytest.raises(error_type(), match="not in front"):
+    with pytest.raises(RedditError, match="not in front"):
         reddit.observe()
 
     assert not reddit.browsing_valid
@@ -165,7 +166,7 @@ def test_a_screen_without_a_selectable_post_stops_the_observation():
     replay, reddit = started()
     replay.screen = "video-player"
 
-    with pytest.raises(error_type()):
+    with pytest.raises(RedditError):
         reddit.observe()
 
     assert not reddit.browsing_valid
@@ -175,13 +176,7 @@ def test_a_frame_of_another_post_ends_gathering_and_browsing_stays_valid():
     _, reddit = started()
     other = replace(reddit.observe(), source_key="another post")
 
-    with pytest.raises(error_type(), match="changed while gathering"):
+    with pytest.raises(RedditError, match="changed while gathering"):
         reddit.observe(previous=other)
 
     assert reddit.browsing_valid
-
-
-def error_type():
-    from taktik.core.social_media.reddit.services.browsing.version import RedditError
-
-    return RedditError

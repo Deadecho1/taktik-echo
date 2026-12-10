@@ -4,11 +4,10 @@ The build, the launcher activity and the screen size come from the fixture manif
 replay answers what the capture phone answered. A test changes `version_name`, `version_code` or
 `installed` to play another build, sets `screen` to play another capture, and lists in
 `after_swipe` the capture an upward swipe leads to, in `after_reveal` the capture a downward swipe
-leads to, in `transitions` the capture a tap on a labelled
-control leads to, and in `returns` the capture the Back key leads to. A tap or a Back the test did
-not list fails the test, so no input goes unnoticed. `variants` holds synthetic hierarchies a test
-plays in place of a named capture. With `size`, every capture is replayed
-rescaled to that screen, geometry only.
+leads to, in `transitions` the capture a tap on a labelled control leads to, and in `returns` the
+capture the Back key leads to. A tap or a Back the test did not list fails the test, so no input
+goes unnoticed. `variants` holds synthetic hierarchies a test plays in place of a named capture.
+With `size`, every capture is replayed rescaled to that screen, geometry only.
 
 Reddit starts in front. A stop or the Home key puts the launcher in front, and a launch brings
 Reddit back on `screen`, after `loading_seconds` of the replay clock on the loading capture.

@@ -24,6 +24,8 @@ from itertools import pairwise
 
 from unit.social_media.reddit.replay import CAPTURED_SIZE, Replay
 
+from taktik.core.social_media.reddit.services.browsing import RedditBrowser
+
 ACCOUNT = "fixture_account"
 SIZES = [CAPTURED_SIZE, (540, 1170), (1440, 3120)]
 FEED_ORDER = [
@@ -66,8 +68,6 @@ def home_replay(screen="home-tabs", *, size=CAPTURED_SIZE):
 
 
 def browser(replay, workflows=("home",)):
-    from taktik.core.social_media.reddit.services.browsing import RedditBrowser
-
     return RedditBrowser(replay.phone, set(workflows))
 
 
