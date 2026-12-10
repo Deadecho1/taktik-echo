@@ -120,7 +120,9 @@ def _pinned_pyright_or_skip():
 def test_the_engine_has_no_file_above_its_type_error_baseline(proof_flow, capsys):
     _pinned_pyright_or_skip()
     flow = proof_flow("type-audit-green-on-the-engine", actor="Type audit")
-    flow.spy(audit, f"pyright {audit.PYRIGHT_VERSION}", "_run")
+    flow.spy(
+        audit, f"pyright {audit.PYRIGHT_VERSION}", "pyright_version", "run_pyright"
+    )
     flow.spy(audit, "Ratchet", "enforce")
 
     verdict = audit.main([])
