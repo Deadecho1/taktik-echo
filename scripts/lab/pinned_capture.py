@@ -143,10 +143,7 @@ def capture_session(
     connect=Phone.connect,
     outcome=None,
 ):
-    """Keep locks until checked cleanup, including on cancellation and refusal.
-
-    Pass a `SessionOutcome` to read the revision and the cleanup once the session is over.
-    """
+    """Keep locks until checked cleanup, including on cancellation and refusal."""
     outcome = SessionOutcome() if outcome is None else outcome
     if not math.isfinite(seconds) or seconds <= 0 or not account_locks:
         raise ValueError(
