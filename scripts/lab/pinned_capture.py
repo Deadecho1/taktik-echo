@@ -22,7 +22,11 @@ from taktik.core.shared.phone_interaction.pinned_build import PinnedBuildGuard
 ROOT = Path(__file__).resolve().parents[2]
 #: The whole shared tree rather than a list of the modules in use, which falls behind as soon as a
 #: platform starts to use another shared helper.
-SHARED_SOURCES = ("taktik/core/shared", "scripts/lab/pinned_capture.py")
+SHARED_SOURCES = (
+    "taktik/core/shared",
+    "scripts/lab/pinned_capture.py",
+    "scripts/lab/controller_reservations.py",
+)
 
 
 @dataclass(frozen=True)
