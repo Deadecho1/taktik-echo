@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from taktik.core.shared.device import permissions
+from taktik.core.shared.device.facade import BaseDeviceFacade
 from taktik.core.shared.device.permissions import (
     PermissionHandler,
     close_play_update_prompt,
@@ -20,6 +21,7 @@ from taktik.core.shared.device.ui_dump import iter_widgets, parse_bounds, parse_
 from taktik.core.shared.ui.selectors.system.permission_prompt import (
     PLAY_UPDATE_PROMPT_SELECTORS,
 )
+from taktik.core.social_media.instagram.ui.detectors import problematic_page
 from taktik.core.social_media.instagram.ui.detectors.problematic_page import (
     ProblematicPageDetector,
 )
@@ -93,10 +95,24 @@ def test_the_sheet_is_recognised_by_its_button_row_and_nothing_else_on_an_app():
     )
 
 
-def test_instagram_closes_the_sheet_as_a_problematic_page_by_its_x():
-    phone = SheetOverAppPhone(CAPTURED_SHEET, app=INSTAGRAM_UNDER_SHEET)
+def test_instagram_closes_the_sheet_as_a_problematic_page_by_its_x(proof_flow):
+    flow = proof_flow("instagram-closes-play-update-sheet", actor="Instagram workflow")
+    phone = flow.spy(
+        SheetOverAppPhone(CAPTURED_SHEET, app=INSTAGRAM_UNDER_SHEET),
+        "Android device (fake)",
+        "dump_hierarchy",
+        "click",
+    )
+    detector = flow.spy(
+        ProblematicPageDetector(phone),
+        "Problematic page detector",
+        "detect_and_handle_problematic_pages",
+    )
+    # The detector's closer calls the step by the name its module imported.
+    flow.spy(problematic_page, "Play update step", "close_play_update_prompt")
+    flow.spy(BaseDeviceFacade, "Device facade", "wait_for_snapshot", "human_tap")
 
-    outcome = ProblematicPageDetector(phone).detect_and_handle_problematic_pages()
+    outcome = flow.record_outcome(detector.detect_and_handle_problematic_pages())
 
     assert outcome["page_type"] == "google_play_update_sheet"
     assert outcome["closed"] is True
@@ -155,9 +171,25 @@ def test_the_shared_step_touches_nothing_without_the_sheet():
     assert phone.tapped == []
 
 
-def test_the_permission_handler_closes_the_sheet_before_its_rounds():
-    phone = SheetOverAppPhone(CAPTURED_SHEET)
+def test_the_permission_handler_closes_the_sheet_before_its_rounds(proof_flow):
+    flow = proof_flow(
+        "permission-handler-closes-play-update-sheet", actor="Publish workflow"
+    )
+    phone = flow.spy(
+        SheetOverAppPhone(CAPTURED_SHEET),
+        "Android device (fake)",
+        "dump_hierarchy",
+        "click",
+    )
+    handler = flow.spy(PermissionHandler(phone), "PermissionHandler", "deny")
+    flow.spy(permissions, "Play update step", "close_play_update_prompt")
+    flow.spy(BaseDeviceFacade, "Device facade", "wait_for_snapshot", "human_tap")
 
-    assert PermissionHandler(phone).deny(rounds=1, per_round_wait=0.0) == 0
-    assert phone.tapped == [CLOSE_BOUNDS]
-    assert phone.sheet is None
+    denied = handler.deny(rounds=1, per_round_wait=0.0)
+
+    screen = {"tapped": phone.tapped, "sheet_on_screen": phone.sheet is not None}
+    assert flow.record_outcome(screen) == {
+        "tapped": [CLOSE_BOUNDS],
+        "sheet_on_screen": False,
+    }
+    assert denied == 0
