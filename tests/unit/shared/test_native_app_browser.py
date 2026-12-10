@@ -21,6 +21,7 @@ from taktik.core.shared.native_app_browser import (
     NativeAppBrowser,
 )
 from taktik.core.shared.phone_interaction import InteractionError
+from taktik.core.shared.ui.geometry import bounds
 
 PACKAGE = "com.zhiliaoapp.musically"
 SIZE = (1080, 2400)
@@ -149,14 +150,33 @@ def test_the_current_account_is_read_from_the_profile_tab(device, app):
 
 
 def test_a_tap_lands_on_the_node(device, app):
-    app.tap(app_node(app.snapshot()))
-    assert [step[0] for step in device.inputs] == ["tap"]
+    avatar = next(
+        node
+        for node in app.snapshot().iter()
+        if node.get("resource-id") == f"{PACKAGE}:id/yx4"
+    )
+    left, top, right, bottom = bounds(avatar)
+    app.tap(avatar)
+    [(kind, x, y)] = device.inputs
+    assert kind == "tap"
+    assert left <= x < right and top <= y < bottom
 
 
-def test_frames_are_jpeg_crops_no_larger_than_the_frame_box(app):
-    frames = app.capture_frames((0, 0, 1080, 2400), 3, 0.5)
-    assert len(frames) == 3
-    for frame in frames:
-        image = Image.open(io.BytesIO(frame))
-        assert image.format == "JPEG"
-        assert image.width <= FRAME_BOX[0] and image.height <= FRAME_BOX[1]
+def frame_images(frames):
+    return [Image.open(io.BytesIO(frame)) for frame in frames]
+
+
+def test_frames_are_jpeg_crops_of_the_requested_region(app):
+    images = frame_images(app.capture_frames((100, 200, 640, 800), 2, 0.5))
+    assert [image.format for image in images] == ["JPEG", "JPEG"]
+    assert [image.size for image in images] == [(540, 600), (540, 600)]
+
+
+def test_frames_are_shrunk_into_the_frame_box(app):
+    [image] = frame_images(app.capture_frames((0, 0, *SIZE), 1, 0.5))
+    assert image.width <= FRAME_BOX[0] and image.height <= FRAME_BOX[1]
+
+
+def test_frames_are_taken_the_interval_apart(device, app):
+    app.capture_frames((0, 0, *SIZE), 3, 0.5)
+    assert device.now == pytest.approx(1.0)
