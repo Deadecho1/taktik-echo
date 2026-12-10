@@ -15,7 +15,7 @@ from contextlib import ExitStack, contextmanager
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from taktik.core.shared.phone_interaction import Phone, Status
+from taktik.core.shared.phone_interaction import Phone, Result, Status
 from taktik.core.shared.phone_interaction.locks import device_lock, exclusive
 from taktik.core.shared.phone_interaction.pinned_build import PinnedBuildGuard
 
@@ -33,6 +33,21 @@ SHARED_SOURCES = (
 class PinnedApp:
     guard: type[PinnedBuildGuard]
     sources: tuple[str, ...]
+
+
+@dataclass
+class SessionOutcome:
+    """What a capture session hands back to its caller, also when it refused the build.
+
+    Both stay None when the session ended before it connected.
+    """
+
+    revision: str | None = None
+    cleanup: Result | None = None
+
+
+def cleanup_record(cleanup):
+    return {"status": str(cleanup.status), "detail": cleanup.detail}
 
 
 class Capture:
@@ -105,7 +120,7 @@ class Capture:
             }
         )
         self.save()
-        return xml
+        return stem
 
 
 def source_hashes(sources):
@@ -130,8 +145,10 @@ def capture_session(
     seconds,
     cancelled=lambda: False,
     connect=Phone.connect,
+    outcome=None,
 ):
     """Keep locks until checked cleanup, including on cancellation and refusal."""
+    outcome = SessionOutcome() if outcome is None else outcome
     if not math.isfinite(seconds) or seconds <= 0 or not account_locks:
         raise ValueError(
             "A capture requires a deadline and existing account coordination."
@@ -148,6 +165,7 @@ def capture_session(
         failure = None
         try:
             capture = Capture(phone, output, app)
+            outcome.revision = capture.record["revision"]
             phone.configure(
                 deadline=time.monotonic() + seconds,
                 cancelled=cancelled,
@@ -162,11 +180,9 @@ def capture_session(
             raise
         finally:
             cleanup = phone.close()
+            outcome.cleanup = cleanup
             if capture:
-                capture.record["cleanup"] = {
-                    "status": str(cleanup.status),
-                    "detail": cleanup.detail,
-                }
+                capture.record["cleanup"] = cleanup_record(cleanup)
                 capture.save()
             if cleanup.status != Status.SUCCESS:
                 if failure is None:

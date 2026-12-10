@@ -174,6 +174,8 @@ def test_a_wrong_build_refuses_the_session_and_the_log_names_it(tmp_path):
     assert record["status"] == "failed" and record["steps"] == []
     assert "requires 2026.48.2" in record["failure"]
     assert record["cleanup"] and record["locks_released"]
+    assert record["cleanup_result"] == {"status": "success", "detail": ""}
+    assert len(record["revision"]) == 40
     assert not (replay.stops or replay.launches)
 
 
