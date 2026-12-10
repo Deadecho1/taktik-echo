@@ -236,6 +236,7 @@ Rule kept from Facebook: `ui/` has no device access and never imports from `serv
 - `taktik/core/shared/behavior/gesture_primitives.py` and `tap.py`.
 - `taktik/core/shared/vision/ocr.py` only if a control has no native node.
 - `Phone.read("screen_reader_hierarchy")` for text the plain hierarchy omits.
+- `read_in_front(phone, PACKAGE)` for a hierarchy and size read that proves Reddit stayed in front, as Facebook and X read every screen.
 
 ### Shared files to edit
 

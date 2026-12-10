@@ -102,7 +102,11 @@ ENGLISH_LABELS = [
 
 def viewing_screen(xml):
     phone = CapturedScreenPhone(
-        {"screen": xml}, "screen", size=(WIDTH, HEIGHT), package=PACKAGE
+        {"screen": xml},
+        "screen",
+        size=(WIDTH, HEIGHT),
+        package=PACKAGE,
+        selector_platforms=("tiktok",),
     )
     return TikTok(phone.phone, {"for_you"}).viewing_screen()[0]
 
