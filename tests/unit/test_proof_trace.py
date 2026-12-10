@@ -315,13 +315,17 @@ def test_forgets_the_outcome(proof_flow):
     flow.spy(Phone(), "Phone (fake)", "read").read()
 
 
+def test_reuses_a_flow_name(proof_flow):
+    proof_flow("reads", actor="Operator")
+
+
 def test_not_a_proof():
     pass
 """
 
 
 # The test that forgets its outcome passes, then errors at teardown.
-RUN_SUMMARY = "1 failed, 2 passed, 1 deselected, 1 error"
+RUN_SUMMARY = "2 failed, 2 passed, 1 deselected, 1 error"
 PROOF_TESTS_ONLY = ["-p", "unit.proof_trace", "-p", "no:cacheprovider", "-m", "proof"]
 
 
@@ -351,6 +355,7 @@ def test_the_proof_marker_selects_the_proof_tests_and_each_flow_writes_its_trace
 
     assert RUN_SUMMARY in run.stdout, run.stdout
     assert "recorded no outcome" in run.stdout
+    assert "already records the flow 'reads'" in run.stdout
     written = {
         path.stem: json.loads(path.read_text()) for path in traces.glob("*.json")
     }

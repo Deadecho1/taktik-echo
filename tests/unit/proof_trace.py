@@ -284,12 +284,22 @@ def _proof_tree() -> TreeState | None:
     return read_tree_state(CORE) if os.environ.get(TRACE_ENV) else None
 
 
+@pytest.fixture(scope="session")
+def _proof_flow_names() -> set[str]:
+    return set()
+
+
 @pytest.fixture
-def proof_flow(request, _proof_tree):
+def proof_flow(request, _proof_tree, _proof_flow_names):
     """`proof_flow(name, actor=...)` starts a flow whose first calls come from `actor`."""
     flows: list[ProofFlow] = []
 
     def start(name: str, *, actor: str) -> ProofFlow:
+        if name in _proof_flow_names:
+            raise ValueError(
+                f"Another proof test already records the flow {name!r}, and its trace file is named after it."
+            )
+        _proof_flow_names.add(name)
         flows.append(ProofFlow(name, actor))
         return flows[-1]
 
