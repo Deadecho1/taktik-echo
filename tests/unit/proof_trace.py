@@ -112,11 +112,51 @@ class ProofFlow:
         }
 
     def json_value(self, value):
-        """`value` as JSON a reviewer can read, a spied object as its component's name."""
+        """`value` as JSON a reviewer can read, a spied object or an instance of a spied class as its component's name."""
+        return self._json_value(value, holders=())
+
+    def _json_value(self, value, holders: tuple[int, ...]):
+        component = self._component_of(value)
+        if component is not None:
+            return f"<{component}>"
+        if id(value) in holders:
+            return f"<cycle: {type(value).__name__}>"
+        inner = functools.partial(self._json_value, holders=(*holders, id(value)))
+        if isinstance(value, enum.Enum):
+            return inner(value.value)
+        if value is None or isinstance(value, (bool, int, float)):
+            return value
+        if isinstance(value, str):
+            return clipped(value)
+        if isinstance(value, PurePath):
+            return str(value)
+        if isinstance(value, (bytes, bytearray)):
+            return f"<{len(value)} bytes>"
+        if dataclasses.is_dataclass(value) and not isinstance(value, type):
+            return {
+                field.name: inner(getattr(value, field.name))
+                for field in dataclasses.fields(value)
+            }
+        if isinstance(value, SimpleNamespace):
+            value = vars(value)
+        if isinstance(value, Mapping):
+            return {str(key): inner(item) for key, item in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [inner(item) for item in value]
+        if isinstance(value, (set, frozenset)):
+            return sorted((inner(item) for item in value), key=repr)
+        if callable(value) and hasattr(value, "__qualname__"):
+            return value.__qualname__
+        return clipped(repr(value))
+
+    def _component_of(self, value) -> str | None:
         spied = self._spied.get(id(value))
         if spied is not None and spied[0] is value:
-            return f"<{spied[1]}>"
-        return json_value(value, self.json_value)
+            return spied[1]
+        for target, component in self._spied.values():
+            if isinstance(target, type) and isinstance(value, target):
+                return component
+        return None
 
     def _spied_attribute(self, target, component: str, method: str):
         original = inspect.getattr_static(target, method)
@@ -196,37 +236,6 @@ class ProofFlow:
                 **kwargs,
             }
         return {name: self.json_value(value) for name, value in sent.items()}
-
-
-def json_value(value, inner: Callable | None = None):
-    """`value` as JSON, with `inner` converting what it holds (this function itself by default)."""
-    inner = inner or json_value
-    if isinstance(value, enum.Enum):
-        return inner(value.value)
-    if value is None or isinstance(value, (bool, int, float)):
-        return value
-    if isinstance(value, str):
-        return clipped(value)
-    if isinstance(value, PurePath):
-        return str(value)
-    if isinstance(value, (bytes, bytearray)):
-        return f"<{len(value)} bytes>"
-    if dataclasses.is_dataclass(value) and not isinstance(value, type):
-        return {
-            field.name: inner(getattr(value, field.name))
-            for field in dataclasses.fields(value)
-        }
-    if isinstance(value, SimpleNamespace):
-        value = vars(value)
-    if isinstance(value, Mapping):
-        return {str(key): inner(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [inner(item) for item in value]
-    if isinstance(value, (set, frozenset)):
-        return sorted((inner(item) for item in value), key=repr)
-    if callable(value) and hasattr(value, "__qualname__"):
-        return value.__qualname__
-    return clipped(repr(value))
 
 
 def clipped(text: str) -> str:

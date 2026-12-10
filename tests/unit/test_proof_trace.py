@@ -5,7 +5,7 @@ import json
 import os
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
@@ -175,6 +175,32 @@ def test_a_spied_object_sent_or_returned_is_named_by_its_component():
 
     assert flow.steps[0]["arguments"] == {"device": "<Store>"}
     assert flow.steps[0]["returned"] == "<Store>"
+
+
+def test_an_instance_of_a_spied_class_is_named_by_its_component():
+    flow = ProofFlow("named", actor="Operator")
+    flow.spy(Store, "Store", "load")
+    controller = flow.spy(Controller(Store()), "Controller", "resume")
+
+    assert flow.json_value(controller) == "<Controller>"
+    assert flow.json_value(controller.store) == "<Store>"
+
+
+@dataclass
+class Node:
+    name: str
+    children: list = field(default_factory=list)
+
+
+def test_a_value_that_holds_itself_is_written_without_endless_recursion():
+    root = Node("root")
+    root.children.append(Node("leaf", children=[root]))
+    shared = Node("shared")
+
+    value = ProofFlow("cycle", actor="Operator").json_value([root, shared, shared])
+
+    assert value[0]["children"][0]["children"] == ["<cycle: Node>"]
+    assert value[1] == value[2] == {"name": "shared", "children": []}
 
 
 class Status(str, enum.Enum):
