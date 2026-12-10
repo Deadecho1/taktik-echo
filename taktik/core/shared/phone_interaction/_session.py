@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from taktik.core.shared.behavior.session_state import BehaviorSessionState
+from taktik.core.shared.device.app_inspection import ForegroundApp
 from taktik.core.shared.telemetry.sink import emit_step
 
 
@@ -185,11 +186,12 @@ class Phone:
         return result
 
     def read(self, what):
-        """Read screenshot, hierarchy, screen_reader_hierarchy, size, clipboard or app.
-
-        The app read returns a ForegroundApp.
-        """
+        """Read screenshot, hierarchy, screen_reader_hierarchy, size or clipboard."""
         return self._run("read_" + what, lambda: self._backend.read(what)).require()
+
+    def foreground_app(self) -> ForegroundApp:
+        """The app that owns the focused activity."""
+        return self._run("read_app", self._backend.foreground_app).require()
 
     def command(self, name, value=None):
         """Android back/home/enter, launch, stop, or a package-scoped VIEW intent.
