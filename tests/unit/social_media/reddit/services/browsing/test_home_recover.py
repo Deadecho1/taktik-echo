@@ -2,7 +2,14 @@
 verifying the account again on the own profile on the way."""
 
 import pytest
-from unit.social_media.reddit.home import SIZES, browser, home_replay, inputs, started
+from unit.social_media.reddit.home import (
+    SIZES,
+    browser,
+    home_replay,
+    inputs,
+    skipped,
+    started,
+)
 from unit.social_media.reddit.replay import CAPTURED_SIZE, MANIFEST, xml
 
 from taktik.core.social_media.reddit.services.browsing.version import RedditError
@@ -20,6 +27,16 @@ def failed(screen, *, home="home-tabs", size=CAPTURED_SIZE):
     replay.transitions["profile", "Home"] = home
     replay.taps.clear()
     return replay, reddit
+
+
+def unrecognized(screen, *communities):
+    """A synthetic variant of `screen` whose posts of `communities` no reader recognizes."""
+    hierarchy = xml(screen)
+    for community in communities:
+        hierarchy = hierarchy.replace(
+            f"From {community}, Posted", "Fixture module, Posted"
+        )
+    return hierarchy
 
 
 @pytest.mark.parametrize("size", SIZES)
@@ -55,6 +72,41 @@ def test_recover_launches_a_reddit_that_is_not_in_front(size):
 
     assert replay.launches == [(MANIFEST["package"], MANIFEST["activity"])]
     assert reddit.observe().community == "fixture_sub_01"
+
+
+@pytest.mark.parametrize("size", SIZES)
+def test_recover_onto_a_feed_without_a_selectable_post_selects_the_first_one_scrolled_in(
+    size,
+):
+    """Synthetic variant: the two posts that start in `feed-truncated-body` are not recognized, so
+    recover scrolls to `feed-before-communities`, where the next post starts above the module."""
+    replay, reddit = failed("home-tabs", home="feed-truncated-body", size=size)
+    replay.variants["feed-truncated-body"] = unrecognized(
+        "feed-truncated-body", "fixture_sub_08", "fixture_sub_09"
+    )
+    replay.after_swipe["feed-truncated-body"] = "feed-before-communities"
+
+    reddit.recover()
+    observation = reddit.observe()
+
+    assert observation.community == "fixture_sub_09"
+    assert observation.post_context["navigation_gaps"] == skipped("unknown")
+
+
+@pytest.mark.parametrize("size", SIZES)
+def test_recover_records_each_item_it_scrolls_past_to_reach_a_post(size):
+    """Synthetic variant: the post below the promoted post of `feed-after-promoted` is not
+    recognized, so recover scrolls past both to `feed-body`."""
+    replay, reddit = failed("home-tabs", home="feed-after-promoted", size=size)
+    replay.variants["feed-after-promoted"] = unrecognized(
+        "feed-after-promoted", "fixture_sub_04"
+    )
+
+    reddit.recover()
+    observation = reddit.observe()
+
+    assert observation.community == "fixture_sub_04"
+    assert observation.post_context["navigation_gaps"] == skipped("promoted", "unknown")
 
 
 def test_recover_reads_the_account_again_on_the_own_profile():

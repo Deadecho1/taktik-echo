@@ -48,21 +48,29 @@ class Screen:
         ]
 
     def after(self, key):
-        """The items below the post of `key`, or every item when the feed no longer holds it."""
+        """The items below the post of `key`, or every item when the feed does not hold it.
+
+        Only posts have a key, so `None` names no item and gives every item.
+        """
         keys = [item.key for item in self.items]
-        return self.items[keys.index(key) + 1 :] if key in keys else self.items
+        if key is None or key not in keys:
+            return self.items
+        return self.items[keys.index(key) + 1 :]
 
     def next_post(self, key):
         """The first post below the post of `key` whose header the viewport shows."""
         return next(iter(self.posts_within(self.after(key))), None)
 
     def passed(self, key):
-        """The kinds of the items between the post of `key` and the next post."""
+        """The kinds of the items between the post of `key` and the next post that does not start
+        above the viewport."""
+        top, bottom = self.viewport[1], self.viewport[3]
         kinds = []
         for item in self.after(key):
-            if item.kind == "post":
+            if item.kind != "post":
+                kinds.append(item.kind)
+            elif not item.starts_above(top, bottom):
                 break
-            kinds.append(item.kind)
         return kinds
 
     def layout(self):

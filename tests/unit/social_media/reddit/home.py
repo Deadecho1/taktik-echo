@@ -79,6 +79,11 @@ def started(screen="home-tabs", *, size=CAPTURED_SIZE):
     return replay, reddit
 
 
+def skipped(*kinds):
+    """The `navigation_gaps` of an observation reached by passing items of `kinds`."""
+    return [{"basis": "skipped", "item": kind} for kind in kinds]
+
+
 def inputs(replay):
     return {
         "taps": list(replay.taps),

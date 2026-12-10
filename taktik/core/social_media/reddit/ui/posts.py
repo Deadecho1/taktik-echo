@@ -80,6 +80,10 @@ class FeedItem:
             return False
         return top <= self.description_top < self.header_top < bottom
 
+    def starts_above(self, top, bottom):
+        """Whether the post starts above `top` with its header hidden: the feed is past its start."""
+        return self.bounds[1] < top and not self.starts_within(top, bottom)
+
 
 def read_item(node):
     """The feed item a child of the feed column holds, or None for a spacer without content."""

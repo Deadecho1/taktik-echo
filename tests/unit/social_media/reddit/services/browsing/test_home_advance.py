@@ -7,7 +7,7 @@ recognize are passed by scrolling, never tapped, and each kind passed is recorde
 
 import pytest
 from lxml import etree
-from unit.social_media.reddit.home import SIZES, started
+from unit.social_media.reddit.home import SIZES, skipped, started
 from unit.social_media.reddit.replay import MANIFEST, xml
 
 from taktik.core.social_media.reddit.services.browsing.version import RedditError
@@ -24,10 +24,6 @@ def with_dialog(screen):
         next(n for n in other.iterchildren() if n.get("package") == MANIFEST["package"])
     )
     return etree.tostring(root, encoding="unicode")
-
-
-def skipped(*items):
-    return [{"basis": "skipped", "item": item} for item in items]
 
 
 def advanced(reddit, times=1):
