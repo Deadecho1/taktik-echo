@@ -75,7 +75,7 @@ def test_the_permission_handler_sees_the_prompt_before_refusing_it(owner, deny):
 
 
 @PROMPT_IDS
-def test_instagram_recognises_the_location_prompt_by_its_refusal(owner, deny):
+def test_instagram_login_recognises_any_permission_prompt_by_its_refusal(owner, deny):
     photo = ScreenSnapshot(unlabelled_prompt(owner, deny))
 
     assert photo.exists(AUTH_SELECTORS.location_permission_dialog)

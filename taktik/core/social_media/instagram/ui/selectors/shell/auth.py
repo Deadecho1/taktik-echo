@@ -185,7 +185,7 @@ class AuthSelectors:
         '//android.widget.Button[@content-desc="Continue"]'
     ])
     
-    # === Permission système localisation (Android system dialog) ===
+    # === Android permission prompt (location, camera, notifications, ...) ===
     _location_permission_dialog_base: List[str] = field(default_factory=lambda: [
         '//*[contains(@text, "Permettre à Instagram d\'accéder à la position")]',
         '//android.widget.Button[@resource-id="com.android.packageinstaller:id/permission_allow_button"]',
