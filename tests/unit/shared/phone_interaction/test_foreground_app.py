@@ -17,12 +17,27 @@ from taktik.core.shared.phone_interaction import (
     InteractionError,
     Phone,
     Status,
+    _device,
 )
 from taktik.core.shared.phone_interaction._device import TaktikDevice
 
 FACEBOOK = ForegroundApp(**FACEBOOK_LOGIN)
 # The launcher as the library names it, in Android's short activity form.
 LAUNCHER = ForegroundApp("example.home", "example.home.HomeActivity")
+
+
+def test_platform_code_reads_the_focused_app_through_the_phone(proof_flow):
+    flow = proof_flow("foreground-app-from-focused-activity", actor="Platform code")
+    raw = flow.spy(
+        WindowDisplaysPhone(ANDROID_13), "Android device (fake)", "shell", "app_current"
+    )
+    device = flow.spy(TaktikDevice(raw, "fixture"), "TaktikDevice", "foreground_app")
+    phone = flow.spy(Phone(device), "Phone", "foreground_app")
+    # TaktikDevice calls `current_app` by the name it imported, so the spy goes there.
+    flow.spy(_device, "App inspection", "current_app")
+
+    assert flow.record_outcome(phone.foreground_app()) == FACEBOOK
+    assert raw.app_current_calls == 0
 
 
 def test_the_focused_app_wins_over_an_app_that_is_only_last_in_task_order():
