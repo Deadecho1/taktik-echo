@@ -100,11 +100,10 @@ def test_like_taps_the_observed_post_once_and_is_confirmed(feed, browser):
 def test_like_finds_the_like_control_by_the_post_catalogue(feed, browser, proof_flow):
     feed.after_tap["post"] = "liked"
     observation = browser.observe(0, 1.0)
-    flow = proof_flow("instagram-like-by-catalogue-control", actor="Operator")
+    flow = proof_flow("instagram-like-by-catalogue-control", actor="Platform workflow")
     flow.spy(browser, "Instagram browser", "act")
     # The browser queries the screen by the name its module imported.
     flow.spy(browser_module, "Screen query", "nodes")
-    flow.spy(feed.phone, "Phone", "read", "tap")
     flow.spy(feed, "Android device (fake)", "dump_hierarchy", "click")
 
     browser.act("like", observation)

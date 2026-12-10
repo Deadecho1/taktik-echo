@@ -96,7 +96,7 @@ def test_the_sheet_is_recognised_by_its_button_row_and_nothing_else_on_an_app():
 
 
 def test_instagram_closes_the_sheet_as_a_problematic_page_by_its_x(proof_flow):
-    flow = proof_flow("instagram-closes-play-update-sheet", actor="Instagram workflow")
+    flow = proof_flow("instagram-closes-play-update-sheet", actor="Platform workflow")
     phone = flow.spy(
         SheetOverAppPhone(CAPTURED_SHEET, app=INSTAGRAM_UNDER_SHEET),
         "Android device (fake)",
@@ -173,7 +173,7 @@ def test_the_shared_step_touches_nothing_without_the_sheet():
 
 def test_the_permission_handler_closes_the_sheet_before_its_rounds(proof_flow):
     flow = proof_flow(
-        "permission-handler-closes-play-update-sheet", actor="Publish workflow"
+        "permission-handler-closes-play-update-sheet", actor="Platform workflow"
     )
     phone = flow.spy(
         SheetOverAppPhone(CAPTURED_SHEET),
