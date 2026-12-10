@@ -1,10 +1,6 @@
 """Passive recognition of the captured blank Facebook startup shell."""
 
-from taktik.core.shared.ui.geometry import (
-    bounds,
-    intersection,
-    text_of,
-)
+from taktik.core.shared.ui.geometry import bounds, intersection, text_of
 from taktik.core.social_media.facebook.ui.constants import PACKAGE
 from taktik.core.social_media.facebook.ui.nodes import parse, status_bar_bounds
 

@@ -58,8 +58,8 @@ CONFIG_NAME = "pyrightconfig.json"
 BASELINE = ROOT / "scripts" / "audits" / "audit_type_errors_baseline.json"
 PYRIGHT_VERSION = "1.1.414"
 NOUN = "type error(s)"
-INSTALL = (f"python -m venv .venv with Python 3.12 or later, then .venv/Scripts/python -m pip install pyright=={PYRIGHT_VERSION} "
-           "-r requirements.lock -r requirements-media.txt "
+INSTALL = ("python -m venv .venv with Python 3.12 or later, then .venv/Scripts/python -m pip install "
+           f"pyright=={PYRIGHT_VERSION} -r requirements.lock -r requirements-media.txt "
            "(.venv/bin/python outside Windows), from the root of the engine; or TAKTIK_PYRIGHT=<path to "
            "pyright>. Never in the bot's requirements.")
 

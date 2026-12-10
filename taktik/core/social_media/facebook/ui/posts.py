@@ -288,8 +288,8 @@ def feed_posts(window, viewport, overlays):
             n
             for n in header
             if not text_of(n)
-            and bounds(n)
-            and required_bounds(n)[1] > required_bounds(options)[3]
+            and (part_rect := bounds(n))
+            and part_rect[1] > required_bounds(options)[3]
         ]
         if detail_parts:
             card = header
