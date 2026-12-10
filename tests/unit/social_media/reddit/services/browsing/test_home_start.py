@@ -152,6 +152,19 @@ def test_another_users_profile_gets_one_back_and_the_account_is_read_on_the_own_
 
 
 @pytest.mark.parametrize("size", SIZES)
+def test_start_brings_a_post_cut_at_the_bottom_up_into_view(size):
+    """Home on the profile returns to `feed-app-post`, whose one selectable post shows only its
+    header and title."""
+    replay = home_replay(size=size)
+    replay.transitions["profile", "Home"] = "feed-app-post"
+
+    browser(replay).start(ACCOUNT, "home")
+
+    assert replay.screen == "feed-promoted"
+    assert len(replay.gestures) == 1
+
+
+@pytest.mark.parametrize("size", SIZES)
 def test_hidden_bars_over_a_tall_app_post_get_a_flick_that_fits_beside_it(size):
     """In `feed-app-post` the bars are hidden and the app post leaves only a short strip of the
     feed free to flick in."""

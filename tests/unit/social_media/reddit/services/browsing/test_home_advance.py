@@ -75,6 +75,33 @@ def test_advance_brings_a_post_cut_at_the_bottom_up_into_view(size):
     assert (observation.media_type, observation.caption_type) == ("text", "full")
 
 
+@pytest.mark.parametrize("size", SIZES)
+def test_a_post_one_framing_scroll_leaves_cut_gets_another(size):
+    """Synthetic variant: the first framing scroll shows `feed-app-post` again, as a scroll too
+    short beside the app post would."""
+    replay, reddit = started(size=size)
+    replay.variants["feed-app-post-again"] = xml("feed-app-post")
+    replay.after_swipe["feed-app-post"] = "feed-app-post-again"
+    replay.after_swipe["feed-app-post-again"] = "feed-promoted"
+
+    observation = advanced(reddit)
+
+    assert replay.screen == "feed-promoted"
+    assert len(replay.gestures) == 3
+    assert (observation.media_type, observation.caption_type) == ("text", "full")
+
+
+def test_a_post_that_framing_cannot_bring_up_stops_advance_within_its_scroll_budget():
+    replay, reddit = started()
+    replay.after_swipe["feed-app-post"] = "feed-app-post"
+
+    with pytest.raises(RedditError, match="into view"):
+        reddit.advance()
+
+    assert len(replay.gestures) == 1 + MAX_SCROLLS
+    assert not reddit.browsing_valid
+
+
 def test_advance_to_the_next_post_records_no_gap():
     _, reddit = started()
 
@@ -137,6 +164,19 @@ def test_an_overlay_after_a_scroll_gets_one_back_and_browsing_continues():
 
     assert replay.keys == ["back"]
     assert observation.community == "fixture_sub_19"
+    assert reddit.browsing_valid
+
+
+@pytest.mark.parametrize("size", SIZES)
+def test_an_overlay_after_a_framing_scroll_gets_one_back_and_browsing_continues(size):
+    replay, reddit = started(size=size)
+    replay.after_swipe["feed-app-post"] = "community-menu"
+    replay.returns["community-menu"] = "feed-promoted"
+
+    observation = advanced(reddit)
+
+    assert replay.keys == ["back"]
+    assert observation.community == "fixture_sub_03"
     assert reddit.browsing_valid
 
 

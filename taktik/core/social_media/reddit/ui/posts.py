@@ -39,6 +39,11 @@ class Post:
     repost_count: int
     translation_available: bool
 
+    @property
+    def content_known(self):
+        """Whether enough of the post is drawn to tell its body and its media."""
+        return "unknown" not in (self.caption_type, self.media_type)
+
 
 class Split(NamedTuple):
     title: str
@@ -52,8 +57,7 @@ class FeedItem:
     """One item of the feed: `post`, `promoted`, `app_post`, `communities` or `unknown`.
 
     A post also holds `description_top`, the top of its merged description, and `header_top`, the
-    top of the node drawn after it. `whole` tells that the post's footer is drawn, so nothing of
-    the post is below the screen.
+    top of the node drawn after it.
     """
 
     kind: str
@@ -61,7 +65,6 @@ class FeedItem:
     post: Post | None = None
     description_top: int | None = None
     header_top: int | None = None
-    whole: bool = False
 
     @property
     def key(self):
@@ -127,9 +130,7 @@ def read_post(unit, rect):
     header_top = bounds(following[0])[1] if following else None
     ids = resource_ids(unit)
     post = post_of(match, ids, body_evidence(following, ids))
-    return FeedItem(
-        "post", rect, post, bounds(described)[1], header_top, whole=FOOTER in ids
-    )
+    return FeedItem("post", rect, post, bounds(described)[1], header_top)
 
 
 def body_evidence(following, ids):
