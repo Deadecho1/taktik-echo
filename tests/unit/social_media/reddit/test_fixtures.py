@@ -57,8 +57,22 @@ def test_each_fixture_shows_the_pinned_app_on_the_captured_screen(name):
     assert max(rect[3] for rect in rects) == height
 
 
-def test_the_account_is_a_fixture_value():
-    assert "fixture_account account" in values("home.xml", "content-desc")
+@pytest.mark.parametrize("name", CAPTURES)
+def test_the_account_is_a_fixture_value(name):
+    accounts = [
+        value
+        for value in values(name, "content-desc") + values(name, "text")
+        if value.endswith(" account") or value.startswith("u/")
+    ]
+    assert set(accounts) <= {
+        "fixture_account account",
+        "u/fixture_account",
+        "u/fixture_author_one",
+    }
+
+
+def test_the_profile_names_the_fixture_account():
+    assert "u/fixture_account" in values("profile.xml", "text")
 
 
 def posts(name):
@@ -66,17 +80,28 @@ def posts(name):
 
 
 @pytest.mark.parametrize("name", CAPTURES)
-def test_every_community_is_a_fixture_value(name):
+def test_every_community_and_advertiser_is_a_fixture_value(name):
     for post in posts(name):
-        assert re.match(r"From fixture_sub_\w+, Posted ", post)
+        assert re.match(
+            r"From (fixture_sub_\w+, Posted |fixture_brand_\d+, Promoted post, )", post
+        )
+    for community in values(name, "text"):
+        if community.startswith("r/"):
+            assert re.fullmatch(r"r/\ufeff?fixture_sub_\w+", community)
 
 
-@pytest.mark.parametrize(
-    "name,shows_posts",
-    [("home.xml", True), ("home-scrolled.xml", True), ("home-loading.xml", False)],
-)
-def test_only_the_loaded_feed_captures_show_posts(name, shows_posts):
-    assert bool(posts(name)) == shows_posts
+WITHOUT_POSTS = {
+    "home-loading.xml",
+    "profile.xml",
+    "following.xml",
+    "inbox.xml",
+    "video-player.xml",
+}
+
+
+@pytest.mark.parametrize("name", CAPTURES)
+def test_only_the_loaded_feed_captures_show_posts(name):
+    assert bool(posts(name)) == (name not in WITHOUT_POSTS)
 
 
 @pytest.mark.parametrize("name", CAPTURES)

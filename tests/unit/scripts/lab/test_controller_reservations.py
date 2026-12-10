@@ -67,7 +67,9 @@ def test_a_missing_reservation_database_refuses_the_phone(tmp_path):
     assert not missing.exists()
 
 
-def test_the_local_configuration_holds_exactly_the_device_values(tmp_path):
+def test_the_local_configuration_holds_the_device_values_and_maybe_the_account(
+    tmp_path,
+):
     path = tmp_path / "local.json"
     values = {
         "serial": SERIAL,
@@ -79,6 +81,8 @@ def test_the_local_configuration_holds_exactly_the_device_values(tmp_path):
         SERIAL, (Path("account.lock"),), (Path("control.sqlite3"),)
     )
     path.write_text(json.dumps({**values, "account": "someone"}))
+    assert LocalConfig.load(path).account == "someone"
+    path.write_text(json.dumps({**values, "password": "secret"}))
     with pytest.raises(ValueError, match="holds exactly"):
         LocalConfig.load(path)
 
