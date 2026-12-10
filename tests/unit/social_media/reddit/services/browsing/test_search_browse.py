@@ -150,8 +150,9 @@ def test_a_search_that_finds_nothing_has_no_post_and_sends_no_input(size):
     assert reddit.browsing_valid
 
 
-def test_an_empty_search_transitions_to_a_search_with_results():
-    replay, reddit = started("search", EMPTY_QUERY)
+@pytest.mark.parametrize("size", SIZES)
+def test_an_empty_search_transitions_to_a_search_with_results(size):
+    replay, reddit = started("search", EMPTY_QUERY, size=size)
 
     reddit.transition("search", QUERY)
 
@@ -171,10 +172,11 @@ def test_an_empty_search_transitions_to_a_search_with_results():
     "first,first_target",
     [("home", ""), ("search", QUERY), ("subreddit", COMMUNITY)],
 )
+@pytest.mark.parametrize("size", SIZES)
 def test_a_transition_opens_the_other_feed_with_the_account_verified_again(
-    first, first_target, workflow, target, screen
+    first, first_target, workflow, target, screen, size
 ):
-    replay, reddit = started(first, first_target)
+    replay, reddit = started(first, first_target, size=size)
     replay.taps.clear()
 
     reddit.transition(workflow, target)
@@ -195,10 +197,11 @@ def test_a_transition_opens_the_other_feed_with_the_account_verified_again(
         ("subreddit", COMMUNITY, ["Back", "Back"]),
     ],
 )
+@pytest.mark.parametrize("size", SIZES)
 def test_a_transition_leaves_through_the_back_controls_and_never_the_back_key(
-    first, first_target, back_taps
+    first, first_target, back_taps, size
 ):
-    replay, reddit = started(first, first_target)
+    replay, reddit = started(first, first_target, size=size)
     replay.taps.clear()
 
     reddit.transition("home")
@@ -207,8 +210,9 @@ def test_a_transition_leaves_through_the_back_controls_and_never_the_back_key(
     assert replay.keys == []
 
 
-def test_a_transition_to_another_query_types_it_into_an_empty_field():
-    replay, reddit = started("search", QUERY)
+@pytest.mark.parametrize("size", SIZES)
+def test_a_transition_to_another_query_types_it_into_an_empty_field(size):
+    replay, reddit = started("search", QUERY, size=size)
 
     reddit.transition("search", EMPTY_QUERY)
 
@@ -231,10 +235,11 @@ def test_a_transition_with_another_tab_is_refused_before_any_input():
     "workflow,target,expected",
     [("search", QUERY, "search-posts"), ("subreddit", COMMUNITY, "subreddit")],
 )
+@pytest.mark.parametrize("size", SIZES)
 def test_recover_reopens_the_same_feed_after_reddit_left_the_front(
-    workflow, target, expected
+    workflow, target, expected, size
 ):
-    replay, reddit = started(workflow, target)
+    replay, reddit = started(workflow, target, size=size)
     reddit.advance()
     replay.running = False
     with pytest.raises(RedditError):
@@ -251,8 +256,9 @@ def test_recover_reopens_the_same_feed_after_reddit_left_the_front(
     assert replay.taps[-1] in {"Posts", f"r/{COMMUNITY}"}
 
 
-def test_recover_after_a_failed_transition_reports_the_feed_it_reopened():
-    replay, reddit = started("search", QUERY)
+@pytest.mark.parametrize("size", SIZES)
+def test_recover_after_a_failed_transition_reports_the_feed_it_reopened(size):
+    replay, reddit = started("search", QUERY, size=size)
     replay.variants["search-typed"] = xml("search-typed").replace(
         f"r/{COMMUNITY}", "r/fixture_sub_98"
     )
@@ -289,8 +295,9 @@ def test_recover_closes_an_overlay_over_the_feed_before_leaving_it(
     assert reddit.observe().workflow == workflow
 
 
-def test_recover_of_an_empty_search_finds_it_empty_again():
-    replay, reddit = started("search", EMPTY_QUERY)
+@pytest.mark.parametrize("size", SIZES)
+def test_recover_of_an_empty_search_finds_it_empty_again(size):
+    replay, reddit = started("search", EMPTY_QUERY, size=size)
     replay.running = False
     with pytest.raises(RedditError):
         reddit.observe()

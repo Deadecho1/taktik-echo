@@ -614,7 +614,7 @@ Tests:
 - `tests/unit/scripts/eval/test_reddit_validation.py`
 
 The replay scenarios of these tests are described in `tests/unit/social_media/reddit/search.py`.
-Every item about starting, the feed order and the empty search is tested at 720 x 1600, 540 x 1170 and 1440 x 3120.
+Every item about starting, the feed order, the empty search, transition and recovery is tested at 720 x 1600, 540 x 1170 and 1440 x 3120.
 
 Red check: on 2026-12-10, the new and changed tests ran against the production code of `origin/integration/reddit` (commit cc5f404b): 70 Reddit tests failed on the missing behavior and the driver tests failed to import the missing `Targets`, while the 800 tests of the earlier milestones passed.
 
@@ -659,6 +659,7 @@ Red check: on 2026-12-10, the new and changed tests ran against the production c
 - [x] `passing` A search result maps its title, community, age, score and comment count; `username` and `caption` are empty, `caption_type` and `media_type` are `unknown`, and `post_context` names `search_query` and `search_tab`.
 - [x] `passing` Advance moves through the results in feed order, and a result that starts exactly at the top edge is not on screen.
 - [x] `passing` Advance scrolls the next result to just below the top edge.
+- [x] `passing` A result cut before its counts is framed just below the top edge, where it stays on screen.
 - [x] `passing` The related searches between two results are passed as unknown items.
 - [x] `passing` Results of another query are not the feed of the search.
 
@@ -682,6 +683,8 @@ Red check: on 2026-12-10, the new and changed tests ran against the production c
 - [x] `passing` A transition leaves a search or a community through their Back controls and never presses the Back key.
 - [x] `passing` A transition to another query types it into an empty field.
 - [x] `passing` Recover after Reddit left the front reopens the same search or community.
+- [x] `passing` Recover after a failed transition reopens the feed that transition chose, and observations name that feed.
+- [x] `passing` Recover closes an overlay over a search or a community with one Back before leaving it.
 
 ### Run driver
 

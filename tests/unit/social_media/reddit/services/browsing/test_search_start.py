@@ -42,8 +42,9 @@ def test_a_community_is_typed_and_opened_from_its_suggestion(size):
     assert reddit.observe().community == COMMUNITY
 
 
-def test_a_community_name_in_another_case_opens_the_suggestion_reddit_shows():
-    replay, reddit = started("subreddit", COMMUNITY.upper())
+@pytest.mark.parametrize("size", SIZES)
+def test_a_community_name_in_another_case_opens_the_suggestion_reddit_shows(size):
+    replay, reddit = started("subreddit", COMMUNITY.upper(), size=size)
 
     assert replay.taps[-1] == f"r/{COMMUNITY}"
     assert reddit.observe().community == COMMUNITY
@@ -52,10 +53,11 @@ def test_a_community_name_in_another_case_opens_the_suggestion_reddit_shows():
 @pytest.mark.parametrize(
     "workflow,target", [("search", QUERY), ("subreddit", COMMUNITY)]
 )
+@pytest.mark.parametrize("size", SIZES)
 def test_taktik_keyboard_is_selected_before_the_search_field_is_opened(
-    workflow, target
+    workflow, target, size
 ):
-    replay = search_replay()
+    replay = search_replay(size=size)
     selections_at_search_tap = []
     tap = replay.click
 
@@ -70,8 +72,9 @@ def test_taktik_keyboard_is_selected_before_the_search_field_is_opened(
     assert selections_at_search_tap == [1]
 
 
-def test_a_search_is_sent_only_with_exactly_the_query_in_its_field():
-    replay = search_replay()
+@pytest.mark.parametrize("size", SIZES)
+def test_a_search_is_sent_only_with_exactly_the_query_in_its_field(size):
+    replay = search_replay(size=size)
     type_text = replay.type_text
     replay.type_text = lambda text: type_text(text + "s")
 
@@ -139,8 +142,9 @@ def test_a_workflow_that_was_not_enabled_is_refused_before_any_input(workflow, t
     assert inputs(replay) == NO_INPUT
 
 
-def test_a_community_reddit_does_not_suggest_stops_start_with_the_field_typed():
-    replay = search_replay()
+@pytest.mark.parametrize("size", SIZES)
+def test_a_community_reddit_does_not_suggest_stops_start_with_the_field_typed(size):
+    replay = search_replay(size=size)
     reddit = browser(replay)
 
     with pytest.raises(RedditError, match="fixture_sub_99"):
@@ -150,8 +154,9 @@ def test_a_community_reddit_does_not_suggest_stops_start_with_the_field_typed():
     assert not reddit.browsing_valid
 
 
-def test_another_account_stops_a_search_on_the_profile_before_the_search_field():
-    replay = search_replay()
+@pytest.mark.parametrize("size", SIZES)
+def test_another_account_stops_a_search_on_the_profile_before_the_search_field(size):
+    replay = search_replay(size=size)
     reddit = browser(replay)
 
     with pytest.raises(RedditError, match="account"):
@@ -161,8 +166,9 @@ def test_another_account_stops_a_search_on_the_profile_before_the_search_field()
     assert replay.keyboard_selections == 0
 
 
-def test_a_search_that_finds_nothing_starts_on_its_empty_posts():
-    replay, reddit = started("search", EMPTY_QUERY)
+@pytest.mark.parametrize("size", SIZES)
+def test_a_search_that_finds_nothing_starts_on_its_empty_posts(size):
+    replay, reddit = started("search", EMPTY_QUERY, size=size)
 
     assert inputs(replay) == {**NO_INPUT, "taps": SEARCH_TAPS}
     assert replay.screen == "search-empty"
