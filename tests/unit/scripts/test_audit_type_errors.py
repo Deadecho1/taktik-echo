@@ -13,7 +13,8 @@ from unit.paths import CORE
 
 sys.path.insert(0, str(CORE / "scripts/audits"))
 
-import audit_type_errors as audit  # noqa: E402
+import audit_type_errors as audit
+import ratchet
 
 ROOT = Path("C:/engine") if sys.platform == "win32" else Path("/engine")
 
@@ -107,6 +108,30 @@ def test_pyright_on_a_throwaway_tree_turns_the_gate_red_when_it_should():
     if audit.find_pyright() is None:
         pytest.skip(f"pyright not installed: {audit.INSTALL}")
     assert audit.self_test() == 0
+
+
+def _pinned_pyright_or_skip():
+    executable = audit.find_pyright()
+    if executable is None:
+        pytest.skip(f"pyright not installed: {audit.INSTALL}")
+    if audit.pyright_version(executable) != audit.PYRIGHT_VERSION:
+        pytest.skip(f"the gate counts with pyright {audit.PYRIGHT_VERSION}: {audit.INSTALL}")
+
+
+def test_the_engine_has_no_file_above_its_type_error_baseline(proof_flow, capsys):
+    _pinned_pyright_or_skip()
+    flow = proof_flow("type-audit-green-on-the-engine", actor="Operator")
+    flow.spy(audit, "Type audit", "main")
+    flow.spy(audit, f"pyright {audit.PYRIGHT_VERSION}", "_run")
+    flow.spy(audit, "Ratchet", "enforce")
+    flow.spy(ratchet, "Baseline file", "load_baseline")
+
+    verdict = audit.main([])
+    (summary,) = capsys.readouterr().out.splitlines()
+
+    assert verdict == 0
+    assert flow.record_outcome(summary).startswith("Type errors OK (")
+    assert summary.endswith("none above the baseline)")
 
 
 def _ci_step(name):
