@@ -140,6 +140,22 @@ def test_a_spied_static_method_keeps_its_arguments():
     assert flow.steps[0]["arguments"] == {"head": "a", "tail": "b"}
 
 
+def test_a_spied_class_method_still_builds_the_subclass_it_is_called_on():
+    class Device:
+        @classmethod
+        def connect(cls, serial):
+            return cls()
+
+    class FakeDevice(Device):
+        pass
+
+    flow = ProofFlow("connect", actor="Operator")
+    flow.spy(Device, "Device", "connect")
+
+    assert type(FakeDevice.connect("emulator-5554")) is FakeDevice
+    assert flow.steps[0]["arguments"] == {"serial": "emulator-5554"}
+
+
 def test_a_spied_module_function_and_instance_method_are_put_back():
     module = ModuleType("inspection")
     module.read = lambda device: "app"

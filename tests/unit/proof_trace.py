@@ -129,6 +129,16 @@ class ProofFlow:
                 )
 
             return spied_method
+        if isinstance(target, type) and isinstance(original, classmethod):
+            function = original.__func__
+
+            @functools.wraps(function)
+            def spied_class_method(cls, *args, **kwargs):
+                return self._cross(
+                    component, method, MethodType(function, cls), args, kwargs
+                )
+
+            return classmethod(spied_class_method)
         call = getattr(target, method)
 
         @functools.wraps(call)
