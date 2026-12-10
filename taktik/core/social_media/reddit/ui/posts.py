@@ -67,7 +67,8 @@ class Split(NamedTuple):
 
 @dataclass(frozen=True)
 class FeedItem:
-    """One item of the feed: `post`, `promoted`, `app_post`, `communities` or `unknown`.
+    """One item of the feed: `post`, `promoted`, `app_post`, `communities`, `highlights` or
+    `unknown`.
 
     A post also holds `description_top`, the top of its merged description, and `header_top`, the
     top of the node drawn after it.

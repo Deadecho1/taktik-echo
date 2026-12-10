@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field, replace
 from functools import partial
+from typing import Protocol
 
 from lxml import etree
 
@@ -15,7 +16,7 @@ from taktik.core.social_media.reddit.ui.labels import (
     SEND,
     YOU,
 )
-from taktik.core.social_media.reddit.ui.posts import APP_POST, read_item
+from taktik.core.social_media.reddit.ui.posts import APP_POST, Post, read_item
 from taktik.core.social_media.reddit.ui.results import read_result
 
 # Kinds that browsing leaves with one Back: they cover the feed instead of replacing a tab.
@@ -45,6 +46,26 @@ SURFACES = {
 FEEDS = set(SURFACES.values())
 
 
+class FeedEntry(Protocol):
+    """An item of a feed column, as `Screen` and the navigator read it: a `FeedItem` of Home or a
+    community, or a `ResultCard` of the search results, each with its own rule of being on
+    screen."""
+
+    kind: str
+    bounds: tuple
+    post: Post | None
+
+    @property
+    def key(self) -> str | None: ...
+
+    @property
+    def description_top(self) -> int | None: ...
+
+    def starts_within(self, top: int, bottom: int) -> bool: ...
+
+    def starts_above(self, top: int, bottom: int) -> bool: ...
+
+
 @dataclass(frozen=True)
 class Screen:
     """`kind` is `feed` (the For You feed), `loading`, `following`, `profile` (the own profile),
@@ -68,7 +89,7 @@ class Screen:
     tab: str | None = None
     community: str | None = None
     empty: bool = False
-    items: tuple = ()
+    items: tuple[FeedEntry, ...] = ()
     viewport: tuple | None = None
     interactive: tuple = ()
 
