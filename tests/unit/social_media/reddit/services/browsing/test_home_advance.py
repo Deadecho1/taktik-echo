@@ -182,8 +182,6 @@ def test_an_overlay_after_a_framing_scroll_gets_one_back_and_browsing_continues(
 
 @pytest.mark.parametrize("size", SIZES)
 def test_a_dialog_window_over_home_after_a_scroll_gets_one_back(size):
-    """Synthetic variant: a second Reddit window, as a dialog or a sheet opens, covers
-    `feed-promoted`."""
     replay, reddit = started(size=size)
     replay.variants["dialog"] = with_dialog("feed-promoted")
     replay.after_swipe["home-tabs"] = "dialog"

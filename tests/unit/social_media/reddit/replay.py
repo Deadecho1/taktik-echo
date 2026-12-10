@@ -30,10 +30,10 @@ from taktik.core.shared.ui.geometry import bounds
 
 FIXTURES = Path(__file__).parent / "fixtures"
 MANIFEST = json.loads((FIXTURES / "manifest.json").read_text(encoding="utf-8"))
-INTERACTIVE_POST = "post_dev_platform_custom_post"
 CAPTURED_SIZE = tuple(MANIFEST["size"])
 LAUNCHER = "com.sec.android.app.launcher"
 LAUNCHER_ACTIVITY = ".activities.LauncherActivity"
+INTERACTIVE_POST = "post_dev_platform_custom_post"
 
 
 def xml(name):
