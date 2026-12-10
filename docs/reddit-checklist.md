@@ -437,12 +437,14 @@ Every item about where a post is or which post is selected is tested at 720 x 16
 These rules come from the captures and decide what the tests expect.
 
 - Home is the screen that holds `home_screen_surface`; its For You feed is `feed_lazy_column` with the For You tab selected when the tabs show.
+- Each window of the hierarchy is a top-level node, so a second Reddit window, such as a dialog or a sheet, covers the screen below it, and browsing gives it one Back.
 - A post is a `post_unit` with a description of the form `From <community>, Posted <age>, [Translations available, ]<title>[, <body>][, Video | , Image gallery], <score> upvotes, <comments> comments[, Reposted <n> times]`.
 - The viewport is the feed without the top bar, the bottom navigation and the system navigation bar, whichever of them shows.
 - A post starts on screen when its description and the first node after it both begin inside the viewport, the node below the description's own top.
 - Start, observe and recover select the post selected before when it still starts on screen, and otherwise the first recognized post that does.
+  When none does, start and recover scroll to the first one below the top of the screen, and observe fails.
 - Advance selects the first recognized post below the one selected before, once the feed has moved.
-  When that post shows no `post_footer`, one more scroll brings it to the top of the viewport, so a post is never read cut at the bottom of the screen.
+- Before start, recover or advance selects a post whose body or media type the screen does not show yet, they scroll it up toward the top of the viewport, at most 8 times, until both show or the post starts at the top, so a post is never read cut at the bottom of the screen.
 - A body exists only when the post has `post_preview_text`.
   The description holds at most the first 300 characters of the body, so:
   - a body of exactly 300 characters (UTF-16 units) was cut, and the title is the text before it;
@@ -453,7 +455,7 @@ These rules come from the captures and decide what the tests expect.
 - The media type comes from the description (`, Video`, `, Image gallery`), then from a drawn `post_image_gallery` or `post_self_image`; a post with none of them is `text` when its `post_footer` shows, and `unknown` otherwise, since its media may still be below the screen.
 - The score and the comment count come from the description in full (`24526 upvotes`), so no abbreviated label (`24.5k`) needs expanding on Home.
 - Promoted posts (`promoted_post_unit`), interactive app posts (`post_dev_platform_custom_post`), the Suggested communities module (`communities_grid`) and any other item with content are not recognized posts.
-- The own profile names the account as `u/<name>` in `profile_username_text`.
+- The own profile names the account as `u/<name>` in `profile_username_text`, and its bottom navigation has You selected; a profile without You selected is another user's and gets one Back.
 
 ### Registry and types
 
@@ -476,6 +478,9 @@ These rules come from the captures and decide what the tests expect.
 - [x] `passing` An open community menu gets one Back before the account is read.
 - [x] `passing` A full-screen post is left with Back, and hidden bars are brought back with a downward flick.
 - [x] `passing` Bars that one flick leaves hidden get another flick, and bars still hidden after three flicks stop start.
+- [x] `passing` Hidden bars over a tall interactive app post get a flick that fits in the strip of feed beside it.
+- [x] `passing` Another user's profile gets one Back, and the account is read on the own profile.
+- [x] `passing` Start brings a selected post cut at the bottom of the screen up into view before it is read.
 - [x] `passing` A screen that one Back does not leave stops start.
 
 ### Observation
@@ -497,12 +502,13 @@ These rules come from the captures and decide what the tests expect.
 
 - [x] `passing` Advance passes an interactive app post without touching it.
 - [x] `passing` Advance passes a promoted post.
-- [x] `passing` Advance brings a post cut at the bottom of the screen up into view before it is read.
+- [x] `passing` Advance brings a post cut at the bottom of the screen up into view before it is read, with another scroll when one leaves it cut, and stops within 8 scrolls when the post does not come up.
 - [x] `passing` Advance passes the Suggested communities module.
 - [x] `passing` Advance passes an item no reader recognizes.
 - [x] `passing` Each kind of item passed is recorded once in the `navigation_gaps` of the next observation, and an advance that passed nothing records no gap.
 - [x] `passing` A feed that does not move stops advance within 8 scrolls.
-- [x] `passing` An overlay after a scroll gets one Back, and browsing continues.
+- [x] `passing` An overlay after a scroll, the scroll that brings a post into view included, gets one Back, and browsing continues.
+- [x] `passing` A dialog window over Home after a scroll gets one Back, and browsing continues.
 - [x] `passing` A screen that one Back does not bring back to the feed stops advance.
 - [x] `passing` Reddit not in front stops advance before any gesture.
 - [x] `passing` After a failure, advance and observe are refused until recovery.
@@ -511,7 +517,8 @@ These rules come from the captures and decide what the tests expect.
 
 - [x] `passing` Recover returns to a selected For You post from the community menu, a full-screen post, the inbox, the profile, the Following tab and Home itself.
 - [x] `passing` Recover launches a Reddit that is not in front.
-- [x] `passing` Recover does not read the account again.
+- [x] `passing` Recover reads the account again on the own profile, and another account stops it there.
+- [x] `passing` Recover onto a feed with no selectable post scrolls to the first post below the top of the screen and records each item it passes.
 - [x] `passing` A decision made before recovery applies to the same post after it.
 - [x] `passing` A screen that recovery cannot leave stops it, and browsing stays invalid.
 - [x] `passing` Recover before a start is refused without input.
@@ -537,7 +544,7 @@ These rules come from the captures and decide what the tests expect.
 ### Fixtures and replay
 
 - [x] `passing` Each new capture is listed in the manifest, matches its hash, names only fixture accounts, communities and advertisers, and shows no notification and no real time.
-- [x] `passing` A tap plays the capture its control leads to at every size, and a tap or a Back the test did not list fails it.
+- [x] `passing` A tap plays the capture its control leads to at every size, and a tap or a Back the test did not list fails it, as does a gesture that touches an interactive app post.
 - [x] `passing` A downward drag or flick plays the capture that brings the bars back, the Home key puts the launcher in front, and a synthetic variant plays in place of its capture.
 - [x] `passing` The Home modules exist, so the check for captured screen dimensions covers them.
 
@@ -564,6 +571,9 @@ The log names each post by the first 12 hex digits of a hash of its content key.
   Run 06: `leave` put the launcher in front, and `recover` selected the post of `advance-12` again (`step-16-recover.png`).
 - [x] `validated on device` The session closes clean, the phone keeps its own keyboard, and the locks are released.
   Run 06: cleanup succeeded, the keyboard was restored, both locks were free afterwards; 92.0 s.
+
+Run 06 predates the fixes of the review of this milestone: recover now reads the account again on the own profile, start and recover frame a cut post as advance does, framing scrolls until the post shows, and the reveal flick fits its region.
+The next physical run validates them on the phone.
 
 Runs that did not pass, or ran an earlier commit:
 

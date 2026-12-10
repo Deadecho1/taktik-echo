@@ -41,13 +41,13 @@ Use case flow, for one Home session:
    Bars hidden by an earlier scroll are brought back with a downward flick, up to three times.
 2. It taps You, reads `u/<name>` on the own profile, and refuses another account there with no further input.
    The account is a username, accepted with or without `u/` and in any case.
-3. It taps Home, leaves the Following tab for For You, and selects the first post that starts on screen.
+3. It taps Home, leaves the Following tab for For You, and selects the first post that starts on screen, scrolled up into view when the screen cuts it before its body or media.
 4. `observe()` maps the selected post to a `PostObservation`: community, title, body as caption, media type, score, age, comment and repost counts, and the translation mark.
    A post the reader cannot split clearly into title and body has `post_context["title_split"] = "ambiguous"`.
 5. `advance()` scrolls until the feed shows a recognized post below the one selected before, at most 8 scrolls.
    It passes promoted posts, interactive app posts, the Suggested communities module, crossposts and anything else it does not recognize, without touching them, and the next observation lists each kind passed once in `post_context["navigation_gaps"]`.
-   A post cut at the bottom of the screen gets one more scroll, so it is read whole.
-6. `recover()` returns to a selected For You post from any screen it can leave with one Back, the bottom navigation or a launch, without reading the account again.
+   A post cut at the bottom of the screen gets more scrolls, at most 8, until its body and media show, so it is read whole.
+6. `recover()` returns to a selected For You post from any screen it can leave with one Back, the bottom navigation or a launch, and reads the account again on the own profile, as start does.
    A decision made before recovery still applies to the same post after it.
 
 Any failure ends browsing: observe and advance are refused until `recover()` succeeds.
