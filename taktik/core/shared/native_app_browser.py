@@ -22,8 +22,8 @@ class NativeAppBrowser(PlatformBrowser, abstract=True):
     package: str
     display_name: str
 
-    def __init__(self, phone):
-        super().__init__(phone)
+    def __init__(self, phone, enabled_workflows):
+        super().__init__(phone, enabled_workflows)
         self.width, self.height = phone.read("size")
         self.expanded = False
         self.caption_open = False
@@ -99,7 +99,7 @@ class NativeAppBrowser(PlatformBrowser, abstract=True):
         """Select the app's navigation tab `name`."""
 
     @abstractmethod
-    def _profile_handle(self):
+    def _profile_handle(self) -> str:
         """The handle of the profile on screen."""
 
 

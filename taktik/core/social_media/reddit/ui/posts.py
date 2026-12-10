@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass
 from typing import NamedTuple
 
-from taktik.core.shared.ui.geometry import bounds
+from taktik.core.shared.ui.geometry import required_bounds
 from taktik.core.social_media.reddit.ui.labels import DESCRIBED_MEDIA, POST_DESCRIPTION
 
 POST = "post_unit"
@@ -76,7 +76,7 @@ class FeedItem:
         A post cut by the top edge keeps its description, but its next node then starts at the
         description's own top.
         """
-        if self.header_top is None:
+        if self.header_top is None or self.description_top is None:
             return False
         return top <= self.description_top < self.header_top < bottom
 
@@ -91,13 +91,13 @@ def read_item(node):
     kind = passed_kind(ids)
     if kind is None:
         unit = next(n for n in node.iter("node") if n.get("resource-id") == POST)
-        post = read_post(unit, bounds(node))
+        post = read_post(unit, required_bounds(node))
         if post is not None:
             return post
         kind = "unknown"
     if kind == "unknown" and not has_content(node):
         return None
-    return FeedItem(kind, bounds(node))
+    return FeedItem(kind, required_bounds(node))
 
 
 def passed_kind(ids):
@@ -131,10 +131,10 @@ def read_post(unit, rect):
     if match is None:
         return None
     following = children[children.index(described) + 1 :]
-    header_top = bounds(following[0])[1] if following else None
+    header_top = required_bounds(following[0])[1] if following else None
     ids = resource_ids(unit)
     post = post_of(match, ids, body_evidence(following, ids))
-    return FeedItem("post", rect, post, bounds(described)[1], header_top)
+    return FeedItem("post", rect, post, required_bounds(described)[1], header_top)
 
 
 def body_evidence(following, ids):

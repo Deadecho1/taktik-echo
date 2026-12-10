@@ -71,7 +71,7 @@ class Reddit:
         with self._operation():
             self.verified_account = None
             profile = self._own_profile(self._bottom_navigation(self._in_front()))
-            if profile.account.casefold() != expected.casefold():
+            if (profile.account or "").casefold() != expected.casefold():
                 raise RedditError("The Reddit profile names another account.")
             self._for_you(profile)
             self._enter_feed()
@@ -159,7 +159,7 @@ class Reddit:
         """Scroll a post that the screen cuts before its body or its media up toward the top of the
         viewport, until both are drawn or the post starts at the top."""
         for _ in range(MAX_SCROLLS):
-            travel = item.description_top - screen.viewport[1]
+            travel = item.description_top - screen.feed_viewport[1]
             if item.post.content_known or travel < screen.size[1] * MIN_TRAVEL:
                 return
             region = self._scroll_region(screen)
@@ -320,7 +320,7 @@ def is_feed(screen):
 
 def scroll_travel(screen, region, previous):
     """Bring the item below `previous` to the top of the viewport, within what the region allows."""
-    top, bottom = screen.viewport[1], screen.viewport[3]
+    top, bottom = screen.feed_viewport[1], screen.feed_viewport[3]
     upcoming = [
         item.bounds[1] for item in screen.after(previous) if item.bounds[1] > top
     ]

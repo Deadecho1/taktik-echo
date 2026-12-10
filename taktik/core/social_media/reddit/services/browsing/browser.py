@@ -17,8 +17,7 @@ class RedditBrowser(PlatformBrowser):
     error_type = RedditError
 
     def __init__(self, phone, enabled_workflows):
-        self.enabled = self.checked_workflows(enabled_workflows)
-        super().__init__(phone)
+        super().__init__(phone, enabled_workflows)
         self.browser = Reddit(phone)
         self.workflow = None
         self._occurrence = 0
@@ -36,6 +35,11 @@ class RedditBrowser(PlatformBrowser):
         self.workflow = workflow
         self._occurrence += 1
 
+    def _started_workflow(self):
+        if self.workflow is None:
+            raise RedditError("Start Reddit and verify its account first.")
+        return self.workflow
+
     def transition(self, workflow, target=""):
         if not self.browsing_valid:
             raise RedditError("Recover Reddit before transitioning.")
@@ -52,6 +56,7 @@ class RedditBrowser(PlatformBrowser):
 
     def observe(self, frame_count=1, interval=1.0, previous=None):
         """The selected post; media frames come with the inspection milestone."""
+        workflow = self._started_workflow()
         post = self.browser.observe()
         captured_at = datetime.now(UTC)
         self._require_same_post_while_gathering(previous, post.key)
@@ -59,7 +64,7 @@ class RedditBrowser(PlatformBrowser):
             username="",
             caption=post.body,
             identity=f"reddit:{self._session_id}:{self._occurrence}:{post.key}",
-            workflow=self.workflow,
+            workflow=workflow,
             like_count=post.score,
             post_time=post_time_utc(post.age, captured_at),
             platform=self.name,

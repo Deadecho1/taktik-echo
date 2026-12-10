@@ -96,7 +96,8 @@ def _catalogues_defined_under(package):
 
     Walked module by module, not read off the barrel's `__all__`: a catalogue the barrel does not
     export is out of the map too, and a guard that reads the barrel cannot see it. The facades are
-    not dataclass instances and are left out.
+    not dataclass instances and are left out, and so is a shared catalogue a module imports, such
+    as Android's `PERMISSION_PROMPT_SELECTORS`: its class lives outside `package`.
     """
     import importlib
     import pkgutil
@@ -106,7 +107,12 @@ def _catalogues_defined_under(package):
     for module_info in pkgutil.walk_packages(package.__path__, package.__name__ + "."):
         module = importlib.import_module(module_info.name)
         for name, obj in vars(module).items():
-            if name.endswith("SELECTORS") and is_dataclass(obj) and not isinstance(obj, type):
+            if (
+                name.endswith("SELECTORS")
+                and is_dataclass(obj)
+                and not isinstance(obj, type)
+                and type(obj).__module__.startswith(package.__name__ + ".")
+            ):
                 found.setdefault(id(obj), name)
     return found
 
