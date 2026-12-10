@@ -83,7 +83,7 @@ class SharingApp:
         self.backs_left -= 1
         return SimpleNamespace(require=lambda: None)
 
-    def _current(self, observation, *, expanded):
+    def observed_view(self, observation):
         return None
 
 

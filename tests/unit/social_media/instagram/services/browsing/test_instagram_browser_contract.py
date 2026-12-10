@@ -13,7 +13,6 @@ from unit.shared.captured_screen_phone import CapturedScreenPhone
 
 from taktik.core.compat.selectors import platforms
 from taktik.core.shared.browsing import PlatformError
-from taktik.core.shared.browsing_evidence import verify_current
 from taktik.core.shared.phone_interaction import Phone, Status
 from taktik.core.shared.platform_browser import PlatformBrowser
 from taktik.core.social_media.instagram.services.browsing.browser import Instagram
@@ -181,8 +180,15 @@ def test_a_phone_connected_without_instagram_s_catalogues_is_refused():
 
 def test_evidence_capture_finds_the_observed_posts_one_share_control(browser):
     observation = browser.observe(0, 1.0)
-    view = verify_current(browser, observation)
-    assert len(browser._share_buttons(view, observation)) == 1
+    view = browser.observed_view(observation)
+    assert len(browser.reveal_share_buttons(view, observation)) == 1
+
+
+def test_evidence_capture_refuses_a_post_that_is_no_longer_on_screen(feed, browser):
+    observation = browser.observe(0, 1.0)
+    feed.screen = "other"
+    with pytest.raises(PlatformError, match="no longer on screen"):
+        browser.observed_view(observation)
 
 
 def test_evidence_capture_reveals_a_share_control_outside_the_frame(feed, browser):
@@ -194,12 +200,12 @@ def test_evidence_capture_reveals_a_share_control_outside_the_frame(feed, browse
     )
     feed.screen = "row_hidden"
     observation = browser.observe(0, 1.0)
-    view = verify_current(browser, observation)
+    view = browser.observed_view(observation)
 
     def reveal_row(identity, row):
         feed.screen = "post"
         return True
 
     browser.scroll.show_framed_post_row_of.side_effect = reveal_row
-    assert len(browser._share_buttons(view, observation)) == 1
+    assert len(browser.reveal_share_buttons(view, observation)) == 1
     browser.scroll.show_framed_post_row_of.assert_called_once()

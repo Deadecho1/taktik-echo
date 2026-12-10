@@ -218,7 +218,7 @@ class TikTok(NativeAppBrowser):
 
         if workflow not in self.enabled:
             raise PlatformError("The requested workflow is disabled.")
-        self._close_caption()
+        self.close_caption()
         try:
             if workflow == "for_you":
                 self.go_tab("home_tab")
@@ -333,7 +333,7 @@ class TikTok(NativeAppBrowser):
         self._view()
 
     def _open_author(self, observation):
-        self._close_caption()
+        self.close_caption()
         view = self._current(observation, expanded=True)
         # Tap the name text, never the avatar with its overlapping Follow button.
         creator, *_ = catalogs()
@@ -517,7 +517,7 @@ class TikTok(NativeAppBrowser):
         self.caption_open = True
 
     def inspect(self, observation):
-        self._close_caption()
+        self.close_caption()
         view = self._current(observation, expanded=True)
         if view.media_type != "photo" or view.slide_index is None:
             raise PlatformError("Cannot verify a TikTok photo slide counter.")
@@ -547,13 +547,14 @@ class TikTok(NativeAppBrowser):
         ):
             raise PlatformError("TikTok did not advance exactly one photo slide.")
 
-    resolve_copied_link = staticmethod(short_links.resolve_copied_link)
+    def resolve_copied_link(self, value):
+        return short_links.resolve_copied_link(value)
 
-    def _share_buttons(self, view, observation):
+    def reveal_share_buttons(self, view, observation):
         _, engagement, *_ = catalogs()
         return nodes(view.root, engagement.share_button, view.crop)
 
-    def _close_caption(self):
+    def close_caption(self):
         if self.caption_open:
             _, _, media, *_ = catalogs()
             try:
@@ -575,7 +576,7 @@ class TikTok(NativeAppBrowser):
 
     def advance(self):
         try:
-            self._close_caption()
+            self.close_caption()
             self.photo_position = None
             root = self.snapshot()
             _, _, media, *_ = catalogs()
@@ -735,7 +736,7 @@ class TikTok(NativeAppBrowser):
             self._current(observation)
             if action in ("skip", "watch"):
                 return ActionResult()
-            self._close_caption()
+            self.close_caption()
             if action in ("like", "save"):
                 self._toggle(action, observation)
             elif action in ("follow", "unfollow"):

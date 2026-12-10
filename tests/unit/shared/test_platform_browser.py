@@ -368,15 +368,6 @@ def test_the_expanded_allowance_reaches_the_platform_comparison(prefixed):
     assert browser.read_expanded(observation) == "first post, read in full"
 
 
-def test_a_copied_link_resolves_to_the_canonical_post_url_of_the_platform(
-    sample, monkeypatch
-):
-    monkeypatch.setattr(
-        "taktik.core.shared.platform_browser.post_link_in",
-        lambda platform, value: f"{platform}:{value}",
-    )
-    assert sample(Mock(), {"feed"}).resolve_copied_link("copied") == "sample:copied"
-
-
-def test_a_platform_has_no_share_sheet_ids_of_its_own_by_default(sample):
-    assert sample.share_sheet_resource_ids == ()
+def test_the_shared_contract_leaves_evidence_capture_to_native_app_browsers():
+    for hook in ("resolve_copied_link", "share_sheet_resource_ids"):
+        assert not hasattr(PlatformBrowser, hook)
