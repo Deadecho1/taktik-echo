@@ -4,6 +4,7 @@ browsing passes by default."""
 import hashlib
 import re
 from dataclasses import dataclass
+from typing import NamedTuple
 
 from taktik.core.shared.ui.geometry import bounds
 from taktik.core.social_media.reddit.ui.labels import DESCRIBED_MEDIA, POST_DESCRIPTION
@@ -39,18 +40,27 @@ class Post:
     translation_available: bool
 
 
+class Split(NamedTuple):
+    title: str
+    body: str
+    caption_type: str
+    ambiguous: bool
+
+
 @dataclass(frozen=True)
 class FeedItem:
     """One item of the feed: `post`, `promoted`, `app_post`, `communities` or `unknown`.
 
-    `head` holds, for a post, the top of its description and the top of the node drawn after it.
-    `whole` tells that the post's footer is drawn, so nothing of the post is below the screen.
+    A post also holds `description_top`, the top of its merged description, and `header_top`, the
+    top of the node drawn after it. `whole` tells that the post's footer is drawn, so nothing of
+    the post is below the screen.
     """
 
     kind: str
     bounds: tuple
-    head: tuple | None = None
     post: Post | None = None
+    description_top: int | None = None
+    header_top: int | None = None
     whole: bool = False
 
     @property
@@ -63,10 +73,9 @@ class FeedItem:
         A post cut by the top edge keeps its description, but its next node then starts at the
         description's own top.
         """
-        if self.head is None:
+        if self.header_top is None:
             return False
-        described, header = self.head
-        return top <= described < header < bottom
+        return top <= self.description_top < self.header_top < bottom
 
 
 def read_item(node):
@@ -115,10 +124,12 @@ def read_post(unit, rect):
     if match is None:
         return None
     following = children[children.index(described) + 1 :]
-    head = (bounds(described)[1], bounds(following[0])[1]) if following else None
+    header_top = bounds(following[0])[1] if following else None
     ids = resource_ids(unit)
     post = post_of(match, ids, body_evidence(following, ids))
-    return FeedItem("post", rect, head, post, whole=FOOTER in ids)
+    return FeedItem(
+        "post", rect, post, bounds(described)[1], header_top, whole=FOOTER in ids
+    )
 
 
 def body_evidence(following, ids):
@@ -130,16 +141,16 @@ def body_evidence(following, ids):
     return "absent" if len(following) > 2 else "unseen"
 
 
-def post_of(match, ids, body):
+def post_of(match, ids, evidence):
     text = match["text"]
-    title, body, caption_type, ambiguous = split_title(text, body)
+    split = split_title(text, evidence)
     return Post(
         key=content_key(match["community"], text),
         community=match["community"],
-        title=title,
-        body=body,
-        caption_type=caption_type,
-        split_ambiguous=ambiguous,
+        title=split.title,
+        body=split.body,
+        caption_type=split.caption_type,
+        split_ambiguous=split.ambiguous,
         media_type=media_type(match["media"], ids),
         score=int(match["score"]),
         score_label=match["score_label"],
@@ -166,24 +177,24 @@ def media_type(described, ids):
     return "text" if FOOTER in ids else "unknown"
 
 
-def split_title(text, body):
-    """(title, body, caption type, whether the split is a guess), for the body evidence `body`.
+def split_title(text, evidence):
+    """The title and the body of `text`, for the body `evidence` that `body_evidence` gives.
 
     An unseen body leaves the whole text as the title: the body, if any, is in it.
     """
-    if body != "shown":
-        return text, "", "full" if body == "absent" else "unknown", False
+    if evidence != "shown":
+        return Split(text, "", "full" if evidence == "absent" else "unknown", False)
     cut = cut_body(text)
     if cut is not None:
-        return *cut, "truncated", False
+        return Split(*cut, "truncated", False)
     separators = [m.start() for m in re.finditer(SEPARATOR, text)]
     before_capital = [i for i in separators if text[i + len(SEPARATOR) :][:1].isupper()]
     for candidates in (before_capital, separators):
         if len(candidates) == 1:
-            return *split_at(text, candidates[0]), "full", False
+            return Split(*split_at(text, candidates[0]), "full", False)
     if not separators:
-        return text, "", "full", True
-    return *split_at(text, separators[0]), "full", True
+        return Split(text, "", "full", True)
+    return Split(*split_at(text, separators[0]), "full", True)
 
 
 def cut_body(text):

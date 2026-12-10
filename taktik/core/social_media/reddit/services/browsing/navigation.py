@@ -167,7 +167,7 @@ class Reddit:
     def _frame(self, screen, item):
         """Bring a post that the screen cuts at the bottom up to the top of the viewport, so that
         its body and its media are drawn when it is read."""
-        travel = item.head[0] - screen.viewport[1]
+        travel = item.description_top - screen.viewport[1]
         if item.whole or travel < screen.size[1] * MIN_TRAVEL:
             return
         region = self._scroll_region(screen)
