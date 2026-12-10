@@ -12,7 +12,7 @@ POSTS_TAB = "Posts"
 ACCOUNT_PREFIX = "u/"
 COMMUNITY_PREFIX = "r/"
 # Reddit draws an invisible byte order mark after `r/` in the community header and toolbar.
-INVISIBLE = "﻿"
+INVISIBLE = "\ufeff"
 
 # A post's visible text is merged into one content description, in this order. `From` names the
 # community on Home and the author in a community's own feed, where a moderator is marked. The
