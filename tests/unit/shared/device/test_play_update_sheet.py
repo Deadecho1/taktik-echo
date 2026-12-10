@@ -20,10 +20,10 @@ from taktik.core.shared.device.ui_dump import iter_widgets, parse_bounds, parse_
 from taktik.core.shared.ui.selectors.system.permission_prompt import (
     PLAY_UPDATE_PROMPT_SELECTORS,
 )
-from taktik.core.social_media.instagram.ui.selectors.shell.auth import AUTH_SELECTORS
-from taktik.core.social_media.instagram.ui.selectors.shell.blocking_states import (
-    PROBLEMATIC_PAGE_SELECTORS,
+from taktik.core.social_media.instagram.ui.detectors.problematic_page import (
+    ProblematicPageDetector,
 )
+from taktik.core.social_media.instagram.ui.selectors.shell.auth import AUTH_SELECTORS
 from taktik.core.social_media.tiktok.ui.selectors.shell.popups import POPUP_SELECTORS
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -33,6 +33,10 @@ CAPTURED_SHEET = (FIXTURES / "android16_en_play_update_sheet.xml").read_text(
 APP_UNDER_SHEET = (FIXTURES / "android12_fr_launcher_home.xml").read_text(
     encoding="utf-8"
 )
+INSTAGRAM_UNDER_SHEET = (
+    Path(__file__).parents[2]
+    / "social_media/instagram/fixtures/ig410_fr_home_feed_framed_post_hides_likes.xml"
+).read_text(encoding="utf-8")
 CLOSE = "Dismiss update dialog"
 CLOSE_BOUNDS = (619, 708, 720, 809)
 UPDATE = "Update from Play"
@@ -90,10 +94,13 @@ def test_the_sheet_is_recognised_by_its_button_row_and_nothing_else_on_an_app():
 
 
 def test_instagram_closes_the_sheet_as_a_problematic_page_by_its_x():
-    pattern = PROBLEMATIC_PAGE_SELECTORS.detection_patterns["google_play_update_sheet"]
+    phone = SheetOverAppPhone(CAPTURED_SHEET, app=INSTAGRAM_UNDER_SHEET)
 
-    assert pattern["system_xpaths"] == PLAY_UPDATE_PROMPT_SELECTORS.prompt
-    assert pattern["close_methods"] == ["close_play_update"]
+    outcome = ProblematicPageDetector(phone).detect_and_handle_problematic_pages()
+
+    assert outcome["page_type"] == "google_play_update_sheet"
+    assert outcome["closed"] is True
+    assert phone.tapped == [CLOSE_BOUNDS]
 
 
 class SheetOverAppPhone:
