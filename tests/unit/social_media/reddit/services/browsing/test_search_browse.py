@@ -1,6 +1,8 @@
 """Observe and advance in a search or a community: the selected post, its mapping, the empty search,
 the transitions between the feeds, and recovery into the same feed."""
 
+from dataclasses import replace
+
 import pytest
 from unit.social_media.reddit.home import SIZES, inputs
 from unit.social_media.reddit.replay import CAPTURED_SIZE, xml
@@ -13,6 +15,7 @@ from unit.social_media.reddit.search import (
 )
 
 from taktik.core.shared.browsing import FeedEmpty
+from taktik.core.social_media.reddit.services.browsing.navigation import frame_travel
 from taktik.core.social_media.reddit.services.browsing.version import RedditError
 from taktik.core.social_media.reddit.ui.screen import read_screen
 
@@ -118,6 +121,19 @@ def test_advance_scrolls_the_next_result_to_just_below_the_top_edge():
     screen = read_screen(xml("search-posts"), CAPTURED_SIZE)
     upcoming = screen.items[2].bounds[1] - screen.viewport[1]
     assert upcoming - CAPTURED_SIZE[1] * 0.04 < start - end < upcoming
+
+
+def test_framing_a_cut_result_brings_it_just_below_the_top_edge():
+    """A result whose counts the bottom edge cuts is framed by a scroll that must leave it on
+    screen, which a result exactly at the top edge is not."""
+    screen = read_screen(xml("search-posts"), CAPTURED_SIZE)
+    card = screen.next_post(screen.posts_within()[0].key)
+    left, top, right, bottom = card.bounds
+    travel = frame_travel(screen, card)
+
+    framed = replace(card, bounds=(left, top - travel, right, bottom - travel))
+
+    assert framed.starts_within(screen.viewport[1], screen.viewport[3])
 
 
 @pytest.mark.parametrize("size", SIZES)

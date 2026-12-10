@@ -36,8 +36,8 @@ REVEALS = 3
 DEFAULT_TRAVEL = 0.6
 MAX_TRAVEL = 0.75
 # Shares of the screen: the shortest controlled scroll, the flick that brings hidden bars back,
-# the narrowest strip a scroll may start in, and the gap a scroll leaves above the next item, so
-# that a search result does not land exactly on the top edge, where it reads as cut.
+# the narrowest strip a scroll may start in, and the gap a scroll leaves above the item it brings
+# up, so that a search result does not land exactly on the top edge, where it reads as cut.
 MIN_TRAVEL = 0.05
 REVEAL_TRAVEL = 0.25
 NARROWEST_REGION = 0.08
@@ -185,7 +185,7 @@ class Reddit:
         """Scroll a post that the screen cuts before its body or its media up toward the top of the
         viewport, until both are drawn or the post starts at the top."""
         for _ in range(MAX_SCROLLS):
-            travel = item.description_top - screen.viewport[1]
+            travel = frame_travel(screen, item)
             if item.post.content_known or travel < screen.size[1] * MIN_TRAVEL:
                 return
             region = self._scroll_region(screen)
@@ -364,6 +364,11 @@ def offers_profile(screen):
 
 def is_feed(screen):
     return screen.kind == "feed"
+
+
+def frame_travel(screen, item):
+    """How far a scroll brings `item` up to just below the top of the viewport."""
+    return item.description_top - screen.viewport[1] - screen.size[1] * LEAD
 
 
 def scroll_travel(screen, region, previous):
