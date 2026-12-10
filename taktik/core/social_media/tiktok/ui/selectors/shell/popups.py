@@ -3,6 +3,9 @@
 from dataclasses import dataclass, field
 from typing import List
 
+from taktik.core.shared.ui.selectors.system.permission_prompt import (
+    PERMISSION_PROMPT_SELECTORS,
+)
 from taktik.core.social_media.tiktok.ui.selectors.locales import L
 
 
@@ -234,9 +237,7 @@ class PopupSelectors:
     
     # === Android System Popups ===
     _system_deny_button_base: List[str] = field(default_factory=lambda: [
-        '//*[@resource-id="com.android.packageinstaller:id/permission_deny_button"]',
-        '//*[@resource-id="com.android.permissioncontroller:id/permission_deny_button"]',
-        '//*[@resource-id="com.google.android.permissioncontroller:id/permission_deny_button"]',
+        *PERMISSION_PROMPT_SELECTORS.deny,
         "//*[@text=\"DON'T ALLOW\"][@clickable=\"true\"]",
         '//*[@text="NO"][@clickable="true"]',
     ])

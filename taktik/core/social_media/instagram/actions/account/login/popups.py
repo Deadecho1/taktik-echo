@@ -105,11 +105,11 @@ class LoginPopupsMixin:
             "Location Services", "Continue"
         )
         
-        # Permission système localisation (Android dialog)
+        # Any Android permission prompt: its detector matches the shared refusal ids, not only location
         self._handle_popup(
             self.auth_selectors.location_permission_dialog,
             self.auth_selectors.deny_button_selectors,
-            "Location Permission", "Deny"
+            "Android Permission Prompt", "Deny"
         )
         
         # Meta Ad Consent popup (2-page flow)
