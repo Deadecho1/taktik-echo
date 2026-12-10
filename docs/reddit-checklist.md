@@ -666,6 +666,7 @@ Red check: on 2026-12-10, the new and changed tests ran against the production c
 ### Community feed
 
 - [x] `passing` A community post maps its author as `username`, its community, title, body, flair, score and counts.
+- [x] `passing` A flair that may hold ", " is split from the body for certain only by a body cut at the preview length or a single separator; otherwise the split is marked ambiguous.
 - [x] `passing` The community highlights module is not selected.
 - [x] `passing` The header of the Suggested communities module, an item of its own in a community feed, is passed as part of the module.
 - [x] `passing` Advance moves through the posts of the community in feed order.

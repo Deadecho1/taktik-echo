@@ -214,7 +214,7 @@ def media_type(described, ids):
 def split_title(text, evidence):
     """The title and the body of `text`, for the body `evidence` that `body_evidence` gives.
 
-    A flair splits the title from the body for certain. Otherwise an unseen body leaves the whole
+    A flair splits the title from what follows for certain. Otherwise an unseen body leaves the whole
     text as the title: the body, if any, is in it.
     """
     if FLAIR in text:
@@ -235,15 +235,15 @@ def split_title(text, evidence):
 
 
 def flaired_split(text):
+    """The flair may hold ", " itself, so the flair and the body after it are split for certain
+    only by a body cut at the preview length or by a single separator."""
     title, rest = text.split(FLAIR, 1)
+    cut = cut_body(rest)
+    if cut is not None:
+        flair, body = cut
+        return Split(title, body, "truncated", False, flair)
     flair, _, body = rest.partition(SEPARATOR)
-    return Split(title, body, body_type(body), False, flair)
-
-
-def body_type(body):
-    """`truncated` for a body the feed cut at the preview length, else `full`."""
-    units = len(body.encode("utf-16-le")) // 2
-    return "truncated" if units == BODY_PREVIEW_UNITS else "full"
+    return Split(title, body, "full", SEPARATOR in body, flair)
 
 
 def cut_body(text):

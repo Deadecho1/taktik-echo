@@ -90,7 +90,9 @@ class RedditBrowser(PlatformBrowser):
         )
 
     def _empty(self):
-        return FeedEmpty(f"The Reddit search for {self.browser.feed.target!r} found no posts.")
+        return FeedEmpty(
+            f"The Reddit search for {self.browser.feed.target!r} found no posts."
+        )
 
     def _context(self, post):
         shown = {
