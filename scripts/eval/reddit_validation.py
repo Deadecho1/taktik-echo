@@ -37,8 +37,9 @@ from scripts.eval.device_run import (
     keyboard_restored,
 )
 from scripts.lab import reddit_capture
+from scripts.lab.pinned_capture import SessionOutcome, cleanup_record
 from taktik.core.shared.device.apps import APPS
-from taktik.core.shared.phone_interaction import ForegroundApp, Phone
+from taktik.core.shared.phone_interaction import ForegroundApp, Phone, Status
 from taktik.core.shared.phone_interaction.host import device_details
 from taktik.core.shared.phone_interaction.locks import device_lock, exclusive
 
@@ -168,8 +169,7 @@ def wait_for_home(phone):
 
 
 def snapshot_home(capture):
-    capture.snapshot("home")
-    return {"stem": capture.record["steps"][-1]["stem"]}
+    return {"stem": capture.snapshot("home")}
 
 
 def foundation(run):
@@ -199,7 +199,7 @@ def locks_released(config):
     return True
 
 
-def play_session(config, workflow, output, *, seconds, connect):
+def play_session(config, workflow, output, outcome, *, seconds, connect):
     """The logged steps, and the error that ended the run, if any."""
     steps = []
     try:
@@ -212,6 +212,7 @@ def play_session(config, workflow, output, *, seconds, connect):
             ),
             seconds=seconds,
             connect=connect,
+            outcome=outcome,
         ) as capture:
             workflow(RedditRun(capture, steps))
     # KeyboardInterrupt also covers SESSION_ENDED, a cancelled or expired session.
@@ -220,16 +221,10 @@ def play_session(config, workflow, output, *, seconds, connect):
     return steps, None
 
 
-def capture_record(output):
-    """The record the session saved after its cleanup; none when it ended before connecting."""
-    path = output / "result.json"
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
-
-
 def session_checks(config, host, keyboard_before, cleanup):
     """What must hold once the session is over, whatever its steps did."""
     return {
-        "cleanup": bool(cleanup) and cleanup["status"] == "success",
+        "cleanup": cleanup is not None and cleanup.status == Status.SUCCESS,
         "keyboard_restored": keyboard_restored(
             keyboard_before, host.keyboard(config.serial)
         ),
@@ -247,19 +242,23 @@ def validate(
     began = time.monotonic()
     record = {"workflow": workflow_name, "device": host.device(config.serial)}
     keyboard_before = host.keyboard(config.serial)
+    outcome = SessionOutcome()
     steps, failure = play_session(
-        config, WORKFLOWS[workflow_name], output, seconds=seconds, connect=connect
+        config,
+        WORKFLOWS[workflow_name],
+        output,
+        outcome,
+        seconds=seconds,
+        connect=connect,
     )
-    capture = capture_record(output)
-    cleanup = capture["cleanup"] if capture else None
-    checks = session_checks(config, host, keyboard_before, cleanup)
+    checks = session_checks(config, host, keyboard_before, outcome.cleanup)
     passed = failure is None and all(checks.values())
     record.update(
-        revision=capture["revision"] if capture else None,
+        revision=outcome.revision,
         seconds=round(time.monotonic() - began, 1),
         steps=steps,
         failure=failure,
-        cleanup_result=cleanup,
+        cleanup_result=cleanup_record(outcome.cleanup) if outcome.cleanup else None,
         **checks,
         status="passed" if passed else "failed",
     )
