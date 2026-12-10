@@ -678,7 +678,7 @@ class Instagram(NativeAppBrowser):
             with self.phone.cleanup():
                 self.phone.command("back").require()
                 self.sleep(0.5)
-                self._current(observation, expanded=True)
+                self.observed_view(observation)
 
     def _close_save_sheet(self):
         for attempt in range(3):
@@ -717,7 +717,7 @@ class Instagram(NativeAppBrowser):
         choices = nodes(view.root, selectors, view.crop)
         if not choices and not view.reel:
             view = self._show_post_buttons(view)
-            self._current(observation, expanded=True)
+            self.observed_view(observation)
             choices = nodes(view.root, selectors, view.crop)
         return choices
 

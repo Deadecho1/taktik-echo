@@ -334,7 +334,7 @@ class TikTok(NativeAppBrowser):
 
     def _open_author(self, observation):
         self.close_caption()
-        view = self._current(observation, expanded=True)
+        view = self.observed_view(observation)
         # Tap the name text, never the avatar with its overlapping Follow button.
         creator, *_ = catalogs()
         excluded = [
@@ -508,7 +508,7 @@ class TikTok(NativeAppBrowser):
             raise PlatformError(
                 f"Could not expand TikTok caption ({type(error).__name__})."
             ) from error
-        after = self._current(observation, expanded=True)
+        after = self.observed_view(observation)
         if after.caption == view.caption:
             self.caption_open = False
             self.caption_reference = None
@@ -518,7 +518,7 @@ class TikTok(NativeAppBrowser):
 
     def inspect(self, observation):
         self.close_caption()
-        view = self._current(observation, expanded=True)
+        view = self.observed_view(observation)
         if view.media_type != "photo" or view.slide_index is None:
             raise PlatformError("Cannot verify a TikTok photo slide counter.")
         if view.slide_index >= view.slide_count:
@@ -540,7 +540,7 @@ class TikTok(NativeAppBrowser):
             region = (left, top, right, bottom)
         self.phone.gesture("horizontal", "left", region).require()
         self.sleep(0.5)
-        after = self._current(observation, expanded=True)
+        after = self.observed_view(observation)
         if (
             after.slide_count != view.slide_count
             or after.slide_index != view.slide_index + 1
@@ -614,13 +614,13 @@ class TikTok(NativeAppBrowser):
             if action == "like"
             else engagement.favorite_button
         )
-        view = self._current(observation, expanded=True)
+        view = self.observed_view(observation)
         button = self._one(view.root, selectors)
         if engaged(button, action):
             return
         self.tap(button)
         for _ in range(3):
-            current = self._current(observation, expanded=True)
+            current = self.observed_view(observation)
             if engaged(self._one(current.root, selectors), action):
                 return
             self.sleep(0.4)
@@ -668,7 +668,7 @@ class TikTok(NativeAppBrowser):
                     self.phone.command("back").require()
                     self.sleep(0.5)
                     try:
-                        self._current(observation, expanded=True)
+                        self.observed_view(observation)
                         break
                     except PlatformError:
                         if attempt == 2:
@@ -676,7 +676,7 @@ class TikTok(NativeAppBrowser):
 
     def _not_interested(self, observation):
         _, engagement, _, share, _ = catalogs()
-        view = self._current(observation, expanded=True)
+        view = self.observed_view(observation)
         self.tap(self._one(view.root, engagement.share_button))
         sheet_open = True
         try:
@@ -686,7 +686,7 @@ class TikTok(NativeAppBrowser):
             if not choices:
                 self.phone.command("back").require()
                 self.sleep(0.4)
-                view = self._current(observation, expanded=True)
+                view = self.observed_view(observation)
                 left, top, right, bottom = view.crop
                 self.phone.tap(
                     (
