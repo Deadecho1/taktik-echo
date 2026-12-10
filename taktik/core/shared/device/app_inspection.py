@@ -52,7 +52,7 @@ def current_app(device: Any) -> dict[str, Any]:
 
 @dataclass(frozen=True)
 class ForegroundApp:
-    """The app in front, as `Phone.read("app")` returns it.
+    """The app in front, as `Phone.foreground_app()` returns it.
 
     `activity` is always the fully qualified class name, also when Android prints
     it in the short `.Name` form that is relative to the package.
