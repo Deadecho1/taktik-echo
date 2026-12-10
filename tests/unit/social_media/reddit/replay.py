@@ -29,9 +29,10 @@ from types import SimpleNamespace
 import pytest
 from lxml import etree
 from PIL import Image
-from unit.shared.phone_interaction.focused_activity import FOCUS_QUERY, focused_dump
+from unit.shared.phone_interaction.focused_activity import focused_dump
 from unit.shared.rescaled_screens import rescale
 
+from taktik.core.shared.device.app_inspection import WINDOW_DISPLAYS_COMMAND
 from taktik.core.shared.input import taktik_keyboard as keyboard
 from taktik.core.shared.phone_interaction import Phone
 from taktik.core.shared.phone_interaction._device import TaktikDevice
@@ -105,7 +106,7 @@ class Replay:
                 f"    versionCode={self.version_code} minSdk=32\n"
                 "    User 0: installed=true hidden=false\n"
             )
-        if args == FOCUS_QUERY:
+        if args == WINDOW_DISPLAYS_COMMAND:
             return focused_dump(*self.foreground())
         if args[:3] == ["cmd", "package", "resolve-activity"]:
             return f"{LAUNCHER}/{LAUNCHER_ACTIVITY}"
