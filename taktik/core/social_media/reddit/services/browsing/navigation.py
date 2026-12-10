@@ -21,8 +21,8 @@ POLL_SECONDS = 0.5
 INPUT_SECONDS = 0.3
 SCROLL_SECONDS = 0.5
 MAX_SCROLLS = 8
-# Back, Home, For You, and one spare step for a tab that opened slowly.
-ROUTE_STEPS = 4
+# Home, For You, and one spare move for a tab that opened slowly.
+ROUTE_MOVES = 3
 # Hidden bars come back on a downward flick. On the Galaxy A06 a controlled downward scroll right
 # after Reddit resumed left them hidden in most tries, and a flick brought them back in each try;
 # the spare flicks cover a flick that lands while the feed still settles.
@@ -69,7 +69,7 @@ class Reddit:
         if workflow != "home" or target:
             raise ValueError("Reddit Home takes no target.")
         with self._operation():
-            self.verified_account = self._expected = None
+            self.verified_account = None
             profile = self._own_profile(self._bottom_navigation(self._in_front()))
             if profile.account.casefold() != expected.casefold():
                 raise RedditError("The Reddit profile names another account.")
@@ -78,14 +78,10 @@ class Reddit:
             self.verified_account = self._expected = expected
 
     def recover(self):
-        """Return to a selected For You post after a failure, without reading the account again."""
+        """Return to a selected For You post after a failure, verifying the account again."""
         if self._expected is None:
             raise RedditError("Start Reddit and verify its account first.")
-        with self._operation():
-            self.verified_account = None
-            self._for_you(self._in_front())
-            self._enter_feed()
-            self.verified_account = self._expected
+        self.start(self._expected)
 
     def observe(self):
         """The selected post: the one advance chose while it still starts on screen, else the
@@ -192,22 +188,9 @@ class Reddit:
 
     def _bottom_navigation(self, screen):
         """A screen whose bottom navigation offers You, or the own profile itself."""
-        backed, reveals = False, 0
-        while screen.kind in OVERLAYS or not (
-            screen.kind == "profile" or YOU in screen.controls
-        ):
-            if screen.kind in OVERLAYS and not backed:
-                self._back()
-                backed = True
-            elif screen.kind == "feed" and reveals < REVEALS:
-                self._reveal_bars(screen)
-                reveals += 1
-            else:
-                raise RedditError.unsupported(
-                    f"Reddit shows no way to its profile from {screen.kind}."
-                )
-            screen = self._settled()
-        return screen
+        return self._route(
+            screen, offers_profile, self._reveal_bars, "its profile", REVEALS
+        )
 
     def _own_profile(self, screen):
         if screen.kind != "profile":
@@ -218,23 +201,35 @@ class Reddit:
 
     def _for_you(self, screen):
         """Return to the For You feed from another tab, the Following feed or one overlay."""
+        return self._route(
+            screen, is_feed, self._toward_for_you, "its Home feed", ROUTE_MOVES
+        )
+
+    def _route(self, screen, arrived, move, goal, moves):
+        """The screen `arrived` accepts, reached from `screen` with one Back on an overlay and at
+        most `moves` calls of `move`, which returns whether it found a move to make."""
         backed = False
-        for _ in range(ROUTE_STEPS):
-            if screen.kind == "feed":
-                return screen
+        while not arrived(screen):
             if screen.kind in OVERLAYS and not backed:
                 self._back()
                 backed = True
-            elif screen.kind == "following":
-                self._tap(screen, FOR_YOU)
-            elif HOME in screen.controls:
-                self._tap(screen, HOME)
+            elif moves and move(screen):
+                moves -= 1
             else:
                 raise RedditError.unsupported(
-                    f"Cannot return to the Reddit Home feed from {screen.kind}."
+                    f"Reddit shows no way to {goal} from {screen.kind}."
                 )
             screen = self._settled()
-        raise RedditError("Reddit did not reach its Home feed.")
+        return screen
+
+    def _toward_for_you(self, screen):
+        if screen.kind == "following":
+            self._tap(screen, FOR_YOU)
+        elif HOME in screen.controls:
+            self._tap(screen, HOME)
+        else:
+            return False
+        return True
 
     def _reddit_in_front(self):
         return self.phone.read("app").package == PACKAGE
@@ -282,9 +277,14 @@ class Reddit:
         self._gesture("scroll", region, "up", scroll_travel(screen, region, previous))
 
     def _reveal_bars(self, screen):
+        """Flick the feed down to bring its hidden bars back, and tell whether it could: only the
+        feed hides them."""
+        if screen.kind != "feed":
+            return False
         region = self._scroll_region(screen)
         travel = fitted(screen.size[1] * REVEAL_TRAVEL, region)
         self._gesture("flick", region, "down", travel)
+        return True
 
     def _scroll_region(self, screen):
         region = screen.scroll_region(screen.size[0] * NARROWEST_REGION)
@@ -298,6 +298,16 @@ class Reddit:
         self.guard.check()
         self.phone.gesture(intent, direction, region, distance=travel).require()
         self.phone.wait(SCROLL_SECONDS, purpose="readiness")
+
+
+def offers_profile(screen):
+    return screen.kind == "profile" or (
+        screen.kind not in OVERLAYS and YOU in screen.controls
+    )
+
+
+def is_feed(screen):
+    return screen.kind == "feed"
 
 
 def scroll_travel(screen, region, previous):

@@ -250,10 +250,18 @@ def test_the_log_names_no_account_and_no_post_text(tmp_path):
 HOME = ["start", "observe", "advance-1", "advance-2", "advance-3", "leave", "recover"]
 
 
+def driver_replay():
+    """The home replay of a run whose third advance ends on `feed-body`, where the bars are hidden:
+    after the Home key Reddit comes back there, and a flick shows them as on `feed-bars`."""
+    replay = home_replay()
+    replay.after_reveal["feed-body"] = "feed-bars"
+    return replay
+
+
 def home_run(tmp_path, replay=None, *, account=ACCOUNT):
     config = LocalConfig(SERIAL, (tmp_path / "account.lock",), (), account)
     return run(
-        replay or home_replay(),
+        replay or driver_replay(),
         tmp_path,
         workflow="home",
         config=config,
@@ -262,12 +270,12 @@ def home_run(tmp_path, replay=None, *, account=ACCOUNT):
 
 
 def test_the_home_run_starts_observes_advances_leaves_and_recovers(tmp_path):
-    replay = home_replay()
+    replay = driver_replay()
     record, _ = home_run(tmp_path, replay)
 
     assert record["status"] == "passed", record
     assert outcomes(record) == dict.fromkeys(HOME, "passed")
-    assert replay.taps == ["You", "Home"]
+    assert replay.taps == ["You", "Home", "You", "Home"]
     assert replay.launches == [(MANIFEST["package"], MANIFEST["activity"])]
     assert record["steps"][HOME.index("leave")]["foreground"] == LAUNCHER
     assert all(
