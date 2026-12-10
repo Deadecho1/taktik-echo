@@ -6,8 +6,9 @@ replay answers what the capture phone answered. A test changes `version_name`, `
 `after_swipe` the capture an upward swipe leads to, in `after_reveal` the capture a downward swipe
 leads to, in `transitions` the capture a tap on a labelled control leads to, and in `returns` the
 capture the Back key leads to. A tap or a Back the test did not list fails the test, so no input
-goes unnoticed. `variants` holds synthetic hierarchies a test plays in place of a named capture.
-With `size`, every capture is replayed rescaled to that screen, geometry only.
+goes unnoticed, and so does a gesture that touches an interactive app post. `variants` holds
+synthetic hierarchies a test plays in place of a named capture. With `size`, every capture is
+replayed rescaled to that screen, geometry only.
 
 Reddit starts in front. A stop or the Home key puts the launcher in front, and a launch brings
 Reddit back on `screen`, after `loading_seconds` of the replay clock on the loading capture.
@@ -29,6 +30,7 @@ from taktik.core.shared.ui.geometry import bounds
 
 FIXTURES = Path(__file__).parent / "fixtures"
 MANIFEST = json.loads((FIXTURES / "manifest.json").read_text(encoding="utf-8"))
+INTERACTIVE_POST = "post_dev_platform_custom_post"
 CAPTURED_SIZE = tuple(MANIFEST["size"])
 LAUNCHER = "com.sec.android.app.launcher"
 LAUNCHER_ACTIVITY = ".activities.LauncherActivity"
@@ -157,6 +159,8 @@ class Replay:
             self.screen = self.returns[self.screen]
 
     def swipe_points(self, points, duration):
+        if touches_interactive_post(self.dump_hierarchy(), points):
+            pytest.fail(f"A gesture touched an interactive post over {self.screen}.")
         self.gestures.append(points)
         finger_down = points[-1][1] > points[0][1]
         following = self.after_reveal if finger_down else self.after_swipe
@@ -187,6 +191,20 @@ def tapped_label(hierarchy, x, y):
         if label:
             return label
     return target.get("resource-id")
+
+
+def touches_interactive_post(hierarchy, points):
+    root = etree.fromstring(hierarchy.encode("utf-8"))
+    posts = [
+        bounds(node)
+        for node in root.iter("node")
+        if node.get("resource-id") == INTERACTIVE_POST
+    ]
+    return any(
+        left <= x < right and top <= y < bottom
+        for left, top, right, bottom in posts
+        for x, y, *_ in points
+    )
 
 
 def _area(rect):

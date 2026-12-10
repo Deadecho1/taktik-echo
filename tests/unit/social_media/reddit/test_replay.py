@@ -150,3 +150,10 @@ def test_a_synthetic_variant_is_played_in_place_of_its_capture():
     replay = Replay("home-tabs")
     replay.variants["home-tabs"] = xml("feed-bars")
     assert replay.phone.read("hierarchy") == xml("feed-bars")
+
+
+def test_a_gesture_that_touches_an_interactive_post_fails_the_test():
+    replay = Replay("feed-app-post")
+    with pytest.raises(pytest.fail.Exception, match="touched an interactive post"):
+        replay.swipe(360, 900, 360, 500)
+    assert not replay.gestures
