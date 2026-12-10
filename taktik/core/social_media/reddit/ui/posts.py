@@ -16,7 +16,8 @@ from taktik.core.social_media.reddit.ui.labels import (
 POST = "post_unit"
 PROMOTED = "promoted_post_unit"
 APP_POST = "post_dev_platform_custom_post"
-COMMUNITIES = "communities_grid"
+# A community feed shows the module's header as an item of its own; Home holds it in the module.
+COMMUNITIES = {"communities_grid", "communities_grid_header"}
 HIGHLIGHTS = "community_highlight_section"
 FLAIR_BOX = "flair_box"
 BODY = "post_preview_text"
@@ -120,7 +121,7 @@ def passed_kind(ids):
     """The kind of an item that browsing passes, or None for a post to read."""
     if PROMOTED in ids:
         return "promoted"
-    if COMMUNITIES in ids:
+    if ids & COMMUNITIES:
         return "communities"
     if APP_POST in ids:
         return "app_post"
